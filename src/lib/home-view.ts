@@ -103,7 +103,6 @@ export function buildHomeView(lang: Lang) {
 		],
 		// Quién soy
 		photoClass: '', photoBtn: t.ab.seeColor, phClip: 'circle(0% at 50% 50%)',
-		roleNow: t.ab.roles[0], traitNow: t.ab.traits[0], foodNow: t.ab.foods[0],
 		certsA: CERTS.slice(0, 5).map((c, i) => cert(c, i)), certsB: CERTS.slice(5).map((c, i) => cert(c, i + 5)),
 		certsExp: false, certsBtn: t.ab.more,
 		// Momento, trabajos, preguntas

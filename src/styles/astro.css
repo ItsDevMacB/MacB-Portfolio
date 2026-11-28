@@ -28,8 +28,11 @@ html:has(.macb.ph-splash), html:has(.macb.ph-leaving), html:has(.macb dialog[ope
 
 /* El fondo del documento sigue al tema (se ve al estirar el scroll). */
 body:has(.macb.t-soul), body:has(.corner.t-soul) { background:#1A1614; }
-/* Las secciones a las que salta un enlace reciben el foco sin marco alrededor. */
-.macb :is(main, section, footer)[tabindex="-1"]:focus-visible { outline:none; box-shadow:none; }
+/* Lo que solo recibe foco por código (tabindex="-1") no es interactivo y no lleva marco de foco:
+   el título del hero al salir del splash, las secciones a las que salta un enlace y el título del
+   panel. Sin esto, tras usar el teclado Chrome lo trata como «foco visible» y dibuja un recuadro
+   alrededor de la frase. Los controles reales (botones, enlaces) conservan su marco. */
+.macb :is(h1, h2, main, section, footer)[tabindex="-1"]:is(:focus, :focus-visible) { outline:none; box-shadow:none; }
 
 /* ---------- Diálogos nativos (<dialog>) con el aspecto del diseño ---------- */
 dialog.menu, dialog.panel { margin:0; border:0; max-width:none; }

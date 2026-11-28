@@ -23,7 +23,7 @@ const { v } = Astro.props;
       <!-- Instantáneas de cada mundo: adelanto visual; con clic llevan a ese proyecto (las pestañas son el control accesible). -->
       <button type="button" class="wi-snap wi-snap--socio" tabindex="-1" aria-hidden="true" data-act={v.goW1}>
         <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#F7F8FA"></rect><circle cx="-6" cy="-4" r="46" fill="#245C52"></circle><g stroke="#313131" stroke-width="1.6"><line x1="80" y1="62" x2="122" y2="34"></line><line x1="80" y1="62" x2="44" y2="30"></line><line x1="80" y1="62" x2="40" y2="92"></line><line x1="80" y1="62" x2="118" y2="94"></line><line x1="122" y1="34" x2="118" y2="94"></line></g><circle cx="80" cy="62" r="15" fill="#0B5A4A"></circle><circle cx="122" cy="34" r="11" fill="#0B5A4A"></circle><circle cx="44" cy="30" r="8" fill="#4B5563" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"></circle><circle cx="40" cy="92" r="12" fill="#0B5A4A"></circle><circle cx="118" cy="94" r="13" fill="#7A1501"></circle><circle cx="74" cy="56" r="4" fill="#fff" opacity=".35"></circle></svg></span>
-        <span class="wi-cap">Sociograma</span>
+        <span class="wi-cap">{v.t.w.socio.short}</span>
       </button>
       <button type="button" class="wi-snap wi-snap--note" tabindex="-1" aria-hidden="true" data-act={v.goW2}>
         <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#0E0C14"></rect><circle cx="40" cy="30" r="56" fill="#9333EA" opacity=".28"></circle><rect x="22" y="16" width="64" height="10" rx="3" fill="#F5F3FF"></rect><g fill="#121019" stroke-width="2.5"><rect x="22" y="38" width="116" height="20" rx="8" stroke="#F87171"></rect><rect x="22" y="64" width="116" height="20" rx="8" stroke="#FBBF24"></rect><rect x="22" y="90" width="116" height="20" rx="8" stroke="#34D399"></rect></g><g fill="#A1A1AA"><rect x="40" y="45" width="50" height="5" rx="2"></rect><rect x="40" y="71" width="62" height="5" rx="2"></rect><rect x="40" y="97" width="44" height="5" rx="2"></rect></g></svg></span>
@@ -31,7 +31,7 @@ const { v } = Astro.props;
       </button>
       <button type="button" class="wi-snap wi-snap--3k" tabindex="-1" aria-hidden="true" data-act={v.goW3}>
         <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#141210"></rect><rect x="14" y="12" width="132" height="96" rx="10" fill="#0B1A0E" stroke="#3A3331" stroke-width="5"></rect><text x="28" y="56" fill="#7CFF8A" font-family="VT323, monospace" font-size="30">3K_OS</text><text x="28" y="82" fill="#E8B92B" font-family="VT323, monospace" font-size="16">&gt; RUN STUDIO.EXE</text><rect x="122" y="70" width="9" height="14" fill="#7CFF8A"></rect><g stroke="#000" stroke-opacity=".22">{Array.from({ length: 12 }, (_, i) => <line x1="16" x2="144" y1={16 + i * 8} y2={16 + i * 8}></line>)}</g></svg></span>
-        <span class="wi-cap">3K Studio</span>
+        <span class="wi-cap">{v.t.w.k3.name}</span>
       </button>
       <h2 class="d-xxl" id={v.ids.workTitle}><span class="w-title">{v.t.w.title}</span></h2>
       <p>{v.t.w.hint}</p>
@@ -47,7 +47,7 @@ const { v } = Astro.props;
       <div class="so-sph so-sph-a" aria-hidden="true"></div><div class="so-sph so-sph-b" aria-hidden="true"></div><div class="so-sph so-sph-c" aria-hidden="true"></div>
       <div class="world-in">
         <article class="ficha ficha-socio" aria-labelledby={v.ids.t1}>
-          <h3 class="so-title" id={v.ids.t1}>Sociograma UTP</h3>
+          <h3 class="so-title" id={v.ids.t1}>{v.t.w.socio.name}</h3>
           <p class="ficha-desc">{v.t.w.socio.desc}</p>
           <p class="ficha-role"><b>{v.t.w.role}</b> {v.t.w.socio.role}</p>
           <ul class="ficha-tags"><li>Web</li><li>Universidad Tecnológica de Puebla</li></ul>
@@ -109,7 +109,7 @@ const { v } = Astro.props;
       <div class="world-in">
         <article class="ficha ficha-3k" aria-labelledby={v.ids.t3}>
           <span class="k-kicker">{v.t.w.k3.kicker}</span>
-          <h3 class="k-title" id={v.ids.t3}>3K <mark>Studio</mark></h3>
+          <h3 class="k-title" id={v.ids.t3}>3K <mark>{v.t.w.k3.word}</mark></h3>
           <p class="ficha-desc">{v.t.w.k3.desc}</p>
           <p class="ficha-role"><b>{v.t.w.role}</b> {v.t.w.k3.role}</p>
           <ul class="ficha-tags"><li>{v.t.w.k3.tag}</li></ul>
@@ -121,13 +121,13 @@ const { v } = Astro.props;
           <div class="k-base"><span class="k-slot"></span><span class="k-knobs"><i></i><i></i><i></i></span></div>
         </div>
       </div>
-      <div class="k-carts" aria-hidden="true"><span>Sociograma</span><span>Egresados</span><span>Bordicrea</span></div>
+      <div class="k-carts" aria-hidden="true"><span>{v.t.w.socio.short}</span><span>Egresados</span><span>Bordicrea</span></div>
     </div>
 
     <nav class="w-tabs" aria-label={v.t.w.tabs}>
-      <button type="button" aria-current={v.tab1} data-act={v.goW1}>Sociograma</button>
+      <button type="button" aria-current={v.tab1} data-act={v.goW1}>{v.t.w.socio.short}</button>
       <button type="button" aria-current={v.tab2} data-act={v.goW2}>NoteTify</button>
-      <button type="button" aria-current={v.tab3} data-act={v.goW3}>3K</button>
+      <button type="button" aria-current={v.tab3} data-act={v.goW3}>{v.t.w.k3.name}</button>
     </nav>
   </div>
 </section>

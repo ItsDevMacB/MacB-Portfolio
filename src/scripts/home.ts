@@ -76,7 +76,8 @@ function initHome(root: HTMLElement) {
 			doodle.classList.remove('is-full');
 			fx = gsap.context(() => {
 				const cleanMoment = initMoment();
-				const cleanWork = initWork();
+				// Con «Texto más grande» Trabajos va en flujo normal (CSS .k125/.k150): sin escena fija ni recortes.
+				const cleanWork = state.prefs.scale >= 125 ? () => undefined : initWork();
 				initDraws();
 				return () => {
 					cleanMoment();
@@ -189,11 +190,6 @@ function initHome(root: HTMLElement) {
 			const pts = jj.map((j, i) => `${i * 5}% ${(y + j).toFixed(2)}%`);
 			return `polygon(${pts.join(', ')}, 100% 110%, 0% 110%)`;
 		};
-		const tornAway = (t: number) => {
-			const y = 102 - 110 * t;
-			const pts = jag.map((_, k) => `${(20 - k) * 5}% ${(y + jag[k]).toFixed(2)}%`);
-			return `polygon(0% -5%, 100% -5%, ${pts.join(', ')})`;
-		};
 		const stairs = (t: number) => {
 			const pts = ['0% 0%'];
 			for (let k = 0; k < 10; k++) {
@@ -207,13 +203,12 @@ function initHome(root: HTMLElement) {
 			if (!el) return;
 			el.style.transform = t > 0.001 ? `translateY(${(-2.5 * t).toFixed(2)}%) scale(${(1 - 0.05 * t).toFixed(4)}) rotate(${(-1.1 * t).toFixed(2)}deg)` : '';
 		};
-		const s = { up: 0, circ: 0, step: 0, away: 0 };
+		const s = { up: 0, circ: 0, step: 0 };
 		const render = () => {
-			const gone = s.away > 0;
-			socio.style.clipPath = gone ? 'inset(0 0 100% 0)' : tornUp(s.up);
-			fiber.style.clipPath = gone ? 'inset(0 0 100% 0)' : tornUp(s.up, 1.5, jagF);
-			note.style.clipPath = gone ? 'circle(0% at 50% 55%)' : `circle(${(s.circ * 130).toFixed(2)}% at 50% 55%)`;
-			k3.style.clipPath = gone ? tornAway(s.away) : stairs(s.step);
+			socio.style.clipPath = tornUp(s.up);
+			fiber.style.clipPath = tornUp(s.up, 1.5, jagF);
+			note.style.clipPath = `circle(${(s.circ * 130).toFixed(2)}% at 50% 55%)`;
+			k3.style.clipPath = stairs(s.step);
 			intro.style.visibility = s.up >= 0.999 ? 'hidden' : '';
 			sink(intro, s.up);
 			sink(socioIn, s.circ);
@@ -227,15 +222,16 @@ function initHome(root: HTMLElement) {
 				trigger: work, start: 'top top', end: 'bottom bottom', scrub: 0.5,
 				onUpdate(self) {
 					const p = self.progress;
-					const idx = p < 0.1 ? 0 : p < 0.41 ? 1 : p < 0.71 ? 2 : 3;
+					const idx = p < 0.08 ? 0 : p < 0.44 ? 1 : p < 0.77 ? 2 : 3;
 					tabs.forEach((b, i) => (i + 1 === idx ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
 				},
 			},
 		});
-		tl.to(s, { up: 1, duration: 0.12, ease: 'power1.inOut' }, 0.04)
-			.to(s, { circ: 1, duration: 0.12, ease: 'power2.in' }, 0.35)
-			.to(s, { step: 1, duration: 0.12 }, 0.65)
-			.to(s, { away: 1, duration: 0.07, ease: 'power1.in' }, 0.93)
+		// Tres entradas y un respiro final (≈ 16 % del recorrido) para leer el último proyecto. No hay salida
+		// «rasgada»: antes dejaba papel en blanco, con las pestañas aún a la vista, hasta llegar al FAQ.
+		tl.to(s, { up: 1, duration: 0.14, ease: 'power1.inOut' }, 0.04)
+			.to(s, { circ: 1, duration: 0.14, ease: 'power2.in' }, 0.37)
+			.to(s, { step: 1, duration: 0.14 }, 0.7)
 			.set({}, {}, 1);
 		render();
 
@@ -278,7 +274,7 @@ function initHome(root: HTMLElement) {
 		}
 		const work = must('#work');
 		const top = work.getBoundingClientRect().top + window.scrollY;
-		smooth.scrollTo(top + (work.offsetHeight - window.innerHeight) * [0, 0.25, 0.55, 0.84][i]);
+		smooth.scrollTo(top + (work.offsetHeight - window.innerHeight) * [0, 0.27, 0.6, 0.9][i]);
 	}
 
 	// ---------------------------------------------------------------- Splash
@@ -717,20 +713,50 @@ function initHome(root: HTMLElement) {
 		if (e.pointerType === 'touch') togglePhoto(photoPoint(e));
 	});
 
-	// Frases que rotan: «Soy …», «Dicen que soy …», «… lover».
-	const rotators: [HTMLElement | null, string[]][] = [
-		[$('.ab-role .rot'), T.roles], [$('.ab-say p:nth-child(1) .rot'), T.traits], [$('.ab-say p:nth-child(2) .rot'), T.foods],
-	];
-	function renderRotators() {
+	// Frases que rotan: «Soy …», «Dicen que soy …», «… lover». Cada una es una pila: todas las variantes
+	// ocupan la misma celda de una cuadrícula, así la caja mide lo de la más alta y al rotar nada se
+	// mueve (antes la frase cambiaba de largo, partía en más o menos líneas y empujaba toda la página).
+	// El relevo es un «sticker» que entra rebotando mientras el anterior sale hacia arriba.
+	const rotSets = $$('.rot-set');
+	function renderRotators(animate = false) {
 		const all = !moves(state.prefs);
-		rotators.forEach(([el, list]) => {
-			if (el) el.textContent = all ? list.join(' · ') : list[state.ri % list.length];
+		rotSets.forEach((set, n) => {
+			const items = $$('.rot', set);
+			set.classList.toggle('is-all', all);
+			if (all) {
+				// Sin movimiento: se ven todas las variantes, quietas, una junto a otra.
+				items.forEach((el) => {
+					gsap.killTweensOf(el);
+					el.classList.add('is-on');
+					gsap.set(el, { clearProps: 'opacity,transform' });
+				});
+				return;
+			}
+			const next = items[state.ri % items.length];
+			const prev = items.find((el) => el.classList.contains('is-on') && el !== next);
+			if (!animate || !prev) {
+				items.forEach((el) => {
+					gsap.killTweensOf(el);
+					gsap.set(el, { clearProps: 'opacity,transform' });
+					el.classList.toggle('is-on', el === next);
+				});
+				return;
+			}
+			next.classList.add('is-on');
+			gsap.fromTo(next, { opacity: 0, yPercent: 55, scale: 0.9 }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.55, ease: 'back.out(2.2)', delay: n * 0.12, clearProps: 'opacity,transform' });
+			gsap.to(prev, {
+				opacity: 0, yPercent: -55, duration: 0.24, ease: 'power2.in', delay: n * 0.12,
+				onComplete() {
+					prev.classList.remove('is-on');
+					gsap.set(prev, { clearProps: 'opacity,transform' });
+				},
+			});
 		});
 	}
 	window.setInterval(() => {
 		if (moves(state.prefs) && !state.rotHold && state.phase === 'hero' && !document.hidden) {
 			state.ri += 1;
-			renderRotators();
+			renderRotators(true);
 		}
 	}, 2600);
 	const abRight = $('.ab-right');

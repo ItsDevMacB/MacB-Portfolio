@@ -19,8 +19,10 @@
 .ab-left { grid-column:1 / span 5; min-height:0; }
 .ab-right { grid-column:7 / span 6; padding-top:24px; }
 
-/* Foto + mano + post-it. El post-it cuelga del borde inferior de la foto (padding de abajo). */
-.ab-ph { position:relative; padding-bottom:120px; }
+/* Foto + mano + post-it. El post-it va EN EL FLUJO, debajo de la foto, y la pisa solo un tramo fijo (--ab-lap: 25,6 % del ancho =
+   23 % del alto de la foto, lo que ya se veía en escritorio). Antes iba absoluto y anclado abajo: al crecer su texto (tableta,
+   «Texto más grande») subía sobre la foto y tapaba la cara. */
+.ab-ph { position:relative; padding-bottom:0; --ab-lap:25.6%; }
 .ab-photo { position:relative; left:auto; top:auto; z-index:1; width:100%; margin:0; rotate:-2deg; }
 
 /* Pila: troquel (silueta crema), duotono tinta/crema y la foto a color que revela home.ts. */
@@ -34,37 +36,75 @@
 .ab-photo .ph-stack::after { opacity:.35; -webkit-mask:url(../assets/macb/about-color.webp) 0 0 / 100% 100% no-repeat; mask:url(../assets/macb/about-color.webp) 0 0 / 100% 100% no-repeat; }
 @media (hover: hover) {
   .ab-photo:hover .ph-stack { transform:translateY(-6px) rotate(-.6deg); filter:var(--ph-lift); }
-  .ab-photo:hover .ab-tape { scale:1.08 1; }
 }
 .ab-photo.is-color .ph-stack { transform:translateY(-6px) rotate(-.6deg); filter:var(--ph-lift); }
 
-/* Cinta semitransparente sobre la silueta (cabeza y pelo). */
-.ab-tape { position:absolute; z-index:3; width:var(--tw); height:var(--th); rotate:var(--tr); pointer-events:none;
-  background-color:rgba(244,239,226,.72); background-image:linear-gradient(90deg, rgba(255,255,255,.22), transparent 30%, rgba(255,255,255,.14) 72%, transparent), var(--grain); background-size:100% 100%, 220px 220px;
-  clip-path:polygon(0 6%, 3% 18%, .5% 31%, 3% 44%, 0 56%, 3% 69%, .5% 82%, 3% 94%, 1% 100%, 99% 100%, 97% 92%, 99.5% 80%, 97% 68%, 100% 55%, 97% 43%, 99.5% 30%, 97% 17%, 100% 5%, 98% 0, 2% 0);
-  transition:scale .36s var(--ease-out); }
-.t-soul .ab-tape { background-color:rgba(217,210,193,.55); }
-.ab-tape--l { --tw:124px; --th:32px; --tr:-18deg; left:27%; top:17%; }
-.ab-tape--r { --tw:110px; --th:30px; --tr:7deg; left:55%; top:0; }
+/* ---------- Frases que rotan («Soy …», «Dicen que soy …», «… lover») ----------
+   Todas las variantes comparten una celda de la cuadrícula: la caja mide lo de la más grande y la página no se mueve al
+   rotar. Cada etiqueta conserva su ancho natural (justify-items:start). Solo la activa se ve. Con movimiento reducido
+   (.is-all) se ven todas, quietas, una junto a otra. */
+.rot-set { display:inline-grid; justify-items:start; vertical-align:top; }
+.rot-set > .rot { grid-area:1 / 1; visibility:hidden; }
+.rot-set > .rot.is-on { visibility:visible; }
+.rot-set.is-all { display:inline-flex; flex-wrap:wrap; gap:.2em .35em; }
+/* Comidas: van seguidas de «lover», así que la caja sigue el ancho de la activa (no hay hueco). Son de una sola línea, la altura no cambia. */
+.rot-set[data-fit]:not(.is-all) > .rot:not(.is-on) { display:none; }
+/* En pantallas muy angostas «lover» se baja de línea según la comida: ahí sí se reserva el ancho de todas para que no cambie la altura. */
+@container macb (max-width: 400px) { .rot-set[data-fit]:not(.is-all) > .rot:not(.is-on) { display:inline-block; } }
+/* Con «Texto más grande» en pantallas angostas la etiqueta más larga (p. ej. «perfeccionista») no debe ensanchar la columna:
+   la caja nunca pasa del ancho disponible y la palabra se parte antes que salirse. */
+.rot-set { max-width:100%; }
+.rot-set > .rot { max-width:100%; overflow-wrap:anywhere; }
+.ab-say, .ab-mid > * { min-width:0; }
+@container macb (max-width: 1100px) { .ab-mid { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); } }
+@container macb (max-width: 700px) { .ab-mid { grid-template-columns:minmax(0, 1fr); } }
+.rot-set.is-all > .rot { visibility:visible; }
+
+/* ---------- «también me dicen MacB»: la flecha sale de la nota y apunta al nombre ----------
+   La flecha cuelga debajo de «Martinez», a una distancia fija (en em del tamaño del nombre) de su
+   borde izquierdo, con la punta arriba. La nota la sigue a la derecha. Así la punta cae siempre
+   bajo el nombre, sin importar el ancho de pantalla, el idioma ni el tamaño de texto. */
+/* Tamaño del nombre: el del diseño, pero nunca tan grande que «Martinez» (≈ 5,2 em) no quepa en su
+   columna. Pasa con «Texto más grande» (125–150 %) en pantallas angostas. Ancho de columna: la mitad del
+   contenido en escritorio y tableta (6 de 12 y 4 de 8 columnas), todo el contenido en celular. */
+.ab-right { --abcol:calc(min(100cqi - 2 * var(--mg), 1344px) / 2 - var(--gut) / 2);
+  --hello:min(calc(var(--k) * clamp(3rem, 1.5rem + 4.8cqi, 6.2rem)), calc(var(--abcol) / 5.4)); }
+@container macb (max-width: 700px) { .ab-right { --abcol:min(100cqi - 2 * var(--mg), 1344px); } }
+.ab-hello { font-size:var(--hello); }
+/* --akw/--akh: tamaño de la flecha · --akx: su distancia al borde izquierdo del nombre.
+   El giro de −3° se hace sobre la punta de la flecha, así la punta no se mueve al cambiar el ancho. */
+.ab-aka { --akw:calc(var(--k) * 68px); --akh:calc(var(--akw) * .794); --akx:calc(var(--hello) * .9);
+  align-items:flex-start; justify-content:flex-start; gap:6px; margin:4px 0 0; padding:0 0 0 var(--akx);
+  transform-origin:calc(var(--akx) + var(--akw) * .17) calc(var(--akh) * .13); }
+.ab-aka svg { width:var(--akw); height:var(--akh); translate:none; }
+.ab-aka span { min-width:0; margin-top:calc(var(--akh) * .52); }
+@container macb (max-width: 700px) { .ab-aka { --akw:calc(var(--k) * 56px); --akx:calc(var(--hello) * .55); } }
 
 /* Botón «ver a color»: tira de papel rasgada. El recorte va en ::before para no cortar el foco. */
 .photo-btn { right:6%; bottom:4%; z-index:3; isolation:isolate; padding:0 16px; background:none; box-shadow:none; rotate:3deg; }
+/* «Ver a color» queda por encima del tramo que tapa el post-it donde pueden coincidir: tableta, celular y texto grande. */
+@container macb (max-width: 1100px) { .photo-btn { bottom:calc(23% + 14px); } }
+.k125 .photo-btn, .k150 .photo-btn { bottom:calc(23% + 14px); }
 .photo-btn::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--grain) 0 0 / 220px 220px, #F4EFE2; clip-path:polygon(0 6%, 4% 0, 96% 4%, 100% 0, 99% 94%, 95% 100%, 3% 96%, 0 100%); }
 .ab-photo.is-color .photo-btn::before { background:var(--grain) 0 0 / 220px 220px, #F0C32E; }
 
 /* Mano que saluda, al borde derecho de la foto; post-it y sello debajo. */
-.stk--ab-mano { left:86%; top:24%; width:clamp(84px, 8cqi, 118px); }
-.ab-post1 { left:-3%; top:auto; bottom:0; width:min(330px, 66%); }
+.stk--ab-mano { left:86%; top:0; margin-top:31%; width:clamp(84px, 8cqi, 118px); }
+/* La estrella de arriba no baja con la altura de la sección (en celular y con texto grande caía sobre la cara y el título). */
+.stk--ab-estrella { top:min(3%, 52px); }
+.ab-post1 { position:relative; left:-3%; top:auto; bottom:auto; width:min(330px, 66%); margin-top:calc(var(--ab-lap) * -1); }
+/* Con «Texto más grande» el post-it gana ancho (en tableta su columna es angosta y partía «profesionalidad»); y, pase lo que pase,
+   una palabra larga se parte en vez de salirse del papel y quedar recortada. */
+@container macb (min-width: 701px) { .k125 .ab-post1, .k150 .ab-post1 { width:min(330px, 92%); } }
+.pi p { overflow-wrap:anywhere; }
 .ab-stamp { position:relative; left:auto; top:auto; bottom:auto; width:max-content; max-width:100%; margin:64px 0 0 12px; }
 
 /* Movimiento reducido, sin texturas y alto contraste */
-.m-reduced .ab-photo .ph-stack, .m-reduced .ab-tape { transition:none; }
+.m-reduced .ab-photo .ph-stack { transition:none; }
 .m-reduced .ab-photo .ph-stack { transform:none; }
 .no-tex .ab-photo .ph-stack::after, .hc .ab-photo .ph-stack::after { display:none; }
-.no-tex .ab-tape { background-image:linear-gradient(90deg, rgba(255,255,255,.22), transparent 30%, rgba(255,255,255,.14) 72%, transparent); }
 .no-tex .photo-btn::before { background:#F4EFE2; } .no-tex .ab-photo.is-color .photo-btn::before { background:#F0C32E; }
 .hc .ph-edge { background:#FFFFFF; }
-.hc .ab-tape { display:none; }
 .hc .photo-btn::before { clip-path:none; background:#FFFFFF; border:2px solid #000; }
 .hc .ab-photo.is-color .photo-btn::before { background:#F0C32E; }
 
@@ -73,7 +113,7 @@
   .ab-top { grid-template-columns:repeat(8, minmax(0, 1fr)); }
   .ab-left { grid-column:1 / span 4; }
   .ab-right { grid-column:5 / span 4; padding-top:0; }
-  .ab-ph { padding-bottom:96px; }
+  .stk--ab-estrella { top:min(3%, 22px); }
 }
 
 /* ---------- Celular: una columna ---------- */
@@ -81,9 +121,10 @@
   .ab-top { grid-template-columns:minmax(0, 1fr); row-gap:40px; }
   .ab-left, .ab-right { grid-column:1 / -1; }
   .ab-ph { width:82%; padding-bottom:0; }
-  .stk--ab-mano { left:84%; top:20%; width:72px; }
+  .stk--ab-mano { left:84%; top:0; margin-top:32%; width:72px; }
+  .photo-btn { bottom:58px; }
+  /* Con texto grande el botón crece hacia arriba: la mano sube junto a la frente para no cruzarse con él. */
+  .k125 .stk--ab-mano, .k150 .stk--ab-mano { margin-top:16%; }
   .ab-post1 { position:relative; left:-2%; bottom:auto; width:min(300px, 104%); margin-top:-28px; }
   .ab-stamp { margin:44px 0 0 6px; }
-  .ab-tape--l { --tw:84px; --th:24px; }
-  .ab-tape--r { --tw:76px; --th:22px; }
 }
