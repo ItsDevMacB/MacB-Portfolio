@@ -1,10 +1,20 @@
 {
   // Despliegue en Cloudflare Workers (Workers Builds: `pnpm run build` y luego `npx wrangler deploy`).
-  // El sitio es 100 % estático: Astro genera `dist/` y Cloudflare lo sirve tal cual, sin código de servidor.
+  // Astro genera `dist/` (sitio estático) y el Worker de worker/index.ts lo sirve. La única ruta
+  // con código es /api/hearts: el contador universal de corazones, guardado en un Durable Object
+  // con SQLite (se crea solo al desplegar, por la migración de abajo).
   // El nombre debe coincidir con el del Worker en el panel de Cloudflare.
   "name": "macb-portfolio",
+  "main": "./worker/index.ts",
   "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Solo /api/* pasa por el Worker; el resto lo sirve Cloudflare directo, sin costo de ejecución.
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hearts"] }]
 }

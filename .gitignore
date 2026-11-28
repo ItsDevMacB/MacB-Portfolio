@@ -33,3 +33,7 @@ CLAUDE.md
 
 # documentación interna, guías y notas (viven solo en local)
 docs/
+
+# Worker de Cloudflare: estado local de wrangler y tipos generados (npx wrangler types)
+.wrangler/
+worker/worker-configuration.d.ts
