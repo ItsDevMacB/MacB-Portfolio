@@ -1,0 +1,10 @@
+{
+  // Despliegue en Cloudflare Workers (Workers Builds: `pnpm run build` y luego `npx wrangler deploy`).
+  // El sitio es 100 % estático: Astro genera `dist/` y Cloudflare lo sirve tal cual, sin código de servidor.
+  // El nombre debe coincidir con el del Worker en el panel de Cloudflare.
+  "name": "macb-portfolio",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
