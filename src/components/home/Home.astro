@@ -1,0 +1,92 @@
+---
+// Página principal completa: splash, secciones y capas (menú, panel, barridos).
+// El HTML sale del servidor con el aspecto por defecto; scripts/home.ts le da vida.
+import type { Lang } from '../../i18n/ui';
+import { buildHomeView } from '../../lib/home-view';
+import A11yPanel from './A11yPanel.astro';
+import About from './About.astro';
+import Faq from './Faq.astro';
+import Footer from './Footer.astro';
+import Hero from './Hero.astro';
+import MobileMenu from './MobileMenu.astro';
+import Moment from './Moment.astro';
+import Nav from './Nav.astro';
+import Splash from './Splash.astro';
+import Work from './Work.astro';
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const v = buildHomeView(lang);
+---
+
+<div class="macb t-mind m-full ph-splash" id="macb" data-t={JSON.stringify(v.client)}>
+	<!-- Aplica tema, preferencias y splash ya visto antes de pintar, para que no parpadeen. -->
+	<script is:inline>
+		(function (r) {
+			try {
+				var get = function (k) { try { return JSON.parse(localStorage.getItem('macb:' + k) || 'null'); } catch (e) { return null; } };
+				var ses = function (k) { try { return sessionStorage.getItem('macb:' + k); } catch (e) { return null; } };
+				var mq = function (q) { return window.matchMedia(q).matches; };
+				var p = get('prefs') || {};
+				var motion = p.motion || (mq('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full');
+				var c = r.classList;
+				if (get('theme') === 'soul') { c.remove('t-mind'); c.add('t-soul'); }
+				c.remove('m-full'); c.add('m-' + motion);
+				if (motion === 'paused') c.add('m-reduced');
+				if (p.hc != null ? p.hc : mq('(prefers-contrast: more)')) c.add('hc');
+				if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
+				if (p.textures === false) c.add('no-tex');
+				if (p.classicSb) c.add('sb');
+				if (ses('splash') === '1') { c.remove('ph-splash'); c.add('ph-hero'); }
+				if (ses('turn') != null && motion === 'full') c.add('is-turning');
+			} catch (e) {}
+		})(document.currentScript.parentElement);
+	</script>
+
+	<a class="skip-link" href="#main">{v.t.skip}</a>
+	<!-- Línea de progreso: un plumón la va pintando en el borde de arriba. -->
+	<div class="progress" aria-hidden="true">
+		<div class="progress-bar"></div>
+		<svg class="progress-pen" viewBox="0 0 64 22" focusable="false">
+			<rect class="pen-cap" x="1.5" y="5" width="13" height="12" rx="4"></rect>
+			<rect class="pen-body" x="11" y="4" width="34" height="14" rx="3"></rect>
+			<path class="pen-band" d="M19 4.6v12.8M23 4.6v12.8"></path>
+			<path class="pen-cone" d="M45 5.2L53 8.4V13.6L45 16.8Z"></path>
+			<path class="pen-nib" d="M53 9.2L60.5 10.6V11.4L53 12.8Z"></path>
+		</svg>
+	</div>
+	<Nav v={v} />
+
+	<div class="scroller">
+		<main id="main">
+			<Hero v={v} />
+			<About v={v} />
+			<Moment v={v} />
+			<Work v={v} />
+			<Faq v={v} />
+		</main>
+		<Footer v={v} />
+	</div>
+
+	<div class="vignette" aria-hidden="true"></div>
+	<div class="grain" aria-hidden="true"></div>
+	<canvas class="trail" aria-hidden="true"></canvas>
+
+	<Splash v={v} />
+	<MobileMenu v={v} />
+	<A11yPanel v={v} />
+
+	<div class="wipe" aria-hidden="true"><div class="wipe-sheet"></div></div>
+	<div class="turn" aria-hidden="true"><div class="turn-sheet"></div></div>
+	<div class="sr-only" aria-live="polite" data-live></div>
+</div>
+
+<!-- Sin JavaScript no hay splash ni bloqueo de scroll: el contenido se lee igual. -->
+<noscript><style is:inline>.macb .splash { display: none !important; } html { overflow: auto !important; }</style></noscript>
+
+<script>
+	import '../../scripts/home';
+</script>

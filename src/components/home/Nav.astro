@@ -1,0 +1,44 @@
+---
+// Barra superior: logo, secciones, idioma, tema, accesibilidad, sonido y contacto.
+import type { HomeView } from '../../lib/home-view';
+import Logo from '../macb/Logo.astro';
+
+interface Props {
+	v: HomeView;
+}
+
+const { v } = Astro.props;
+---
+
+<header class="nav" id={v.ids.nav}>
+  <div class="nav-paper" aria-hidden="true"></div>
+  <svg class="nav-edge" viewBox="0 0 1000 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H1000 V8.6 L983.8 2.3 L973.4 4.7 L955.6 10.1 L935.3 3 L922.6 2.4 L913.1 8.1 L906.6 4.4 L890.2 8.5 L880.7 9.1 L861.8 2.1 L842.9 10.4 L831.4 3.9 L810.1 6 L802.6 3.2 L783.1 9.2 L764.2 10.8 L749.6 13.7 L737.5 8.6 L718.2 9.4 L698.5 8.9 L681.2 2.5 L671.5 5.5 L656.6 5.3 L640.5 6.4 L628.6 4.5 L618.3 13.2 L601.9 9.3 L593.2 10.7 L584.6 6.6 L562.7 9.7 L547.8 10.2 L528.3 11.3 L518.7 2.4 L507.6 5.2 L498.2 13.3 L478.2 5.8 L461.7 6.7 L441.1 7.5 L430.9 5 L415.9 5.2 L400.5 12.8 L388.1 4.6 L366.2 8.1 L358.7 2.6 L351 9.5 L332.3 7.1 L303.3 8.3 L281.8 12.3 L275.6 10.6 L258.7 8.4 L248.4 9.7 L240.7 7.2 L227.4 13.4 L207.4 5.2 L193.4 4.1 L172.8 12.4 L162 9.7 L146.3 3.8 L128.1 8.5 L109.6 8.4 L103.6 5.9 L97.3 13.1 L77.2 12 L66.3 2.7 L46.2 13.4 L38.9 7.8 L31.8 11.1 L13.5 3.5 L0 8.6 Z"></path></svg>
+  <span class="nav-tape" aria-hidden="true"></span>
+  <div class="nav-in">
+    <a class="nav-logo" id={v.ids.logoNav} href={`#${v.ids.hero}`} aria-label={v.t.home}><Logo /></a>
+    <nav class="nav-links" aria-label={v.t.navLabel}>
+      <a href={`#${v.ids.about}`}>{v.t.navAbout}</a>
+      <a href={`#${v.ids.work}`}>{v.t.navWork}</a>
+      <a href={`#${v.ids.faq}`}>{v.t.navFaq}</a>
+    </nav>
+    <div class="nav-tools">
+      <div class="seg seg-lang" role="group" aria-label={v.t.langGroup}>
+        <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es} data-lang-link="es">ES</a>
+        <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en} data-lang-link="en">EN</a>
+      </div>
+      <div class="seg seg-theme" role="group" aria-label={v.t.themeGroup}>
+        <span class="tw-stars" aria-hidden="true"><i></i><i></i></span>
+        <button type="button" aria-pressed={v.mindPressed} aria-label={v.t.mindLabel} data-act={v.setMind}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path></svg><span class="lbl">{v.t.mind}</span></button>
+        <button type="button" aria-pressed={v.soulPressed} aria-label={v.t.soulLabel} data-act={v.setSoul}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path></svg><span class="lbl">{v.t.soul}</span></button>
+      </div>
+      <button type="button" class="icon-btn theme-icon" aria-label={v.themeToggleLabel} data-act={v.toggleTheme}>
+        <svg class="only-mind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path></svg>
+        <svg class="only-soul" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path></svg>
+      </button>
+      <button type="button" class="icon-btn tool-a11y" id={v.ids.a11yBtnNav} aria-label={v.t.a11y} data-act={v.openA11y}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle><path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path></svg></button>
+      <button type="button" class="icon-btn tool-sound" aria-label={v.t.sound} aria-pressed={v.soundPressed} data-act={v.toggleSound}><svg class="on-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M15.5 9c1.6 1.6 1.6 4.4 0 6M18 6.5c3 3 3 8 0 11"></path></svg><svg class="off-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M16 9.5l5 5M21 9.5l-5 5"></path></svg></button>
+      <a class="cta" href={`#${v.ids.contact}`} aria-label={v.t.ctaLabel}><span class="dot" aria-hidden="true"></span>{v.t.cta}</a>
+      <button type="button" class="icon-btn menu-btn" id={v.ids.menuBtn} aria-label={v.t.menu} aria-expanded={v.menuExpanded} data-act={v.openMenu}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7c5-.8 11 .4 16-.4M4 12.2c5-.6 11 .4 16-.4M4 17.4c5-.6 11 .4 16-.4"></path></svg></button>
+    </div>
+  </div>
+</header>

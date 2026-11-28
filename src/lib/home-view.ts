@@ -1,0 +1,130 @@
+// Valores con los que se renderiza la página principal en el servidor.
+// Es el estado inicial del sitio (MENTE, splash, movimiento completo); el script
+// de la página (scripts/home.ts) aplica después las preferencias guardadas.
+// Foto de Quién soy (tratamiento de Figma Make): duotono tinta/crema, a color y la silueta del troquel.
+import photoColorImg from '../assets/macb/about-color.webp';
+import photoEdgeImg from '../assets/macb/about-edge.webp';
+import photoMonoImg from '../assets/macb/about-mono.webp';
+import { CERTS, STICKERS, WORDS, type StickerSection } from '../data/home';
+import { logoMaskUrl } from '../data/logo';
+import { bodyPath, creaseOpacity, creasePath, shineOpacity, shineTransform } from '../scripts/lib/balloon';
+import type { Lang } from '../i18n/ui';
+import { langLinks, routes, useTranslations } from '../i18n/utils';
+
+/** IDs del DOM. Son los anclas de la URL (#about, #work…), iguales en los dos idiomas. */
+const ids = {
+	nav: 'nav', logoNav: 'nav-logo', hero: 'top', h1: 'hero-title', archMask: 'arch-mask',
+	about: 'about', aboutTitle: 'about-title', certs: 'certs-more',
+	moment: 'moment', strip: 'moment-strip', grow: 'moment-grow',
+	work: 'work', workTitle: 'work-title', workSticky: 'work-sticky',
+	w0: 'work-intro', w1: 'work-socio', w2: 'work-note', w3: 'work-3k', t1: 'p-socio', t2: 'p-note', t3: 'p-3k',
+	faq: 'faq', faqTitle: 'faq-title', qdoodle: 'faq-doodle', contact: 'contact',
+	footer: 'footer', sig: 'signature',
+	splash: 'splash', tearL: 'tear-l', tearR: 'tear-r', logoSplash: 'splash-logo', ring: 'splash-ring', contBtn: 'splash-continue',
+	menu: 'menu', menuBtn: 'menu-btn', menuClose: 'menu-close',
+	panel: 'a11y-panel', panelTitle: 'a11y-title', optMotion: 'opt-motion', optSize: 'opt-size',
+	a11yBtnNav: 'a11y-nav', a11yBtnSplash: 'a11y-splash', a11yBtnMenu: 'a11y-menu',
+} as const;
+
+/** Acciones de los botones (atributo data-act); scripts/home.ts las atiende. */
+const actions = {
+	setMind: 'setMind', setSoul: 'setSoul', toggleTheme: 'toggleTheme', toggleSound: 'toggleSound',
+	openA11y: 'openA11y', closeA11y: 'closeA11y', resetA11y: 'resetA11y',
+	openMenu: 'openMenu', closeMenu: 'closeMenu', mAbout: 'go:about', mWork: 'go:work', mFaq: 'go:faq', mContact: 'go:contact',
+	onContinue: 'continue', tidy: 'tidy', togglePause: 'togglePause', togglePhoto: 'togglePhoto', toggleCerts: 'toggleCerts',
+	goW1: 'work:1', goW2: 'work:2', goW3: 'work:3', copyEmail: 'copyEmail', copyDiscord: 'copyDiscord',
+	toggleLike: 'toggleLike',
+} as const;
+
+export function buildHomeView(lang: Lang) {
+	const t = useTranslations(lang);
+
+	const lines = WORDS[lang].map((line) => ({
+		words: line.map((w) => ({
+			text: w.t, cls: `${w.c} sc${w.sc}${w.it ? ' is-it' : ''}`, size: `${w.sz}em`, stretch: `${w.st}%`, weight: String(w.wt),
+			fstyle: w.it ? 'italic' : 'normal', rot: `${w.r}deg`, dy: `0 ${w.dy ?? 0}em`, italic: Boolean(w.it),
+		})),
+	}));
+
+	const stickers = (section: StickerSection) =>
+		STICKERS.filter((s) => s[0] === section).map(([, id, kind, rot]) => {
+			const isLamp = id === 'lampara';
+			return {
+				id, kind, isLamp, on: false, cls: '', rot: `${rot}deg`, tr: '0px 0px',
+				label: t.stkLabel.replace('{n}', t.stk[kind as keyof typeof t.stk]),
+				pressed: isLamp ? false : undefined, click: 'stk',
+			};
+		});
+
+	const tkc = ['tk-p', 'tk-m', 'tk-p', 'tk-b', 'tk-p', 'tk-p', 'tk-m', 'tk-p', 'tk-p', 'tk-b', 'tk-m', 'tk-p', 'tk-p', 'tk-p', 'tk-m'];
+	const tkr = [-0.8, 0.6, -0.4, 0.9, -0.6, 0.7, -0.9, 0.4, -0.5, 0.8, -0.7, 0.5, -0.3, 0.6, -0.8];
+	const cert = ([n, by]: (typeof CERTS)[number], i: number) => ({
+		n, by, cls: tkc[i], rot: `${tkr[i]}deg`, delay: `${Math.max(0, (i - 5) * 45)}ms`, award: i === 14, plain: i !== 14,
+	});
+
+	const faqCls = ['qc-p', 'qc-m fold', 'qc-b', 'qc-p', 'qc-g fold', 'qc-s', 'qc-p'];
+	const faqRot = [-1, 1.2, -0.6, 0.8, -1.2, 0.6, -0.5];
+	const faqs = t.faq.items.map(([q, a], i) => ({
+		q, a, exp: false, hidden: true, bid: `faq-q${i}`, aid: `faq-a${i}`,
+		cls: faqCls[i % faqCls.length], rot: `${faqRot[i % faqRot.length]}deg`, toggle: `faq:${i}`,
+	}));
+
+	const ringStr = `${t.contRing} • ${t.contRing} • `;
+	const opt = (pressed: boolean, act: string, label: string) => ({ label, pressed, pick: act });
+	const sw = (key: string, label: string, on: boolean, note = '') => ({
+		label, note, checked: on, state: on ? t.p.on : t.p.off, toggle: `toggle:${key}`,
+	});
+
+	return {
+		t, lang, ids, ...actions, ...langLinks('home', lang),
+		img: { photoMono: photoMonoImg.src, photoColor: photoColorImg.src, photoEdge: photoEdgeImg.src },
+		href: { ...langLinks('home', lang).href, corner: routes.corner[lang], credits: routes.credits[lang], privacy: routes.privacy[lang] },
+		lines,
+		stHero: stickers('hero'), stAbout: stickers('about'), stPhoto: stickers('photo'), stFood: stickers('food'),
+		stMoment: stickers('moment'), stIntro: stickers('intro'), stFaq: stickers('faq'), stFoot: stickers('foot'),
+		// Splash: el globo arranca desinflado (mismo cálculo que la animación de scripts/lib/balloon.ts).
+		splashClass: '', progress: 0, pctText: '0%', notLoaded: true, time: '--:--',
+		balloon: {
+			body: bodyPath(0), crease: creasePath(0), creaseOp: creaseOpacity(0).toFixed(2),
+			shine: shineTransform(0), shineOp: shineOpacity(0).toFixed(2),
+		},
+		logoMask: logoMaskUrl(),
+		ringChars: ringStr.split('').map((ch, i) => ({ ch, rot: `${((i * 360) / ringStr.length).toFixed(2)}deg` })),
+		// Lámpara del hero: encendida al llegar.
+		lampOn: true,
+		// Preferencias por defecto
+		mindPressed: true, soulPressed: false, themeToggleLabel: t.toSoul, soundPressed: true, menuExpanded: false,
+		pausedPressed: false, pauseText: t.pause,
+		motionOpts: [opt(true, 'pref:motion:full', t.p.mFull), opt(false, 'pref:motion:reduced', t.p.mReduced), opt(false, 'pref:motion:paused', t.p.mPaused)],
+		sizeOpts: [100, 125, 150].map((n) => opt(n === 100, `pref:scale:${n}`, `${n}%`)),
+		switches: [
+			sw('hc', t.p.hc, false), sw('cursorFx', t.p.cursor, true), sw('textures', t.p.tex, true),
+			sw('legible', t.p.legible, false, t.p.legibleNote), sw('classicSb', t.p.sb, false), sw('sound', t.p.sound, true, t.p.soundNote),
+		],
+		// Quién soy
+		photoClass: '', photoBtn: t.ab.seeColor, phClip: 'circle(0% at 50% 50%)',
+		roleNow: t.ab.roles[0], traitNow: t.ab.traits[0], foodNow: t.ab.foods[0],
+		certsA: CERTS.slice(0, 5).map((c, i) => cert(c, i)), certsB: CERTS.slice(5).map((c, i) => cert(c, i + 5)),
+		certsExp: false, certsBtn: t.ab.more,
+		// Momento, trabajos, preguntas
+		extras: Array.from({ length: 16 }, (_, i) => ({ ch: t.mo.ch, cls: `x${i}` })),
+		tab1: undefined as 'true' | undefined, tab2: undefined as 'true' | undefined, tab3: undefined as 'true' | undefined,
+		faqs, qClass: '', copyEmailTxt: t.c.copy, discordTxt: t.c.discord, discordLabel: t.c.discordLabel,
+		// Footer
+		sigClass: '', likedPressed: false, heartCount: `1 ${t.f.one}`,
+		/** Textos que el script necesita en el navegador. */
+		client: {
+			ready: t.ready, readyShort: t.readyShort, themeMind: t.themeMind, themeSoul: t.themeSoul, toMind: t.toMind, toSoul: t.toSoul,
+			moved: t.moved, tidied: t.tidied, lampOn: t.lampOn, lampOff: t.lampOff, paused: t.paused, resumed: t.resumed,
+			pause: t.pause, resume: t.resume, on: t.p.on, off: t.p.off, resetSaid: t.p.resetSaid,
+			seeColor: t.ab.seeColor, seeCopy: t.ab.seeCopy, more: t.ab.more, less: t.ab.less,
+			roles: t.ab.roles, traits: t.ab.traits, foods: t.ab.foods,
+			copy: t.c.copy, copied: t.c.copied, fail: t.c.fail, discord: t.c.discord, discordCopied: t.c.discordCopied,
+			copiedSaid: t.c.copiedSaid, discordSaid: t.c.discordSaid, one: t.f.one, many: t.f.many,
+		},
+	};
+}
+
+export type HomeView = ReturnType<typeof buildHomeView>;
+export type StickerView = HomeView['stHero'][number];
+export type HomeStrings = HomeView['client'];

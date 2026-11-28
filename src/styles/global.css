@@ -1,1 +1,9 @@
-@import "tailwindcss";
+/*
+ * Tailwind sin Preflight: las hojas de MacB (macb.css, paginas.css) se dibujaron
+ * sobre los estilos por defecto del navegador, y el reset de Preflight (márgenes,
+ * imágenes, bordes) movería el collage. El tema y las utilidades siguen
+ * disponibles para trabajo nuevo.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
