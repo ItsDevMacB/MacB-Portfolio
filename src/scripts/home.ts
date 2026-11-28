@@ -36,7 +36,8 @@ function initHome(root: HTMLElement) {
 		// «stk3»: el hero cambió de distribución, las posiciones guardadas con la anterior ya no sirven.
 		offsets: load<Record<string, Offset>>('stk3', {}),
 		lamp: Boolean(root.querySelector('.hero-lamp.is-on')),
-		liked: load('liked', false),
+		// «heart1»: el corazón ya se mandó al contador universal desde este navegador (no se puede quitar).
+		liked: load('heart1', false),
 		photoColor: false,
 		hintDismissed: false,
 		ri: 0,
@@ -743,7 +744,7 @@ function initHome(root: HTMLElement) {
 				return;
 			}
 			next.classList.add('is-on');
-			gsap.fromTo(next, { opacity: 0, yPercent: 55, scale: 0.9 }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.55, ease: 'back.out(2.2)', delay: n * 0.12, clearProps: 'opacity,transform' });
+			gsap.fromTo(next, { opacity: 0, yPercent: 55, scale: 0.9 }, { opacity: 1, yPercent: 0, scale: 1, duration: 0.55, ease: 'back.out(2.2)', delay: n * 0.12 + 0.26, clearProps: 'opacity,transform' });
 			gsap.to(prev, {
 				opacity: 0, yPercent: -55, duration: 0.24, ease: 'power2.in', delay: n * 0.12,
 				onComplete() {
@@ -754,7 +755,7 @@ function initHome(root: HTMLElement) {
 		});
 	}
 	window.setInterval(() => {
-		if (moves(state.prefs) && !state.rotHold && state.phase === 'hero' && !document.hidden) {
+		if (moves(state.prefs) && !state.rotHold && !state.wiping && state.phase === 'hero' && !document.hidden) {
 			state.ri += 1;
 			renderRotators(true);
 		}
@@ -799,12 +800,149 @@ function initHome(root: HTMLElement) {
 		else show(false);
 	}
 
-	function syncLike() {
-		const heart = must('.heart');
-		heart.setAttribute('aria-pressed', String(state.liked));
-		must('.heart-n').hidden = !state.liked;
-		const count = $('[data-heart-count]');
-		if (count) count.textContent = `1 ${T.one}`;
+	// ---------------------------------------------------------------- Corazón (contador universal)
+	// El total vive en el Worker (/api/hearts). No es en vivo: se pide una sola vez, cuando el footer
+	// se acerca, y al recargar se ve el valor más reciente. Cada navegador manda un corazón una sola
+	// vez; el servidor además cuenta una vez por conexión al día y limita los intentos por minuto.
+	const HEART_API = '/api/hearts';
+	const heartBtn = must('.heart');
+	const heartFx = must('.heart .heart-fx');
+	const heartSvg = must<SVGSVGElement>('.heart svg');
+	const heartCount = must('[data-heart-count]');
+	const heartN = must('[data-heart-n]');
+	const heartW = must('[data-heart-w]');
+	const heartLabel = must('[data-heart-label]');
+	const numFmt = new Intl.NumberFormat(document.documentElement.lang || 'es');
+	const heart = { count: null as number | null, sending: false, requested: false };
+
+	function renderCount(animate: boolean) {
+		const n = heart.count;
+		heartCount.classList.toggle('is-ready', n != null);
+		if (n == null) return;
+		const write = () => {
+			heartN.textContent = numFmt.format(n);
+			heartW.textContent = n === 1 ? T.one : T.many;
+		};
+		if (!animate || !moves(state.prefs)) return write();
+		// Rueda de número: el anterior sube y se va, el nuevo llega desde abajo (con un poco de desenfoque).
+		gsap.timeline()
+			.to(heartN, { yPercent: -70, opacity: 0, filter: 'blur(3px)', duration: 0.16, ease: 'power2.in' })
+			.call(write)
+			.fromTo(heartN, { yPercent: 70, opacity: 0, filter: 'blur(3px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.42, ease: 'back.out(2.4)', clearProps: 'all' });
+	}
+
+	function syncLike(animate = false) {
+		heartBtn.setAttribute('aria-pressed', String(state.liked));
+		heartBtn.setAttribute('aria-label', state.liked ? T.loved : T.heartLabel);
+		const text = state.liked ? T.loved : T.like;
+		if (heartLabel.textContent === text) return;
+		if (!animate || !moves(state.prefs)) {
+			heartLabel.textContent = text;
+			return;
+		}
+		gsap.timeline()
+			.to(heartLabel, { opacity: 0, y: -6, filter: 'blur(4px)', duration: 0.14, ease: 'power2.in' })
+			.call(() => { heartLabel.textContent = text; })
+			.fromTo(heartLabel, { opacity: 0, y: 10, rotation: -5, filter: 'blur(4px)' }, { opacity: 1, y: 0, rotation: 0, filter: 'blur(0px)', duration: 0.5, ease: 'back.out(2)', clearProps: 'opacity,transform,filter' });
+	}
+
+	async function fetchHearts() {
+		if (heart.requested) return;
+		heart.requested = true;
+		try {
+			const r = await fetch(HEART_API, { headers: { Accept: 'application/json' } });
+			if (!r.ok) throw new Error(String(r.status));
+			const { count } = (await r.json()) as { count: number };
+			// Si el clic llegó antes que la respuesta, no se pisa la suma local.
+			if (heart.count == null) heart.count = count;
+			renderCount(false);
+		} catch {
+			heartCount.classList.add('is-off');
+		}
+	}
+
+	// Pedir el total solo cuando el footer está por verse: nada de red al cargar la página.
+	const heartIo = new IntersectionObserver((entries) => {
+		if (entries.some((e) => e.isIntersecting)) {
+			heartIo.disconnect();
+			fetchHearts();
+		}
+	}, { rootMargin: '600px 0px' });
+	heartIo.observe(heartBtn);
+
+	/** Ráfaga: corazoncitos y papelitos que salen del corazón y caen. */
+	const BURST_COLORS = ['#D6284A', '#F0C32E', '#F4EFE2', '#2F5DA8', '#E9A88A'];
+	const MINI_HEART = 'M50 86C20 66 6 50 6 30 6 16 17 6 30 6 40 6 46 12 50 20 54 12 60 6 70 6 83 6 94 16 94 30 94 50 80 66 50 86Z';
+	function heartBurst(count: number, reach: number) {
+		for (let i = 0; i < count; i++) {
+			const a = (-90 + (i - (count - 1) / 2) * (300 / count)) * (Math.PI / 180) + gsap.utils.random(-0.2, 0.2);
+			const isHeart = i % 3 === 0;
+			const el = document.createElement('i');
+			el.className = isHeart ? 'hfx hfx-heart' : 'hfx hfx-bit';
+			const color = BURST_COLORS[i % BURST_COLORS.length];
+			if (isHeart) el.innerHTML = `<svg viewBox="0 0 100 92"><path d="${MINI_HEART}" fill="${color}" stroke="#1B1A18" stroke-width="7"/></svg>`;
+			else el.style.background = color;
+			heartFx.append(el);
+			const dist = reach * gsap.utils.random(0.75, 1.15);
+			gsap.timeline({ onComplete: () => el.remove() })
+				.fromTo(el, { x: 0, y: 0, scale: 0.4, rotation: 0, opacity: 1 }, {
+					x: Math.cos(a) * dist, y: Math.sin(a) * dist, scale: isHeart ? gsap.utils.random(0.8, 1.1) : 1,
+					rotation: gsap.utils.random(-160, 160), duration: 0.55, ease: 'power3.out',
+				})
+				.to(el, { y: `+=${gsap.utils.random(18, 34)}`, opacity: 0, scale: 0.5, duration: 0.45, ease: 'power1.in' }, '-=0.08');
+		}
+	}
+
+	function heartPop(first: boolean) {
+		if (!moves(state.prefs)) return;
+		const fill = $$('.h-fill, .h-scrib', heartSvg);
+		const tl = gsap.timeline();
+		// Anticipación (se encoge), golpe (se pasa) y asentado, como un latido.
+		tl.to(heartSvg, { scale: 0.78, duration: 0.1, ease: 'power2.out', transformOrigin: '50% 60%' })
+			.to(heartSvg, { scale: first ? 1.22 : 1.1, rotation: first ? -6 : 0, duration: 0.2, ease: 'back.out(3)' })
+			.to(heartSvg, { scale: 1, rotation: 0, duration: 0.5, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
+		if (first) {
+			tl.fromTo(fill, { scale: 0.3, opacity: 0, transformOrigin: '50% 60%' }, { scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(2)', clearProps: 'all' }, 0.08);
+			tl.call(() => heartBurst(12, 92), [], 0.12);
+		} else {
+			tl.call(() => heartBurst(5, 60), [], 0.1);
+		}
+	}
+
+	async function sendHeart() {
+		if (state.liked) {
+			// Ya se contó: solo un latido de cariño, sin red.
+			heartPop(false);
+			return;
+		}
+		if (heart.sending) return;
+		heart.sending = true;
+		state.liked = true;
+		save('heart1', true);
+		heartPop(true);
+		syncLike(true);
+		say(T.lovedSaid);
+		// Suma optimista; luego se toma el total real del servidor.
+		if (heart.count != null) {
+			heart.count += 1;
+			renderCount(true);
+		}
+		try {
+			const r = await fetch(HEART_API, {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+				body: JSON.stringify({ heart: 1 }),
+			});
+			const data = (await r.json().catch(() => null)) as { count?: number } | null;
+			if (typeof data?.count === 'number' && data.count !== heart.count) {
+				heart.count = data.count;
+				renderCount(true);
+			}
+		} catch {
+			/* sin red: el corazón queda guardado en este navegador */
+		} finally {
+			heart.sending = false;
+		}
 	}
 
 	// ---------------------------------------------------------------- Clics (delegados)
@@ -846,9 +984,7 @@ function initHome(root: HTMLElement) {
 			case 'copyEmail': return copyText('itsmacb.dev@gmail.com', 'email');
 			case 'copyDiscord': return copyText('devmacb', 'discord');
 			case 'toggleLike':
-				state.liked = !state.liked;
-				save('liked', state.liked);
-				return syncLike();
+				return void sendHeart();
 			case 'pref':
 				return setPrefs(arg === 'motion' ? { motion: value as Prefs['motion'] } : { scale: Number(value) as Prefs['scale'] });
 			case 'toggle': {
