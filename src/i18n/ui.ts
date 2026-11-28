@@ -159,6 +159,8 @@ const es = {
 		"apk": "Descargar APK",
 		"site": "Ver sitio",
 		"socio": {
+			"name": "Sociograma UTP",
+			"short": "Sociograma",
 			"desc": "Plataforma para analizar las relaciones sociales de grupos universitarios.",
 			"role": "Diseño UI/UX y front-end, en un equipo de 3"
 		},
@@ -196,6 +198,8 @@ const es = {
 			"sr": "Primer lugar en la Feria de Prototipos UTP."
 		},
 		"k3": {
+			"name": "3K Estudio",
+			"word": "Estudio",
 			"desc": "Estudio digital que estamos arrancando entre amigos, en nuestro tiempo libre. Sitios y sistemas a la medida.",
 			"role": "Cofundador y líder de diseño",
 			"tag": "Proyecto paralelo",
@@ -227,7 +231,7 @@ const es = {
 			],
 			[
 				"Tienes un estudio. ¿Sigues disponible?",
-				"Sí. 3K Studio es un proyecto de tiempo libre con amigos. Lo que busco es sumarme a un equipo de tiempo completo."
+				"Sí. 3K Estudio es un proyecto de tiempo libre con amigos. Lo que busco es sumarme a un equipo de tiempo completo."
 			],
 			[
 				"¿Con qué herramientas trabajas?",
@@ -515,6 +519,8 @@ const en: UI = {
 		"apk": "Download APK",
 		"site": "Visit site",
 		"socio": {
+			"name": "Sociogram UTP",
+			"short": "Sociogram",
 			"desc": "A platform to analyze social relationships in university groups.",
 			"role": "UI/UX design and front-end, on a team of 3"
 		},
@@ -552,6 +558,8 @@ const en: UI = {
 			"sr": "First place at the UTP Prototype Fair."
 		},
 		"k3": {
+			"name": "3K Studio",
+			"word": "Studio",
 			"desc": "A digital studio we’re starting as friends, in our free time. Custom websites and systems.",
 			"role": "Co-founder and design lead",
 			"tag": "Side project",

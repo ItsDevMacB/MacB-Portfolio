@@ -19,35 +19,33 @@ const { v } = Astro.props;
       <div class="ab-left">
         <div class="ab-ph">
           <figure class={`ab-photo ${v.photoClass}`}>
-            <span class="ab-tape ab-tape--l" aria-hidden="true"></span>
-            <span class="ab-tape ab-tape--r" aria-hidden="true"></span>
             <span class="ph-stack"><span class="ph-edge" aria-hidden="true" style={`-webkit-mask-image: url(${v.img.photoEdge}); mask-image: url(${v.img.photoEdge})`}></span><img class="ph-mono" src={v.img.photoMono} alt={v.t.ab.photoAlt} width="735" height="818" loading="lazy" decoding="async" /><img class="ph-color" src={v.img.photoColor} alt="" width="735" height="818" loading="lazy" decoding="async" style={`clip-path: ${v.phClip}`} /></span>
             <button type="button" class="photo-btn" data-act={v.togglePhoto}>{v.photoBtn}</button>
           </figure>
           <div class="ab-stk">
 <StickerGroup list={v.stPhoto} />
           </div>
-          <div class="ab-post1"><figure class="pi"><blockquote><p>“{v.t.ab.q1}”</p></blockquote><figcaption>Omar · 3K Studio</figcaption></figure></div>
+          <div class="ab-post1"><figure class="pi"><blockquote><p>“{v.t.ab.q1}”</p></blockquote><figcaption>Omar · {v.t.w.k3.name}</figcaption></figure></div>
         </div>
         <div class="ab-stamp"><p>{v.t.ab.stamp}</p><svg class="ab-burst" viewBox="0 0 120 120" aria-hidden="true"><path d="M56.6 7.2 L69.7 38.2 L97.8 31.7 L83.6 51.6 L108.6 68.1 L76.2 76.5 L78.7 108.6 L59.3 81.4 L33.7 110.3 L40.7 75.2 L13.6 68.6 L37.2 53.3 L22 32.6 L51.9 38.3 Z" fill="#F0C32E" stroke="#1B1A18" stroke-width="3" stroke-linejoin="round"></path></svg></div>
       </div>
       <div class="ab-right">
         <h2 class="ab-hello" id={v.ids.aboutTitle}><span class="ln">{v.t.ab.hi}</span><span class="ln"><span class="hl">Brandon</span></span><span class="ln"><span class="hl">Martinez</span></span></h2>
-        <p class="ab-aka"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M64 6 C40 4 20 18 12 46 M4 34 C7 40 9 44 12 49 C16 45 20 43 26 41"></path></svg><span>{v.t.ab.aka}</span></p>
-        <p class="ab-role"><span class="sr-only">{v.t.ab.rolesSr}</span><span aria-hidden="true">{v.t.ab.iam} <span class="rot">{v.roleNow}</span></span></p>
+        <p class="ab-aka"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M64 50 C40 52 20 38 12 10 M4 22 C7 16 9 12 12 7 C16 11 20 13 26 15"></path></svg><span>{v.t.ab.aka}</span></p>
+        <p class="ab-role"><span class="sr-only">{v.t.ab.rolesSr}</span><span aria-hidden="true">{v.t.ab.iam} <span class="rot-set">{v.t.ab.roles.map((r, i) => <span class={i === 0 ? 'rot is-on' : 'rot'}>{r}</span>)}</span></span></p>
         <p class="ab-lead">{v.t.ab.p1}</p>
         <div class="ab-notes"><p class="ab-note n1">{v.t.ab.p2}</p><p class="ab-note n2">{v.t.ab.p3}</p></div>
       </div>
     </div>
     <div class="ab-mid">
       <div class="ab-say">
-        <p><span class="sr-only">{v.t.ab.traitsSr}</span><span aria-hidden="true">{v.t.ab.say} <span class="rot b-blue">{v.traitNow}</span></span></p>
-        <p><span class="sr-only">{v.t.ab.foodSr}</span><span aria-hidden="true">{v.t.ab.foodPre} <span class="rot b-sal">{v.foodNow}</span> lover</span></p>
+        <p><span class="sr-only">{v.t.ab.traitsSr}</span><span aria-hidden="true">{v.t.ab.say} <span class="rot-set">{v.t.ab.traits.map((r, i) => <span class={i === 0 ? 'rot b-blue is-on' : 'rot b-blue'}>{r}</span>)}</span></span></p>
+        <p><span class="sr-only">{v.t.ab.foodSr}</span><span aria-hidden="true">{v.t.ab.foodPre} <span class="rot-set" data-fit>{v.t.ab.foods.map((r, i) => <span class={i === 0 ? 'rot b-sal is-on' : 'rot b-sal'}>{r}</span>)}</span> lover</span></p>
       </div>
       <div class="ab-food">
 <StickerGroup list={v.stFood} />
       </div>
-      <div class="ab-post2"><figure class="pi"><blockquote><p>“{v.t.ab.q2}”</p></blockquote><figcaption>Mauricio · 3K Studio</figcaption></figure></div>
+      <div class="ab-post2"><figure class="pi"><blockquote><p>“{v.t.ab.q2}”</p></blockquote><figcaption>Mauricio · {v.t.w.k3.name}</figcaption></figure></div>
     </div>
     <div class="tk-wrap">
       <h3 class="sr-only">{v.t.ab.certsTitle}</h3>

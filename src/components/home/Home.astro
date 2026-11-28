@@ -47,6 +47,13 @@ const v = buildHomeView(lang);
 	</script>
 
 	<a class="skip-link" href="#main">{v.t.skip}</a>
+
+	<!-- El splash y la hoja de «vuelta de página» van PRIMERO en el DOM. El HTML llega por trozos y
+	     el navegador puede pintar antes de recibirlo todo: si estas capas estuvieran al final, por unas
+	     décimas se vería el hero sin cubrir. Con z-index siguen por encima de todo, esté donde esté. -->
+	<Splash v={v} />
+	<div class="turn" aria-hidden="true"><div class="turn-sheet"></div></div>
+
 	<!-- Línea de progreso: un plumón la va pintando en el borde de arriba. -->
 	<div class="progress" aria-hidden="true">
 		<div class="progress-bar"></div>
@@ -75,12 +82,10 @@ const v = buildHomeView(lang);
 	<div class="grain" aria-hidden="true"></div>
 	<canvas class="trail" aria-hidden="true"></canvas>
 
-	<Splash v={v} />
 	<MobileMenu v={v} />
 	<A11yPanel v={v} />
 
 	<div class="wipe" aria-hidden="true"><div class="wipe-sheet"></div></div>
-	<div class="turn" aria-hidden="true"><div class="turn-sheet"></div></div>
 	<div class="sr-only" aria-live="polite" data-live></div>
 </div>
 
