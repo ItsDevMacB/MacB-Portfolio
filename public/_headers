@@ -1,0 +1,11 @@
+# Cabeceras que Cloudflare agrega a los archivos estáticos.
+
+# Todo lo de /_astro/ lleva un hash en el nombre: si cambia, cambia la URL, así que puede cachearse un año.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
