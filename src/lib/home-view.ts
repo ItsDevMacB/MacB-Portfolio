@@ -110,7 +110,7 @@ export function buildHomeView(lang: Lang) {
 		tab1: undefined as 'true' | undefined, tab2: undefined as 'true' | undefined, tab3: undefined as 'true' | undefined,
 		faqs, qClass: '', copyEmailTxt: t.c.copy, discordTxt: t.c.discord, discordLabel: t.c.discordLabel,
 		// Footer
-		sigClass: '', likedPressed: false, heartCount: `1 ${t.f.one}`,
+		sigClass: '', likedPressed: false,
 		/** Textos que el script necesita en el navegador. */
 		client: {
 			ready: t.ready, readyShort: t.readyShort, themeMind: t.themeMind, themeSoul: t.themeSoul, toMind: t.toMind, toSoul: t.toSoul,
@@ -119,7 +119,7 @@ export function buildHomeView(lang: Lang) {
 			seeColor: t.ab.seeColor, seeCopy: t.ab.seeCopy, more: t.ab.more, less: t.ab.less,
 			roles: t.ab.roles, traits: t.ab.traits, foods: t.ab.foods,
 			copy: t.c.copy, copied: t.c.copied, fail: t.c.fail, discord: t.c.discord, discordCopied: t.c.discordCopied,
-			copiedSaid: t.c.copiedSaid, discordSaid: t.c.discordSaid, one: t.f.one, many: t.f.many,
+			copiedSaid: t.c.copiedSaid, discordSaid: t.c.discordSaid, one: t.f.one, many: t.f.many, like: t.f.like, heartLabel: t.f.heart, loved: t.f.loved, lovedSaid: t.f.lovedSaid,
 		},
 	};
 }

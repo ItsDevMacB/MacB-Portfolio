@@ -75,7 +75,7 @@ dialog.panel[open]::backdrop { background:rgba(27,26,24,.46); }
 
 /* ---------- Piezas que mueve GSAP ---------- */
 /* Las hojas de barrido se desplazan con xPercent (GSAP) en lugar de la propiedad translate. */
-.wipe-sheet, .turn-sheet { translate:none; }
+.macb .wipe-sheet, .macb .turn-sheet { translate:none; }
 /* Al llegar desde el otro idioma, la hoja cubre la página hasta que el script la retira. */
 .macb.is-turning .turn { visibility:visible; }
 

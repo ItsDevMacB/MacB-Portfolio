@@ -274,6 +274,8 @@ const es = {
 		"thanks": "Gracias por llegar hasta el final.",
 		"like": "¿Te gustó? Deja un corazón.",
 		"heart": "Dejar un corazón",
+		"loved": "¡Muchas gracias por tu corazón!",
+		"lovedSaid": "Corazón enviado. ¡Gracias!",
 		"one": "corazón",
 		"many": "corazones",
 		"top": "Inicio",
@@ -293,6 +295,7 @@ const es = {
 		"body": [
 			"Este sitio no usa cookies ni guarda datos personales, y no graba sesiones.",
 			"Solo cuento cosas en conjunto, sin saber quién eres: qué secciones se ven y cuánto tiempo, hasta dónde se baja, qué botones se tocan, qué se copia (la sección y los primeros 60 caracteres), si se usa el panel de accesibilidad, el tema y el idioma, cuánto tarda el splash y si dejas un corazón.",
+			"Para que el contador de corazones no se infle, el servidor guarda 24 horas una huella cifrada de la conexión que cambia cada día; tu IP no se guarda.",
 			"Tus ajustes (tema, idioma, accesibilidad, stickers y corazón) se guardan solo en tu navegador. Puedes borrarlos cuando quieras desde la configuración del navegador."
 		]
 	},
@@ -634,6 +637,8 @@ const en: UI = {
 		"thanks": "Thanks for making it to the end.",
 		"like": "Liked it? Leave a heart.",
 		"heart": "Leave a heart",
+		"loved": "Thank you so much for the heart!",
+		"lovedSaid": "Heart sent. Thank you!",
 		"one": "heart",
 		"many": "hearts",
 		"top": "Top",
@@ -653,6 +658,7 @@ const en: UI = {
 		"body": [
 			"This site doesn’t use cookies, doesn’t store personal data and doesn’t record sessions.",
 			"I only count things in aggregate, without knowing who you are: which sections get seen and for how long, how far people scroll, which buttons get pressed, what gets copied (the section and its first 60 characters), whether the accessibility panel is used, the theme and language, how long the splash takes and whether you leave a heart.",
+			"To keep the heart counter honest, the server keeps an encrypted fingerprint of the connection for 24 hours, and it changes every day; your IP is never stored.",
 			"Your settings (theme, language, accessibility, stickers and heart) live only in your browser. You can clear them anytime from your browser settings."
 		]
 	},
