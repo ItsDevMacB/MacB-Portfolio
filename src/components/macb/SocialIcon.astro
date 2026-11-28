@@ -1,0 +1,13 @@
+---
+// Ícono de marca de una red social, del color de la marca.
+import { SOCIAL, type SocialName } from '../../data/social';
+
+interface Props {
+	name: SocialName;
+}
+
+const { name } = Astro.props;
+const icon = SOCIAL[name];
+---
+
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill={icon.color} d={icon.d}></path></svg>

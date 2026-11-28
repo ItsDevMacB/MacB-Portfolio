@@ -1,0 +1,32 @@
+---
+// Créditos: cielo de Balloonerism. Se usa en /creditos/ y /en/credits/.
+import type { Lang } from '../../i18n/ui';
+import CreditsBody from './CreditsBody.astro';
+import { buildCreditsView } from './view';
+
+interface Props {
+	lang: Lang;
+}
+
+const v = buildCreditsView(Astro.props.lang);
+---
+
+<div class="sky2 t-mind" id="credits">
+	<!-- Tema guardado y movimiento reducido antes de pintar. -->
+	<script is:inline>
+		(function (r) {
+			try {
+				var get = function (k) { try { return JSON.parse(localStorage.getItem('macb:' + k) || 'null'); } catch (e) { return null; } };
+				var p = get('prefs') || {};
+				var c = r.classList;
+				if (get('theme') === 'soul') { c.remove('t-mind'); c.add('t-soul'); }
+				if ((p.motion && p.motion !== 'full') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('no-anim');
+			} catch (e) {}
+		})(document.currentScript.parentElement);
+	</script>
+	<CreditsBody v={v} />
+</div>
+
+<script>
+	import '../../scripts/credits';
+</script>

@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Adaptación a Astro de macb.css y paginas.css
+   En el canvas, cada página hacía scroll dentro de un contenedor de 100vh.
+   En el sitio hace scroll el documento (lo suaviza Lenis), así que las capas
+   que cubrían esa raíz pasan a cubrir el viewport.
+   ========================================================================== */
+
+/* ---------- Scroll del documento ---------- */
+/* Contenedor solo de ancho: las unidades cqh caen al alto del viewport (svh). */
+.macb { height:auto; min-height:100svh; overflow:visible; overflow-x:clip; container:macb / inline-size; }
+.scroller { position:relative; inset:auto; height:auto; overflow:visible; overscroll-behavior:auto; }
+.nav, .progress, .vignette, .grain, .trail, .splash, .wipe, .turn { position:fixed; }
+
+.corner, .sky2 { height:auto; min-height:100svh; overflow:visible; overflow-x:clip; }
+
+/* Lo oculto se queda oculto aunque su clase le dé display (hint, listas, notas). */
+.macb [hidden], .corner [hidden], .sky2 [hidden] { display:none !important; }
+
+/* Barra de scroll: oculta como en el diseño, salvo con «Barra de scroll clásica». */
+html:has(.macb:not(.sb)), html:has(.corner), html:has(.sky2) { scrollbar-width:none; }
+html:has(.macb:not(.sb))::-webkit-scrollbar, html:has(.corner)::-webkit-scrollbar, html:has(.sky2)::-webkit-scrollbar { width:0; height:0; }
+html:has(.macb.sb) { scrollbar-width:thin; scrollbar-color:#4A4540 transparent; }
+html:has(.macb.sb.t-soul) { scrollbar-color:#B8AE9C transparent; }
+
+/* Sin scroll mientras está el splash, la intro de My corner o un diálogo. */
+html:has(.macb.ph-splash), html:has(.macb.ph-leaving), html:has(.macb dialog[open]), html:has(.corner.ph-intro) { overflow:hidden; }
+.macb.ph-hero .splash { display:none; }
+
+/* El fondo del documento sigue al tema (se ve al estirar el scroll). */
+body:has(.macb.t-soul), body:has(.corner.t-soul) { background:#1A1614; }
+/* Las secciones a las que salta un enlace reciben el foco sin marco alrededor. */
+.macb :is(main, section, footer)[tabindex="-1"]:focus-visible { outline:none; box-shadow:none; }
+
+/* ---------- Diálogos nativos (<dialog>) con el aspecto del diseño ---------- */
+dialog.menu, dialog.panel { margin:0; border:0; max-width:none; }
+/* .menu y .panel traen su propio display: cerrados deben seguir ocultos. */
+dialog.menu:not([open]), dialog.panel:not([open]) { display:none; }
+dialog.menu { position:fixed; inset:0; width:100%; height:100dvh; max-height:none; overflow-x:clip; overflow-y:auto; }
+dialog.menu::backdrop { background:transparent; }
+/* Panel de accesibilidad: cajón acoplado a la derecha, de alto completo, con el borde
+   izquierdo rasgado. Entra desde la derecha (curva de cajón) y sale más rápido. */
+dialog.panel {
+  position:fixed; inset:12px 12px 12px auto; translate:0 0; rotate:0deg;
+  width:min(480px, calc(100vw - 24px)); height:auto; max-height:none;
+  padding:30px 30px 26px 38px; overflow-y:auto; overscroll-behavior:contain;
+  clip-path:polygon(1.6% .4%, 30% 0, 62% .5%, 100% 0, 100% 100%, 66% 99.6%, 30% 100%, 1.2% 99.5%, .2% 95%, 1.4% 90%, .4% 85%, 1.8% 80%, .6% 74%, 1.5% 68%, .3% 62%, 1.6% 56%, .5% 50%, 1.7% 44%, .4% 38%, 1.3% 32%, .2% 26%, 1.6% 20%, .5% 14%, 1.4% 8%, .3% 3%);
+  box-shadow:none; opacity:1;
+  transition:translate .38s cubic-bezier(.32,.72,0,1), opacity .38s cubic-bezier(.32,.72,0,1), overlay .38s allow-discrete, display .38s allow-discrete;
+}
+dialog.panel:not([open]) { translate:104% 0; opacity:0; transition-duration:.22s; transition-timing-function:cubic-bezier(.65,0,.35,1); }
+@starting-style { dialog.panel[open] { translate:104% 0; opacity:0; } }
+dialog.panel::backdrop { background:rgba(27,26,24,0); transition:background-color .38s, overlay .38s allow-discrete, display .38s allow-discrete; }
+dialog.panel[open]::backdrop { background:rgba(27,26,24,.46); }
+@starting-style { dialog.panel[open]::backdrop { background:rgba(27,26,24,0); } }
+/* Movimiento reducido: sin desplazamiento, solo un fundido corto. */
+.m-reduced dialog.panel, .m-reduced dialog.panel:not([open]) { translate:0 0; transition-duration:.16s; }
+@starting-style { .m-reduced dialog.panel[open] { translate:0 0; } }
+
+/* ---------- Idioma: enlaces a la otra versión, con el aspecto de los botones ---------- */
+.seg a { min-height:44px; min-width:44px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:600; font-size:calc(var(--k) * 15px); color:var(--text); text-decoration:none; }
+.seg a + a { border-left:2px solid var(--line); }
+.seg a[aria-current="page"] { background:var(--text); color:var(--surface); }
+.splash .seg a { color:#fff; font-size:calc(var(--k) * 19px); font-weight:700; }
+.splash .seg a[aria-current="page"] { background:#fff; color:#1B1A18; }
+@container macb (max-width: 700px) { .splash .seg a { font-size:calc(var(--k) * 17px); } }
+.pg-seg a { display:inline-grid; place-items:center; min-width:44px; min-height:38px; padding:0 12px; border-radius:999px; color:#1B1A18; font-variation-settings:'MONO' 1; font-weight:700; font-size:16px; text-decoration:none; }
+.pg-seg a[aria-current="page"] { background:#1B1A18; color:#F4EFE2; }
+
+/* ---------- Íconos que dependen del estado (se renderizan los dos) ---------- */
+:is(.macb, .corner, .sky2).t-soul .only-mind, :is(.macb, .corner, .sky2):not(.t-soul) .only-soul { display:none; }
+.macb.m-paused .only-playing, .macb:not(.m-paused) .only-paused { display:none; }
+
+/* ---------- Piezas que mueve GSAP ---------- */
+/* Las hojas de barrido se desplazan con xPercent (GSAP) en lugar de la propiedad translate. */
+.wipe-sheet, .turn-sheet { translate:none; }
+/* Al llegar desde el otro idioma, la hoja cubre la página hasta que el script la retira. */
+.macb.is-turning .turn { visibility:visible; }
+
+/* ---------- Salto al contenido ---------- */
+.skip-link { position:fixed; left:16px; top:-120px; z-index:100; padding:12px 18px; background:var(--text); color:var(--surface); font-weight:700; text-decoration:none; }
+.skip-link:focus-visible { top:16px; }

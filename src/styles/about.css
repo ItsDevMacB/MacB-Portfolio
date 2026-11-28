@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Quién soy (About) v7 · retícula ancha y foto con el tratamiento de Figma Make.
+   Carga después de macb.css: aquí van las sobrescrituras de .about / .ab-*.
+   ========================================================================== */
+
+/* ---------- Un solo ancho de contenido (Quién soy, Preguntas + contacto y footer) ----------
+   Retícula de Figma Make: .wrap = min(100% − 2 × margen, 1344px).
+   Margen y medianil: 48/24 en escritorio, 32/20 hasta 1024 y 20/16 hasta 480. */
+.about, .faq, .foot { --mg:48px; --gut:24px; --wrap:min(100% - 2 * var(--mg), 1344px); }
+@container macb (max-width: 1024px) { .about, .faq, .foot { --mg:32px; --gut:20px; } }
+@container macb (max-width: 480px) { .about, .faq, .foot { --mg:20px; --gut:16px; } }
+
+.about, .faq, .foot-sheet { padding-left:0; padding-right:0; }
+.ab-wrap, .faq-wrap, .foot-in, .foot-bottom { width:var(--wrap); max-width:none; margin-left:auto; margin-right:auto; }
+.foot-tabs { width:var(--wrap); max-width:none; padding:0; }
+
+/* ---------- Quién soy: 12 columnas, foto en 1–5 y texto en 7–12 ---------- */
+.ab-top { grid-template-columns:repeat(12, minmax(0, 1fr)); column-gap:var(--gut); row-gap:48px; }
+.ab-left { grid-column:1 / span 5; min-height:0; }
+.ab-right { grid-column:7 / span 6; padding-top:24px; }
+
+/* Foto + mano + post-it. El post-it cuelga del borde inferior de la foto (padding de abajo). */
+.ab-ph { position:relative; padding-bottom:120px; }
+.ab-photo { position:relative; left:auto; top:auto; z-index:1; width:100%; margin:0; rotate:-2deg; }
+
+/* Pila: troquel (silueta crema), duotono tinta/crema y la foto a color que revela home.ts. */
+.about { --ph-shadow:drop-shadow(0 1px 1px rgba(27,26,24,.18)); --ph-lift:drop-shadow(0 1px 1px rgba(27,26,24,.18)) drop-shadow(0 6px 10px rgba(27,26,24,.12)); }
+.t-soul .about { --ph-shadow:brightness(.92) drop-shadow(0 2px 2px rgba(0,0,0,.55)) drop-shadow(0 14px 24px rgba(0,0,0,.45)); --ph-lift:brightness(.92) drop-shadow(0 3px 3px rgba(0,0,0,.55)) drop-shadow(0 22px 30px rgba(0,0,0,.5)); }
+.ab-photo .ph-stack { position:relative; display:block; aspect-ratio:735 / 818; filter:var(--ph-shadow); transition:transform .36s var(--ease-out), filter .36s var(--ease-out); }
+.ab-photo .ph-stack > * { position:absolute; inset:0; width:100%; height:100%; }
+.ph-edge { display:block; background:var(--cut); -webkit-mask-size:100% 100%; mask-size:100% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; }
+.macb .ab-photo .ph-stack > img { display:block; height:100%; filter:none; transition:none; }
+/* Trama de papel encima de las dos fotos, recortada a la silueta. */
+.ab-photo .ph-stack::after { opacity:.35; -webkit-mask:url(../assets/macb/about-color.webp) 0 0 / 100% 100% no-repeat; mask:url(../assets/macb/about-color.webp) 0 0 / 100% 100% no-repeat; }
+@media (hover: hover) {
+  .ab-photo:hover .ph-stack { transform:translateY(-6px) rotate(-.6deg); filter:var(--ph-lift); }
+  .ab-photo:hover .ab-tape { scale:1.08 1; }
+}
+.ab-photo.is-color .ph-stack { transform:translateY(-6px) rotate(-.6deg); filter:var(--ph-lift); }
+
+/* Cinta semitransparente sobre la silueta (cabeza y pelo). */
+.ab-tape { position:absolute; z-index:3; width:var(--tw); height:var(--th); rotate:var(--tr); pointer-events:none;
+  background-color:rgba(244,239,226,.72); background-image:linear-gradient(90deg, rgba(255,255,255,.22), transparent 30%, rgba(255,255,255,.14) 72%, transparent), var(--grain); background-size:100% 100%, 220px 220px;
+  clip-path:polygon(0 6%, 3% 18%, .5% 31%, 3% 44%, 0 56%, 3% 69%, .5% 82%, 3% 94%, 1% 100%, 99% 100%, 97% 92%, 99.5% 80%, 97% 68%, 100% 55%, 97% 43%, 99.5% 30%, 97% 17%, 100% 5%, 98% 0, 2% 0);
+  transition:scale .36s var(--ease-out); }
+.t-soul .ab-tape { background-color:rgba(217,210,193,.55); }
+.ab-tape--l { --tw:124px; --th:32px; --tr:-18deg; left:27%; top:17%; }
+.ab-tape--r { --tw:110px; --th:30px; --tr:7deg; left:55%; top:0; }
+
+/* Botón «ver a color»: tira de papel rasgada. El recorte va en ::before para no cortar el foco. */
+.photo-btn { right:6%; bottom:4%; z-index:3; isolation:isolate; padding:0 16px; background:none; box-shadow:none; rotate:3deg; }
+.photo-btn::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--grain) 0 0 / 220px 220px, #F4EFE2; clip-path:polygon(0 6%, 4% 0, 96% 4%, 100% 0, 99% 94%, 95% 100%, 3% 96%, 0 100%); }
+.ab-photo.is-color .photo-btn::before { background:var(--grain) 0 0 / 220px 220px, #F0C32E; }
+
+/* Mano que saluda, al borde derecho de la foto; post-it y sello debajo. */
+.stk--ab-mano { left:86%; top:24%; width:clamp(84px, 8cqi, 118px); }
+.ab-post1 { left:-3%; top:auto; bottom:0; width:min(330px, 66%); }
+.ab-stamp { position:relative; left:auto; top:auto; bottom:auto; width:max-content; max-width:100%; margin:64px 0 0 12px; }
+
+/* Movimiento reducido, sin texturas y alto contraste */
+.m-reduced .ab-photo .ph-stack, .m-reduced .ab-tape { transition:none; }
+.m-reduced .ab-photo .ph-stack { transform:none; }
+.no-tex .ab-photo .ph-stack::after, .hc .ab-photo .ph-stack::after { display:none; }
+.no-tex .ab-tape { background-image:linear-gradient(90deg, rgba(255,255,255,.22), transparent 30%, rgba(255,255,255,.14) 72%, transparent); }
+.no-tex .photo-btn::before { background:#F4EFE2; } .no-tex .ab-photo.is-color .photo-btn::before { background:#F0C32E; }
+.hc .ph-edge { background:#FFFFFF; }
+.hc .ab-tape { display:none; }
+.hc .photo-btn::before { clip-path:none; background:#FFFFFF; border:2px solid #000; }
+.hc .ab-photo.is-color .photo-btn::before { background:#F0C32E; }
+
+/* ---------- Tableta: 8 columnas ---------- */
+@container macb (max-width: 1024px) {
+  .ab-top { grid-template-columns:repeat(8, minmax(0, 1fr)); }
+  .ab-left { grid-column:1 / span 4; }
+  .ab-right { grid-column:5 / span 4; padding-top:0; }
+  .ab-ph { padding-bottom:96px; }
+}
+
+/* ---------- Celular: una columna ---------- */
+@container macb (max-width: 700px) {
+  .ab-top { grid-template-columns:minmax(0, 1fr); row-gap:40px; }
+  .ab-left, .ab-right { grid-column:1 / -1; }
+  .ab-ph { width:82%; padding-bottom:0; }
+  .stk--ab-mano { left:84%; top:20%; width:72px; }
+  .ab-post1 { position:relative; left:-2%; bottom:auto; width:min(300px, 104%); margin-top:-28px; }
+  .ab-stamp { margin:44px 0 0 6px; }
+  .ab-tape--l { --tw:84px; --th:24px; }
+  .ab-tape--r { --tw:76px; --th:22px; }
+}

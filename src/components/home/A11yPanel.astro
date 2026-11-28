@@ -1,0 +1,46 @@
+---
+// Panel de accesibilidad (dialog nativo).
+import type { HomeView } from '../../lib/home-view';
+
+interface Props {
+	v: HomeView;
+}
+
+const { v } = Astro.props;
+---
+
+<dialog class="panel" aria-labelledby={v.ids.panelTitle} id={v.ids.panel}>
+    <div class="panel-head">
+      <h2 id={v.ids.panelTitle} tabindex="-1">{v.t.p.title}</h2>
+      <button type="button" class="icon-btn" aria-label={v.t.close} data-act={v.closeA11y}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6c4 4 8 8 12 12M18 6c-4 4-8 8-12 12"></path></svg></button>
+    </div>
+    <p class="panel-intro">{v.t.p.intro}</p>
+    <div class="opt opt-seg">
+      <span class="opt-l" id={v.ids.optMotion}>{v.t.p.motion}</span>
+      <div class="seg" role="group" aria-labelledby={v.ids.optMotion}>
+        {v.motionOpts.map((o) => (
+<Fragment><button type="button" aria-pressed={o.pressed} data-act={o.pick}>{o.label}</button></Fragment>
+))}
+      </div>
+    </div>
+    <div class="opt opt-seg">
+      <span class="opt-l" id={v.ids.optSize}>{v.t.p.text}</span>
+      <div class="seg" role="group" aria-labelledby={v.ids.optSize}>
+        {v.sizeOpts.map((o) => (
+<Fragment><button type="button" aria-pressed={o.pressed} data-act={o.pick}>{o.label}</button></Fragment>
+))}
+      </div>
+    </div>
+    {v.switches.map((sw) => (
+<Fragment>
+      <div class="opt">
+        <span class="opt-l">{sw.label}<span class="opt-note">{sw.note}</span></span>
+        <button type="button" class="switch" role="switch" aria-checked={sw.checked} aria-label={sw.label} data-act={sw.toggle}><span class="track" aria-hidden="true"><span class="knob"></span></span><span aria-hidden="true">{sw.state}</span></button>
+      </div>
+    </Fragment>
+))}
+    <div class="panel-foot">
+      <button type="button" class="link-btn" data-act={v.resetA11y}>{v.t.p.reset}</button>
+      <button type="button" class="btn-sticker" data-act={v.closeA11y}>{v.t.p.done}</button>
+    </div>
+</dialog>

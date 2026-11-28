@@ -1,0 +1,50 @@
+/* ==========================================================================
+   Stickers · troquel, crayón y tinta
+   components/macb/Sticker.astro pinta cada dibujo dos veces:
+     .sk-cut → silueta gruesa del mismo dibujo = borde blanco del troquel
+     .sk-art → el dibujo: rellenos .f con crayón y tinta .i temblorosa
+   Filtros #crayon, #wobble y #chalk en layouts/Layout.astro.
+   Se carga después de macb.css y paginas.css: a igual especificidad, gana.
+   ========================================================================== */
+
+/* ---------- Tokens ---------- */
+.macb, .corner, .sky2 {
+  --stk-edge:#F7F3EA; --stk-ink:#1B1A18;
+  --stk-shadow:drop-shadow(0 1px 1px rgb(27 26 24 / .18));
+}
+.macb.t-soul, .corner.t-soul, .sky2.t-soul {
+  --stk-edge:#E2DCCD;
+  --stk-shadow:brightness(.9) saturate(.92) drop-shadow(0 2px 2px rgb(0 0 0 / .55)) drop-shadow(0 14px 24px rgb(0 0 0 / .45));
+}
+/* Alto contraste: borde blanco, tinta negra, sin sombra ni atenuado. */
+.macb.hc, .macb.hc.t-soul { --stk-edge:#FFFFFF; --stk-ink:#000; --stk-shadow:none; }
+
+/* ---------- Arte ---------- */
+/* Sustituye el recorte de macb.css (--cut-white): el borde ya viene en el dibujo. */
+.stk-art, .t-soul .stk-art { filter:var(--stk-shadow); }
+.sk-cut * { fill:var(--stk-edge) !important; stroke:var(--stk-edge) !important; stroke-width:13px !important; stroke-linejoin:round !important; stroke-linecap:round !important; }
+.sk-art .f { filter:url(#crayon); }
+.sk-art .i { fill:none; stroke:var(--stk-ink); stroke-width:3.2px; stroke-linecap:round; stroke-linejoin:round; filter:url(#wobble); }
+.sk-art .fill-ink { fill:var(--stk-ink); stroke:none; }
+/* Texturas apagadas: ni crayón ni temblor. Alto contraste: además, tinta sólida (tokens de arriba). */
+.no-tex .sk-art .f, .no-tex .sk-art .i, .hc .sk-art .f, .hc .sk-art .i { filter:none; }
+
+/* ---------- Tamaños fuera del hero ----------
+   Las artes nuevas miden 100 × 100 (las anteriores tenían otras proporciones; el lápiz era
+   164 × 44). Anchos recalculados para que lo visible (dibujo + troquel) pese lo mismo que antes. */
+.stk--ab-estrella { width:68px; } .stk--ab-foco { width:68px; } .stk--ab-lapiz { width:140px; }
+.stk--ab-mano { width:108px; } .stk--ab-ramen { width:100px; } .stk--ab-sushi { width:94px; }
+.stk--wk-estrella { width:70px; } .stk--wk-lapiz { width:140px; }
+.stk--fq-cafe { width:86px; } .stk--fq-estrellita { width:58px; } .stk--fq-paraguas { width:86px; }
+.stk--fq-goma { width:60px; } .stk--fq-nube { width:88px; }
+.stk--ft-estrella { width:66px; } .stk--ft-globo { width:100px; } .stk--ft-sushi { width:90px; }
+/* El globo es color marca, como la hoja del footer: ahí va en carmín para no perderse. */
+.stk--ft-globo .sk-art .f path { fill:#D6284A; }
+.mo-pop { width:.52em; } .mo-pop.p2 { width:.44em; } .mo-pop.p3 { width:.49em; }
+/* En macb.css, las últimas reglas por sección (fuera de la consulta) anulan varias móviles; aquí, al final, vuelven a valer. */
+@container macb (max-width: 700px) {
+  .stk--ab-estrella { width:52px; } .stk--ab-mano { width:80px; }
+  .stk--wk-estrella { left:10%; top:22%; width:54px; }
+  .stk--fq-cafe { width:58px; } .stk--fq-estrellita { width:42px; }
+  .stk--ft-globo { left:80%; width:74px; } .stk--ft-estrella { width:48px; }
+}

@@ -1,0 +1,133 @@
+---
+// Trabajos: tres mundos que se revelan con el scroll y pestañas para saltar.
+import type { HomeView } from '../../lib/home-view';
+import StickerGroup from './StickerGroup.astro';
+
+interface Props {
+	v: HomeView;
+}
+
+const { v } = Astro.props;
+---
+
+<section class="work" id={v.ids.work} aria-labelledby={v.ids.workTitle}>
+  <a class="skip-work" href={`#${v.ids.faq}`}>{v.t.w.skip}</a>
+  <div class="work-sticky" id={v.ids.workSticky}>
+    <div class="world w-intro" id={v.ids.w0}>
+      <div class="wi-board" aria-hidden="true">
+        <svg class="wi-rings" viewBox="0 0 400 400">{[180, 150, 120, 90, 60, 32].map((r) => <circle cx="200" cy="200" r={r}></circle>)}</svg>
+        <svg class="doodle wi-spiral" viewBox="0 0 120 124"><path pathLength="100" d="M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7"></path></svg>
+        <svg class="doodle wi-zig" viewBox="0 0 120 124"><path pathLength="100" d="M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22"></path></svg>
+        <svg class="doodle wi-loop" viewBox="0 0 120 124"><path pathLength="100" d="M8 84c18-6 28-40 50-42 14-1 14 24 0 26-15 2-12-30 8-38 22-9 40 6 46 22"></path></svg>
+      </div>
+      <!-- Instantáneas de cada mundo: adelanto visual; con clic llevan a ese proyecto (las pestañas son el control accesible). -->
+      <button type="button" class="wi-snap wi-snap--socio" tabindex="-1" aria-hidden="true" data-act={v.goW1}>
+        <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#F7F8FA"></rect><circle cx="-6" cy="-4" r="46" fill="#245C52"></circle><g stroke="#313131" stroke-width="1.6"><line x1="80" y1="62" x2="122" y2="34"></line><line x1="80" y1="62" x2="44" y2="30"></line><line x1="80" y1="62" x2="40" y2="92"></line><line x1="80" y1="62" x2="118" y2="94"></line><line x1="122" y1="34" x2="118" y2="94"></line></g><circle cx="80" cy="62" r="15" fill="#0B5A4A"></circle><circle cx="122" cy="34" r="11" fill="#0B5A4A"></circle><circle cx="44" cy="30" r="8" fill="#4B5563" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"></circle><circle cx="40" cy="92" r="12" fill="#0B5A4A"></circle><circle cx="118" cy="94" r="13" fill="#7A1501"></circle><circle cx="74" cy="56" r="4" fill="#fff" opacity=".35"></circle></svg></span>
+        <span class="wi-cap">Sociograma</span>
+      </button>
+      <button type="button" class="wi-snap wi-snap--note" tabindex="-1" aria-hidden="true" data-act={v.goW2}>
+        <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#0E0C14"></rect><circle cx="40" cy="30" r="56" fill="#9333EA" opacity=".28"></circle><rect x="22" y="16" width="64" height="10" rx="3" fill="#F5F3FF"></rect><g fill="#121019" stroke-width="2.5"><rect x="22" y="38" width="116" height="20" rx="8" stroke="#F87171"></rect><rect x="22" y="64" width="116" height="20" rx="8" stroke="#FBBF24"></rect><rect x="22" y="90" width="116" height="20" rx="8" stroke="#34D399"></rect></g><g fill="#A1A1AA"><rect x="40" y="45" width="50" height="5" rx="2"></rect><rect x="40" y="71" width="62" height="5" rx="2"></rect><rect x="40" y="97" width="44" height="5" rx="2"></rect></g></svg></span>
+        <span class="wi-cap">NoteTify</span>
+      </button>
+      <button type="button" class="wi-snap wi-snap--3k" tabindex="-1" aria-hidden="true" data-act={v.goW3}>
+        <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#141210"></rect><rect x="14" y="12" width="132" height="96" rx="10" fill="#0B1A0E" stroke="#3A3331" stroke-width="5"></rect><text x="28" y="56" fill="#7CFF8A" font-family="VT323, monospace" font-size="30">3K_OS</text><text x="28" y="82" fill="#E8B92B" font-family="VT323, monospace" font-size="16">&gt; RUN STUDIO.EXE</text><rect x="122" y="70" width="9" height="14" fill="#7CFF8A"></rect><g stroke="#000" stroke-opacity=".22">{Array.from({ length: 12 }, (_, i) => <line x1="16" x2="144" y1={16 + i * 8} y2={16 + i * 8}></line>)}</g></svg></span>
+        <span class="wi-cap">3K Studio</span>
+      </button>
+      <h2 class="d-xxl" id={v.ids.workTitle}><span class="w-title">{v.t.w.title}</span></h2>
+      <p>{v.t.w.hint}</p>
+      <svg class="doodle wi-arrow" viewBox="0 0 60 120" aria-hidden="true"><path pathLength="100" d="M30 4C18 26 44 40 30 66S22 96 30 112M18 98c5 5 9 10 12 16 4-6 8-11 13-16"></path></svg>
+      <div class="sec-stk">
+<StickerGroup list={v.stIntro} />
+      </div>
+    </div>
+    <!-- Fibra blanca del borde rasgado de la hoja que sube (scripts/home.ts, initWork). -->
+    <div class="world w-fiber" id="work-fiber" aria-hidden="true"></div>
+
+    <div class="world w-socio" id={v.ids.w1}>
+      <div class="so-sph so-sph-a" aria-hidden="true"></div><div class="so-sph so-sph-b" aria-hidden="true"></div><div class="so-sph so-sph-c" aria-hidden="true"></div>
+      <div class="world-in">
+        <article class="ficha ficha-socio" aria-labelledby={v.ids.t1}>
+          <h3 class="so-title" id={v.ids.t1}>Sociograma UTP</h3>
+          <p class="ficha-desc">{v.t.w.socio.desc}</p>
+          <p class="ficha-role"><b>{v.t.w.role}</b> {v.t.w.socio.role}</p>
+          <ul class="ficha-tags"><li>Web</li><li>Universidad Tecnológica de Puebla</li></ul>
+          <div class="ficha-btns"><a class="so-btn" href="#">{v.t.w.view}</a><a class="so-btn so-btn-2" href="#">{v.t.w.code}</a></div>
+        </article>
+        <div class="so-panel" aria-hidden="true">
+          <div class="so-graph">
+            <svg viewBox="0 0 600 400" preserveAspectRatio="none"><line x1="300" y1="184" x2="432" y2="104"></line><line x1="300" y1="184" x2="180" y2="88"></line><line x1="300" y1="184" x2="132" y2="264"></line><line x1="300" y1="184" x2="264" y2="320"></line><line x1="432" y1="104" x2="528" y2="64"></line><line x1="132" y1="264" x2="264" y2="320"></line><line x1="372" y1="248" x2="300" y2="184"></line><line x1="480" y1="280" x2="432" y2="104"></line></svg>
+            <span class="sph sph-g" style="left: 50%; top: 46%; width: 92px; height: 92px"></span>
+            <span class="sph sph-g" style="left: 72%; top: 26%; width: 68px; height: 68px"></span>
+            <span class="sph sph-n" style="left: 30%; top: 22%; width: 50px; height: 50px"></span>
+            <span class="sph sph-g" style="left: 22%; top: 66%; width: 80px; height: 80px"></span>
+            <span class="sph sph-g" style="left: 44%; top: 80%; width: 58px; height: 58px"></span>
+            <span class="sph sph-r" style="left: 80%; top: 70%; width: 84px; height: 84px"></span>
+            <span class="sph sph-g" style="left: 88%; top: 16%; width: 38px; height: 38px"></span>
+            <span class="sph sph-r" style="left: 12%; top: 30%; width: 44px; height: 44px"></span>
+            <span class="sph sph-n" style="left: 62%; top: 62%; width: 34px; height: 34px"></span>
+            <span class="sph sph-r" style="left: 93%; top: 46%; width: 28px; height: 28px"></span>
+          </div>
+          <div class="so-side">
+            <div class="so-card so-donut"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="#EADFD3" stroke-width="12"></circle><circle cx="50" cy="50" r="38" fill="none" stroke="#7A1501" stroke-width="12" stroke-dasharray="45 239" transform="rotate(-90 50 50)"></circle></svg><b>19%</b><span>{v.t.w.progress}</span></div>
+            <div class="so-card"><ul class="so-legend"><li><i class="lg-g"></i>{v.t.w.lg1}</li><li><i class="lg-r"></i>{v.t.w.lg2}</li><li><i class="lg-n"></i>{v.t.w.lg3}</li></ul></div>
+            <div class="so-chips"><span class="chip c-ok">{v.t.w.ch1}</span><span class="chip c-no">{v.t.w.ch2}</span><span class="chip c-late">{v.t.w.ch3}</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="world w-note" id={v.ids.w2}>
+      <div class="nt-grid">
+        <div class="nt-app" aria-hidden="true">
+          <p class="nt-kick">{v.t.w.app.day}</p>
+          <p class="nt-h">{v.t.w.app.h}</p>
+          <div class="nt-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg><span>{v.t.w.app.search}</span></div>
+          <div class="nt-pills"><span class="on">{v.t.w.app.pill1}</span><span>{v.t.w.app.pill2}</span><span>{v.t.w.app.pill3}</span></div>
+          <div class="nt-task t-alta"><i></i><span><b>{v.t.w.app.t1}</b><small>{v.t.w.app.m1}</small></span><em><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"></path></svg>{v.t.w.app.p1}</em></div>
+          <div class="nt-task t-media"><i></i><span><b>{v.t.w.app.t2}</b><small>{v.t.w.app.m2}</small></span><em><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"></path></svg>{v.t.w.app.p2}</em></div>
+          <div class="nt-task t-baja t-done"><i><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"></path></svg></i><span><b>{v.t.w.app.t3}</b><small>{v.t.w.app.m3}</small></span><em><svg viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"></path></svg>{v.t.w.app.p3}</em></div>
+        </div>
+        <div class="nt-mid" aria-hidden="true">
+          <div class="nt-prog"><p>{v.t.w.app.prog}</p><strong>68%</strong><div class="nt-bar"><i></i></div><div class="nt-week"><span>{v.t.w.app.w1}<b>10</b></span><span>{v.t.w.app.w2}<b>11</b></span><span class="on">{v.t.w.app.w3}<b>12</b></span><span>{v.t.w.app.w4}<b>13</b></span><span>{v.t.w.app.w5}<b>14</b></span></div></div>
+          <div class="nt-fabs"><span class="nt-fab"><svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z"></path></svg></span><span class="nt-fab big"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span></div>
+        </div>
+        <article class="ficha ficha-note" aria-labelledby={v.ids.t2}>
+          <span class="nt-badge" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M38 28 H24 C24 44 30 52 40 54 M82 28 H96 C96 44 90 52 80 54" fill="none" stroke="#1B1A18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M38 20 H82 V44 C82 62 72 72 60 74 C48 72 38 62 38 44 Z" fill="#F0C32E" stroke="#1B1A18" stroke-width="4" stroke-linejoin="round"></path><path d="M54 74 H66 V86 H54 Z" fill="#F0C32E" stroke="#1B1A18" stroke-width="4" stroke-linejoin="round"></path><path d="M40 98 C40 90 46 86 60 86 C74 86 80 90 80 98 Z" fill="#E2B21E" stroke="#1B1A18" stroke-width="4" stroke-linejoin="round"></path><path d="M47 28 C47 42 50 52 56 58" fill="none" stroke="#FFF6C8" stroke-width="4" stroke-linecap="round"></path><path d="M60 33 L63 40 L70 40.5 L64.5 45 L66.5 52 L60 48 L53.5 52 L55.5 45 L50 40.5 L57 40 Z" fill="#FFFFFF" stroke="#1B1A18" stroke-width="2" stroke-linejoin="round"></path></svg><span>{v.t.w.note.place}<small>{v.t.w.note.fair}</small></span></span>
+          <p class="nt-kick">{v.t.w.note.kicker}</p>
+          <h3 class="nt-title" id={v.ids.t2}>NoteTify</h3>
+          <p class="sr-only">{v.t.w.note.sr}</p>
+          <p class="ficha-desc">{v.t.w.note.desc}</p>
+          <p class="ficha-role">{v.t.w.note.role}</p>
+          <ul class="ficha-tags"><li>{v.t.w.note.tag}</li></ul>
+          <div class="ficha-btns"><a class="nt-btn" href="#">{v.t.w.apk}</a><a class="nt-btn nt-btn-2" href="#">{v.t.w.code}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"></path></svg></a></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="world w-3k" id={v.ids.w3}>
+      <div class="k-ticker" aria-hidden="true"><span>{v.t.w.ticker}{v.t.w.ticker}{v.t.w.ticker}{v.t.w.ticker}</span></div>
+      <div class="world-in">
+        <article class="ficha ficha-3k" aria-labelledby={v.ids.t3}>
+          <span class="k-kicker">{v.t.w.k3.kicker}</span>
+          <h3 class="k-title" id={v.ids.t3}>3K <mark>Studio</mark></h3>
+          <p class="ficha-desc">{v.t.w.k3.desc}</p>
+          <p class="ficha-role"><b>{v.t.w.role}</b> {v.t.w.k3.role}</p>
+          <ul class="ficha-tags"><li>{v.t.w.k3.tag}</li></ul>
+          <div class="ficha-btns"><a class="k-btn" href="#">{v.t.w.site}</a></div>
+        </article>
+        <div class="k-crt" aria-hidden="true">
+          <div class="k-win"><div class="k-bar"><span>3K_OS · {v.t.w.exe}</span><span class="k-ctrl"><i></i><i></i><i></i></span></div>
+            <div class="k-screen"><p>{v.t.w.term1}</p><p>{v.t.w.term2}</p><p>{v.t.w.term3}</p><p><span class="k-cursor"></span></p></div></div>
+          <div class="k-base"><span class="k-slot"></span><span class="k-knobs"><i></i><i></i><i></i></span></div>
+        </div>
+      </div>
+      <div class="k-carts" aria-hidden="true"><span>Sociograma</span><span>Egresados</span><span>Bordicrea</span></div>
+    </div>
+
+    <nav class="w-tabs" aria-label={v.t.w.tabs}>
+      <button type="button" aria-current={v.tab1} data-act={v.goW1}>Sociograma</button>
+      <button type="button" aria-current={v.tab2} data-act={v.goW2}>NoteTify</button>
+      <button type="button" aria-current={v.tab3} data-act={v.goW3}>3K</button>
+    </nav>
+  </div>
+</section>

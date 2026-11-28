@@ -1,0 +1,38 @@
+---
+// Firma, corazón, redes, privacidad y accesos a Créditos y My corner.
+import type { HomeView } from '../../lib/home-view';
+import StickerGroup from './StickerGroup.astro';
+import SocialIcon from '../macb/SocialIcon.astro';
+
+interface Props {
+	v: HomeView;
+}
+
+const { v } = Astro.props;
+---
+
+<footer class="foot" id={v.ids.footer}>
+  <div class="sec-stk">
+<StickerGroup list={v.stFoot} />
+  </div>
+  <nav class="foot-tabs" aria-label={v.t.navLabel}><a href={`#${v.ids.hero}`}>{v.t.f.top}</a><a href={`#${v.ids.about}`}>{v.t.navAbout}</a><a href={`#${v.ids.work}`}>{v.t.navWork}</a><a href={`#${v.ids.faq}`}>{v.t.navFaq}</a></nav>
+  <div class="foot-sheet">
+    <div class="foot-in">
+      <div class="foot-left">
+        <div class={`sig-wrap ${v.sigClass}`} id={v.ids.sig} role="img" aria-label={v.t.f.signAlt}><span class="sig-l sig-a"></span><span class="sig-l sig-b"></span></div>
+        <p class="foot-name">Brandon Martinez</p>
+        <p class="foot-thanks">{v.t.f.thanks}</p>
+      </div>
+      <div class="foot-right">
+        <div class="heart-row">
+          <button type="button" class="heart" aria-pressed={v.likedPressed} aria-label={v.t.f.heart} data-act={v.toggleLike}><svg viewBox="-12 -14 124 118" aria-hidden="true"><g class="h-burst" fill="none" stroke="#F4EFE2" stroke-width="4" stroke-linecap="round"><path d="M50 -10 V-2 M90 2 L84 8 M10 2 L16 8 M106 36 H98 M-6 36 H2"></path></g><path class="h-base" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"></path><path class="h-fill" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z" fill="#D6284A"></path><path class="h-scrib" d="M24 30 L42 20 M20 44 L60 24 M26 58 L72 32 M38 68 L78 44 M52 76 L72 62" fill="none" stroke="#B01E3C" stroke-width="4" stroke-linecap="round"></path><path class="h-line" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"></path></svg></button>
+          <p class="heart-label">{v.t.f.like}<span class="heart-n" hidden> · <span data-heart-count>{v.heartCount}</span></span></p>
+        </div>
+        <ul class="socials-sq"><li><a class="sq" href="https://www.linkedin.com/in/devbrandon-martinez/" target="_blank" rel="noopener" aria-label="LinkedIn"><SocialIcon name="linkedin" /></a></li><li><a class="sq" href="https://github.com/ItsDevMacB" target="_blank" rel="noopener" aria-label="GitHub"><SocialIcon name="github" /></a></li><li><a class="sq" href="https://www.instagram.com/itsmac_b/" target="_blank" rel="noopener" aria-label="Instagram"><SocialIcon name="instagram" /></a></li><li><button type="button" class="sq" aria-label={v.discordLabel} data-act={v.copyDiscord}><SocialIcon name="discord" /></button></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom"><span class="strip">© 2026 Brandon Martinez · MacB</span><a class="strip" href={v.href.privacy}>{v.t.f.privacy}</a></div>
+    <a class="foot-balloon" href={v.href.credits} aria-label={v.t.f.credits} title={v.t.f.credits}><svg viewBox="0 0 52 110" aria-hidden="true"><path d="M26 4 C12 4 4 15 4 27 C4 41 15 50 23 53 L22 57 L30 57 L29 53 C37 50 48 41 48 27 C48 15 40 4 26 4 Z" fill="#D6284A" stroke="#7A1022" stroke-width="2"></path><path d="M14 18 C17 12 22 10 27 10" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity=".85"></path><path d="M26 58 C20 70 32 80 25 92 C20 100 28 106 26 110" fill="none" stroke="#F4EFE2" stroke-width="2"></path></svg></a>
+    <a class="corner-link" href={v.href.corner} aria-label="My corner"><span>my corner</span></a>
+  </div>
+</footer>

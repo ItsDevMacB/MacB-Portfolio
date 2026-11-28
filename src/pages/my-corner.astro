@@ -1,0 +1,11 @@
+---
+import MyCorner from '../components/corner/MyCorner.astro';
+import Layout from '../layouts/Layout.astro';
+import { useTranslations } from '../i18n/utils';
+
+const t = useTranslations('es');
+---
+
+<Layout title={t.corner.title} description={t.meta.description} lang="es" page="corner">
+	<MyCorner lang="es" />
+</Layout>

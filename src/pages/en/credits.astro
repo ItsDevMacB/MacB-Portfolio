@@ -1,0 +1,11 @@
+---
+import Credits from '../../components/credits/Credits.astro';
+import Layout from '../../layouts/Layout.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const t = useTranslations('en');
+---
+
+<Layout title={t.credits.title} description={t.meta.description} lang="en" page="credits">
+	<Credits lang="en" />
+</Layout>
