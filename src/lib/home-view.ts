@@ -102,7 +102,7 @@ export function buildHomeView(lang: Lang) {
 			sw('legible', t.p.legible, false, t.p.legibleNote), sw('classicSb', t.p.sb, false), sw('sound', t.p.sound, true, t.p.soundNote),
 		],
 		// Quién soy
-		photoClass: '', photoBtn: t.ab.seeColor, phClip: 'circle(0% at 50% 50%)',
+		photoClass: '', photoBtn: t.ab.seeColor,
 		certsA: CERTS.slice(0, 5).map((c, i) => cert(c, i)), certsB: CERTS.slice(5).map((c, i) => cert(c, i + 5)),
 		certsExp: false, certsBtn: t.ab.more,
 		// Momento, trabajos, preguntas

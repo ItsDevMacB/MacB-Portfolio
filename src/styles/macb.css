@@ -1068,32 +1068,70 @@ p { text-wrap:pretty; }
 .no-tex .w-crayon path { filter:none; }
 .hc .w-crayon { display:none; }
 .hc .w.is-it .txt { color:var(--text); }
-/* Lámpara del escritorio con su cono de luz (encendida al llegar). */
-.hero-lamp { position:absolute; right:0; top:calc(var(--nav-h) - 4px); z-index:4; width:clamp(130px, 14cqi, 220px); pointer-events:none; }
+/* Lámpara del escritorio (encendida al llegar). Arte, brillo y haz viven en .hl-swing, que gira sobre la pinza:
+   al pasar el cursor la lámpara baja un poco y la luz baja con ella, porque son la misma pieza.
+   --sx/--sy: el foco dentro de la caja de la lámpara (Hero.astro lo calcula del dibujo). */
+.hero-lamp { position:absolute; right:0; top:calc(var(--nav-h) - 4px); z-index:4; width:clamp(130px, 14cqi, 220px); pointer-events:none; --sx:24.4%; --sy:53.5%; }
+.hl-swing { position:relative; transform-origin:100% 0; transition:rotate .55s cubic-bezier(.34, 1.56, .64, 1); will-change:transform; }
+@media (hover:hover) and (pointer:fine) { .hero:has(.hl-btn:hover) .hl-swing { rotate:-4deg; } }
 .hl-btn { position:relative; display:block; width:100%; padding:0; border:0; border-radius:24px; background:none; cursor:pointer; pointer-events:auto; }
 .hl-btn:focus-visible { outline-offset:-6px; }
-.hl-art { display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 1px 1px rgba(27,26,24,.18)); transform-origin:100% 0; transition:rotate .2s var(--ease-out), scale .12s var(--ease-out); }
-@media (hover:hover) and (pointer:fine) { .hl-btn:hover .hl-art { rotate:-3deg; } }
+.hl-art { display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 1px 1px rgba(27,26,24,.18)); transform-origin:100% 0; transition:scale .12s var(--ease-out); }
 .hl-btn:active .hl-art { scale:.97; }
 .hl-cut * { fill:#F7F3EA; stroke:#F7F3EA; stroke-width:22px; stroke-linejoin:round; stroke-linecap:round; }
 .t-soul .hl-cut * { fill:#E2DCCD; stroke:#E2DCCD; }
 .t-soul .hl-art { filter:brightness(.92) drop-shadow(0 2px 2px rgba(0,0,0,.55)) drop-shadow(0 14px 24px rgba(0,0,0,.45)); }
-.hl-arm { fill:none; stroke:#1B1A18; stroke-width:7; stroke-linecap:round; }
+.hl-arm { fill:none; stroke:#1B1A18; stroke-width:7; stroke-linecap:round; stroke-linejoin:round; }
 .hl-joint { fill:var(--mus); stroke:#1B1A18; stroke-width:3; }
 .hl-head { fill:var(--cob); stroke:#1B1A18; stroke-width:4; stroke-linejoin:round; filter:url(#crayon); }
 .no-tex .hl-head, .hc .hl-head { filter:none; }
+.hl-shine { fill:none; stroke:#F4EFE2; stroke-width:4; stroke-linecap:round; }
 .hl-bulb { fill:var(--stone); stroke:#1B1A18; stroke-width:3.4; transition:fill .2s ease; }
-.hero-lamp.is-on .hl-bulb { fill:#FFE9A8; }
-.hl-cone, .hl-glow { position:absolute; pointer-events:none; opacity:0; transition:opacity .7s var(--ease-out); }
-.hl-cone { right:74%; top:60%; width:72cqi; height:88svh; mix-blend-mode:multiply;
-  background:conic-gradient(from 0deg at 100% 0%, transparent 0deg 196deg, rgba(255,214,140,.34) 210deg 240deg, transparent 254deg);
-  -webkit-mask-image:radial-gradient(farthest-side at 100% 0%, #000 25%, transparent 100%); mask-image:radial-gradient(farthest-side at 100% 0%, #000 25%, transparent 100%); }
-.hero-lamp.is-on .hl-cone { opacity:.55; }
-.t-soul .hl-cone { mix-blend-mode:screen; }
-.t-soul .hero-lamp.is-on .hl-cone { opacity:.7; }
-.hl-glow { right:30%; top:10%; width:70cqi; height:80svh; background:radial-gradient(closest-side at 90% 20%, rgba(255,196,120,.2), transparent); }
+.hero-lamp.is-on .hl-bulb { fill:#FFF1B8; }
+/* De día el foco no «brilla» sobre papel: tres rayitas de tinta dicen que está prendido. */
+.hl-lines { fill:none; stroke:#1B1A18; stroke-width:3.4; stroke-linecap:round; opacity:0; transition:opacity .2s ease; }
+.hero-lamp.is-on .hl-lines { opacity:1; }
+.t-soul .hl-lines { display:none; }
+
+/* Haz: el foco es la esquina superior derecha del lienzo. Su alto termina antes del borde del hero y el
+   degradado lo apaga del todo ahí: la luz nunca se corta en seco con la sección de abajo. */
+/* Lienzo más ancho que alto: el degradado elíptico deja que la luz llegue lejos hacia la izquierda (el café),
+   mientras hacia abajo se apaga antes del borde del hero. */
+.hl-beam { --bh:max(320px, calc(100cqh - var(--nav-h) - 150px)); position:absolute; right:calc(100% - var(--sx)); top:var(--sy); height:var(--bh); aspect-ratio:2.2; pointer-events:none;
+  -webkit-mask:radial-gradient(farthest-side at 100% 0, #000 4%, rgba(0,0,0,.85) 28%, rgba(0,0,0,.5) 58%, rgba(0,0,0,.16) 84%, transparent 100%);
+  mask:radial-gradient(farthest-side at 100% 0, #000 4%, rgba(0,0,0,.85) 28%, rgba(0,0,0,.5) 58%, rgba(0,0,0,.16) 84%, transparent 100%); }
+.hl-cone { position:absolute; inset:0; opacity:0; transition:opacity .7s var(--ease-out); }
+/* MENTE: luz cálida de tarde. «overlay» aclara y calienta lo que toca, como luz de verdad, y deja la tinta negra
+   en negro (con multiply el papel se ensuciaba; con soft-light el texto se lavaba). */
+.hl-cone { mix-blend-mode:overlay;
+  background:conic-gradient(from 0deg at 100% 0, transparent 0 194deg, rgba(255,222,140,.28) 205deg, rgba(255,230,160,.36) 224deg, rgba(255,222,140,.28) 243deg, transparent 253deg); }
+.hero-lamp.is-on .hl-cone { opacity:1; }
+/* ALMA: luz de verdad (se suma al fondo oscuro). */
+.t-soul .hl-cone { mix-blend-mode:screen;
+  background:conic-gradient(from 0deg at 100% 0, transparent 0 195deg, rgba(255,210,140,.4) 205deg, rgba(255,222,168,.5) 224deg, rgba(255,210,140,.4) 243deg, transparent 252deg); }
+.t-soul .hero-lamp.is-on .hl-cone { opacity:.9; }
+.hc .hl-beam, .hc .hl-glow { display:none; }
+/* Brillo alrededor del foco. */
+.hl-glow { position:absolute; left:var(--sx); top:var(--sy); width:180%; aspect-ratio:1; translate:-50% -50%; border-radius:50%; pointer-events:none; opacity:0; transition:opacity .5s var(--ease-out);
+  background:radial-gradient(closest-side, rgba(255,222,140,.95), rgba(255,222,140,.3) 38%, transparent 70%); mix-blend-mode:overlay; }
+.hero-lamp.is-on .hl-glow { opacity:.85; }
+.t-soul .hl-glow { background:radial-gradient(closest-side, rgba(255,220,160,.6), rgba(255,200,120,.18) 42%, transparent); mix-blend-mode:screen; }
 .t-soul .hero-lamp.is-on .hl-glow { opacity:1; }
-.hc .hl-cone, .hc .hl-glow { display:none; }
+
+/* Garabato que invita a tocar la lámpara (sin texto): flecha con rulo que apunta al foco y chispitas.
+   Se dibuja al llegar al hero y se borra la primera vez que alguien prende o apaga la lámpara. */
+.hl-hint { position:absolute; left:-1%; top:52%; width:55%; overflow:visible; pointer-events:none; color:var(--acc); transition:opacity .3s var(--ease-out); }
+.hl-hint path { fill:none; stroke:currentColor; stroke-width:3.6; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1; stroke-dashoffset:1; filter:url(#wobble); }
+.hero-lamp.is-hinting .hl-hint path { stroke-dashoffset:0; transition:stroke-dashoffset .9s cubic-bezier(.16, 1, .3, 1); }
+.hero-lamp.is-hinting .hl-hint path:nth-child(2) { transition-duration:.3s; transition-delay:.75s; }
+.hero-lamp.is-hinting .hl-hint { animation:boil .3s steps(1, end) infinite; }
+/* Mientras nadie la toca, la lámpara se mece un poquito cada tanto (con su luz: las dos capas giran juntas). */
+.hero:has(.hero-lamp.is-hinting) .hl-swing { animation:hlNudge 3.6s ease-in-out 2.4s infinite; }
+@keyframes hlNudge { 0%, 22%, 100% { transform:none; } 7% { transform:rotate(-3deg); } 14% { transform:rotate(1.4deg); } }
+.hero-lamp.is-hint-out .hl-hint { opacity:0; }
+.m-paused .hl-hint, .m-paused .hl-swing { animation-play-state:paused; }
+.m-reduced .hl-hint, .m-reduced .hl-swing, .is-frozen .hl-hint, .is-frozen .hl-swing { animation:none; }
+.no-tex .hl-hint path { filter:none; }
 /* Stickers: centro (x, y) en % del hero y lado del sticker (w). */
 .hero .stk { left:calc(var(--x) - var(--w) / 2); top:calc(var(--y) - var(--w) / 2); width:var(--w); }
 .hero .stk--globo      { --x:4.5%; --y:17%; --w:calc(96px * var(--ks)); }
@@ -1139,7 +1177,7 @@ p { text-wrap:pretty; }
   .hero .stk--ramen    { --x:82%; --y:72%; --w:84px; }
   .hero .stk--globo    { --x:50%; --y:80%; --w:62px; }
   .hero-lamp { width:104px; }
-  .hl-cone, .hd-spiral, .hd-zig { display:none; }
+  .hd-spiral, .hd-zig { display:none; }
   .hero .hint { left:26%; right:auto; top:calc(46% + 138px * var(--k)); font-size:calc(var(--k) * 19px); }
   .hero .hint svg { width:40px; height:34px; margin-top:-20px; }
   .rail { grid-template-columns:1fr auto; grid-template-areas:"avail avail" "cue r"; }
@@ -1337,3 +1375,117 @@ p { text-wrap:pretty; }
 @container macb (max-width: 700px) { .world-in { grid-template-columns:minmax(0, 1fr); } }
 /* Al final para ganar a las reglas móviles de la solapa. */
 @container macb (max-width: 360px) { .corner-link { width:104px; height:104px; } .corner-link span { font-size:15px; } .foot-balloon img { width:60px; } }
+
+/* ===================== Ajustes v8 ===================== */
+
+/* ---------- Notetify: el borde del buscador va completo (antes eran dos rayas sueltas arriba y abajo) ----------
+   Dos fondos: el sólido en padding-box y el degradado en border-box, así el borde sigue el radio. */
+.nt-search { border:2px solid transparent;
+  background:linear-gradient(#15121D, #15121D) padding-box, linear-gradient(90deg, #41A541, #F6D14D, #A384E8, #E25A9C, #41A541) 0 0 / 300% 100% border-box;
+  animation:ntBorder 3.5s linear infinite; }
+.nt-search::before, .nt-search::after { content:none; }
+@keyframes ntBorder { to { background-position:0 0, 300% 0; } }
+.m-paused .nt-search { animation-play-state:paused; }
+.m-reduced .nt-search, .is-frozen .nt-search { animation:none; }
+
+/* ---------- Footer: el globo de Créditos queda al centro del hueco libre ----------
+   Columnas: tiras | hueco (el globo, centrado) | lo que tapa la esquina doblada. Así el centro cae entre
+   «Privacidad» y la esquina, no en el centro de la página. El sushi se mudó junto a las redes. */
+.foot-bottom { --corner-room:calc(176px - var(--mg, 48px)); grid-template-columns:fit-content(62%) minmax(84px, 1fr) var(--corner-room); }
+.foot-balloon { grid-column:2; justify-self:center; }
+.stk--ft-sushi { left:auto; right:calc(var(--mg, 48px) + 7%); top:66%; }
+@container macb (max-width: 700px) { .foot-bottom { grid-template-columns:minmax(0, 1fr); } .foot-balloon { grid-column:1; } }
+
+/* ---------- Firma hundida en el papel ----------
+   Luz de arriba a la izquierda: el fondo del surco es más oscuro, la pared de arriba hace sombra adentro
+   (dos capas desplazadas, para que la sombra se difumine), la pared de abajo recibe luz y el borde de abajo,
+   ya afuera del surco, brilla un poco. Todo va dentro de .sig-l, así sigue al trazo cuando la firma se dibuja. */
+.sig-wrap { --sg-floor:#904A1F; --sg-shade:#341302; --sg-light:rgba(255,218,176,.62);
+  filter:drop-shadow(0 1.2px 0 rgba(255,220,182,.55)) drop-shadow(.5px 2px .5px rgba(255,204,160,.2)); }
+.t-soul .sig-wrap { --sg-floor:#151110; --sg-shade:#000; --sg-light:rgba(255,236,214,.3); filter:drop-shadow(0 1.2px 0 rgba(255,240,220,.26)) drop-shadow(.5px 2px .5px rgba(255,240,220,.1)); }
+.sig-l { background:var(--grain) 0 0 / 220px 220px, var(--sg-floor); }
+.sig-l::before, .sig-l::after, .sig-l .sg-lit { content:''; position:absolute; inset:0; pointer-events:none;
+  -webkit-mask-composite:xor; mask-composite:exclude; }
+.sig-l::before { background:var(--sg-shade); opacity:.5;
+  -webkit-mask:linear-gradient(#000 0 0), url(../assets/macb/signature.webp) calc(50% + 1.2px) calc(50% + 1.6px) / contain no-repeat;
+  mask:linear-gradient(#000 0 0), url(../assets/macb/signature.webp) calc(50% + 1.2px) calc(50% + 1.6px) / contain no-repeat; }
+.sig-l::after { background:var(--sg-shade); opacity:.55;
+  -webkit-mask:linear-gradient(#000 0 0), url(../assets/macb/signature.webp) calc(50% + 2.8px) calc(50% + 3.6px) / contain no-repeat;
+  mask:linear-gradient(#000 0 0), url(../assets/macb/signature.webp) calc(50% + 2.8px) calc(50% + 3.6px) / contain no-repeat; }
+.sig-l .sg-lit { display:block; background:var(--sg-light);
+  -webkit-mask:linear-gradient(#000 0 0), url(../assets/macb/signature.webp) calc(50% - 1.4px) calc(50% - 1.8px) / contain no-repeat;
+  mask:linear-gradient(#000 0 0), url(../assets/macb/signature.webp) calc(50% - 1.4px) calc(50% - 1.8px) / contain no-repeat; }
+.hc .sig-l::before, .hc .sig-l::after, .hc .sig-l .sg-lit { display:none; }
+
+/* ---------- La frase nunca se sale del hero, ni con «Texto más grande» ----------
+   El tamaño se topa al ancho disponible. Escritorio: la línea más ancha («creativo de») mide ~7,5 em.
+   Celular (las palabras se acomodan solas): la palabra más larga («mente»), ~5,1 em. */
+.phrase { font-size:min(calc(var(--k) * clamp(3.4rem, .6rem + 8.2cqi, 9rem)), calc((100cqi - 48px) / 7.8)); }
+@container macb (max-width: 700px) { .phrase { font-size:min(calc(var(--k) * clamp(3rem, 1rem + 9cqi, 5rem)), calc((100cqi - 28px) / 5.4)); } }
+
+/* ---------- Movimiento reducido o pausado: el garabato y el meneo de la lámpara también se detienen ----------
+   (las reglas de animación llevan :has() y dos clases; aquí se les gana en especificidad). */
+.m-paused .hero-lamp.is-hinting .hl-hint, .m-paused .hero:has(.hero-lamp.is-hinting) .hl-swing { animation-play-state:paused; }
+.m-reduced .hero-lamp.is-hinting .hl-hint, .is-frozen .hero-lamp.is-hinting .hl-hint,
+.m-reduced .hero:has(.hero-lamp.is-hinting) .hl-swing, .is-frozen .hero:has(.hero-lamp.is-hinting) .hl-swing { animation:none; }
+.m-reduced .hl-hint path { transition-duration:.15s !important; transition-delay:0s !important; }
+
+/* El sushi del footer, hasta 1150 px, chocaba con las redes (Discord incluido): ahí no va (en celular ya no iba). */
+@container macb (max-width: 1150px) { .stk--ft-sushi { display:none; } }
+
+/* Celular con «Texto más grande»: la frase y la píldora «Disponible…» crecen y en pantallas bajitas se enciman.
+   Ahí el hero puede ser más alto que la pantalla (se recorre con el scroll) antes que tapar la frase. */
+@container macb (max-width: 700px) { .k125 .hero { min-height:700px; } .k150 .hero { min-height:820px; } }
+/* «arrastra los stickers» en dos renglones: así cabe junto a la laptop sin tocar «mi mente».
+   Si aun así choca, home.ts (showDragHint) la mueve bajo la frase o no la muestra. */
+.hero .hint span { max-width:6.4em; }
+/* Garabato de la lámpara en celular: un poco más chico para no rozar la estrella; en celulares bajitos no
+   cabe (la estrella queda junto a la lámpara) y ahí la invitación es solo el meneo de la lámpara. */
+@container macb (max-width: 700px) { .hl-hint { width:46%; } }
+@media (max-width: 700px) and (max-height: 760px) { .hl-hint { display:none; } }
+/* Con «Texto más grande» en celular, el café y el ramen quedaban bajo la píldora «Disponible…»: ahí no van. */
+@container macb (max-width: 700px) { .k125 .hero .stk--cafe, .k125 .hero .stk--ramen, .k150 .hero .stk--cafe, .k150 .hero .stk--ramen { display:none; } }
+
+/* ===================== Un solo tablero: sin cortes entre secciones ===================== */
+/* El hero y la escena del momento solo recortan a los lados (para que no haya scroll horizontal): arriba y abajo
+   sus stickers, motivos y luz pueden asomarse a la sección vecina, como en un tablero continuo. */
+.hero { overflow:visible; overflow-x:clip; }
+.moment-sticky { overflow:visible; overflow-x:clip; }
+/* Trabajos: cada mundo trae su propio fondo. Al soltarse la escena, el último (3K) terminaba en una línea recta
+   contra el tablero; ahora termina en un borde de papel rasgado, como una hoja pegada. */
+.work-sticky {
+  -webkit-mask:linear-gradient(#000 0 0) top / 100% calc(100% - 22px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H240V9L229 14 215 8 201 16 187 10 171 17 157 9 143 15 127 8 113 16 99 11 85 17 71 9 57 15 43 8 29 14 15 10 0 15Z'/%3E%3C/svg%3E") bottom left / 240px 24px repeat-x;
+  mask:linear-gradient(#000 0 0) top / 100% calc(100% - 22px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H240V9L229 14 215 8 201 16 187 10 171 17 157 9 143 15 127 8 113 16 99 11 85 17 71 9 57 15 43 8 29 14 15 10 0 15Z'/%3E%3C/svg%3E") bottom left / 240px 24px repeat-x; }
+
+/* ===================== Redes en estilo scrapbook ===================== */
+/* Tiras de papel rasgado (cada canal de un color, un poco girada) con cinta; el logo va en un sticker redondo
+   con borde de tinta para que se reconozca. El recorte va en ::before para no cortar el anillo de foco, y la
+   sombra en el <li> (sigue la silueta rasgada). */
+.cc-socials { gap:20px 16px; padding-top:6px; }
+.cc-socials li, .socials-sq li { filter:drop-shadow(0 1px 1px rgba(27,26,24,.3)) drop-shadow(0 7px 8px rgba(27,26,24,.14)); }
+.soc2, .sq { position:relative; isolation:isolate; background:none; box-shadow:none; border-radius:0; rotate:var(--r, -1.5deg);
+  transition:translate .2s var(--ease-out), rotate .25s var(--ease-out), scale .12s var(--ease-out); }
+.soc2::before, .sq::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--grain) 0 0 / 220px 220px, var(--pap, #F4EFE2);
+  clip-path:polygon(0 5px, 9% 1px, 22% 4px, 37% 0, 51% 3px, 66% 0, 80% 4px, 92% 1px, 100% 4px, calc(100% - 2px) 38%, 100% 64%, 100% calc(100% - 4px), 90% 100%, 76% calc(100% - 3px), 61% 100%, 46% calc(100% - 4px), 31% 100%, 16% calc(100% - 3px), 4% 100%, 0 calc(100% - 3px), 2px 58%, 0 30%); }
+/* Cinta semitransparente arriba. */
+.soc2::after, .sq::after { content:''; position:absolute; top:-9px; left:50%; width:42px; height:17px; translate:-50% 0; rotate:-5deg; z-index:1;
+  background:rgba(244,239,226,.72); border-left:2px dashed rgba(27,26,24,.12); border-right:2px dashed rgba(27,26,24,.12); box-shadow:0 1px 2px rgba(27,26,24,.15); }
+.soc2 { padding:0 18px 0 10px; color:#1B1A18; }
+.soc2 svg, .sq svg { box-sizing:content-box; width:22px; height:22px; padding:6px; border-radius:50%; background:#FFFFFF; box-shadow:0 0 0 2px #1B1A18; }
+.sq { width:62px; height:62px; }
+@media (hover:hover) and (pointer:fine) { .soc2:hover, .sq:hover { translate:0 -4px; rotate:0deg; } }
+.soc2:active, .sq:active { scale:.97; }
+/* Un papel y un giro por canal (LinkedIn, GitHub, Instagram, Discord). */
+.cc-socials li:nth-child(1) > *, .socials-sq li:nth-child(1) > * { --pap:#BBD2E8; --r:-2deg; }
+.cc-socials li:nth-child(2) > *, .socials-sq li:nth-child(2) > * { --pap:#F4EFE2; --r:1.5deg; }
+.cc-socials li:nth-child(3) > *, .socials-sq li:nth-child(3) > * { --pap:#F3C9B4; --r:-1deg; }
+.cc-socials li:nth-child(4) > *, .socials-sq li:nth-child(4) > * { --pap:#F0D877; --r:2.2deg; }
+.cc-socials li:nth-child(2n) .soc2::after, .socials-sq li:nth-child(2n) .sq::after { rotate:6deg; left:38%; }
+.t-soul .soc2::before, .t-soul .sq::before { filter:brightness(.9) saturate(.9); }
+.no-tex .soc2::before, .no-tex .sq::before { background:var(--pap, #F4EFE2); }
+.hc .soc2::before, .hc .sq::before { clip-path:none; background:#FFFFFF; border:2px solid #000; }
+.hc .soc2::after, .hc .sq::after { display:none; }
+.m-reduced .soc2, .m-reduced .sq { transition:none; }
+/* El arco de colores del hero es un anillo completo con el centro en el borde de abajo: la mitad de arriba queda
+   en el hero y la de abajo continúa en Quién soy (antes se cortaba en seco al terminar el hero). */
+.motif-arc.hero-ring { bottom:0; translate:0 50%; }

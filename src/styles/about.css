@@ -128,3 +128,47 @@
   .ab-post1 { position:relative; left:-2%; bottom:auto; width:min(300px, 104%); margin-top:-28px; }
   .ab-stamp { margin:44px 0 0 6px; }
 }
+
+/* ---------- Foto a color: se colorea a crayón (home.ts traza el garabato de la máscara) ---------- */
+.ab-photo .ph-color { display:block; overflow:visible; pointer-events:none; }
+.ph-scrib path { fill:none; stroke:#fff; stroke-width:130px; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1; stroke-dashoffset:1; filter:url(#crayon); }
+.no-tex .ph-scrib path, .hc .ph-scrib path { filter:none; }
+
+/* ---------- «Dicen que soy» + lo que dicen de mí ----------
+   Las dos notas (Mauricio P. y Carlos J.) van juntas a la derecha, encimadas como collage; a la izquierda, las
+   frases que rotan y la comida. Antes la de Carlos alargaba la columna derecha y dejaba un hueco grande a la
+   izquierda, bajo el sello. */
+.ab-mid { grid-template-columns:minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas:"say posts" "food posts"; align-items:start; column-gap:clamp(28px, 4cqi, 64px); row-gap:12px; margin-top:96px; }
+.ab-say { grid-area:say; align-self:end; padding-top:40px; }
+.ab-food { grid-area:food; order:0; height:170px; }
+.ab-posts { grid-area:posts; position:relative; display:grid; }
+.ab-post2 { justify-self:end; width:min(470px, 94%); }
+.ab-post3 { position:relative; z-index:2; justify-self:start; width:min(430px, 86%); margin:-4px 0 0 2%; rotate:-2.5deg; filter:drop-shadow(0 12px 12px rgba(27,26,24,.2)); }
+.ab-post3 .pi { --pic:#E9A88A; --picF:#F6D3BF; }
+.t-soul .ab-post3 .pi { --pic:#C98F74; --picF:#E0B6A2; }
+.ab-post3 .tape { top:-14px; left:50%; translate:-50% 0; rotate:-4deg; z-index:3; }
+@container macb (max-width: 700px) {
+  .ab-mid { grid-template-columns:minmax(0, 1fr); grid-template-areas:"say" "food" "posts"; margin-top:72px; }
+  .ab-say { padding-top:0; }
+  .ab-food { height:130px; }
+  .ab-post2 { width:100%; }
+  .ab-post3 { width:min(340px, 96%); margin:6px 0 0 0; }
+}
+
+/* ---------- Motivos a los costados (los mismos del hero): rellenan el tablero y giran con el scroll ---------- */
+.about { position:relative; }
+.ab-deco { position:absolute; inset:0; z-index:0; pointer-events:none; }
+.ab-wrap { position:relative; z-index:1; }
+.ab-rings { left:-190px; right:auto; top:46%; bottom:auto; width:clamp(300px, 30cqi, 460px); opacity:.2; }
+.ab-arc { right:-110px; left:auto; top:56%; bottom:auto; width:clamp(260px, 26cqi, 420px); opacity:.24; rotate:-90deg; }
+.ab-spiral { left:2%; top:64%; width:clamp(60px, 6cqi, 96px); }
+.ab-spiral path { animation-duration:9s; animation-delay:-2s; }
+.ab-zig { right:3%; top:78%; width:clamp(80px, 8cqi, 130px); }
+.ab-zig path { animation-duration:10s; animation-delay:-6s; }
+.t-soul .ab-rings, .t-soul .ab-arc { opacity:.14; }
+.t-soul .ab-deco .doodle path { filter:url(#chalk); }
+@container macb (max-width: 700px) {
+  .ab-rings { left:-150px; top:58%; }
+  .ab-arc { right:-150px; top:50%; }
+  .ab-spiral, .ab-zig { display:none; }
+}
