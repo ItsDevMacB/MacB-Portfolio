@@ -11,7 +11,7 @@ const { list } = Astro.props;
 ---
 
 {list.map((s) => (
-<Fragment><button type="button" data-stk={s.id} class={`stk stk--${s.id} ${s.cls}`} style={`rotate: ${s.rot}; translate: ${s.tr}`} aria-label={s.label} aria-pressed={s.pressed} data-act={s.click}>{s.isLamp && (
+<Fragment><button type="button" data-stk={s.id} data-kind={s.kind} class={`stk stk--${s.id} ${s.cls}`} style={`rotate: ${s.rot}; translate: ${s.tr}`} aria-label={s.label} aria-pressed={s.pressed} data-act={s.click}>{s.isLamp && (
 <Fragment><span class="glow" aria-hidden="true"></span></Fragment>
 )}<span class="stk-drop"><span class="stk-boil"><Sticker kind={s.kind} on={s.on} /></span></span></button></Fragment>
 ))}

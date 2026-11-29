@@ -20,6 +20,17 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [tailwindcss()]
+    plugins: [tailwindcss()],
+    // Solo en `astro dev`: el contador de corazones se lee del sitio publicado (el Worker no corre aquí).
+    // Únicamente GET: en local el corazón se anima pero nunca se suma (home.ts tampoco manda el POST).
+    server: {
+      proxy: {
+        '/api/hearts': {
+          target: 'https://itsmacb.dev',
+          changeOrigin: true,
+          bypass: (req) => (req.method === 'GET' ? undefined : false),
+        },
+      },
+    },
   }
 });

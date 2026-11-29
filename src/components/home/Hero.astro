@@ -18,6 +18,19 @@ const doodles = {
 	zig: 'M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22',
 };
 const rings = [180, 150, 120, 90, 60, 32];
+
+/**
+ * Lámpara: la pantalla apunta hacia abajo a la izquierda (134,5° en sentido horario desde la derecha) y la luz
+ * nace en el foco y abre entre 111° (casi hacia abajo) y 158° (hacia el café). Con el arte de 220 × 260 el foco
+ * queda en (53,7, 139,1): 24,4 % y 53,5 % de la caja (--sx/--sy en macb.css). La luz vive dentro de .hl-swing,
+ * junto al dibujo: si la lámpara se mece o baja, la luz va con ella.
+ */
+const HEAD = { x: 100, y: 92, rot: 44.5 };
+const headTf = `translate(${HEAD.x} ${HEAD.y}) rotate(${HEAD.rot})`;
+/** Pantalla de la lámpara en su propio marco: el eje +y es la dirección de la luz. */
+const SHADE = 'M-17 14C-17-4 17-4 17 14L33 50C36 55 34 60 28 61C12 65-12 65-28 61-34 60-36 55-33 50Z';
+const BULB = 'M-17 60C-17 79 17 79 17 60Z';
+const ARM = 'M232 10L164 72 112 36 101 86';
 ---
 
 <section class="hero" id={v.ids.hero} aria-labelledby={v.ids.h1}>
@@ -25,9 +38,9 @@ const rings = [180, 150, 120, 90, 60, 32];
     <svg class="motif motif-rings" viewBox="0 0 400 400">
       {rings.map((r) => <circle cx="200" cy="200" r={r}></circle>)}
     </svg>
-    <svg class="motif motif-arc" viewBox="0 0 400 220">
-      <defs><clipPath id={v.ids.archMask}><path d="M10 220C10 104 96 14 200 14s190 90 190 206H312C312 150 262 92 200 92S88 150 88 220Z"></path></clipPath></defs>
-      <g clip-path={`url(#${v.ids.archMask})`}>{Array.from({ length: 20 }, (_, i) => <rect x={i * 20} y="0" width="20" height="220"></rect>)}</g>
+    <svg class="motif motif-arc hero-ring" viewBox="0 0 400 440">
+      <defs><clipPath id={v.ids.archMask}><path clip-rule="evenodd" d="M10 220A190 206 0 1 0 390 220 190 206 0 1 0 10 220ZM88 220A112 128 0 1 1 312 220 112 128 0 1 1 88 220Z"></path></clipPath></defs>
+      <g clip-path={`url(#${v.ids.archMask})`}>{Array.from({ length: 20 }, (_, i) => <rect x={i * 20} y="0" width="20" height="440"></rect>)}</g>
     </svg>
     {Object.entries(doodles).map(([name, d]) => (
       <svg class={`doodle hd-${name}`} viewBox="0 0 120 124"><path pathLength="100" d={d}></path></svg>
@@ -45,18 +58,28 @@ const rings = [180, 150, 120, 90, 60, 32];
     ))}
   </h1>
   <div class:list={['hero-lamp', { 'is-on': v.lampOn }]}>
-    <span class="hl-cone" aria-hidden="true"></span>
-    <span class="hl-glow" aria-hidden="true"></span>
-    <button type="button" class="hl-btn" aria-pressed={v.lampOn ? 'true' : 'false'} aria-label={v.t.lamp} data-act="lamp">
-      <svg class="hl-art" viewBox="0 0 220 260" aria-hidden="true" focusable="false">
-        <g class="hl-cut"><path d="M216 18L150 70 88 52 60 112" fill="none"></path><path d="M44 96C30 118 34 148 52 160L104 128C100 104 78 88 44 96Z"></path></g>
-        <path class="hl-arm" d="M228 14C208 24 186 40 150 70M150 70C128 64 108 58 88 52M88 52C80 72 70 92 62 110"></path>
-        <circle class="hl-joint" cx="150" cy="70" r="9"></circle>
-        <circle class="hl-joint" cx="88" cy="52" r="8"></circle>
-        <path class="hl-head" d="M44 96C30 118 34 148 52 160L104 128C100 104 78 88 44 96Z"></path>
-        <path class="hl-bulb" d="M54 158c4 10 16 14 25 9 8-5 10-15 6-24"></path>
-      </svg>
-    </button>
+    <div class="hl-swing">
+      <span class="hl-beam" aria-hidden="true"><span class="hl-cone"></span></span>
+      <span class="hl-glow" aria-hidden="true"></span>
+      <button type="button" class="hl-btn" aria-pressed={v.lampOn ? 'true' : 'false'} aria-label={v.t.lamp} data-act="lamp">
+        <svg class="hl-art" viewBox="0 0 220 260" aria-hidden="true" focusable="false">
+          <g class="hl-cut"><path d={ARM} fill="none"></path><g transform={headTf}><path d={SHADE}></path><path d={BULB}></path></g></g>
+          <path class="hl-arm" d={ARM}></path>
+          <circle class="hl-joint" cx="164" cy="72" r="9"></circle>
+          <circle class="hl-joint" cx="112" cy="36" r="8"></circle>
+          <g transform={headTf}>
+            <path class="hl-bulb" d={BULB}></path>
+            <path class="hl-head" d={SHADE}></path>
+            <path class="hl-shine" d="M-10 12C-9 5-4 2 2 1M-14 22L-25 47"></path>
+            <path class="hl-lines" d="M0 84V97M-25 76L-34 86M25 76L34 86"></path>
+          </g>
+        </svg>
+      </button>
+    </div>
+    <svg class="hl-hint" viewBox="0 0 120 150" aria-hidden="true" focusable="false">
+      <path pathLength="1" d="M80 146C62 124 98 108 86 90 74 72 50 92 62 104 76 118 92 70 52 18"></path>
+      <path pathLength="1" d="M54 37L52 18 69 25"></path>
+    </svg>
   </div>
   <div class="stickers">
 <StickerGroup list={v.stHero} />

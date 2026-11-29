@@ -7,9 +7,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { HomeStrings } from '../lib/home-view';
 import { announcer } from './lib/announce';
 import { bodyPath, creaseOpacity, creasePath, NECK_POINT, shineOpacity, shineTransform } from './lib/balloon';
-import { draggable, setOffset, type Offset } from './lib/drag';
+import { draggable, setOffset, type Hit, type Offset } from './lib/drag';
 import { applyPrefClasses, applyTheme, defaultPrefs, loadPrefs, loadTheme, moves, savePrefs, saveTheme, type Prefs, type Theme } from './lib/prefs';
 import { bindAnchors, smooth } from './lib/smooth';
+import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -27,6 +28,8 @@ function initHome(root: HTMLElement) {
 		return el;
 	};
 	const say = announcer($('[data-live]'));
+	/** En `astro dev` o `wrangler dev`: el corazón se anima y el total se lee, pero nunca se suma de verdad. */
+	const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.hostname.endsWith('.local');
 	const finePointer = () => window.matchMedia('(pointer: fine)').matches;
 
 	const state = {
@@ -36,8 +39,11 @@ function initHome(root: HTMLElement) {
 		// «stk3»: el hero cambió de distribución, las posiciones guardadas con la anterior ya no sirven.
 		offsets: load<Record<string, Offset>>('stk3', {}),
 		lamp: Boolean(root.querySelector('.hero-lamp.is-on')),
+		// «lamp1»: ya tocó la lámpara alguna vez; el garabato que invita a tocarla ya no aparece.
+		lampTried: load('lamp1', false),
 		// «heart1»: el corazón ya se mandó al contador universal desde este navegador (no se puede quitar).
-		liked: load('heart1', false),
+		// En local siempre arranca sin corazón, para poder probarlo cuantas veces haga falta.
+		liked: isLocal ? false : load('heart1', false),
 		photoColor: false,
 		hintDismissed: false,
 		ri: 0,
@@ -65,6 +71,7 @@ function initHome(root: HTMLElement) {
 
 	// ---------------------------------------------------------------- Movimiento, Lenis y ScrollTrigger
 	let fx: gsap.Context | null = null;
+	let revealSafety = false;
 
 	function setupMotion() {
 		fx?.revert();
@@ -80,6 +87,7 @@ function initHome(root: HTMLElement) {
 				// Con «Texto más grande» Trabajos va en flujo normal (CSS .k125/.k150): sin escena fija ni recortes.
 				const cleanWork = state.prefs.scale >= 125 ? () => undefined : initWork();
 				initDraws();
+				initReveals();
 				return () => {
 					cleanMoment();
 					cleanWork();
@@ -242,6 +250,52 @@ function initHome(root: HTMLElement) {
 			intro.style.visibility = '';
 			tabs.forEach((b) => b.removeAttribute('aria-current'));
 		};
+	}
+
+	/**
+	 * Lo que se pega en el tablero mientras bajas (fuera del hero):
+	 * - stickers: se pegan en stop-motion (≈10 fps), de grande y girados a su lugar;
+	 * - post-its y notas: caen con una palmada, girados, y se asientan;
+	 * - parallax suave en los stickers y giro lento de los motivos de los costados (atados al scroll).
+	 * Todo queda dentro de setupMotion: con movimiento reducido o pausado se desmonta y se ve todo quieto.
+	 */
+	function initReveals() {
+		// Sin `once`: al dispararse durante un refresh, ScrollTrigger se borraba a sí mismo a medio recorrido y en
+		// celular dejaba piezas ocultas. `toggleActions` solo la reproduce al entrar y la deja hecha.
+		const once = (trigger: Element) => ({ trigger, start: 'top 88%', toggleActions: 'play none none none' });
+		// Solo lo que se ve a este ancho (los stickers con display:none no llevan disparador).
+		const shown = (el: HTMLElement) => el.getClientRects().length > 0;
+		const pending = (sel: string) => $$(sel).filter(shown);
+		pending('.about .stk-art, .faq .stk-art, .foot .stk-art').forEach((art) => {
+			gsap.timeline({ scrollTrigger: once(art) })
+				.fromTo(art, { scale: 1.5, rotation: gsap.utils.random(-24, 24), autoAlpha: 0 }, { scale: 0.9, rotation: 0, autoAlpha: 1, duration: 0.3, ease: 'steps(3)' })
+				.to(art, { scale: 1, duration: 0.2, ease: 'steps(2)', clearProps: 'transform,opacity,visibility' });
+		});
+		pending('.ab-post1 .pi, .ab-post2 .pi, .ab-post3 .pi, .ab-note, .ab-stamp').forEach((el, i) => {
+			const side = i % 2 ? 1 : -1;
+			gsap.timeline({ scrollTrigger: once(el) })
+				.fromTo(el, { y: -46, x: side * 18, rotation: side * 9, scale: 1.08, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06, ease: 'none' })
+				.to(el, { y: 0, x: 0, rotation: 0, scale: 1, duration: 0.5, ease: 'back.out(2)', clearProps: 'transform,opacity,visibility' }, 0);
+		});
+		pending('.about .stk-drop, .faq .stk-drop').forEach((drop, i) => {
+			const d = 22 + (i % 3) * 12;
+			gsap.fromTo(drop, { y: d }, { y: -d, ease: 'none', scrollTrigger: { trigger: drop, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+		});
+		// Seguro: si por lo que sea algo sigue oculto ya estando en pantalla, al terminar el scroll se muestra.
+		if (!revealSafety) {
+			revealSafety = true;
+			ScrollTrigger.addEventListener('scrollEnd', () => {
+				$$('.about .stk-art, .faq .stk-art, .foot .stk-art, .ab-post1 .pi, .ab-post2 .pi, .ab-post3 .pi, .ab-note, .ab-stamp').forEach((el) => {
+					const r = el.getBoundingClientRect();
+					if (r.bottom > 0 && r.top < window.innerHeight * 0.85 && getComputedStyle(el).visibility === 'hidden') {
+						gsap.set(el, { clearProps: 'transform,opacity,visibility' });
+					}
+				});
+			});
+		}
+		$$('.ab-rings, .ab-arc').forEach((m, i) => {
+			gsap.fromTo(m, { rotation: i ? -16 : -20 }, { rotation: i ? 16 : 25, ease: 'none', scrollTrigger: { trigger: '#about', start: 'top bottom', end: 'bottom top', scrub: 0.8 } });
+		});
 	}
 
 	/** Firma del footer y garabato de «¿Alguna pregunta?»: se dibujan al aparecer. */
@@ -409,20 +463,58 @@ function initHome(root: HTMLElement) {
 		gsap.from($$('.stickers .stk-drop'), {
 			y: -26, rotation: -4, autoAlpha: 0, duration: 0.42, ease: 'back.out(1.7)', stagger: 0.05, delay: 0.16, clearProps: 'all',
 		});
-		// La lámpara entra columpiándose desde su brazo.
-		const lampArt = $('.hl-art');
-		if (lampArt) gsap.fromTo(lampArt, { rotation: -14 }, { rotation: 0, duration: 1.1, ease: 'elastic.out(1, 0.45)', transformOrigin: '100% 0%', delay: 0.2, clearProps: 'transform' });
+		// La lámpara entra columpiándose desde su pinza, con su luz.
+		const swing = $$('.hl-swing');
+		if (swing.length) gsap.fromTo(swing, { rotation: -14 }, { rotation: 0, duration: 1.1, ease: 'elastic.out(1, 0.45)', transformOrigin: '100% 0%', delay: 0.2, clearProps: 'transform' });
 	}
 
 	function heroShown(fromSplash: boolean) {
 		setPhase('hero');
+		if (!state.lampTried) window.setTimeout(() => lamp?.classList.add('is-hinting'), fromSplash ? 1400 : 900);
 		if (fromSplash) window.setTimeout(() => must('#hero-title').focus({ preventScroll: true }), 40);
 		if (!state.hintDismissed && !Object.keys(state.offsets).length) {
 			window.setTimeout(() => {
-				if (!state.hintDismissed) must('.hint').hidden = false;
+				if (!state.hintDismissed) showDragHint();
 			}, 3000);
 		}
 		ScrollTrigger.refresh();
+	}
+
+	/**
+	 * «arrastra los stickers»: sale donde no tape la frase, un sticker, la lámpara ni la barra de abajo.
+	 * Primero en su lugar (CSS); si choca, debajo de la frase (a la izquierda, al borde o al centro).
+	 * Si no cabe en ningún lado, no sale. Se mide sin transformaciones (la entrada la escala).
+	 */
+	function showDragHint() {
+		const hint = must('.hint');
+		const hero = must('.hero');
+		hint.style.removeProperty('left');
+		hint.style.removeProperty('top');
+		hint.hidden = false;
+		const box = hero.getBoundingClientRect();
+		// Con la frase y la barra, 8 px de aire. Con los stickers se permite rozar 10 px: su caja (girada)
+		// incluye el margen transparente del troquel.
+		const rects = (sel: string, gap: number) => $$(sel)
+			.map((e) => e.getBoundingClientRect())
+			.filter((r) => r.width > 0 && r.height > 0)
+			.map((o) => ({ left: o.left - gap, top: o.top - gap, right: o.right + gap, bottom: o.bottom + gap }));
+		const blockers = [...rects('.phrase .w', 8), ...rects('.hero .rail > *', 8), ...rects('.hero .stk', -10), ...rects('.hero .hl-btn', -10)];
+		const fits = () => {
+			const l = box.left + hint.offsetLeft;
+			const t = box.top + hint.offsetTop;
+			const r = l + hint.offsetWidth;
+			const b = t + hint.offsetHeight;
+			if (l < box.left || r > box.right) return false;
+			return !blockers.some((o) => l < o.right && r > o.left && t < o.bottom && b > o.top);
+		};
+		if (fits()) return;
+		const ph = must('.phrase').getBoundingClientRect();
+		hint.style.top = `${(ph.bottom - box.top + 14).toFixed(0)}px`;
+		for (const x of [ph.left - box.left, 16, (box.width - hint.offsetWidth) / 2]) {
+			hint.style.left = `${Math.max(8, x).toFixed(0)}px`;
+			if (fits()) return;
+		}
+		hint.hidden = true;
 	}
 
 	// Anillo «¿Continuar?»: sigue al puntero con un poco de inercia. Vive dentro del logo, así
@@ -635,26 +727,81 @@ function initHome(root: HTMLElement) {
 		if (!lamp || !lampBtn) return;
 		state.lamp = !state.lamp;
 		lamp.classList.toggle('is-on', state.lamp);
+		if (!state.lampTried) {
+			state.lampTried = true;
+			save('lamp1', true);
+			// El garabato se borra (vuelve a trazo 0) y se desvanece; la lámpara deja de mecerse.
+			lamp.classList.remove('is-hinting');
+			lamp.classList.add('is-hint-out');
+		}
 		lampBtn.setAttribute('aria-pressed', String(state.lamp));
 		say(state.lamp ? T.lampOn : T.lampOff);
+	}
+
+	// Cada sticker tiene su animación (lib/sticker-fx.ts): al pasar el mouse, al tocarlo o con Enter.
+	// Siempre se ve completa y termina como empezó; mientras corre, otro hover o toque no hace nada.
+	// Arrastrar no la dispara, y con movimiento reducido o pausado no hay animación.
+	const stkRunning = new WeakSet<HTMLElement>();
+	/** Sección de cada sticker (de la que no puede salir al arrastrarlo). */
+	const STK_HOME = '.moment-sticky, .work-sticky, .hero, .about, .faq, .foot';
+	const stkDrags = new WeakMap<HTMLElement, { wasDrag: () => boolean }>();
+	function stickerPlay(el: HTMLElement) {
+		if (stkRunning.has(el) || !moves(state.prefs) || el.classList.contains('is-lifted') || stkDrags.get(el)?.wasDrag()) return;
+		const tl = playSticker(el, el.dataset.kind ?? '');
+		if (!tl) return;
+		stkRunning.add(el);
+		tl.eventCallback('onComplete', () => stkRunning.delete(el));
 	}
 
 	$$('.stk[data-stk]').forEach((el) => {
 		const id = el.dataset.stk!;
 		if (state.offsets[id]) setOffset(el, state.offsets[id]);
-		draggable(el, {
+		el.addEventListener('pointerenter', (e) => {
+			if (e.pointerType === 'mouse') stickerPlay(el);
+		});
+		const commit = (offset: Offset) => {
+			state.offsets = { ...state.offsets, [id]: offset };
+			setOffset(el, offset);
+			save('stk3', state.offsets);
+			state.hintDismissed = true;
+			must('.hint').hidden = true;
+			say(T.moved);
+		};
+		// Cada sticker vive en su sección: al tocar el borde se suelta y rebota hacia adentro.
+		const section = el.closest<HTMLElement>(STK_HOME);
+		stkDrags.set(el, draggable(el, {
 			longPressTouch: true, liftClass: 'is-lifted', stuckClass: 'is-stuck',
 			current: () => state.offsets[id] ?? [0, 0],
-			commit: (offset) => {
-				state.offsets = { ...state.offsets, [id]: offset };
-				setOffset(el, offset);
-				save('stk3', state.offsets);
-				state.hintDismissed = true;
-				must('.hint').hidden = true;
-				say(T.moved);
-			},
-		});
+			contain: () => section,
+			onHit: (offset, hit) => bounceBack(el, offset, hit, commit),
+			commit,
+		}));
 	});
+
+	/**
+	 * Rebote contra el borde de la sección: el sticker se aplasta del lado del golpe, salen rayitas de impacto y
+	 * regresa adentro con resorte (un poco más allá del borde, para que no quede pegado). Al final se guarda.
+	 */
+	function bounceBack(el: HTMLElement, offset: Offset, hit: Hit, commit: (o: Offset) => void) {
+		const n = { left: [1, 0], right: [-1, 0], top: [0, 1], bottom: [0, -1] }[hit.side];
+		const target: Offset = [Math.round(offset[0] + hit.push[0] + n[0] * 26), Math.round(offset[1] + hit.push[1] + n[1] * 26)];
+		if (!moves(state.prefs)) {
+			commit(target);
+			return;
+		}
+		const art = $('.stk-art', el);
+		const horiz = n[0] !== 0;
+		const origin = { left: '0% 50%', right: '100% 50%', top: '50% 0%', bottom: '50% 100%' }[hit.side];
+		const pos = { x: offset[0], y: offset[1] };
+		impact(hit.at[0], hit.at[1], hit.side);
+		const tl = gsap.timeline({ onComplete: () => commit(target) });
+		tl.to(pos, { x: target[0], y: target[1], duration: 0.62, ease: 'back.out(2.6)', onUpdate: () => setOffset(el, [pos.x, pos.y]) }, 0);
+		if (art) {
+			tl.fromTo(art, { scaleX: horiz ? 0.72 : 1.16, scaleY: horiz ? 1.16 : 0.72, rotation: (n[0] || n[1]) * -9, transformOrigin: origin }, {
+				scaleX: 1, scaleY: 1, rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.32)', transformOrigin: origin, clearProps: 'transform',
+			}, 0);
+		}
+	}
 
 	function tidy() {
 		const offsets = state.offsets;
@@ -676,9 +823,48 @@ function initHome(root: HTMLElement) {
 	// ---------------------------------------------------------------- Quién soy
 	const photoFig = must('.ab-photo');
 	const photoBtn = must('.photo-btn');
-	const photoTop = must('.ph-color');
 	const phStack = must('.ph-stack');
-	gsap.set(photoTop, { transition: 'none' });
+	// La foto a color se colorea a crayón: un garabato blanco (máscara SVG con el filtro #crayon) se va
+	// trazando sobre la fotocopia desde la esquina por donde entra el puntero; al final una capa lisa
+	// tapa los huecos de la textura. Todo cuelga de un solo valor (ink.p, 0…1): entrar y salir rápido
+	// solo cambia hacia dónde va, nunca se reinicia ni se traba.
+	const scrib = must<SVGGElement>('.ph-scrib');
+	const scribPath = must<SVGPathElement>('.ph-scrib path');
+	const scribFill = must<SVGRectElement>('.ph-scrib-fill');
+	const ink = { p: 0 };
+	let inkTween: gsap.core.Tween | null = null;
+	const drawInk = () => {
+		scribPath.style.strokeDashoffset = (1 - ink.p).toFixed(4);
+		scribFill.setAttribute('opacity', gsap.utils.clamp(0, 1, (ink.p - 0.74) / 0.26).toFixed(3));
+	};
+	drawInk();
+
+	/** Punto del puntero dentro de la foto (0…1 en cada eje). */
+	type PhotoPoint = { x: number; y: number };
+	const photoPoint = (e: PointerEvent): PhotoPoint => {
+		const r = phStack.getBoundingClientRect();
+		return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+	};
+
+	function colorTo(on: boolean, from: PhotoPoint = { x: 0.5, y: 0.5 }) {
+		// El garabato arranca en la esquina más cercana al puntero (solo si aún no hay color).
+		if (on && ink.p < 0.02) {
+			const fx = from.x > 0.5;
+			const fy = from.y > 0.55;
+			scrib.setAttribute('transform', `translate(${fx ? 735 : 0} ${fy ? 818 : 0}) scale(${fx ? -1 : 1} ${fy ? -1 : 1})`);
+		}
+		inkTween?.kill();
+		const to = on ? 1 : 0;
+		if (!moves(state.prefs)) {
+			ink.p = to;
+			drawInk();
+			return;
+		}
+		const dist = Math.abs(to - ink.p);
+		inkTween = gsap.to(ink, {
+			p: to, duration: on ? 0.2 + 0.7 * dist : 0.14 + 0.42 * dist, ease: on ? 'power1.inOut' : 'power2.out', onUpdate: drawInk,
+		});
+	}
 
 	// En los dos temas: duotono por defecto y color al pasar el cursor o al tocar.
 	// El botón dice lo que hará (ver a color / ver en fotocopia), sin aria-pressed.
@@ -686,27 +872,18 @@ function initHome(root: HTMLElement) {
 		photoBtn.textContent = state.photoColor ? T.seeCopy : T.seeColor;
 	}
 
-	/** Punto del puntero dentro de la foto, en porcentaje («x% y%»). */
-	const photoPoint = (e: PointerEvent) => {
-		const r = phStack.getBoundingClientRect();
-		return `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}% ${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`;
-	};
-
-	function togglePhoto(at = '50% 50%') {
+	function togglePhoto(at?: PhotoPoint) {
 		state.photoColor = !state.photoColor;
 		photoFig.classList.toggle('is-color', state.photoColor);
 		syncPhotoLabel();
-		gsap.to(photoTop, { clipPath: `circle(${state.photoColor ? 150 : 0}% at ${at})`, duration: moves(state.prefs) ? 0.8 : 0, ease: 'expo.out' });
+		colorTo(state.photoColor, at);
 	}
 
-	// Con mouse, el color se revela en círculo desde el puntero (también sobre el botón).
+	// Con mouse, el color se pinta al entrar (también sobre el botón) y se borra al salir.
 	// Con el dedo, tocar la foto alterna el color; si el toque acaba en scroll, llega pointercancel.
 	const reveal = (e: PointerEvent, on: boolean) => {
 		if (state.photoColor || e.pointerType === 'touch') return;
-		const at = `at ${photoPoint(e)}`;
-		const duration = moves(state.prefs) ? 0.8 : 0;
-		if (on) gsap.fromTo(photoTop, { clipPath: `circle(0% ${at})` }, { clipPath: `circle(150% ${at})`, duration, ease: 'expo.out' });
-		else gsap.to(photoTop, { clipPath: `circle(0% ${at})`, duration, ease: 'expo.out' });
+		colorTo(on, photoPoint(e));
 	};
 	photoFig.addEventListener('pointerenter', (e) => reveal(e, true));
 	photoFig.addEventListener('pointerleave', (e) => reveal(e, false));
@@ -855,10 +1032,11 @@ function initHome(root: HTMLElement) {
 			const { count } = (await r.json()) as { count: number };
 			// Si el clic llegó antes que la respuesta, no se pisa la suma local.
 			if (heart.count == null) heart.count = count;
-			renderCount(false);
 		} catch {
-			heartCount.classList.add('is-off');
+			// Sin respuesta (sin red o el Worker caído): se muestra 0 antes que dejar el hueco vacío.
+			heart.count ??= 0;
 		}
+		renderCount(false);
 	}
 
 	// Pedir el total solo cuando el footer está por verse: nada de red al cargar la página.
@@ -918,7 +1096,7 @@ function initHome(root: HTMLElement) {
 		if (heart.sending) return;
 		heart.sending = true;
 		state.liked = true;
-		save('heart1', true);
+		if (!isLocal) save('heart1', true);
 		heartPop(true);
 		syncLike(true);
 		say(T.lovedSaid);
@@ -926,6 +1104,11 @@ function initHome(root: HTMLElement) {
 		if (heart.count != null) {
 			heart.count += 1;
 			renderCount(true);
+		}
+		if (isLocal) {
+			// Solo se ve la suma en pantalla: el contador real no cambia y al recargar vuelve al total publicado.
+			heart.sending = false;
+			return;
 		}
 		try {
 			const r = await fetch(HEART_API, {
@@ -992,7 +1175,7 @@ function initHome(root: HTMLElement) {
 				return setPrefs({ [key]: !state.prefs[key] } as Partial<Prefs>);
 			}
 			case 'lamp': return toggleLamp();
-			case 'stk': return;
+			case 'stk': return stickerPlay(btn);
 		}
 	});
 
@@ -1001,7 +1184,7 @@ function initHome(root: HTMLElement) {
 	// ---------------------------------------------------------------- Estela del cursor
 	const trail = must<HTMLCanvasElement>('.trail');
 	const ctx = trail.getContext('2d');
-	let pts: { x: number; y: number; t: number }[] = [];
+	let pts: { x: number; y: number; t: number; brk?: boolean }[] = [];
 	let drawing = false;
 	const dpr = () => Math.min(2, window.devicePixelRatio || 1);
 	const sizeTrail = () => {
@@ -1026,6 +1209,7 @@ function initHome(root: HTMLElement) {
 		for (let i = 1; i < pts.length; i++) {
 			const a = pts[i - 1];
 			const b = pts[i];
+			if (b.brk) continue;
 			const k = Math.max(0, 1 - (now - b.t) / life);
 			ctx.strokeStyle = soul ? `rgba(237,230,211,${(k * 0.7).toFixed(3)})` : `rgba(27,26,24,${(k * 0.62).toFixed(3)})`;
 			ctx.lineWidth = (1.1 + 1.7 * k) * d;
@@ -1041,7 +1225,12 @@ function initHome(root: HTMLElement) {
 	}
 	window.addEventListener('pointermove', (e) => {
 		if (e.pointerType !== 'mouse' || !trailOn()) return;
-		pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+		const now = performance.now();
+		const last = pts[pts.length - 1];
+		// Un salto (el puntero entró desde fuera de la ventana, o pasó tiempo sin moverse) empieza otro trazo:
+		// si no, la estela unía el punto viejo con el nuevo con una raya larga que cruzaba la página.
+		const brk = !last || Math.hypot(e.clientX - last.x, e.clientY - last.y) > 140 || now - last.t > 120;
+		pts.push({ x: e.clientX, y: e.clientY, t: now, brk });
 		if (pts.length > 80) pts.shift();
 		if (!drawing) {
 			drawing = true;

@@ -48,3 +48,16 @@
   .stk--fq-cafe { width:58px; } .stk--fq-estrellita { width:42px; }
   .stk--ft-globo { left:80%; width:74px; } .stk--ft-estrella { width:48px; }
 }
+
+/* ---------- Animación propia de cada sticker (scripts/lib/sticker-fx.ts) ----------
+   Las partículas (migas, chispas, notas, gotas…) viven en .sfx, dentro del arte: heredan su sombra. */
+.stk-art { position:relative; }
+.sfx { position:absolute; inset:0; z-index:2; overflow:visible; pointer-events:none; }
+.sfx-p { position:absolute; display:block; pointer-events:none; }
+.sfx-p svg { display:block; width:100%; height:auto; overflow:visible; }
+/* Choque contra el borde de la sección (impact en sticker-fx.ts). */
+.sfx-hit { position:fixed; z-index:80; width:0; height:0; pointer-events:none; }
+/* Cada rayita gira sobre el punto del choque (rotate) y GSAP la empuja a lo largo de su propio eje (x). */
+.sfx-ray { position:absolute; left:0; top:-1.5px; width:22px; height:3px; border-radius:2px; transform-origin:0 50%; }
+.sfx-star { position:absolute; left:-8px; top:-8px; display:block; width:16px; }
+.sfx-star svg { display:block; width:100%; height:auto; overflow:visible; }
