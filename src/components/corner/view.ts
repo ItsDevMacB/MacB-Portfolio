@@ -2,14 +2,18 @@
 import closedImg from '../../assets/macb/desk-closed.webp';
 import openImg from '../../assets/macb/desk-open.webp';
 import polaroidImg from '../../assets/macb/corner-polaroid.webp';
+import { CORNER_STICKERS } from '../../data/stickers';
 import type { Lang } from '../../i18n/ui';
 import { langLinks, routes, useTranslations } from '../../i18n/utils';
+import { stickerViews } from '../../lib/sticker-view';
 
 export function buildCornerView(lang: Lang) {
-	const t = useTranslations(lang).corner;
+	const ui = useTranslations(lang);
+	const t = ui.corner;
 	const links = langLinks('corner', lang);
 	return {
 		t, ...links,
+		stk: stickerViews(ui, CORNER_STICKERS),
 		href: { ...links.href, home: routes.home[lang] },
 		ids: { desk: 'desk', closed: 'desk-closed', open: 'desk-open', title: 'corner-title' },
 		img: { deskClosed: closedImg.src, deskOpen: openImg.src, polaroid: polaroidImg.src },

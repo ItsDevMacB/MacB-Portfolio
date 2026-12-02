@@ -1,6 +1,7 @@
 ---
 // Contenido de My corner (escritorio, hoja de diario, stickers y lámpara).
-import Sticker from '../macb/Sticker.astro';
+// Los stickers son los mismos botones de la home (StickerGroup); scripts/lib/page-stickers.ts los cablea.
+import StickerGroup from '../home/StickerGroup.astro';
 import type { CornerView } from './view';
 
 interface Props {
@@ -21,8 +22,9 @@ const { v } = Astro.props;
     </div>
   </div>
   <div class="cn-stage">
-    <button type="button" class="mc-stk mc-s1" data-stk="s1" aria-label={v.t.stk1}><Sticker kind="cafe" /></button>
-    <button type="button" class="mc-stk mc-s2" data-stk="s2" aria-label={v.t.stk2}><Sticker kind="estrellita" /></button>
+    <div class="pg-stk">
+<StickerGroup list={v.stk} />
+    </div>
     <main class="nb" aria-labelledby={v.ids.title}>
       <span class="nb-holes" aria-hidden="true"></span>
       <figure class="nb-pola"><span class="nb-tape" aria-hidden="true"></span><img src={v.img.polaroid} alt={v.t.photoAlt} width="800" height="800" /></figure>

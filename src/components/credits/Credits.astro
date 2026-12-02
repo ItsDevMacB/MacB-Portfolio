@@ -21,6 +21,13 @@ const v = buildCreditsView(Astro.props.lang);
 				var c = r.classList;
 				if (get('theme') === 'soul') { c.remove('t-mind'); c.add('t-soul'); }
 				if ((p.motion && p.motion !== 'full') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('no-anim');
+				else {
+					c.add('is-signing');
+					// La subida al cielo corre al llegar, salvo al cambiar de idioma desde Créditos.
+					var lang = false;
+					try { lang = sessionStorage.getItem('macb:skyLang') === '1'; } catch (e) {}
+					if (!lang) c.add('is-intro');
+				}
 			} catch (e) {}
 		})(document.currentScript.parentElement);
 	</script>

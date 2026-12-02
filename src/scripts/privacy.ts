@@ -1,4 +1,5 @@
-// Página de privacidad: tema, alto contraste y el menú de accesibilidad de la barra superior.
+// Página de privacidad: tema, alto contraste, el menú de accesibilidad de la barra superior y stickers.
+import { initPageStickers } from './lib/page-stickers';
 import { applyTheme, loadPrefs, loadTheme, savePrefs, saveTheme, type Theme } from './lib/prefs';
 
 const root = document.querySelector<HTMLElement>('.priv');
@@ -23,6 +24,8 @@ function init(root: HTMLElement) {
 		popBtn?.setAttribute('aria-expanded', 'false');
 	};
 	sync();
+	// Sin movimiento (`no-anim`) se arrastran igual, pero no corre su animación.
+	initPageStickers(root, { key: 'pvstk', canPlay: () => !root.classList.contains('no-anim') });
 
 	root.addEventListener('click', (e) => {
 		const btn = (e.target as Element).closest<HTMLElement>('[data-act]');

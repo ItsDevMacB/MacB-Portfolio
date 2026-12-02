@@ -1,5 +1,9 @@
 ---
-// Contenido de Créditos (cielo, globo, cita y lista).
+// Contenido de Créditos: arriba, sobre el cielo azul, la cita, el título, la lista y la firma; abajo, el mar
+// de nubes (WebGL, scripts/lib/clouds.ts) con tu globo y el hombrecito flotando. La subida atravesando
+// nubes se dibuja en .sk-intro (scripts/credits.ts).
+import { SIGNATURE, signatureAttrs } from '../../data/logo';
+import Balloon from '../macb/Balloon.astro';
 import type { CreditsView } from './view';
 
 interface Props {
@@ -9,8 +13,8 @@ interface Props {
 const { v } = Astro.props;
 ---
 
-<div class="sk-far" aria-hidden="true"><div id={v.ids.farWrap} style="width: 100%; height: 100%"><canvas id={v.ids.far}></canvas></div></div>
-  <div class="sk-near" aria-hidden="true"><canvas id={v.ids.near}></canvas></div>
+<div class="sk-page">
+  <div class="sk-night" aria-hidden="true"><span class="sk-moon"></span><span class="sk-stars s1"></span><span class="sk-stars s2"></span></div>
   <div class="pg-top">
     <a class="sk-back" href={v.href.home}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>{v.t.back}</a>
     <div class="pg-tools">
@@ -21,10 +25,7 @@ const { v } = Astro.props;
     </div>
   </div>
   <main class="sk-main">
-    <div class="sk-balloon" id={v.ids.balloon}><div class="sk-bob">
-      <img src={v.img.balloon} alt={v.t.balloonAlt} width="504" height="726" />
-    </div></div>
-    <p class="sk-quote">“The best is yet to come”<span>— Mac Miller</span></p>
+    <blockquote class="sk-quote" lang="en"><p>“The best is yet to come”</p><cite>— Mac Miller</cite></blockquote>
     <h1 class="sk-title">{v.t.title}</h1>
     <div class="sk-cols">
       <dl class="sk-list">{v.colA.map((r) => (
@@ -34,6 +35,14 @@ const { v } = Astro.props;
 <Fragment><div class="sk-row"><dt>{r.k}</dt><dd>{r.v}</dd></div></Fragment>
 ))}</dl>
     </div>
+    <svg class="sk-sign" viewBox={SIGNATURE.vb} role="img" aria-label={v.t.signAlt}>
+      {SIGNATURE.d.map((d, i) => <path class="sg" d={d} {...signatureAttrs(i)}></path>)}
+    </svg>
   </main>
-  <img class="sk-sign" src={v.img.signature} alt={v.t.signAlt} width="984" height="658" />
-  <div class="sk-flash" aria-hidden="true"></div>
+  <div class="sk-sea" aria-hidden="true">
+    <canvas class="sk-band" id={v.ids.band}></canvas>
+    <!-- Sin WebGL2, scripts/credits.ts pone aquí la imagen de respaldo (.sk-band-fallback). -->
+    <div class="sk-balloon" id={v.ids.balloon}><div class="sk-bob"><Balloon man class="sk-mb" /></div></div>
+  </div>
+</div>
+<canvas class="sk-intro" id={v.ids.intro} aria-hidden="true"></canvas>

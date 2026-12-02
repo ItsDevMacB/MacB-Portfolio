@@ -3,10 +3,9 @@
 import gsap from 'gsap';
 import type { CornerStrings } from '../components/corner/view';
 import { announcer } from './lib/announce';
-import { draggable, setOffset, type Offset } from './lib/drag';
+import { initPageStickers } from './lib/page-stickers';
 import { applyTheme, loadPrefs, loadTheme, moves, savePrefs, saveTheme, type Theme } from './lib/prefs';
 import { smooth } from './lib/smooth';
-import { load, save } from './lib/storage';
 
 const root = document.querySelector<HTMLElement>('.corner');
 if (root) initCorner(root);
@@ -32,19 +31,8 @@ function initCorner(root: HTMLElement) {
 	setLegible(prefs.legible);
 
 	// ---------------------------------------------------------------- Stickers
-	let offsets = load<Record<string, Offset>>('mcstk', {});
-	$$('.mc-stk[data-stk]').forEach((el) => {
-		const id = el.dataset.stk!;
-		if (offsets[id]) setOffset(el, offsets[id]);
-		draggable(el, {
-			current: () => offsets[id] ?? [0, 0],
-			commit: (offset) => {
-				offsets = { ...offsets, [id]: offset };
-				setOffset(el, offset);
-				save('mcstk', offsets);
-			},
-		});
-	});
+	// Sin movimiento (`no-anim`) se arrastran igual, pero no corre su animación.
+	initPageStickers(root, { key: 'mcstk', canPlay: () => !root.classList.contains('no-anim') });
 
 	// ---------------------------------------------------------------- Clics
 	const pop = $('#a11y-pop');

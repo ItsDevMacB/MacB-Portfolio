@@ -312,8 +312,6 @@ const es = {
       "Brandon Martinez (MacB): Front-end Developer y Diseñador UI/UX en Puebla, México.",
   },
   corner: {
-    stk1: "Cafecito decorativo",
-    stk2: "Estrellita decorativa",
     title: "My corner · MacB",
     back: "volver",
     langGroup: "Idioma",
@@ -329,7 +327,6 @@ const es = {
     lampOff: "Lámpara apagada",
   },
   credits: {
-    balloonAlt: "Globo de MacB",
     title: "Créditos · MacB",
     back: "volver",
     langGroup: "Idioma",
@@ -661,8 +658,6 @@ const en: UI = {
       "Brandon Martinez (MacB): Front-end Developer and UI/UX Designer in Puebla, Mexico.",
   },
   corner: {
-    stk1: "Decorative coffee",
-    stk2: "Decorative little star",
     title: "My corner · MacB",
     back: "back",
     langGroup: "Language",
@@ -678,7 +673,6 @@ const en: UI = {
     lampOff: "Lamp off",
   },
   credits: {
-    balloonAlt: "MacB balloon",
     title: "Credits · MacB",
     back: "back",
     langGroup: "Language",
