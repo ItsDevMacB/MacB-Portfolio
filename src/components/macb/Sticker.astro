@@ -3,7 +3,9 @@
 // Cada dibujo se pinta dos veces: primero como silueta gruesa (.sk-cut, el borde blanco del troquel)
 // y encima como dibujo (.sk-art: rellenos .f con textura de crayón y tinta .i temblorosa).
 // Estilos en styles/stickers.css; los filtros #crayon y #wobble están en layouts/Layout.astro.
-import type { StickerKind } from '../../data/stickers';
+// Los inspirados en Mac Miller tienen su arte en ./sticker-mac.ts (misma técnica).
+import type { BaseKind, StickerKind } from '../../data/stickers';
+import { MAC_ART, type Art } from './sticker-mac';
 
 interface Props {
 	kind: StickerKind;
@@ -64,16 +66,8 @@ const colorPencil = (fill: string, transform: string) =>
 	`<g transform="${transform}"><g class="f"><path fill="${fill}" d="M-7.5 -20H7.5V30H-7.5Z"/><path fill="#E9B597" d="M-7.5 -20L0 -39 7.5 -20Z"/><path fill="${fill}" d="M-3.3 -30.6L0 -39 3.3 -30.6Z"/></g>` +
 	`<g class="i"><path d="M-7.5 -20H7.5V30H-7.5Z M-7.5 -20L0 -39 7.5 -20 M-3.3 -30.6H3.3"/><path d="M2.5 -20V30"/><path d="M-7.5 23.5H7.5"/></g></g>`;
 
-interface Art {
-	/** viewBox; por defecto 0 0 100 100. */
-	vb?: string;
-	/** Rellenos en <g class="f"> y tinta en <g class="i">. Sin ids: el dibujo se repite.
-	 * Las clases a-… marcan las piezas que anima scripts/lib/sticker-fx.ts. Están en las dos copias (troquel y
-	 * arte), así el borde blanco se mueve con su pieza. No llevan transform propio: lo pone GSAP. */
-	svg: string;
-}
 
-const ART: Record<StickerKind, Art> = {
+const ART: Record<BaseKind, Art> = {
 	// La lámpara enciende .ray y .bulb con .stk-art.is-on (macb.css).
 	lampara: {
 		svg:
@@ -177,7 +171,7 @@ const ART: Record<StickerKind, Art> = {
 	},
 };
 
-const art = ART[kind];
+const art: Art = kind in MAC_ART ? MAC_ART[kind as keyof typeof MAC_ART] : ART[kind as BaseKind];
 ---
 
 <span class:list={['stk-art', { 'is-on': on }]}>

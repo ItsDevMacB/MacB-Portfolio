@@ -3,7 +3,8 @@
 import type { HomeView } from '../../lib/home-view';
 import StickerGroup from './StickerGroup.astro';
 import SocialIcon from '../macb/SocialIcon.astro';
-import balloonImg from '../../assets/macb/balloon-mac.webp';
+import Balloon from '../macb/Balloon.astro';
+import { SIGNATURE, signatureAttrs } from '../../data/logo';
 
 interface Props {
 	v: HomeView;
@@ -20,7 +21,15 @@ const { v } = Astro.props;
   <div class="foot-sheet">
     <div class="foot-in">
       <div class="foot-left">
-        <div class={`sig-wrap ${v.sigClass}`} id={v.ids.sig} role="img" aria-label={v.t.f.signAlt}><span class="sig-l sig-a"><span class="sg-lit"></span></span><span class="sig-l sig-b"><span class="sg-lit"></span></span></div>
+        <!-- Firma grabada en el papel: sombra arriba a la izquierda y luz abajo a la derecha son copias (<use>) de
+             los trazos del fondo; scripts/lib/signature.ts los escribe y las copias los siguen. -->
+        <div class="sig-wrap" id={v.ids.sig} role="img" aria-label={v.t.f.signAlt}>
+          <svg class="sig-svg" viewBox={SIGNATURE.vb} aria-hidden="true" focusable="false">
+            <g class="sg-shade" transform="translate(-0.3 -0.4)">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
+            <g class="sg-light" transform="translate(0.28 0.38)">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
+            <g class="sg-floor">{SIGNATURE.d.map((d, i) => <path id={`sg-${i}`} d={d} {...signatureAttrs(i)}></path>)}</g>
+          </svg>
+        </div>
         <p class="foot-name">Brandon Martinez</p>
         <p class="foot-thanks">{v.t.f.thanks}</p>
       </div>
@@ -33,7 +42,7 @@ const { v } = Astro.props;
       </div>
     </div>
     <div class="foot-bottom"><div class="foot-strips"><span class="strip">© 2026 Brandon Martinez · MacB</span><a class="strip" href={v.href.privacy}>{v.t.f.privacy}</a></div>
-    <a class="foot-balloon" href={v.href.credits} aria-label={v.t.f.credits} title={v.t.f.credits}><img src={balloonImg.src} alt="" width="504" height="726" loading="lazy" decoding="async" /></a></div>
+    <a class="foot-balloon" href={v.href.credits} aria-label={v.t.f.credits} title={v.t.f.credits}><Balloon /></a></div>
     <a class="corner-link" href={v.href.corner} aria-label="My corner"><span>my corner</span></a>
   </div>
 </footer>

@@ -67,4 +67,8 @@ export function applyPrefClasses(root: HTMLElement, prefs: Prefs): void {
 export function applyTheme(root: HTMLElement, theme: Theme): void {
 	root.classList.toggle('t-soul', theme === 'soul');
 	root.classList.toggle('t-mind', theme === 'mind');
+	// El favicon sigue al tema (Layout.astro: link[data-fav]).
+	document.querySelectorAll<HTMLLinkElement>('link[data-fav]').forEach((l) => {
+		l.setAttribute('href', (l.getAttribute('href') ?? '').replace(/favicon-(mind|soul)/, `favicon-${theme}`));
+	});
 }

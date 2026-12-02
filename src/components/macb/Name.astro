@@ -1,0 +1,16 @@
+---
+// Nombre «MacB» a mano (src/assets/macb/MacB.svg): un trazo por letra, en orden de escritura (M, a, c, B),
+// para poder dibujarlo letra por letra. Toma el color del texto (currentColor). Decorativo: quien lo usa
+// pone el nombre accesible (p. ej., el enlace «Inicio» del navbar).
+import { NAME } from '../../data/logo';
+
+interface Props {
+	class?: string;
+}
+
+const { class: cls } = Astro.props;
+---
+
+<svg class:list={['macb-name', cls]} viewBox={NAME.vb} aria-hidden="true" focusable="false">
+	{NAME.d.map((d) => <path class="nm" d={d}></path>)}
+</svg>

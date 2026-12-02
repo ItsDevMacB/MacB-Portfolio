@@ -44,8 +44,17 @@ const alternates = Astro.site ? (Object.keys(languages) as Lang[]).map((l) => ({
 		<meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
 		<meta name="theme-color" content="#E9E3D3" />
 		{alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
-		<link rel="icon" href="/favicon.ico" sizes="48x48" />
-		<link rel="icon" type="image/png" href="/favicon.png" />
+		<!-- Favicon según el tema del sitio (MENTE por defecto); lib/prefs.ts lo cambia al cambiar el tema. -->
+		<link rel="icon" type="image/png" href="/favicon-mind.png" data-fav />
+		<link rel="icon" type="image/svg+xml" href="/favicon-mind.svg" data-fav />
+		<script is:inline>
+			(function () {
+				try {
+					if (JSON.parse(localStorage.getItem('macb:theme') || 'null') !== 'soul') return;
+					document.querySelectorAll('link[data-fav]').forEach(function (l) { l.setAttribute('href', l.getAttribute('href').replace('favicon-mind', 'favicon-soul')); });
+				} catch (e) {}
+			})();
+		</script>
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="generator" content={Astro.generator} />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,0 +1,37 @@
+---
+// Globo de MacB (src/assets/macb/Globo-MacB.svg) con su hilo. Con `man`, el hombrecito de Balloonerism va
+// colgado de la mano al final del hilo (Créditos). Decorativo: quien lo usa pone el nombre accesible.
+// Colores con variables: --mb-fill (globo, hilo y hombrecito; blanco por defecto) y --mb-hole (brillo y franja,
+// que «perforan» con el color del fondo; transparentes por defecto).
+import { BALLOON_BAND, BALLOON_BODY, BALLOON_KNOT, BALLOON_SHINE, BALLOON_TIE, MAN } from '../../data/logo';
+
+interface Props {
+	class?: string;
+	man?: boolean;
+}
+
+const { class: cls, man = false } = Astro.props;
+// Hilo: cae del nudo con una curva suave; más largo cuando lleva al hombrecito.
+const LEN = man ? 150 : 96;
+const tx = BALLOON_TIE.x;
+const ty = BALLOON_TIE.y;
+const end = { x: tx + 4, y: ty + LEN };
+const string = `M${tx} ${ty}C${tx - 10} ${ty + LEN * 0.3} ${tx + 12} ${ty + LEN * 0.62} ${end.x} ${end.y}`;
+// Hombrecito: alto 125 unidades del globo, con la mano justo en el final del hilo.
+const MS = 1.25;
+const mx = end.x - MAN.hand.x * MS;
+const my = end.y - MAN.hand.y * MS;
+const bottom = man ? my + 100 * MS : end.y;
+const vb = `-6 -4 284 ${Math.ceil(bottom + 8)}`;
+---
+
+<svg class:list={['mb-balloon', cls]} viewBox={vb} aria-hidden="true" focusable="false">
+	<path class="mb-string" d={string}></path>
+	<g class="mb-body">
+		<path class="mb-fill" d={BALLOON_BODY}></path>
+		<path class="mb-fill" d={BALLOON_KNOT}></path>
+		<path class="mb-hole" d={BALLOON_SHINE}></path>
+		<path class="mb-hole" d={BALLOON_BAND}></path>
+	</g>
+	{man && <g class="mb-man" transform={`translate(${mx.toFixed(2)} ${my.toFixed(2)}) scale(${MS})`}><path d={MAN.d}></path></g>}
+</svg>

@@ -115,6 +115,7 @@ export const STICKERS: [section: StickerSection, id: string, kind: StickerKind, 
 	["hero", "lapiz", "lapiz", 0],
 	["hero", "globo", "globo", -6],
 	["hero", "paraguas", "paraguas", 8],
+	["hero", "goma", "goma", -12],
 	[
 		"about",
 		"ab-estrella",
@@ -133,6 +134,7 @@ export const STICKERS: [section: StickerSection, id: string, kind: StickerKind, 
 		"lapiz",
 		-12
 	],
+	["about", "ab-gorra", "gorra", -6],
 	[
 		"photo",
 		"ab-mano",
@@ -165,6 +167,7 @@ export const STICKERS: [section: StickerSection, id: string, kind: StickerKind, 
 	],
 	["intro", "wk-lapices", "lapices", -8],
 	["intro", "wk-piano", "piano", 6],
+	["intro", "wk-vinil", "vinil", 8],
 	// Momento «Una persona, muchas ideas» (capa que se desplaza en horizontal).
 	["moment", "mo-cerebro", "cerebro", -7],
 	["moment", "mo-nube", "nubeLluvia", 5],
@@ -202,12 +205,9 @@ export const STICKERS: [section: StickerSection, id: string, kind: StickerKind, 
 		"nube",
 		4
 	],
-	[
-		"foot",
-		"ft-globo",
-		"globo",
-		8
-	],
+	["faq", "fq-reloj", "reloj", -5],
+	// Los labios ocupan el lugar del globo dibujado: el globo del footer ahora es el acceso a Créditos.
+	["foot", "ft-labios", "labios", 6],
 	[
 		"foot",
 		"ft-estrella",

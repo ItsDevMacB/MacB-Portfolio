@@ -17,6 +17,10 @@ interface DragOptions {
 	contain?: () => HTMLElement | null;
 	/** Choque contra el borde: posición actual, empujón para volver adentro, lado y punto del choque (px de pantalla). */
 	onHit?: (offset: Offset, hit: Hit) => void;
+	/** Empezó a moverse (ya cuenta como arrastre), se movió, y terminó (al soltar o al chocar). */
+	onStart?: (e: PointerEvent) => void;
+	onMove?: (e: PointerEvent) => void;
+	onEnd?: () => void;
 }
 
 export type Side = 'left' | 'right' | 'top' | 'bottom';
@@ -114,9 +118,11 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
 			if (Math.abs(dx) + Math.abs(dy) < 4) return;
 			d.moved = true;
 			if (opts.liftClass) el.classList.add(opts.liftClass);
+			opts.onStart?.(e);
 		}
 		const offset: Offset = [d.base[0] + dx, d.base[1] + dy];
 		setOffset(el, offset);
+		opts.onMove?.(e);
 		const box = opts.contain?.();
 		const hit = box && opts.onHit ? overflow(el, box, d.allow) : null;
 		if (hit) {
@@ -129,6 +135,7 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
 				/* sin captura */
 			}
 			swallowClick();
+			opts.onEnd?.();
 			opts.onHit!(offset, hit);
 		}
 	});
@@ -145,6 +152,7 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
 			/* sin captura */
 		}
 		if (!d.moved) return;
+		opts.onEnd?.();
 		if (cancelled) {
 			setOffset(el, d.base);
 			return;

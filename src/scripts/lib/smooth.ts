@@ -57,7 +57,14 @@ export function bindAnchors(scope: HTMLElement): void {
 		const target = document.getElementById(id);
 		if (!target) return;
 		e.preventDefault();
-		smooth.scrollTo(target);
+		const top = target.getBoundingClientRect().top + window.scrollY;
+		if (target.hasAttribute('data-scene-end') && target.classList.contains('is-scene')) {
+			// Una escena fija (el sobre de Contacto) se recorre hasta el final: ahí su contenido ya se lee.
+			smooth.scrollTo(top + target.offsetHeight - window.innerHeight);
+		} else {
+			// Respeta scroll-margin-top del destino, para que el menú fijo no tape su inicio.
+			smooth.scrollTo(top - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0));
+		}
 		history.pushState(null, '', `#${id}`);
 		if (!target.hasAttribute('tabindex') && !target.matches('a, button, input, select, textarea')) target.setAttribute('tabindex', '-1');
 		target.focus({ preventScroll: true });

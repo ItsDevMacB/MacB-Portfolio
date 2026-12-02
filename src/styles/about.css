@@ -159,8 +159,8 @@
 .about { position:relative; }
 .ab-deco { position:absolute; inset:0; z-index:0; pointer-events:none; }
 .ab-wrap { position:relative; z-index:1; }
-.ab-rings { left:-190px; right:auto; top:46%; bottom:auto; width:clamp(300px, 30cqi, 460px); opacity:.2; }
-.ab-arc { right:-110px; left:auto; top:56%; bottom:auto; width:clamp(260px, 26cqi, 420px); opacity:.24; rotate:-90deg; }
+.ab-rings { left:1%; right:auto; top:46%; bottom:auto; width:clamp(300px, 30cqi, 460px); opacity:.2; }
+.ab-arc { right:1%; left:auto; top:56%; bottom:auto; width:clamp(260px, 26cqi, 420px); opacity:.24; }
 .ab-spiral { left:2%; top:64%; width:clamp(60px, 6cqi, 96px); }
 .ab-spiral path { animation-duration:9s; animation-delay:-2s; }
 .ab-zig { right:3%; top:78%; width:clamp(80px, 8cqi, 130px); }
@@ -168,7 +168,8 @@
 .t-soul .ab-rings, .t-soul .ab-arc { opacity:.14; }
 .t-soul .ab-deco .doodle path { filter:url(#chalk); }
 @container macb (max-width: 700px) {
-  .ab-rings { left:-150px; top:58%; }
-  .ab-arc { right:-150px; top:50%; }
+  /* En celular los motivos quedan completos dentro del tablero (antes asomaban a medias por el borde). */
+  .ab-rings { left:8px; top:58%; width:210px; }
+  .ab-arc { right:8px; top:50%; width:190px; }
   .ab-spiral, .ab-zig { display:none; }
 }

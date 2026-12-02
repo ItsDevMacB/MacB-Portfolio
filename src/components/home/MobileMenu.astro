@@ -2,6 +2,7 @@
 // Menú de celular (dialog nativo).
 import type { HomeView } from '../../lib/home-view';
 import Logo from '../macb/Logo.astro';
+import Name from '../macb/Name.astro';
 
 interface Props {
 	v: HomeView;
@@ -12,7 +13,7 @@ const { v } = Astro.props;
 
 <dialog class="menu" aria-label={v.t.menu} id={v.ids.menu}>
     <div class="menu-head">
-      <span class="nav-logo" aria-hidden="true"><Logo /></span>
+      <span class="nav-logo" aria-hidden="true"><Logo /><Name class="nav-name" /></span>
       <button type="button" class="icon-btn" id={v.ids.menuClose} aria-label={v.t.close} data-act={v.closeMenu}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6c4 4 8 8 12 12M18 6c-4 4-8 8-12 12"></path></svg></button>
     </div>
     <nav class="menu-links" aria-label={v.t.navLabel}>

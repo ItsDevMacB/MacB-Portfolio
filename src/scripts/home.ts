@@ -3,17 +3,22 @@
 // efectos de scroll (ScrollTrigger); Lenis suaviza el scroll. Con movimiento
 // «Reducido» o «Pausado» todo eso se desmonta y el contenido queda quieto y completo.
 import gsap from 'gsap';
+import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { HomeStrings } from '../lib/home-view';
 import { announcer } from './lib/announce';
-import { bodyPath, creaseOpacity, creasePath, NECK_POINT, shineOpacity, shineTransform } from './lib/balloon';
 import { draggable, setOffset, type Hit, type Offset } from './lib/drag';
 import { applyPrefClasses, applyTheme, defaultPrefs, loadPrefs, loadTheme, moves, savePrefs, saveTheme, type Prefs, type Theme } from './lib/prefs';
 import { bindAnchors, smooth } from './lib/smooth';
+import { resetAscent, runAscent } from './lib/ascent';
+import { createSplashScene, type SplashScene } from './lib/splash-scene';
+import { createEraser } from './lib/eraser';
 import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
+import { hideSignature, writeSignature } from './lib/signature';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, MotionPathPlugin);
 
 const root = document.querySelector<HTMLElement>('.macb');
 if (root) initHome(root);
@@ -57,6 +62,29 @@ function initHome(root: HTMLElement) {
 	const panel = must<HTMLDialogElement>('#a11y-panel');
 	const menuBtn = must('#menu-btn');
 
+	// Nombre a mano junto al logo del navbar: se vuelve a escribir, letra por letra, al pasar el mouse o al
+	// llegar con el teclado. Sin movimiento (reducido o pausado) se queda quieto.
+	const navLogo = must('#nav-logo');
+	let nameBusy = false;
+	function rewriteName() {
+		const strokes = $$('.nav-name .nm', navLogo);
+		if (nameBusy || !strokes.length || !moves(state.prefs) || state.phase !== 'hero') return;
+		nameBusy = true;
+		gsap.fromTo(strokes, { drawSVG: '0%' }, {
+			drawSVG: '100%', duration: 0.34, stagger: 0.12, ease: 'power1.inOut',
+			onComplete: () => {
+				gsap.set(strokes, { clearProps: 'strokeDasharray,strokeDashoffset' });
+				nameBusy = false;
+			},
+		});
+	}
+	navLogo.addEventListener('pointerenter', (e) => {
+		if (e.pointerType === 'mouse') rewriteName();
+	});
+	navLogo.addEventListener('focus', () => {
+		if (navLogo.matches(':focus-visible')) rewriteName();
+	});
+
 	// ---------------------------------------------------------------- Fase (splash / hero)
 	function setPhase(phase: typeof state.phase) {
 		state.phase = phase;
@@ -76,11 +104,9 @@ function initHome(root: HTMLElement) {
 	function setupMotion() {
 		fx?.revert();
 		fx = null;
-		const sig = must('#signature');
 		const doodle = must('#faq-doodle');
 		if (moves(state.prefs)) {
 			smooth.enable();
-			sig.classList.remove('is-full');
 			doodle.classList.remove('is-full');
 			fx = gsap.context(() => {
 				const cleanMoment = initMoment();
@@ -88,14 +114,16 @@ function initHome(root: HTMLElement) {
 				const cleanWork = state.prefs.scale >= 125 ? () => undefined : initWork();
 				initDraws();
 				initReveals();
+				initBoard();
+				const cleanContact = initContact();
 				return () => {
 					cleanMoment();
 					cleanWork();
+					cleanContact();
 				};
 			}, root);
 		} else {
 			smooth.disable();
-			sig.classList.add('is-full');
 			doodle.classList.add('is-full');
 		}
 		if (state.phase !== 'hero') smooth.stop();
@@ -142,39 +170,143 @@ function initHome(root: HTMLElement) {
 		const pops = $$('.mo-pop', l2);
 		const layers = $$<HTMLElement>('.mo-layer', moment).map((el) => ({ el, depth: Number(el.dataset.depth) || 0 }));
 		const st = { q: 0 };
+		const ps = extra.map(() => ({ p: 0 }));
+		// Medidas en caché: place() corre en cada cuadro del scroll y no debe leer el layout (reflow forzado).
+		let vw = 0, m = 20, w1 = 0, base2 = 0, fs = 16, unit = 0.64;
+		const measure = () => {
+			vw = document.documentElement.clientWidth;
+			m = vw < 701 ? 20 : Math.min(64, vw * 0.04);
+			extra.forEach((x) => x.style.setProperty('--p', '0'));
+			fs = parseFloat(getComputedStyle(l2).fontSize) || 16;
+			const g = l2.querySelector<HTMLElement>('.mo-g');
+			unit = g ? g.offsetWidth / fs : 0.64;
+			l2.style.setProperty('--w', unit.toFixed(4));
+			l1.style.transform = '';
+			l2.style.transform = '';
+			w1 = l1.offsetWidth;
+			base2 = l2.offsetWidth;
+		};
 		const place = () => {
-			const vw = document.documentElement.clientWidth;
-			const m = vw < 701 ? 20 : Math.min(64, vw * 0.04);
-			const w1 = l1.offsetWidth;
-			const w2 = l2.offsetWidth;
 			const q = st.q;
-			l1.style.transform = `translateX(${((vw - w1) / 2 - q * 0.24 * vw).toFixed(1)}px)`;
-			l2.style.transform = `translateX(${Math.min((vw - w2) / 2, vw - m - w2).toFixed(1)}px)`;
-			layers.forEach(({ el, depth }) => (el.style.transform = `translateX(${(-q * depth * vw).toFixed(1)}px)`));
+			let sum = 0;
+			ps.forEach(({ p }, i) => { extra[i].style.setProperty('--p', p.toFixed(3)); sum += p; });
+			const w2 = base2 + sum * unit * fs;
+			l1.style.transform = `translate3d(${((vw - w1) / 2 - q * 0.24 * vw).toFixed(1)}px,0,0)`;
+			l2.style.transform = `translate3d(${Math.min((vw - w2) / 2, vw - m - w2).toFixed(1)}px,0,0)`;
+			layers.forEach(({ el, depth }) => (el.style.transform = `translate3d(${(-q * depth * vw).toFixed(1)}px,0,0)`));
 		};
 		const tl = gsap.timeline({
 			defaults: { ease: 'none' },
 			onUpdate: place,
 			scrollTrigger: {
-				trigger: moment, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true,
+				trigger: moment, start: 'top top', end: 'bottom bottom', scrub: 0.4, invalidateOnRefresh: true,
+				onRefreshInit: measure,
 				onRefresh: place,
 			},
 		});
 		tl.to(st, { q: 1, duration: 1 }, 0);
-		const from = 0.07;
-		const gap = 0.7 / extra.length;
-		extra.forEach((x, i) => tl.fromTo(x, { fontSize: '0em' }, { fontSize: '1em', duration: gap * 1.6, ease: 'back.out(2.2)' }, from + i * gap));
+		const from = 0.08;
+		const gap = 0.62 / extra.length;
+		ps.forEach((o, i) => tl.fromTo(o, { p: 0 }, { p: 1, duration: gap * 1.7, ease: 'back.out(2.6)' }, from + i * gap));
 		pops.forEach((p) => {
 			const i = extra.indexOf(p.parentElement as HTMLElement);
 			const r = parseFloat(p.style.getPropertyValue('--r')) || 0;
-			tl.fromTo(p, { scale: 0, rotation: r - 40 }, { scale: 1, rotation: r, duration: 0.05, ease: 'back.out(3)' }, from + i * gap + gap * 0.9);
+			tl.fromTo(p, { scale: 0, rotation: r - 40 }, { scale: 1, rotation: r, duration: 0.06, ease: 'back.out(3)' }, from + i * gap + gap * 0.9);
 		});
 		tl.fromTo('.mo-ul', { scaleX: 0 }, { scaleX: 1, duration: 0.06, ease: 'power2.out' }, from)
-			.fromTo('.mo-mark', { scaleX: 0 }, { scaleX: 1, duration: 0.07, ease: 'power3.out' }, 0.84)
+			.fromTo('.mo-mark', { scaleX: 0 }, { scaleX: 1, duration: 0.08, ease: 'power3.out' }, 0.82)
 			.set({}, {}, 1);
+		measure();
 		place();
 		return () => {
 			[l1, l2, ...layers.map((l) => l.el)].forEach((el) => (el.style.transform = ''));
+			extra.forEach((x) => x.style.setProperty('--p', '1'));
+		};
+	}
+
+	/**
+	 * Preguntas, tablero de corcho en capas: el corcho se desliza más lento que la página, los hilos rojos a
+	 * media velocidad, y los papelitos caen y se clavan uno por uno (la chincheta da un golpecito) al llegar.
+	 */
+	function initBoard() {
+		const board = $('#faq-board');
+		if (!board) return;
+		const along = { trigger: board, start: 'top bottom', end: 'bottom top', scrub: true };
+		gsap.fromTo('.fb-cork', { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: along });
+		gsap.fromTo('.fb-yarn', { y: 46 }, { y: -46, ease: 'none', scrollTrigger: along });
+		const slips = $$('.faq-board .qwrap');
+		gsap.set(slips, { autoAlpha: 0 });
+		ScrollTrigger.batch(slips, {
+			start: 'top 102%',
+			once: true,
+			onEnter: (batch) => {
+				batch.forEach((el, i) => {
+					const side = i % 2 ? 1 : -1;
+					gsap.timeline({ delay: i * 0.09 })
+						.fromTo(el, { y: -64, rotation: side * 7, scale: 1.06, autoAlpha: 0 }, { y: 0, rotation: 0, scale: 1, autoAlpha: 1, duration: 0.55, ease: 'back.out(1.7)', clearProps: 'transform' })
+						.fromTo($('.fast', el), { scale: 1.7, y: -8 }, { scale: 1, y: 0, duration: 0.22, ease: 'power3.in', clearProps: 'transform' }, 0.32);
+				});
+			},
+		});
+	}
+
+	/**
+	 * Contacto: la sección se fija y el scroll abre el sobre. Primero salta el lacre, la solapa gira hacia
+	 * arriba (al pasar la mitad queda detrás de la carta) y la carta sube y crece hasta quedar afuera, con el
+	 * pie metido en el bolsillo; el sobre baja un poco (otra capa). Solo en pantallas donde cabe la escena;
+	 * en celular, con texto más grande o sin movimiento, la carta ya está afuera (CSS).
+	 */
+	function initContact() {
+		const contact = must('#contact');
+		const stage = must('#contact .mail-stage');
+		// Si carta y sobre no caben bajo el menú, el escenario entero se reduce lo justo; si tendría que quedar
+		// demasiado pequeño, no hay escena y la carta queda afuera, estática (como en celular).
+		const room = window.innerHeight - 64 - 28;
+		const fit = Math.min(1, room / stage.offsetHeight);
+		if (window.innerWidth <= 700 || fit < 0.72 || state.prefs.scale >= 125) return () => undefined;
+		contact.classList.add('is-scene');
+		stage.style.scale = fit < 1 ? fit.toFixed(3) : '';
+		const letter = must('#contact .letter');
+		const env = must('#contact .env');
+		const flap = must('#contact .env-flap');
+		const seal = must('#contact .env-seal');
+		// Las piezas del sobre se mueven por separado: un transform en .env lo volvería un contexto de apilamiento
+		// y la carta ya no podría quedar entre la parte de atrás y el bolsillo.
+		const parts = [must('#contact .env-back'), must('#contact .env-front'), flap, seal];
+		// Al empezar, el sobre está centrado (sube la mitad de lo que ocupa la carta) y la carta está adentro,
+		// a la mitad de su tamaño, con su borde de arriba justo bajo el borde del sobre.
+		const lift = () => -env.offsetTop / 2;
+		const inside = () => env.offsetTop / 2 + env.offsetHeight * 0.08 - letter.offsetTop;
+		const tl = gsap.timeline({
+			defaults: { ease: 'none' },
+			scrollTrigger: { trigger: contact, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true },
+		});
+		tl.fromTo(parts, { y: lift }, { y: 16, duration: 0.5, ease: 'power1.inOut' }, 0.3)
+			.fromTo(seal, { autoAlpha: 1, scale: 1, rotation: 0 }, { autoAlpha: 0, scale: 1.35, rotation: -24, duration: 0.12, ease: 'power2.in' }, 0.04)
+			.fromTo(flap, { rotationX: 180, transformPerspective: 1400, zIndex: 4 }, { rotationX: 0, duration: 0.26, ease: 'power2.inOut' }, 0.06)
+			.set(flap, { zIndex: 1 }, 0.19)
+			// Escala inicial: la carta cabe completa dentro del sobre (en una columna es más alta).
+			.fromTo(letter, { y: inside, scale: () => Math.min(0.4, (env.offsetHeight * 0.82) / letter.offsetHeight), transformOrigin: '50% 0%' }, { y: 0, scale: 1, duration: 0.5, ease: 'power2.out' }, 0.3)
+			.fromTo($$('.cc-socials li', letter), { scale: 0.6, rotation: -12, autoAlpha: 0 }, { scale: 1, rotation: 0, autoAlpha: 1, stagger: 0.03, duration: 0.08, ease: 'back.out(2.4)' }, 0.72)
+			.fromTo('.lt-sign', { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.08 }, 0.84)
+			// «Escríbeme.» queda encerrado con un círculo a mano.
+			.fromTo('.lt-ring path', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.12, ease: 'power1.inOut' }, 0.8)
+			.set({}, {}, 1);
+
+		// Los lados: la estampilla, el matasellos, los sobrecitos y el garabato llegan desde fuera y luego flotan
+		// a distinta velocidad (capas). Un avión de papel cruza la escena dejando su estela mientras sale la carta.
+		const side = $$('.md-stamp, .md-postmark, .md-env, .md-squig', contact);
+		const plane = must('#contact .md-plane');
+		tl.fromTo(side, { autoAlpha: 0, y: 90, x: (i) => (i % 2 ? 60 : -60) }, { autoAlpha: 1, y: 0, x: 0, stagger: 0.025, duration: 0.14, ease: 'power3.out' }, 0.02)
+			.to(side, { y: (i) => -40 - (i % 3) * 30, rotation: (i) => (i % 2 ? '+=8' : '-=8'), duration: 0.8, ease: 'none' }, 0.2)
+			.fromTo('#md-path', { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.55 }, 0.28)
+			.fromTo(plane, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.02 }, 0.28)
+			.to(plane, { motionPath: { path: '#md-path', align: '#md-path', alignOrigin: [0.5, 0.5], autoRotate: true }, duration: 0.55 }, 0.28)
+			.to('#md-path', { drawSVG: '100% 100%', duration: 0.14 }, 0.84);
+		return () => {
+			contact.classList.remove('is-scene');
+			stage.style.scale = '';
+			gsap.set([letter, ...parts, ...$$('.cc-socials li', letter), '.lt-sign', '.lt-ring path', '#md-path', plane, ...side], { clearProps: 'all' });
 		};
 	}
 
@@ -285,7 +417,7 @@ function initHome(root: HTMLElement) {
 		if (!revealSafety) {
 			revealSafety = true;
 			ScrollTrigger.addEventListener('scrollEnd', () => {
-				$$('.about .stk-art, .faq .stk-art, .foot .stk-art, .ab-post1 .pi, .ab-post2 .pi, .ab-post3 .pi, .ab-note, .ab-stamp').forEach((el) => {
+				$$('.about .stk-art, .faq .stk-art, .foot .stk-art, .ab-post1 .pi, .ab-post2 .pi, .ab-post3 .pi, .ab-note, .ab-stamp, .faq-board .qwrap').forEach((el) => {
 					const r = el.getBoundingClientRect();
 					if (r.bottom > 0 && r.top < window.innerHeight * 0.85 && getComputedStyle(el).visibility === 'hidden') {
 						gsap.set(el, { clearProps: 'transform,opacity,visibility' });
@@ -300,15 +432,14 @@ function initHome(root: HTMLElement) {
 
 	/** Firma del footer y garabato de «¿Alguna pregunta?»: se dibujan al aparecer. */
 	function initDraws() {
-		const sigA = must('.sig-a');
-		const sigB = must('.sig-b');
+		// La firma queda sin trazar hasta que aparece; al revertir el contexto (otro movimiento) vuelve completa.
+		const sign = $$<SVGPathElement>('#signature .sg-floor path');
+		hideSignature(sign);
 		ScrollTrigger.create({
 			trigger: '#signature', start: 'top 80%', once: true,
-			onEnter: () => {
-				gsap.timeline()
-					.fromTo(sigA, { clipPath: 'inset(0% 100% 53% 0%)' }, { clipPath: 'inset(0% 0% 53% 0%)', duration: 2.1, ease: 'sine.inOut' })
-					.fromTo(sigB, { clipPath: 'inset(47% 100% 0% 0%)' }, { clipPath: 'inset(47% 0% 0% 0%)', duration: 1.1, ease: 'sine.inOut' }, 2.15);
-			},
+			// Un ScrollTrigger creado en el contexto ejecuta sus callbacks dentro de él (se revierte solo). No usar
+			// fx aquí: si la firma ya está a la vista, onEnter corre antes de que gsap.context devuelva fx.
+			onEnter: () => void writeSignature(sign),
 		});
 		const paths = $$<SVGPathElement>('#faq-doodle path');
 		paths.forEach((p) => {
@@ -338,28 +469,22 @@ function initHome(root: HTMLElement) {
 	const ring = must('#splash-ring');
 	const logoBox = must('#splash-logo');
 	let loaded = false;
+	let scene: SplashScene | null = null;
 
 	/**
-	 * Carga: el globo del logo se infla a soplidos (cada uno estira el hule y lo deja
-	 * asentarse) hasta el 99 %; con las fuentes listas, el último soplido lo llena de más,
-	 * rebota, se amarra el nudo y cuelga el hilo. Con movimiento reducido el CSS muestra el
-	 * globo lleno y quieto (.lg-full) y aquí solo avanza el porcentaje.
+	 * Carga: el hombrecito sostiene el globo, que se infla a soplidos (cada uno estira el hule, lo deja
+	 * asentarse y sube el globo) hasta el 99 %. Con las fuentes listas, el último soplido lo llena de más, rebota y se amarra el nudo; el
+	 * globo levanta al hombrecito y quedan flotando (lib/splash-scene.ts). Con movimiento reducido el CSS
+	 * muestra la escena quieta y completa (.sc-full) y aquí solo avanza el porcentaje.
 	 */
 	function startLoader() {
 		const pct = must('.sp-pct');
-		const body = must<SVGPathElement>('.lg-body');
-		const crease = must<SVGPathElement>('.lg-crease');
-		const shine = must<SVGPathElement>('.lg-shine');
-		const tie = must<SVGGElement>('.lg-tie');
+		const sc = createSplashScene(logoBox, root, { moves: () => moves(state.prefs) });
+		scene = sc;
 		const b = { p: 0, wob: 0, tie: 0 };
 		const draw = () => {
-			body.setAttribute('d', bodyPath(b.p, b.wob));
-			crease.setAttribute('d', creasePath(b.p, b.wob));
-			crease.setAttribute('opacity', creaseOpacity(b.p).toFixed(3));
-			shine.setAttribute('transform', shineTransform(b.p, b.wob));
-			shine.setAttribute('opacity', shineOpacity(b.p).toFixed(3));
-			if (b.tie) tie.setAttribute('transform', `rotate(${b.tie.toFixed(2)} ${NECK_POINT.x} ${NECK_POINT.y})`);
-			else tie.removeAttribute('transform');
+			sc.setFill(b.p, b.wob);
+			sc.tie(b.tie);
 		};
 		const show = (n: number) => {
 			pct.textContent = `${n}%`;
@@ -378,7 +503,8 @@ function initHome(root: HTMLElement) {
 		let at = 0.18;
 		puffs.forEach((to, i) => {
 			const blow = 0.26 + i * 0.015;
-			tl.to(b, { p: to, duration: blow, ease: 'power2.out' }, at)
+			tl.call(() => sc.hop(), [], at)
+				.to(b, { p: to, duration: blow, ease: 'power2.out' }, at)
 				.to(b, { wob: 1, duration: blow * 0.5, ease: 'power1.out' }, at)
 				.to(b, { wob: 0, duration: 0.42, ease: 'elastic.out(1, 0.5)' }, at + blow * 0.5)
 				.to(b, { p: to - 0.018, duration: 0.14, ease: 'sine.inOut' }, at + blow);
@@ -405,6 +531,8 @@ function initHome(root: HTMLElement) {
 			splash.classList.add('is-loaded');
 			contBtn.disabled = false;
 			say(T.ready);
+			// Lleno, el globo levanta al hombrecito y quedan flotando.
+			sc.float(true);
 		}
 	}
 
@@ -421,29 +549,17 @@ function initHome(root: HTMLElement) {
 		runTear();
 	}
 
-	/** El splash se rasga en dos y el logo vuela a la barra de navegación. */
+	/**
+	 * El hombrecito suelta el globo: vuela en curva al navbar y se vuelve el ícono, el nombre se escribe junto
+	 * a él, y el splash se rasga en dos (el hombrecito se va con la mitad izquierda). Los destinos se
+	 * miden ahora, al dar clic: la ventana pudo cambiar de tamaño durante la carga.
+	 */
 	function runTear() {
 		const ease = 'power2.inOut';
 		const tl = gsap.timeline();
-		const from = must('#splash-logo').getBoundingClientRect();
 		const logo = must('#nav-logo');
-		const to = logo.getBoundingClientRect();
-		if (from.width && to.width) {
-			const dx = from.left + from.width / 2 - (to.left + to.width / 2);
-			const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-			const s = from.width / to.width;
-			tl.to(logo, {
-				keyframes: {
-					'0%': { x: dx, y: dy, scale: s, rotation: 0 },
-					'50%': { x: dx * 0.5, y: dy * 0.5 - 46, scale: 1 + (s - 1) * 0.45, rotation: -7 },
-					'100%': { x: 0, y: 0, scale: 1, rotation: 0 },
-				},
-				duration: 1.05, ease, clearProps: 'transform',
-			}, 0);
-			// Sale blanco como el del splash y llega con el color del navbar (naranja en MENTE).
-			const navColor = getComputedStyle(logo).color;
-			tl.fromTo(logo, { color: '#ffffff' }, { color: navColor, duration: 0.62, ease: 'power1.inOut', clearProps: 'color' }, 0.3);
-		}
+		const icon = $('.logo-svg', logo);
+		if (icon) scene?.leave({ icon, name: $('.nav-name', logo), tear: { at: 0.14, duration: 1.05, ease } }, tl, 0);
 		tl.to('#tear-l', { xPercent: -64, yPercent: 4, rotation: -6, duration: 1.05, ease }, 0.14)
 			.to('#tear-r', { xPercent: 64, yPercent: 5, rotation: 7, duration: 1.05, ease }, 0.14)
 			.call(heroEntrance, [], 0.56)
@@ -540,6 +656,7 @@ function initHome(root: HTMLElement) {
 		const [x, y] = ringPoint(e);
 		Object.assign(ringAt, { x, y, tx: x, ty: y });
 		ringInk.style.setProperty('--lw', `${logoBox.offsetWidth}px`);
+		ringInk.style.setProperty('--lh', `${logoBox.offsetHeight}px`);
 		ringTick();
 		ring.classList.add('is-on');
 		if (!ringAt.live) {
@@ -715,6 +832,8 @@ function initHome(root: HTMLElement) {
 			ringOff();
 			trailClear();
 			setupMotion();
+			// En el splash: el vaivén del globo lleno se apaga o se reanuda.
+			if (state.phase === 'splash' && loaded) scene?.float(moves(state.prefs));
 		}
 	}
 
@@ -753,6 +872,14 @@ function initHome(root: HTMLElement) {
 		tl.eventCallback('onComplete', () => stkRunning.delete(el));
 	}
 
+	/** Textos que borra la goma de cada sección (ver «Goma que borra», abajo). */
+	const ERASE_TARGETS: Record<string, string> = {
+		hero: '.phrase .txt',
+		faq: '.faq-head h2, .q-btn > span:first-child',
+	};
+	let erasedOnce = load<boolean>('erased', false);
+	if (erasedOnce) $$('[data-er-note]').forEach((n) => (n.hidden = true));
+
 	$$('.stk[data-stk]').forEach((el) => {
 		const id = el.dataset.stk!;
 		if (state.offsets[id]) setOffset(el, state.offsets[id]);
@@ -769,14 +896,113 @@ function initHome(root: HTMLElement) {
 		};
 		// Cada sticker vive en su sección: al tocar el borde se suelta y rebota hacia adentro.
 		const section = el.closest<HTMLElement>(STK_HOME);
+		const rub = el.dataset.kind === 'goma' && section ? eraserFor(el, section) : null;
 		stkDrags.set(el, draggable(el, {
 			longPressTouch: true, liftClass: 'is-lifted', stuckClass: 'is-stuck',
 			current: () => state.offsets[id] ?? [0, 0],
 			contain: () => section,
 			onHit: (offset, hit) => bounceBack(el, offset, hit, commit),
 			commit,
+			...rub,
 		}));
 	});
+
+	// ---------------------------------------------------------------- Goma que borra
+	// La goma del hero y la de Preguntas borran letras de su sección al arrastrarlas (lib/eraser.ts).
+	// La primera vez que la sección se ve, la goma hace una demostración sola; una nota a mano dice
+	// cómo usarla (mouse o dedo) y se tacha la primera vez que borras algo de verdad.
+	function markErased() {
+		if (erasedOnce) return;
+		erasedOnce = true;
+		save('erased', true);
+		$$('[data-er-note]').forEach((n) => {
+			n.classList.add('is-done');
+			window.setTimeout(() => (n.hidden = true), 900);
+		});
+	}
+
+	function eraserFor(stk: HTMLElement, section: HTMLElement) {
+		const key = section.classList.contains('hero') ? 'hero' : section.classList.contains('faq') ? 'faq' : '';
+		const targets = key ? $$(ERASE_TARGETS[key], section) : [];
+		if (!targets.length) return null;
+		let grab: [number, number] = [0, 0];
+		let on = false;
+		// Lo que borra la demostración no cuenta como «ya sabe usarla»: solo lo que borra la persona.
+		const er = createEraser({ stk, targets, onErased: () => on && markErased() });
+		let demo: gsap.core.Timeline | null = null;
+		let raf = 0;
+		const onScroll = () => {
+			cancelAnimationFrame(raf);
+			raf = requestAnimationFrame(er.cache);
+		};
+		const center = () => {
+			const r = stk.getBoundingClientRect();
+			return [r.left + r.width / 2, r.top + r.height / 2] as const;
+		};
+
+		// Demostración: va sola a la letra más cercana, talla un poco y regresa a su lugar.
+		const playDemo = () => {
+			if (erasedOnce || !moves(state.prefs) || on) return;
+			if (state.phase !== 'hero') {
+				window.setTimeout(playDemo, 500);
+				return;
+			}
+			er.cache();
+			const [cx, cy] = center();
+			const box = er.nearest(cx, cy);
+			if (!box) return;
+			const id = stk.dataset.stk!;
+			const base = state.offsets[id] ?? [0, 0];
+			const to: Offset = [base[0] + box.left + box.width / 2 - cx, base[1] + box.top + box.height / 2 - cy];
+			const pos = { x: base[0], y: base[1] };
+			const put = () => {
+				setOffset(stk, [pos.x, pos.y]);
+				const [x, y] = center();
+				er.rubAt(x, y);
+			};
+			stk.classList.add('is-lifted');
+			demo = gsap.timeline({
+				delay: 0.9,
+				onComplete: () => {
+					stk.classList.remove('is-lifted');
+					setOffset(stk, base);
+					er.endRub();
+					demo = null;
+				},
+			})
+				.to(pos, { x: to[0], y: to[1], duration: 0.6, ease: 'power2.inOut', onUpdate: () => setOffset(stk, [pos.x, pos.y]) })
+				.add(() => er.rubAt(...center()))
+				.to(pos, { x: to[0] + 16, duration: 0.11, ease: 'sine.inOut', yoyo: true, repeat: 5, onUpdate: put })
+				.to(pos, { x: base[0], y: base[1], duration: 0.55, ease: 'power2.inOut', onUpdate: () => setOffset(stk, [pos.x, pos.y]) }, '+=0.15');
+		};
+		const stopDemo = () => {
+			if (!demo) return;
+			demo.progress(1);
+		};
+		stk.addEventListener('pointerdown', stopDemo);
+		ScrollTrigger.create({ trigger: section, start: 'top 60%', end: 'bottom 40%', once: true, onEnter: playDemo });
+
+		return {
+			onStart: (e: PointerEvent) => {
+				on = moves(state.prefs);
+				if (!on) return;
+				er.cache();
+				const [cx, cy] = center();
+				grab = [cx - e.clientX, cy - e.clientY];
+				er.rubAt(cx, cy);
+				window.addEventListener('scroll', onScroll, { passive: true });
+			},
+			onMove: (e: PointerEvent) => {
+				if (on) er.rubAt(e.clientX + grab[0], e.clientY + grab[1]);
+			},
+			onEnd: () => {
+				if (!on) return;
+				on = false;
+				window.removeEventListener('scroll', onScroll);
+				er.endRub();
+			},
+		};
+	}
 
 	/**
 	 * Rebote contra el borde de la sección: el sticker se aplasta del lado del golpe, salen rayitas de impacto y
@@ -976,6 +1202,20 @@ function initHome(root: HTMLElement) {
 		if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => show(true), () => show(false));
 		else show(false);
 	}
+
+	// ---------------------------------------------------------------- Globo del footer: subir al cielo (Créditos)
+	// Clic normal con movimiento completo: el globo sube y la página se va al cielo antes de abrir Créditos.
+	// Con teclas (nueva pestaña) o sin movimiento, el enlace funciona como siempre.
+	const footBalloon = $<HTMLAnchorElement>('a.foot-balloon');
+	footBalloon?.addEventListener('click', (e) => {
+		if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !moves(state.prefs)) return;
+		e.preventDefault();
+		runAscent(footBalloon, root);
+	});
+	// «Atrás» desde Créditos restaura la home tal como se fue (bfcache): se quita el velo.
+	window.addEventListener('pageshow', (e) => {
+		if (e.persisted) resetAscent(root);
+	});
 
 	// ---------------------------------------------------------------- Corazón (contador universal)
 	// El total vive en el Worker (/api/hearts). No es en vivo: se pide una sola vez, cuando el footer

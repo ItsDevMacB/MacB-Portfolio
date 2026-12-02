@@ -1,7 +1,9 @@
 ---
-// Pantalla de bienvenida: el globo del logo se infla mientras carga, elección de tema y
-// transición de papel rasgado.
-import { BALLOON_BAND, BALLOON_BODY, BALLOON_KNOT, BALLOON_OFFSET, BALLOON_SHINE, LOGO_FRAME, LOGO_SQUARE, LOGO_VIEWBOX } from '../../data/logo';
+// Pantalla de bienvenida: la escena de Balloonerism. El hombrecito sostiene el hilo de tu globo, que se
+// infla a soplidos mientras carga. Al continuar, suelta el globo: vuela al navbar, donde se vuelve el ícono
+// y tu nombre se escribe a su lado, y el papel se rasga (scripts/lib/splash-scene.ts).
+// Elección de tema y accesibilidad alrededor.
+import { BALLOON_BAND, BALLOON_BODY, BALLOON_KNOT, BALLOON_SHINE, MAN, SCENE } from '../../data/logo';
 import type { HomeView } from '../../lib/home-view';
 
 interface Props {
@@ -9,7 +11,8 @@ interface Props {
 }
 
 const { v } = Astro.props;
-const sq = LOGO_SQUARE;
+const b = SCENE.balloon;
+const m = SCENE.man;
 ---
 
 <div class={`splash ${v.splashClass}`} id={v.ids.splash} role="dialog" aria-modal="true" aria-label={v.t.splashLabel}>
@@ -36,21 +39,20 @@ const sq = LOGO_SQUARE;
       </div>
       <div class="sp-logo-zone" aria-hidden="true" data-act={v.onContinue}>
         <div class="sp-logo" id={v.ids.logoSplash}>
-          <svg class="lg-svg" viewBox={LOGO_VIEWBOX} fill="currentColor" focusable="false">
-            <defs>
-              <mask id="lg-hole" maskUnits="userSpaceOnUse" x="0" y="0" width="484" height="488">
-                <rect width="484" height="488" fill="#fff"></rect>
-                <g transform={`translate(${BALLOON_OFFSET.x} ${BALLOON_OFFSET.y})`}>
-                  <path class="lg-full" d={BALLOON_BODY} fill="#000"></path>
-                  <path class="lg-body" d={v.balloon.body} fill="#000"></path>
-                  <path class="lg-crease" d={v.balloon.crease} opacity={v.balloon.creaseOp} fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
-                  <path class="lg-shine" d={BALLOON_SHINE} transform={v.balloon.shine} opacity={v.balloon.shineOp} fill="#fff"></path>
-                  <g class="lg-tie"><path d={BALLOON_KNOT} fill="#000"></path><path d={BALLOON_BAND} fill="#fff"></path></g>
-                </g>
-              </mask>
-            </defs>
-            <rect x={sq.x} y={sq.y} width={sq.w} height={sq.h} mask="url(#lg-hole)"></rect>
-            <path fill-rule="evenodd" d={LOGO_FRAME}></path>
+          <svg class="sc" viewBox={SCENE.vb} focusable="false">
+            <!-- Hilo: el animado (flojo mientras el globo se infla) y el tenso de la versión quieta. -->
+            <path class="sc-string" d={v.scene.string}></path>
+            <path class="sc-string-taut" d={v.scene.taut}></path>
+            <g class="sc-lift" transform={v.scene.lift}>
+              <g class="sc-balloon" transform={`translate(${b.x} ${b.y}) scale(${b.s})`}>
+                <path class="sc-full" d={BALLOON_BODY}></path>
+                <path class="sc-body" d={v.balloon.body}></path>
+                <path class="sc-crease" d={v.balloon.crease} opacity={v.balloon.creaseOp}></path>
+                <path class="sc-shine" d={BALLOON_SHINE} transform={v.balloon.shine} opacity={v.balloon.shineOp}></path>
+                <g class="sc-tie"><path class="sc-knot" d={BALLOON_KNOT}></path><path class="sc-band" d={BALLOON_BAND}></path></g>
+              </g>
+            </g>
+            <g class="sc-man" transform={`translate(${m.x} ${m.y}) scale(${m.s})`}><g class="sc-man-in"><path d={MAN.d}></path></g></g>
           </svg>
           <div class="sp-ring" id={v.ids.ring}>
             <div class="ring-in">{v.ringChars.map((r) => <span class="rc" style={`rotate: ${r.rot}`}>{r.ch}</span>)}</div>

@@ -6,10 +6,12 @@ import photoColorImg from '../assets/macb/about-color.webp';
 import photoEdgeImg from '../assets/macb/about-edge.webp';
 import photoMonoImg from '../assets/macb/about-mono.webp';
 import { CERTS, STICKERS, WORDS, type StickerSection } from '../data/home';
-import { logoMaskUrl } from '../data/logo';
+import { sceneMaskUrl } from '../data/logo';
 import { bodyPath, creaseOpacity, creasePath, shineOpacity, shineTransform } from '../scripts/lib/balloon';
+import { handAt, liftTransform, stringPath, tautString, tieAt } from '../scripts/lib/scene';
 import type { Lang } from '../i18n/ui';
 import { langLinks, routes, useTranslations } from '../i18n/utils';
+import { stickerViews, type StickerView } from './sticker-view';
 
 /** IDs del DOM. Son los anclas de la URL (#about, #work…), iguales en los dos idiomas. */
 const ids = {
@@ -47,14 +49,7 @@ export function buildHomeView(lang: Lang) {
 	}));
 
 	const stickers = (section: StickerSection) =>
-		STICKERS.filter((s) => s[0] === section).map(([, id, kind, rot]) => {
-			const isLamp = id === 'lampara';
-			return {
-				id, kind, isLamp, on: false, cls: '', rot: `${rot}deg`, tr: '0px 0px',
-				label: t.stkLabel.replace('{n}', t.stk[kind as keyof typeof t.stk]),
-				pressed: isLamp ? false : undefined, click: 'stk',
-			};
-		});
+		stickerViews(t, STICKERS.filter((s) => s[0] === section).map(([, id, kind, rot]) => [id, kind, rot] as const));
 
 	const tkc = ['tk-p', 'tk-m', 'tk-p', 'tk-b', 'tk-p', 'tk-p', 'tk-m', 'tk-p', 'tk-p', 'tk-b', 'tk-m', 'tk-p', 'tk-p', 'tk-p', 'tk-m'];
 	const tkr = [-0.8, 0.6, -0.4, 0.9, -0.6, 0.7, -0.9, 0.4, -0.5, 0.8, -0.7, 0.5, -0.3, 0.6, -0.8];
@@ -88,7 +83,9 @@ export function buildHomeView(lang: Lang) {
 			body: bodyPath(0), crease: creasePath(0), creaseOp: creaseOpacity(0).toFixed(2),
 			shine: shineTransform(0), shineOp: shineOpacity(0).toFixed(2),
 		},
-		logoMask: logoMaskUrl(),
+		// Escena: el globo vacío abajo, junto a la mano, con el hilo flojo (scripts/lib/scene.ts).
+		scene: { lift: liftTransform(0), string: stringPath(tieAt(0), handAt(0)), taut: tautString() },
+		logoMask: sceneMaskUrl(),
 		ringChars: ringStr.split('').map((ch, i) => ({ ch, rot: `${((i * 360) / ringStr.length).toFixed(2)}deg` })),
 		// Lámpara del hero: encendida al llegar.
 		lampOn: true,
@@ -106,11 +103,11 @@ export function buildHomeView(lang: Lang) {
 		certsA: CERTS.slice(0, 5).map((c, i) => cert(c, i)), certsB: CERTS.slice(5).map((c, i) => cert(c, i + 5)),
 		certsExp: false, certsBtn: t.ab.more,
 		// Momento, trabajos, preguntas
-		extras: Array.from({ length: 16 }, (_, i) => ({ ch: t.mo.ch, cls: `x${i}` })),
+		extras: Array.from({ length: 8 }, (_, i) => ({ ch: t.mo.ch, cls: `x${i}` })),
 		tab1: undefined as 'true' | undefined, tab2: undefined as 'true' | undefined, tab3: undefined as 'true' | undefined,
 		faqs, qClass: '', copyEmailTxt: t.c.copy, discordTxt: t.c.discord, discordLabel: t.c.discordLabel,
 		// Footer
-		sigClass: '', likedPressed: false,
+		likedPressed: false,
 		/** Textos que el script necesita en el navegador. */
 		client: {
 			ready: t.ready, readyShort: t.readyShort, themeMind: t.themeMind, themeSoul: t.themeSoul, toMind: t.toMind, toSoul: t.toSoul,
@@ -125,5 +122,5 @@ export function buildHomeView(lang: Lang) {
 }
 
 export type HomeView = ReturnType<typeof buildHomeView>;
-export type StickerView = HomeView['stHero'][number];
+export type { StickerView };
 export type HomeStrings = HomeView['client'];
