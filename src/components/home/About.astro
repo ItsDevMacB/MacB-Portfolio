@@ -45,6 +45,31 @@ const SCRIB = (() => {
 	}
 	return d;
 })();
+
+/** Íconos de tema de los boletos (24 × 24, mismo trazo que el resto de íconos del sitio). */
+const ICONS: Record<string, string> = {
+	design: '<path d="M7 9.5 12 3l5 6.5-5 11.5z"></path><path d="M12 3v8.5"></path><circle cx="12" cy="13" r="1.6"></circle>',
+	code: '<path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15"></path>',
+	motion: '<path d="M3 13c3-8 6-8 9 0s6 8 9 0"></path><circle cx="3" cy="13" r="1.2"></circle>',
+	net: '<circle cx="12" cy="5.5" r="2.5"></circle><circle cx="5.5" cy="18" r="2.5"></circle><circle cx="18.5" cy="18" r="2.5"></circle><path d="M10.8 7.7 6.7 15.8M13.2 7.7l4.1 8.1M8 18h8"></path>',
+	mgmt: '<path d="M8 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H16"></path><path d="M9 3h6v3H9z"></path><path d="m8.5 13.5 2.5 2.5 4.5-5"></path>',
+};
+
+/** Borde ondulado de la escarapela del primer lugar: 22 ondas alrededor de (60, 60). */
+const ROSETTE = (() => {
+	const n = 22;
+	const r = 54;
+	const pts = Array.from({ length: n }, (_, i) => {
+		const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+		return [60 + r * Math.cos(a), 60 + r * Math.sin(a)];
+	});
+	const bump = ((2 * Math.PI * r) / n / 2) * 1.08;
+	const f = (v: number) => v.toFixed(1);
+	return `M${f(pts[0][0])} ${f(pts[0][1])}${pts.map((_, i) => {
+		const p = pts[(i + 1) % n];
+		return `A${f(bump)} ${f(bump)} 0 0 1 ${f(p[0])} ${f(p[1])}`;
+	}).join('')}Z`;
+})();
 ---
 
 <section class="about" id={v.ids.about} aria-labelledby={v.ids.aboutTitle}>
@@ -97,24 +122,61 @@ const SCRIB = (() => {
       </div>
     </div>
     <div class="tk-wrap">
-      <h3 class="sr-only">{v.t.ab.certsTitle}</h3>
-      <ul class="tk-grid">
-        {v.certsA.map((c) => (
-<Fragment><li class="tk-li" style={`rotate: ${c.rot}; animation-delay: ${c.delay}`}><div class={`tk ${c.cls}`}><span class="tk-ico" aria-hidden="true">{c.award && (
-<Fragment><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"></path></svg></Fragment>
-)}{c.plain && (
-<Fragment><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"></path></svg></Fragment>
-)}</span><span class="tk-txt"><b>{c.n}</b><small>{c.by}</small></span></div></li></Fragment>
-))}
-      </ul>
+      <div class="tk-head">
+        <h3 class="tk-title">{v.t.ab.certsTitle}</h3>
+        <p class="tk-aside"><span>{v.t.ab.certsAside}</span><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M6 8 C30 4 52 16 58 44 M48 38 C52 42 55 45 58 50 C61 45 63 41 66 36"></path></svg></p>
+      </div>
+      <div class="tk-board">
+        <article class="tk-award" aria-labelledby={v.ids.award}>
+          <span class="tape" aria-hidden="true"></span>
+          <svg class="tk-rosette" viewBox="0 0 120 156" aria-hidden="true" focusable="false">
+            <path class="rs-tail" d="M46 88 L28 150 L40 140 L50 152 L62 96 Z"></path>
+            <path class="rs-tail" d="M74 88 L92 150 L80 140 L70 152 L58 96 Z"></path>
+            <path class="rs-frill" d={ROSETTE}></path>
+            <circle class="rs-core" cx="60" cy="60" r="38"></circle>
+            <circle class="rs-ring" cx="60" cy="60" r="31"></circle>
+            <text class={v.t.ab.awardMark.length > 2 ? 'rs-num is-long' : 'rs-num'} x="60" y={v.t.ab.awardMark.length > 2 ? 71 : 74} text-anchor="middle">{v.t.ab.awardMark}</text>
+          </svg>
+          <div class="tk-aw-txt">
+            <h4 class="tk-aw-place" id={v.ids.award}>{v.t.ab.awardPlace}</h4>
+            <p class="tk-aw-fair">{v.t.w.note.fair}</p>
+            <p class="tk-aw-note">{v.t.ab.awardNote}</p>
+            <button type="button" class="tk-aw-go" data-act={v.goW2}>{v.t.ab.awardGo}</button>
+          </div>
+        </article>
+        <ul class="tk-top">
+          {v.certsTop.map((c) => (
+            <li class="tk-li" style={`rotate: ${c.rot}`}>
+              <div class={`tk tk-big ${c.cls}`}>
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false" set:html={ICONS[c.topic]}></svg></span>
+                <span class="tk-txt">
+                  <b>{c.n}</b>
+                  <span class="tk-by">{c.by}{c.year && <span class="tk-yr">{c.year}</span>}</span>
+                  {c.note && <span class="tk-note"><span>{c.note}</span></span>}
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
       <button type="button" class="tk-more" aria-expanded={v.certsExp} aria-controls={v.ids.certs} data-act={v.toggleCerts}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span data-label>{v.certsBtn}</span></button>
-      <ul class="tk-grid tk-more-list" id={v.ids.certs} hidden>{v.certsB.map((c) => (
-<Fragment><li class="tk-li" style={`rotate: ${c.rot}; animation-delay: ${c.delay}`}><div class={`tk ${c.cls}`}><span class="tk-ico" aria-hidden="true">{c.award && (
-<Fragment><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"></path></svg></Fragment>
-)}{c.plain && (
-<Fragment><svg viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"></path></svg></Fragment>
-)}</span><span class="tk-txt"><b>{c.n}</b><small>{c.by}</small></span></div></li></Fragment>
-))}</ul>
+      <div class="tk-more-list" id={v.ids.certs} hidden>
+        {v.certsMore.map((g) => (
+          <div class="tk-group">
+            <h4 class="tk-gname"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICONS[g.topic]}></svg>{g.group}</h4>
+            <ul class="tk-stubs">
+              {g.items.map((c) => (
+                <li class="tk-li" style={`rotate: ${c.rot}; animation-delay: ${c.delay}`}>
+                  <div class={`tk tk-sm ${c.cls}`}>
+                    <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5.5 12.5l4 4 9-9.5"></path></svg></span>
+                    <span class="tk-txt"><b>{c.n}</b>{c.by && <span class="tk-by">{c.by}{c.year && <span class="tk-yr">{c.year}</span>}</span>}</span>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
