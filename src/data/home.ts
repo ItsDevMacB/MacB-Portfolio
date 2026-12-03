@@ -20,83 +20,62 @@ export const WORDS: Record<Lang, HeroWord[][]> = {
 	],
 };
 
-/** Cursos y certificaciones: [nombre, emisor, etiqueta corta]. Los primeros cinco se ven de entrada. */
-export const CERTS: [name: string, issuer: string, tag: string][] = [
-	[
-		"Diploma en Diseño Gráfico",
-		"SEP · 2022",
-		"SEP"
-	],
-	[
-		"Programming with JavaScript",
-		"Meta",
-		"JS"
-	],
-	[
-		"Introduction to Front-End Development",
-		"Meta",
-		"FE"
-	],
-	[
-		"GSAP desde Cero",
-		"midudev",
-		"GSAP"
-	],
-	[
-		"Intro to Astro",
-		"Scrimba",
-		"AST"
-	],
-	[
-		"Introduction to Clean Code",
-		"Scrimba",
-		"CC"
-	],
-	[
-		"Learn Git and GitHub",
-		"Scrimba",
-		"GIT"
-	],
-	[
-		"Adaptación de marcos ágiles en proyectos de software",
-		"Seminario TIC, UNAM",
-		"UNAM"
-	],
-	[
-		"PMBOK 8: hacia el valor y la sostenibilidad en la dirección de proyectos",
-		"Seminario TIC, UNAM",
-		"UNAM"
-	],
-	[
-		"Datos limpios, bases sólidas: hacia la calidad de datos y buenas prácticas",
-		"Seminario TIC, UNAM",
-		"UNAM"
-	],
-	[
-		"Integrando seguridad en tu desarrollo web",
-		"Seminario TIC, UNAM",
-		"UNAM"
-	],
-	[
-		"Funciones avanzadas de Laravel",
-		"UTP · 2023",
-		"UTP"
-	],
-	[
-		"Git e Introducción a Laravel",
-		"UTP · 2023",
-		"UTP"
-	],
-	[
-		"CCNAv7",
-		"Cisco · 2023",
-		"NET"
-	],
-	[
-		"Primer lugar en Desarrollo Móvil Integral (Notetify)",
-		"UTP",
-		"1º"
-	]
+/** Texto en los dos idiomas. */
+type L10n = Record<Lang, string>;
+const l = (es: string, en: string = es): L10n => ({ es, en });
+
+/** Tema de cada curso: decide el ícono del talón (dibujado en el mismo trazo que el resto del sitio). */
+export type CertTopic = 'design' | 'code' | 'motion' | 'net' | 'mgmt';
+/** Color del papel del boleto: p papel, m mantequilla, b azul pastel, t terracota. */
+export type CertPaper = 'p' | 'm' | 'b' | 't';
+
+export interface Cert {
+	name: L10n;
+	/** Emisor, tal como se imprime en el boleto. */
+	by: L10n;
+	year?: string;
+	topic: CertTopic;
+	paper: CertPaper;
+	/** Nota a mano sobre el boleto: solo datos verificables del propio sitio. */
+	note?: L10n;
+}
+
+/**
+ * Cursos y certificaciones.
+ * TOP: boletos grandes, siempre a la vista (lo más útil para quien contrata front-end y UI).
+ * MORE: talones chicos, agrupados por tema, detrás de «ver más».
+ * El primer lugar (Notetify) no es un curso: vive aparte, como pieza principal (textos en ui.ts, ab.award*).
+ */
+export const CERTS_TOP: Cert[] = [
+	{ name: l("Diploma en Diseño Gráfico", "Diploma in Graphic Design"), by: l("SEP"), year: "2022", topic: 'design', paper: 't' },
+	{ name: l("CCNAv7"), by: l("Cisco"), year: "2023", topic: 'net', paper: 'b' },
+	{ name: l("Programación con JavaScript", "Programming with JavaScript"), by: l("Meta"), topic: 'code', paper: 'p' },
+	{ name: l("Introducción al desarrollo front-end", "Introduction to Front-End Development"), by: l("Meta"), topic: 'code', paper: 'm' },
+	{ name: l("GSAP desde cero", "GSAP from Scratch"), by: l("midudev"), topic: 'motion', paper: 'b', note: l("con esto se mueve este sitio", "this site moves with it") },
+	{ name: l("Introducción a Astro", "Intro to Astro"), by: l("Scrimba"), topic: 'code', paper: 't', note: l("este sitio está hecho en Astro", "this site is built with Astro") },
+];
+
+export const CERTS_MORE: { group: L10n; topic: CertTopic; items: Cert[] }[] = [
+	{
+		group: l("Código y herramientas", "Code and tools"),
+		topic: 'code',
+		items: [
+			{ name: l("Introducción a Clean Code", "Introduction to Clean Code"), by: l("Scrimba"), topic: 'code', paper: 'p' },
+			{ name: l("Aprende Git y GitHub", "Learn Git and GitHub"), by: l("Scrimba"), topic: 'code', paper: 'm' },
+			{ name: l("Funciones avanzadas de Laravel", "Advanced Laravel Features"), by: l("UTP"), year: "2023", topic: 'code', paper: 'p' },
+			{ name: l("Git e introducción a Laravel", "Git and Intro to Laravel"), by: l("UTP"), year: "2023", topic: 'code', paper: 'b' },
+		],
+	},
+	{
+		group: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"),
+		topic: 'mgmt',
+		items: [
+			{ name: l("Adaptación de marcos ágiles en proyectos de software", "Adapting Agile Frameworks to Software Projects"), by: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"), topic: 'mgmt', paper: 'm' },
+			{ name: l("PMBOK 8: hacia el valor y la sostenibilidad en la dirección de proyectos", "PMBOK 8: Toward Value and Sustainability in Project Management"), by: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"), topic: 'mgmt', paper: 'p' },
+			{ name: l("Datos limpios, bases sólidas: hacia la calidad de datos y buenas prácticas", "Clean Data, Solid Foundations: Toward Data Quality and Best Practices"), by: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"), topic: 'mgmt', paper: 'b' },
+			{ name: l("Integrando seguridad en tu desarrollo web", "Building Security into Your Web Development"), by: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"), topic: 'mgmt', paper: 'p' },
+		],
+	},
 ];
 
 export type StickerSection = 'hero' | 'about' | 'photo' | 'food' | 'moment' | 'intro' | 'faq' | 'foot';

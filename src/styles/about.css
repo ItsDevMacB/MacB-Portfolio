@@ -11,7 +11,7 @@
 @container macb (max-width: 480px) { .about, .faq, .foot { --mg:20px; --gut:16px; } }
 
 .about, .faq, .foot-sheet { padding-left:0; padding-right:0; }
-.ab-wrap, .faq-wrap, .foot-in, .foot-bottom { width:var(--wrap); max-width:none; margin-left:auto; margin-right:auto; }
+.ab-wrap, .faq-wrap, .foot-grid, .foot-bottom { width:var(--wrap); max-width:none; margin-left:auto; margin-right:auto; }
 .foot-tabs { width:var(--wrap); max-width:none; padding:0; }
 
 /* ---------- Quién soy: 12 columnas, foto en 1–5 y texto en 7–12 ---------- */

@@ -1,9 +1,12 @@
 ---
-// Firma, corazón, redes, privacidad y accesos a Créditos y My corner.
+// Cierre de la página: una hoja de papel kraft rasgada a mano (borde orgánico con fibra, sin picos) con pestañas
+// de índice detrás para volver a cada sección. Adentro: el agradecimiento, el corazón y las redes, y el nombre
+// en letras recortadas con el autógrafo encima; sobre la «z» espera el hombrecito de Balloonerism (Créditos).
+// Estilos: bloque «Footer v2» al final de styles/macb.css.
 import type { HomeView } from '../../lib/home-view';
 import StickerGroup from './StickerGroup.astro';
 import SocialIcon from '../macb/SocialIcon.astro';
-import Balloon from '../macb/Balloon.astro';
+import Sticker from '../macb/Sticker.astro';
 import { SIGNATURE, signatureAttrs } from '../../data/logo';
 
 interface Props {
@@ -11,6 +14,18 @@ interface Props {
 }
 
 const { v } = Astro.props;
+
+// El nombre, recortado letra por letra de papeles distintos (collage tipo nota de rescate). Cada letra trae su
+// papel, su tipo de letra y su giro; fijos (no aleatorios) para que la página no cambie entre visitas.
+const PAPERS = ['p-cream', 'p-mus', 'p-blue', 'p-ink', 'p-peach', 'p-white', 'p-red'];
+const FONTS = ['f-d', 'f-h', 'f-t', 'f-d', 'f-t', 'f-h'];
+const TILT = [-5, 3, -2, 6, -4, 2, -6, 4, -1, 5, -3, 1, -5, 3, -2];
+const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
+	[...word].map((ch, j) => {
+		const i = w * 7 + j;
+		return { ch, cls: `${PAPERS[(i * 3) % PAPERS.length]} ${FONTS[(i * 5 + w) % FONTS.length]}`, rot: TILT[i % TILT.length] };
+	}),
+);
 ---
 
 <footer class="foot" id={v.ids.footer}>
@@ -19,30 +34,45 @@ const { v } = Astro.props;
   </div>
   <nav class="foot-tabs" aria-label={v.t.navLabel}><a href={`#${v.ids.hero}`}>{v.t.f.top}</a><a href={`#${v.ids.about}`}>{v.t.navAbout}</a><a href={`#${v.ids.work}`}>{v.t.navWork}</a><a href={`#${v.ids.faq}`}>{v.t.navFaq}</a></nav>
   <div class="foot-sheet">
-    <div class="foot-in">
-      <div class="foot-left">
-        <!-- Firma grabada en el papel: sombra arriba a la izquierda y luz abajo a la derecha son copias (<use>) de
-             los trazos del fondo; scripts/lib/signature.ts los escribe y las copias los siguen. -->
-        <div class="sig-wrap" id={v.ids.sig} role="img" aria-label={v.t.f.signAlt}>
-          <svg class="sig-svg" viewBox={SIGNATURE.vb} aria-hidden="true" focusable="false">
-            <g class="sg-shade" transform="translate(-0.3 -0.4)">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
-            <g class="sg-light" transform="translate(0.28 0.38)">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
-            <g class="sg-floor">{SIGNATURE.d.map((d, i) => <path id={`sg-${i}`} d={d} {...signatureAttrs(i)}></path>)}</g>
-          </svg>
-        </div>
-        <p class="foot-name">Brandon Martinez</p>
-        <p class="foot-thanks">{v.t.f.thanks}</p>
-      </div>
-      <div class="foot-right">
+    <div class="foot-grid">
+      <p class="foot-thanks">{v.t.f.thanks}</p>
+
+      <div class="foot-act">
         <div class="heart-row">
-          <div class="heart-col"><button type="button" class="heart" aria-pressed={v.likedPressed} aria-label={v.t.f.heart} data-act={v.toggleLike}><span class="heart-fx" aria-hidden="true"></span><svg viewBox="-12 -14 124 118" aria-hidden="true"><g class="h-burst" fill="none" stroke="#F4EFE2" stroke-width="4" stroke-linecap="round"><path d="M50 -10 V-2 M90 2 L84 8 M10 2 L16 8 M106 36 H98 M-6 36 H2"></path></g><path class="h-base" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"></path><path class="h-fill" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z" fill="#D6284A"></path><path class="h-scrib" d="M24 30 L42 20 M20 44 L60 24 M26 58 L72 32 M38 68 L78 44 M52 76 L72 62" fill="none" stroke="#B01E3C" stroke-width="4" stroke-linecap="round"></path><path class="h-line" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"></path></svg></button><p class="heart-count" data-heart-count aria-live="polite"><span class="hc-n" data-heart-n>·&nbsp;·&nbsp;·</span> <span class="hc-w" data-heart-w>{v.t.f.many}</span></p></div>
-          <p class="heart-label" data-heart-label aria-live="polite">{v.t.f.like}</p>
+          <button type="button" class="heart" aria-pressed={v.likedPressed} aria-label={v.t.f.heart} data-act={v.toggleLike}><span class="heart-fx" aria-hidden="true"></span><svg viewBox="-12 -14 124 118" aria-hidden="true"><g class="h-burst" fill="none" stroke="#F4EFE2" stroke-width="4" stroke-linecap="round"><path d="M50 -10 V-2 M90 2 L84 8 M10 2 L16 8 M106 36 H98 M-6 36 H2"></path></g><path class="h-base" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"></path><path class="h-fill" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z" fill="#D6284A"></path><path class="h-scrib" d="M24 30 L42 20 M20 44 L60 24 M26 58 L72 32 M38 68 L78 44 M52 76 L72 62" fill="none" stroke="#B01E3C" stroke-width="4" stroke-linecap="round"></path><path class="h-line" d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"></path></svg></button>
+          <div class="heart-text">
+            <p class="heart-label" data-heart-label aria-live="polite">{v.t.f.like}</p>
+            <p class="heart-count" data-heart-count aria-live="polite"><span class="hc-n" data-heart-n>·&nbsp;·&nbsp;·</span> <span class="hc-w" data-heart-w>{v.t.f.many}</span></p>
+          </div>
         </div>
         <ul class="socials-sq"><li><a class="sq" href="https://www.linkedin.com/in/devbrandon-martinez/" target="_blank" rel="noopener" aria-label="LinkedIn"><SocialIcon name="linkedin" /></a></li><li><a class="sq" href="https://github.com/ItsDevMacB" target="_blank" rel="noopener" aria-label="GitHub"><SocialIcon name="github" /></a></li><li><a class="sq" href="https://www.instagram.com/itsmac_b/" target="_blank" rel="noopener" aria-label="Instagram"><SocialIcon name="instagram" /></a></li><li><button type="button" class="sq" aria-label={v.discordLabel} data-act={v.copyDiscord}><SocialIcon name="discord" /></button></li></ul>
       </div>
+
+      <!-- El nombre en letras recortadas, con la firma en tinta encima como un autógrafo. Sobre la «z» se para el
+           hombrecito de Balloonerism con su globo: al tocarlo se va al cielo y abre Créditos (scripts/lib/ascent.ts).
+           Las letras se pegan en stop-motion y luego se escribe la firma (home.ts, initDraws). -->
+      <div class="foot-sign">
+        <p class="foot-name" aria-label="Brandon Martinez">{nameLines.map((line) => (
+          <span class="fn-line" aria-hidden="true">{line.map((l) => <span class={`fn-l ${l.cls}`} style={`--r:${l.rot}deg`}>{l.ch}</span>)}</span>
+        ))}</p>
+        <div class="sig-wrap" id={v.ids.sig} role="img" aria-label={v.t.f.signAlt}>
+          <svg class="sig-svg" viewBox={SIGNATURE.vb} aria-hidden="true" focusable="false">
+            <g class="sg-shade">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
+            <g class="sg-light" transform="translate(0.5 0.7)">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
+            <g class="sg-floor">{SIGNATURE.d.map((d, i) => <path id={`sg-${i}`} d={d} {...signatureAttrs(i)}></path>)}</g>
+          </svg>
+        </div>
+        <a class="foot-balloon" href={v.href.credits}>
+          <span class="fb-float" aria-hidden="true"><Sticker kind="cabeza" /></span>
+          <span class="fb-tag">{v.t.f.credits}</span><svg class="fb-arrow" viewBox="0 0 60 40" aria-hidden="true" focusable="false"><path d="M4 32C16 34 34 30 46 14M46 14L36 16M46 14L47 25"></path></svg>
+        </a>
+      </div>
     </div>
-    <div class="foot-bottom"><div class="foot-strips"><span class="strip">© 2026 Brandon Martinez · MacB</span><a class="strip" href={v.href.privacy}>{v.t.f.privacy}</a></div>
-    <a class="foot-balloon" href={v.href.credits} aria-label={v.t.f.credits} title={v.t.f.credits}><Balloon /></a></div>
+
+    <div class="foot-bottom">
+      <span class="strip">© 2026 Brandon Martinez · MacB</span>
+      <a class="strip" href={v.href.privacy}>{v.t.f.privacy}</a>
+    </div>
     <a class="corner-link" href={v.href.corner} aria-label="My corner"><span>my corner</span></a>
   </div>
 </footer>

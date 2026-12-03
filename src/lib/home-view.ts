@@ -5,7 +5,7 @@
 import photoColorImg from '../assets/macb/about-color.webp';
 import photoEdgeImg from '../assets/macb/about-edge.webp';
 import photoMonoImg from '../assets/macb/about-mono.webp';
-import { CERTS, STICKERS, WORDS, type StickerSection } from '../data/home';
+import { CERTS_MORE, CERTS_TOP, STICKERS, WORDS, type Cert, type StickerSection } from '../data/home';
 import { sceneMaskUrl } from '../data/logo';
 import { bodyPath, creaseOpacity, creasePath, shineOpacity, shineTransform } from '../scripts/lib/balloon';
 import { handAt, liftTransform, stringPath, tautString, tieAt } from '../scripts/lib/scene';
@@ -16,7 +16,7 @@ import { stickerViews, type StickerView } from './sticker-view';
 /** IDs del DOM. Son los anclas de la URL (#about, #work…), iguales en los dos idiomas. */
 const ids = {
 	nav: 'nav', logoNav: 'nav-logo', hero: 'top', h1: 'hero-title', archMask: 'arch-mask',
-	about: 'about', aboutTitle: 'about-title', certs: 'certs-more',
+	about: 'about', aboutTitle: 'about-title', certs: 'certs-more', award: 'award-title',
 	moment: 'moment', strip: 'moment-strip', grow: 'moment-grow',
 	work: 'work', workTitle: 'work-title', workSticky: 'work-sticky',
 	w0: 'work-intro', w1: 'work-socio', w2: 'work-note', w3: 'work-3k', t1: 'p-socio', t2: 'p-note', t3: 'p-3k',
@@ -51,11 +51,23 @@ export function buildHomeView(lang: Lang) {
 	const stickers = (section: StickerSection) =>
 		stickerViews(t, STICKERS.filter((s) => s[0] === section).map(([, id, kind, rot]) => [id, kind, rot] as const));
 
-	const tkc = ['tk-p', 'tk-m', 'tk-p', 'tk-b', 'tk-p', 'tk-p', 'tk-m', 'tk-p', 'tk-p', 'tk-b', 'tk-m', 'tk-p', 'tk-p', 'tk-p', 'tk-m'];
-	const tkr = [-0.8, 0.6, -0.4, 0.9, -0.6, 0.7, -0.9, 0.4, -0.5, 0.8, -0.7, 0.5, -0.3, 0.6, -0.8];
-	const cert = ([n, by]: (typeof CERTS)[number], i: number) => ({
-		n, by, cls: tkc[i], rot: `${tkr[i]}deg`, delay: `${Math.max(0, (i - 5) * 45)}ms`, award: i === 14, plain: i !== 14,
+	// Boletos: giro chico y distinto en cada uno (−2° a 2°: llevan texto); los talones entran en cascada al abrir.
+	const tkr = [-1.4, 1.1, 0.6, -0.9, 1.3, -0.7, 0.8, -1.2, 0.5, -0.6, 1, -0.4, 0.9, -1.1];
+	const cert = (c: Cert, i: number) => ({
+		n: c.name[lang], by: c.by[lang], year: c.year ?? '', topic: c.topic, note: c.note?.[lang] ?? '',
+		cls: `tk-${c.paper}`, rot: `${tkr[i % tkr.length]}deg`,
 	});
+	let stub = 0;
+	const certsMore = CERTS_MORE.map((g) => ({
+		group: g.group[lang], topic: g.topic,
+		// Si el emisor es el mismo nombre del grupo (Seminario TIC), no se repite en cada talón.
+		items: g.items.map((c) => ({
+			...cert(c, CERTS_TOP.length + stub),
+			by: c.by[lang] === g.group[lang] ? '' : c.by[lang],
+			delay: `${stub++ * 45}ms`,
+		})),
+	}));
+	const moreLabel = t.ab.more.replace('{n}', String(stub));
 
 	const faqCls = ['qc-p', 'qc-m fold', 'qc-b', 'qc-p', 'qc-g fold', 'qc-s', 'qc-p'];
 	const faqRot = [-1, 1.2, -0.6, 0.8, -1.2, 0.6, -0.5];
@@ -100,8 +112,8 @@ export function buildHomeView(lang: Lang) {
 		],
 		// Quién soy
 		photoClass: '', photoBtn: t.ab.seeColor,
-		certsA: CERTS.slice(0, 5).map((c, i) => cert(c, i)), certsB: CERTS.slice(5).map((c, i) => cert(c, i + 5)),
-		certsExp: false, certsBtn: t.ab.more,
+		certsTop: CERTS_TOP.map(cert), certsMore,
+		certsExp: false, certsBtn: moreLabel,
 		// Momento, trabajos, preguntas
 		extras: Array.from({ length: 8 }, (_, i) => ({ ch: t.mo.ch, cls: `x${i}` })),
 		tab1: undefined as 'true' | undefined, tab2: undefined as 'true' | undefined, tab3: undefined as 'true' | undefined,
@@ -113,7 +125,7 @@ export function buildHomeView(lang: Lang) {
 			ready: t.ready, readyShort: t.readyShort, themeMind: t.themeMind, themeSoul: t.themeSoul, toMind: t.toMind, toSoul: t.toSoul,
 			moved: t.moved, tidied: t.tidied, lampOn: t.lampOn, lampOff: t.lampOff, paused: t.paused, resumed: t.resumed,
 			pause: t.pause, resume: t.resume, on: t.p.on, off: t.p.off, resetSaid: t.p.resetSaid,
-			seeColor: t.ab.seeColor, seeCopy: t.ab.seeCopy, more: t.ab.more, less: t.ab.less,
+			seeColor: t.ab.seeColor, seeCopy: t.ab.seeCopy, more: moreLabel, less: t.ab.less,
 			roles: t.ab.roles, traits: t.ab.traits, foods: t.ab.foods,
 			copy: t.c.copy, copied: t.c.copied, fail: t.c.fail, discord: t.c.discord, discordCopied: t.c.discordCopied,
 			copiedSaid: t.c.copiedSaid, discordSaid: t.c.discordSaid, one: t.f.one, many: t.f.many, like: t.f.like, heartLabel: t.f.heart, loved: t.f.loved, lovedSaid: t.f.lovedSaid,
