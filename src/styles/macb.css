@@ -1756,17 +1756,6 @@ p { text-wrap:pretty; }
 /* El agradecimiento es el titular del cierre. */
 .foot-thanks { grid-area:thanks; margin:0; max-width:13ch; font-family:var(--ff-d); font-weight:900; font-size:calc(var(--k) * clamp(2.5rem, 1.1rem + 3.9cqi, 4.9rem)); line-height:.94; letter-spacing:-.015em; text-wrap:balance; color:#F4EFE2; }
 
-/* Globo de Balloonerism: se escapa por encima del borde rasgado y flota; al tocarlo sube al cielo (Créditos). */
-.foot-balloon { position:absolute; z-index:4; right:clamp(0px, 4cqi, 64px); top:calc(-1 * var(--sheet-top) - clamp(96px, 9cqi, 132px)); display:block; width:clamp(116px, 10cqi, 150px); color:#1B1A18; text-decoration:none; }
-.fb-float { display:block; transform-origin:50% 95%; animation:floaty 5s ease-in-out infinite; }
-.foot-balloon .stk-art { transition:translate .4s var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .foot-balloon:hover .stk-art { translate:0 -12px; } }
-.fb-tag { position:absolute; right:74%; bottom:12%; padding:6px 14px 7px; background:var(--grain) 0 0 / 220px 220px, #F4EFE2; color:#1B1A18; font-family:var(--ff-h); font-weight:600; font-size:calc(var(--k) * 19px); line-height:1; white-space:nowrap; rotate:-7deg; clip-path:var(--torn); }
-.foot-balloon:hover .fb-tag { text-decoration:underline; text-underline-offset:4px; }
-.foot-balloon:focus-visible { outline:3px solid #F4EFE2; outline-offset:8px; border-radius:14px; }
-.m-reduced .fb-float, .m-paused .fb-float, .is-frozen .fb-float { animation:none; }
-.m-reduced .foot-balloon .stk-art { transition:none; }
-
 /* Corazón y redes, en una sola fila que se acomoda sola. */
 .foot-act { grid-area:act; display:flex; flex-wrap:wrap; align-items:center; gap:28px 48px; }
 .heart-row { display:flex; align-items:center; gap:14px; }
@@ -1775,12 +1764,48 @@ p { text-wrap:pretty; }
 .heart-label { font-size:calc(var(--k) * 19px); }
 .heart-count { min-width:0; padding-left:6px; text-align:left; font-size:calc(var(--k) * 14px); }
 
-/* Firma grabada sobre su renglón, como al cerrar una carta. */
-.foot-sign { grid-area:sign; justify-self:end; width:min(100%, 300px); }
-.foot-sign .sig-wrap { position:relative; width:100%; aspect-ratio:984 / 658; }
-.sign-line { display:block; width:100%; height:8px; margin-top:-2%; overflow:visible; }
-.sign-line path { fill:none; stroke:rgba(244,239,226,.55); stroke-width:2; stroke-linecap:round; vector-effect:non-scaling-stroke; }
-.foot-name { margin:10px 0 0; font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:600; font-size:calc(var(--k) * 15px); letter-spacing:.03em; color:#F4EFE2; }
+/* ---------- El nombre: collage de letras recortadas con el autógrafo encima ----------
+   Todo se mide en em del bloque: cada letra es un papelito de .8em; el segundo renglón va corrido a la derecha
+   (como pegado a mano) y deja libre el hueco sobre la «z», donde se para el hombrecito del globo. */
+.foot-sign { grid-area:sign; justify-self:end; position:relative; margin:0 .8em 3em 0; font-size:min(calc(var(--k) * 4rem), calc((100cqi - 2 * var(--mg)) * .4 / 8.6)); }
+.foot-name { margin:0; display:grid; justify-items:start; row-gap:.1em; }
+.fn-line { display:flex; gap:.05em; filter:drop-shadow(0 2px 1px rgba(27,26,24,.28)) drop-shadow(0 8px 10px rgba(27,26,24,.18)); }
+.fn-line + .fn-line { margin-left:.9em; }
+.fn-l { display:inline-grid; place-items:center; width:.8em; height:1.1em; line-height:1; rotate:var(--r); background:var(--grain) 0 0 / 220px 220px, var(--pc); color:var(--pt, #1B1A18); clip-path:var(--torn); transition:rotate .25s var(--ease-out), translate .25s var(--ease-out); }
+.fn-l.f-d { font-family:var(--ff-d); font-weight:900; font-size:.92em; }
+.fn-l.f-h { font-family:var(--ff-h); font-weight:700; font-size:1.02em; }
+.fn-l.f-t { font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:800; font-size:.86em; }
+/* Las letras con otro tamaño de fuente conservan la caja: se compensa en em de la propia letra. */
+.fn-l.f-d { width:calc(.8em / .92); height:calc(1.1em / .92); } .fn-l.f-h { width:calc(.8em / 1.02); height:calc(1.1em / 1.02); } .fn-l.f-t { width:calc(.8em / .86); height:calc(1.1em / .86); }
+.p-cream { --pc:#F4EFE2; } .p-mus { --pc:#E2D36B; } .p-blue { --pc:#8EB0DB; } .p-peach { --pc:#E6A78A; } .p-white { --pc:#FFFFFF; }
+.p-ink { --pc:#1B1A18; --pt:#F4EFE2; } .p-red { --pc:#D6284A; --pt:#FFF8EE; }
+.t-soul .fn-l { filter:brightness(.92) saturate(.9); }
+@media (hover: hover) and (pointer: fine) { .fn-l:hover { rotate:calc(var(--r) * -1.4); translate:0 -.06em; } }
+.no-tex .fn-l { background:var(--pc); }
+.hc .fn-l { clip-path:none; outline:2px solid #000; }
+
+/* Autógrafo en tinta: el trazo negro con un halo crema (la copia de abajo, más gruesa) para leerse sobre cualquier papel. */
+.foot-sign .sig-wrap { position:absolute; z-index:2; left:30%; top:106%; width:58%; aspect-ratio:984 / 658; rotate:-4deg; pointer-events:none; filter:drop-shadow(0 1px 1px rgba(27,26,24,.25)); --sg-floor:#1B1A18; }
+.t-soul .foot-sign .sig-wrap { filter:drop-shadow(0 1px 1px rgba(0,0,0,.4)); --sg-floor:#1B1A18; }
+.foot-sign .sig-svg .sg-floor { stroke-width:2.6; }
+.foot-sign .sig-svg .sg-shade { stroke:#F4EFE2; stroke-width:5.4; opacity:1; }
+.foot-sign .sig-svg .sg-light { display:none; }
+.hc .foot-sign .sig-svg .sg-shade { display:inline; stroke:#FFFFFF; }
+
+/* Hombrecito de Balloonerism parado sobre la «z»: al pasar el mouse el globo lo levanta; al tocarlo, Créditos. */
+.foot-balloon { position:absolute; z-index:3; right:calc(.4em - 1.3em); bottom:calc(1.2em - .08em); display:block; width:2.6em; color:#1B1A18; text-decoration:none; }
+.fb-float { display:block; transform-origin:50% 100%; animation:fbSway 4.6s ease-in-out infinite; }
+@keyframes fbSway { 0%, 100% { rotate:-2.5deg; } 50% { rotate:2.5deg; } }
+.foot-balloon .stk-art { transition:translate .45s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .foot-balloon:hover .stk-art { translate:0 -.3em; } }
+.fb-tag { position:absolute; right:calc(100% + 30px); top:16%; padding:5px 12px 6px; background:var(--grain) 0 0 / 220px 220px, #F4EFE2; color:#1B1A18; font-family:var(--ff-h); font-weight:600; font-size:calc(var(--k) * 18px); line-height:1; white-space:nowrap; rotate:-6deg; clip-path:var(--torn); }
+.fb-arrow { position:absolute; right:calc(100% - 4px); top:25%; width:36px; height:24px; overflow:visible; rotate:8deg; }
+.fb-arrow path { fill:none; stroke:#F4EFE2; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.foot-balloon:hover .fb-tag { text-decoration:underline; text-underline-offset:4px; }
+.foot-balloon:focus-visible { outline:3px solid #1B1A18; outline-offset:6px; border-radius:14px; box-shadow:0 0 0 9px #F4EFE2; }
+.t-soul .foot-balloon:focus-visible { outline-color:#F4EFE2; box-shadow:0 0 0 9px #1B1A18; }
+.m-reduced .fb-float, .m-paused .fb-float, .is-frozen .fb-float { animation:none; }
+.m-reduced .foot-balloon .stk-art, .m-reduced .fn-l { transition:none; }
 
 /* Línea perforada y las tiras finales; a la derecha queda libre para la esquina doblada. */
 .foot-bottom { position:relative; z-index:3; display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; margin-top:clamp(44px, 4.5cqi, 64px); padding:28px max(0px, 150px - var(--mg)) clamp(28px, 3cqi, 40px) 0;
@@ -1788,40 +1813,42 @@ p { text-wrap:pretty; }
 .foot-bottom .strip { min-height:40px; padding:0 16px; font-size:calc(var(--k) * 14px); }
 .foot-bottom a.strip:hover { text-decoration:underline; text-underline-offset:5px; }
 .corner-link { width:150px; height:150px; } .corner-link:hover { width:172px; height:172px; } .corner-link span { font-size:calc(var(--k) * 20px); }
+/* La esquina solo se ve como triángulo doblado: el anillo va en su texto, que siempre queda sobre la solapa clara. */
+.corner-link:focus-visible, .t-soul .corner-link:focus-visible { outline:none; box-shadow:none; }
+.corner-link:focus-visible span { outline:3px solid #1B1A18; outline-offset:5px; border-radius:6px; box-shadow:0 0 0 8px #FFFDF7; }
 
 /* Stickers del footer: en los huecos de la retícula, nunca encima del texto. */
 .foot .stk--ft-estrella { left:44%; top:24%; width:54px; }
-.foot .stk--ft-labios { left:auto; right:calc(var(--mg) + 6%); top:66%; width:100px; }
-.foot .stk--ft-sushi { left:44%; top:1%; width:80px; }
+.foot .stk--ft-labios { left:58%; top:70%; width:96px; }
+.foot .stk--ft-sushi { left:calc(var(--mg) + 610px); top:1%; width:80px; }
+/* Entre tableta y escritorio ancho, o con «Texto más grande», las pestañas, las redes y el titular crecen hasta
+   donde van los stickers sueltos: ahí no van (el globo y el collage ya decoran). */
+@container macb (max-width: 1280px) { .foot .stk--ft-sushi, .foot .stk--ft-labios { display:none; } }
+.k125 .foot .stk--ft-sushi, .k150 .foot .stk--ft-sushi, .k125 .foot .stk--ft-labios, .k150 .foot .stk--ft-labios,
+.k125 .foot .stk--ft-estrella, .k150 .foot .stk--ft-estrella { display:none; }
+/* «my corner» con texto grande: la solapa crece con la letra para que la etiqueta quepa en el triángulo. */
+.k125 .corner-link { width:180px; height:180px; } .k150 .corner-link { width:206px; height:206px; }
+.k125 .corner-link:hover { width:196px; height:196px; } .k150 .corner-link:hover { width:220px; height:220px; }
 
+/* Tableta: el nombre baja bajo el agradecimiento, más grande, y los stickers sueltos se van. */
 @container macb (max-width: 1024px) {
-  .foot .stk--ft-sushi { display:none; }
-  .foot .stk--ft-estrella { left:auto; right:calc(var(--mg) + 2%); top:22%; }
+  .foot-grid { grid-template-columns:minmax(0, 1fr); grid-template-areas:"thanks" "sign" "act"; }
+  .foot-sign { justify-self:end; margin-top:1.3em; font-size:min(calc(var(--k) * 4rem), calc((100cqi - 2 * var(--mg)) / 9.4)); }
+  .foot .stk--ft-sushi, .foot .stk--ft-labios, .foot .stk--ft-estrella { display:none; }
 }
 @container macb (max-width: 700px) {
   .foot-tabs { flex-wrap:nowrap; gap:5px; padding:0; margin-bottom:-30px; } .foot-tabs a { flex:1 1 auto; justify-content:center; min-width:0; min-height:62px; padding:12px 6px 0; font-size:calc(var(--k) * 13px); }
   .foot { --sheet-top:84px; }
-  .foot-grid { grid-template-columns:minmax(0, 1fr) auto; grid-template-areas:"thanks thanks" "act act" "sign balloon"; row-gap:36px; column-gap:12px; }
+  .foot-grid { grid-template-areas:"thanks" "act" "sign"; row-gap:36px; }
   .foot-thanks { font-size:calc(var(--k) * clamp(2.3rem, 1rem + 7cqi, 3.2rem)); }
   .foot-act { gap:24px; }
   .heart { width:76px; height:70px; }
-  .foot-sign { justify-self:start; width:min(100%, 230px); }
-  .foot-balloon { grid-area:balloon; position:relative; right:auto; top:auto; align-self:center; width:96px; margin-bottom:28px; }
-  .fb-tag { right:auto; left:50%; bottom:auto; top:100%; translate:-50% 6px; font-size:calc(var(--k) * 15px); }
+  .foot-sign { justify-self:start; margin:1.5em 0 3em; font-size:calc((100cqi - 2 * var(--mg)) / 8.7); }
+  .fb-tag { font-size:calc(var(--k) * 15px); }
   .foot-bottom { padding-right:max(0px, 128px - var(--mg)); } .foot-bottom .strip { font-size:calc(var(--k) * 12px); letter-spacing:.05em; padding:0 12px; }
   .corner-link { width:118px; height:118px; } .corner-link:hover { width:128px; height:128px; } .corner-link span { font-size:calc(var(--k) * 16px); }
-  .foot .stk--ft-estrella { display:none; }
-  .foot .stk--ft-labios { display:none; }
+  .k125 .corner-link, .k150 .corner-link { width:150px; height:150px; } .k150 .corner-link span { font-size:19px; }
+  .k125 .foot-bottom, .k150 .foot-bottom { padding-right:max(0px, 160px - var(--mg)); }
 }
 /* Con «Texto más grande» las pestañas del footer no caben en un renglón del celular: ahí sí se acomodan en dos. */
 @container macb (max-width: 700px) { .k125 .foot-tabs, .k150 .foot-tabs { flex-wrap:wrap; } .k125 .foot-tabs a, .k150 .foot-tabs a { flex:0 1 auto; padding:12px 12px 0; } }
-/* Tableta: la fila de redes llega hasta donde iban los labios y la estrella caía sobre la firma: ahí no van. */
-@container macb (max-width: 1024px) { .foot .stk--ft-labios, .foot .stk--ft-estrella { display:none; } }
-/* Con «Texto más grande» las pestañas crecen hasta donde se asoma el globo: se les reserva su lugar. */
-@container macb (min-width: 701px) { .k125 .foot-tabs, .k150 .foot-tabs { padding-right:calc(clamp(116px, 10cqi, 150px) + clamp(0px, 4cqi, 64px) + 24px); } }
-/* Foco del globo y de la esquina: tinta sobre el papel claro (MENTE); crema solo en ALMA. */
-.foot-balloon:focus-visible { outline:3px solid #1B1A18; box-shadow:0 0 0 6px #F4EFE2; }
-.t-soul .foot-balloon:focus-visible { outline-color:#F4EFE2; box-shadow:0 0 0 6px #1B1A18; }
-/* La esquina solo se ve como triángulo doblado: el anillo va en su texto, que siempre queda sobre la solapa clara. */
-.corner-link:focus-visible, .t-soul .corner-link:focus-visible { outline:none; box-shadow:none; }
-.corner-link:focus-visible span { outline:3px solid #1B1A18; outline-offset:5px; border-radius:6px; box-shadow:0 0 0 8px #FFFDF7; }

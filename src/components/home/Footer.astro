@@ -1,7 +1,7 @@
 ---
 // Cierre de la página: una hoja de papel kraft rasgada a mano (borde orgánico con fibra, sin picos) con pestañas
-// de índice detrás para volver a cada sección. Adentro, como el final de una carta: el agradecimiento, el corazón
-// y las redes, y la firma grabada; el globo de Balloonerism se escapa por el borde y lleva a Créditos.
+// de índice detrás para volver a cada sección. Adentro: el agradecimiento, el corazón y las redes, y el nombre
+// en letras recortadas con el autógrafo encima; sobre la «z» espera el hombrecito de Balloonerism (Créditos).
 // Estilos: bloque «Footer v2» al final de styles/macb.css.
 import type { HomeView } from '../../lib/home-view';
 import StickerGroup from './StickerGroup.astro';
@@ -14,6 +14,18 @@ interface Props {
 }
 
 const { v } = Astro.props;
+
+// El nombre, recortado letra por letra de papeles distintos (collage tipo nota de rescate). Cada letra trae su
+// papel, su tipo de letra y su giro; fijos (no aleatorios) para que la página no cambie entre visitas.
+const PAPERS = ['p-cream', 'p-mus', 'p-blue', 'p-ink', 'p-peach', 'p-white', 'p-red'];
+const FONTS = ['f-d', 'f-h', 'f-t', 'f-d', 'f-t', 'f-h'];
+const TILT = [-5, 3, -2, 6, -4, 2, -6, 4, -1, 5, -3, 1, -5, 3, -2];
+const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
+	[...word].map((ch, j) => {
+		const i = w * 7 + j;
+		return { ch, cls: `${PAPERS[(i * 3) % PAPERS.length]} ${FONTS[(i * 5 + w) % FONTS.length]}`, rot: TILT[i % TILT.length] };
+	}),
+);
 ---
 
 <footer class="foot" id={v.ids.footer}>
@@ -24,12 +36,6 @@ const { v } = Astro.props;
   <div class="foot-sheet">
     <div class="foot-grid">
       <p class="foot-thanks">{v.t.f.thanks}</p>
-
-      <!-- Globo de Balloonerism (sticker de Mac): al tocarlo sube al cielo y abre Créditos (scripts/lib/ascent.ts). -->
-      <a class="foot-balloon" href={v.href.credits} title={v.t.f.credits}>
-        <span class="fb-float" aria-hidden="true"><Sticker kind="cabeza" /></span>
-        <span class="fb-tag">{v.t.f.credits}</span>
-      </a>
 
       <div class="foot-act">
         <div class="heart-row">
@@ -42,18 +48,24 @@ const { v } = Astro.props;
         <ul class="socials-sq"><li><a class="sq" href="https://www.linkedin.com/in/devbrandon-martinez/" target="_blank" rel="noopener" aria-label="LinkedIn"><SocialIcon name="linkedin" /></a></li><li><a class="sq" href="https://github.com/ItsDevMacB" target="_blank" rel="noopener" aria-label="GitHub"><SocialIcon name="github" /></a></li><li><a class="sq" href="https://www.instagram.com/itsmac_b/" target="_blank" rel="noopener" aria-label="Instagram"><SocialIcon name="instagram" /></a></li><li><button type="button" class="sq" aria-label={v.discordLabel} data-act={v.copyDiscord}><SocialIcon name="discord" /></button></li></ul>
       </div>
 
-      <!-- Firma grabada en el papel, sobre su renglón, como al cerrar una carta. Sombra arriba a la izquierda y luz
-           abajo a la derecha son copias (<use>) de los trazos del fondo; scripts/lib/signature.ts los escribe. -->
+      <!-- El nombre en letras recortadas, con la firma en tinta encima como un autógrafo. Sobre la «z» se para el
+           hombrecito de Balloonerism con su globo: al tocarlo se va al cielo y abre Créditos (scripts/lib/ascent.ts).
+           Las letras se pegan en stop-motion y luego se escribe la firma (home.ts, initDraws). -->
       <div class="foot-sign">
+        <p class="foot-name" aria-label="Brandon Martinez">{nameLines.map((line) => (
+          <span class="fn-line" aria-hidden="true">{line.map((l) => <span class={`fn-l ${l.cls}`} style={`--r:${l.rot}deg`}>{l.ch}</span>)}</span>
+        ))}</p>
         <div class="sig-wrap" id={v.ids.sig} role="img" aria-label={v.t.f.signAlt}>
           <svg class="sig-svg" viewBox={SIGNATURE.vb} aria-hidden="true" focusable="false">
-            <g class="sg-shade" transform="translate(-0.3 -0.4)">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
-            <g class="sg-light" transform="translate(0.28 0.38)">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
+            <g class="sg-shade">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
+            <g class="sg-light" transform="translate(0.5 0.7)">{SIGNATURE.d.map((_, i) => <use href={`#sg-${i}`}></use>)}</g>
             <g class="sg-floor">{SIGNATURE.d.map((d, i) => <path id={`sg-${i}`} d={d} {...signatureAttrs(i)}></path>)}</g>
           </svg>
         </div>
-        <svg class="sign-line" viewBox="0 0 300 8" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M2 5C40 3.6 74 6 112 4.6S190 3 230 4.8 284 4 298 3.4"></path></svg>
-        <p class="foot-name">Brandon Martinez</p>
+        <a class="foot-balloon" href={v.href.credits}>
+          <span class="fb-float" aria-hidden="true"><Sticker kind="cabeza" /></span>
+          <span class="fb-tag">{v.t.f.credits}</span><svg class="fb-arrow" viewBox="0 0 60 40" aria-hidden="true" focusable="false"><path d="M4 32C16 34 34 30 46 14M46 14L36 16M46 14L47 25"></path></svg>
+        </a>
       </div>
     </div>
 

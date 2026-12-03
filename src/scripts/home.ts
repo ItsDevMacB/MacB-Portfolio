@@ -433,13 +433,22 @@ function initHome(root: HTMLElement) {
 	/** Firma del footer y garabato de «¿Alguna pregunta?»: se dibujan al aparecer. */
 	function initDraws() {
 		// La firma queda sin trazar hasta que aparece; al revertir el contexto (otro movimiento) vuelve completa.
+		// Footer: las letras recortadas del nombre se pegan una por una en stop-motion (de grandes y giradas a su
+		// lugar, a saltos como los stickers) y, ya pegadas, se escribe el autógrafo encima.
 		const sign = $$<SVGPathElement>('#signature .sg-floor path');
+		const letters = $$<HTMLElement>('.foot-name .fn-l');
 		hideSignature(sign);
+		gsap.set(letters, { autoAlpha: 0 });
 		ScrollTrigger.create({
-			trigger: '#signature', start: 'top 80%', once: true,
+			trigger: '.foot-name', start: 'top 85%', once: true,
 			// Un ScrollTrigger creado en el contexto ejecuta sus callbacks dentro de él (se revierte solo). No usar
 			// fx aquí: si la firma ya está a la vista, onEnter corre antes de que gsap.context devuelva fx.
-			onEnter: () => void writeSignature(sign),
+			onEnter: () => {
+				const stuck = gsap.fromTo(letters,
+					{ autoAlpha: 0, scale: 1.8, rotation: () => gsap.utils.random(-28, 28), y: -14 },
+					{ autoAlpha: 1, scale: 1, rotation: 0, y: 0, duration: 0.24, ease: 'steps(3)', stagger: 0.075 });
+				void writeSignature(sign, stuck.duration() + 0.15);
+			},
 		});
 		const paths = $$<SVGPathElement>('#faq-doodle path');
 		paths.forEach((p) => {
