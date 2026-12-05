@@ -18,7 +18,7 @@ const ids = {
 	nav: 'nav', logoNav: 'nav-logo', hero: 'top', h1: 'hero-title', archMask: 'arch-mask',
 	about: 'about', aboutTitle: 'about-title', certs: 'certs-more', award: 'award-title',
 	moment: 'moment', strip: 'moment-strip', grow: 'moment-grow',
-	work: 'work', workTitle: 'work-title', workSticky: 'work-sticky',
+	work: 'work', workTitle: 'work-title', workSticky: 'work-sticky', workTrack: 'work-track', workPad: 'work-pad',
 	w0: 'work-intro', w1: 'work-socio', w2: 'work-note', w3: 'work-3k', t1: 'p-socio', t2: 'p-note', t3: 'p-3k',
 	faq: 'faq', faqTitle: 'faq-title', qdoodle: 'faq-doodle', contact: 'contact',
 	footer: 'footer', sig: 'signature',
