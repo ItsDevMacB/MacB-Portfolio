@@ -26,14 +26,15 @@ const l = (es: string, en: string = es): L10n => ({ es, en });
 
 /** Tema de cada curso: decide el ícono del talón (dibujado en el mismo trazo que el resto del sitio). */
 export type CertTopic = 'design' | 'code' | 'motion' | 'net' | 'mgmt';
-/** Color del papel del boleto: p papel, m mantequilla, b azul pastel, t terracota. */
-export type CertPaper = 'p' | 'm' | 'b' | 't';
+/** Color del papel del boleto: c cobalto, p papel, m mantequilla, b azul pastel, t terracota. */
+export type CertPaper = 'c' | 'p' | 'm' | 'b' | 't';
 
 export interface Cert {
 	name: L10n;
 	/** Emisor, tal como se imprime en el boleto. */
 	by: L10n;
 	year?: string;
+	kind?: 'course' | 'diploma';
 	topic: CertTopic;
 	paper: CertPaper;
 	/** Nota a mano sobre el boleto: solo datos verificables del propio sitio. */
@@ -42,17 +43,16 @@ export interface Cert {
 
 /**
  * Cursos y certificaciones.
- * TOP: boletos grandes, siempre a la vista (lo más útil para quien contrata front-end y UI).
- * MORE: talones chicos, agrupados por tema, detrás de «ver más».
- * El primer lugar (Notetify) no es un curso: vive aparte, como pieza principal (textos en ui.ts, ab.award*).
+ * TOP: boleto principal (headliner) y cuatro boletos destacados, siempre a la vista.
+ * MORE: dos tiras de boletos agrupadas por tema, detrás del carrete «ver todos».
+ * El primer lugar (Notetify) no es un curso: vive aparte, como gafete colgante (textos en ui.ts, ab.award*).
  */
 export const CERTS_TOP: Cert[] = [
-	{ name: l("Diploma en Diseño Gráfico", "Diploma in Graphic Design"), by: l("SEP"), year: "2022", topic: 'design', paper: 't' },
-	{ name: l("CCNAv7"), by: l("Cisco"), year: "2023", topic: 'net', paper: 'b' },
-	{ name: l("Programación con JavaScript", "Programming with JavaScript"), by: l("Meta"), topic: 'code', paper: 'p' },
-	{ name: l("Introducción al desarrollo front-end", "Introduction to Front-End Development"), by: l("Meta"), topic: 'code', paper: 'm' },
-	{ name: l("GSAP desde cero", "GSAP from Scratch"), by: l("midudev"), topic: 'motion', paper: 'b', note: l("con esto se mueve este sitio", "this site moves with it") },
-	{ name: l("Introducción a Astro", "Intro to Astro"), by: l("Scrimba"), topic: 'code', paper: 't', note: l("este sitio está hecho en Astro", "this site is built with Astro") },
+	{ name: l("Introduction to Front-End Development"), by: l("Meta"), kind: 'course', topic: 'code', paper: 'c' },
+	{ name: l("Programming with JavaScript"), by: l("Meta"), kind: 'course', topic: 'code', paper: 'm' },
+	{ name: l("Diploma en Diseño Gráfico", "Graphic Design Diploma"), by: l("SEP"), year: "2022", kind: 'diploma', topic: 'design', paper: 'p' },
+	{ name: l("GSAP desde Cero", "GSAP from Scratch"), by: l("midudev"), kind: 'course', topic: 'motion', paper: 't' },
+	{ name: l("CCNAv7"), by: l("Cisco"), year: "2023", kind: 'course', topic: 'net', paper: 'b' },
 ];
 
 export const CERTS_MORE: { group: L10n; topic: CertTopic; items: Cert[] }[] = [
@@ -60,20 +60,21 @@ export const CERTS_MORE: { group: L10n; topic: CertTopic; items: Cert[] }[] = [
 		group: l("Código y herramientas", "Code and tools"),
 		topic: 'code',
 		items: [
-			{ name: l("Introducción a Clean Code", "Introduction to Clean Code"), by: l("Scrimba"), topic: 'code', paper: 'p' },
-			{ name: l("Aprende Git y GitHub", "Learn Git and GitHub"), by: l("Scrimba"), topic: 'code', paper: 'm' },
+			{ name: l("Intro to Astro"), by: l("Scrimba"), topic: 'code', paper: 'p' },
+			{ name: l("Introduction to Clean Code"), by: l("Scrimba"), topic: 'code', paper: 'p' },
+			{ name: l("Learn Git and GitHub"), by: l("Scrimba"), topic: 'code', paper: 'p' },
 			{ name: l("Funciones avanzadas de Laravel", "Advanced Laravel Features"), by: l("UTP"), year: "2023", topic: 'code', paper: 'p' },
-			{ name: l("Git e introducción a Laravel", "Git and Intro to Laravel"), by: l("UTP"), year: "2023", topic: 'code', paper: 'b' },
+			{ name: l("Git e Introducción a Laravel", "Git and Introduction to Laravel"), by: l("UTP"), year: "2023", topic: 'code', paper: 'p' },
 		],
 	},
 	{
-		group: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"),
+		group: l("Proceso, datos y seguridad", "Process, data and security"),
 		topic: 'mgmt',
 		items: [
-			{ name: l("Adaptación de marcos ágiles en proyectos de software", "Adapting Agile Frameworks to Software Projects"), by: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"), topic: 'mgmt', paper: 'm' },
-			{ name: l("PMBOK 8: hacia el valor y la sostenibilidad en la dirección de proyectos", "PMBOK 8: Toward Value and Sustainability in Project Management"), by: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"), topic: 'mgmt', paper: 'p' },
-			{ name: l("Datos limpios, bases sólidas: hacia la calidad de datos y buenas prácticas", "Clean Data, Solid Foundations: Toward Data Quality and Best Practices"), by: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"), topic: 'mgmt', paper: 'b' },
-			{ name: l("Integrando seguridad en tu desarrollo web", "Building Security into Your Web Development"), by: l("Seminario TIC, UNAM", "ICT Seminar, UNAM"), topic: 'mgmt', paper: 'p' },
+			{ name: l("Adaptación de marcos ágiles en proyectos de software", "Adapting Agile Frameworks to Software Projects"), by: l("Seminario TIC, UNAM", "UNAM ICT Seminar"), topic: 'mgmt', paper: 'p' },
+			{ name: l("PMBOK 8: hacia el valor y la sostenibilidad en la dirección de proyectos", "PMBOK 8: Toward Value and Sustainability in Project Management"), by: l("Seminario TIC, UNAM", "UNAM ICT Seminar"), topic: 'mgmt', paper: 'p' },
+			{ name: l("Datos limpios, bases sólidas: hacia la calidad de datos y buenas prácticas", "Clean Data, Solid Foundations: Toward Data Quality and Best Practices"), by: l("Seminario TIC, UNAM", "UNAM ICT Seminar"), topic: 'mgmt', paper: 'p' },
+			{ name: l("Integrando seguridad en tu desarrollo web", "Building Security into Your Web Development"), by: l("Seminario TIC, UNAM", "UNAM ICT Seminar"), topic: 'mgmt', paper: 'p' },
 		],
 	},
 ];

@@ -51,22 +51,40 @@ export function buildHomeView(lang: Lang) {
 	const stickers = (section: StickerSection) =>
 		stickerViews(t, STICKERS.filter((s) => s[0] === section).map(([, id, kind, rot]) => [id, kind, rot] as const));
 
-	// Boletos: giro chico y distinto en cada uno (−2° a 2°: llevan texto); los talones entran en cascada al abrir.
-	const tkr = [-1.4, 1.1, 0.6, -0.9, 1.3, -0.7, 0.8, -1.2, 0.5, -0.6, 1, -0.4, 0.9, -1.1];
-	const cert = (c: Cert, i: number) => ({
-		n: c.name[lang], by: c.by[lang], year: c.year ?? '', topic: c.topic, note: c.note?.[lang] ?? '',
-		cls: `tk-${c.paper}`, rot: `${tkr[i % tkr.length]}deg`,
-	});
-	let stub = 0;
-	const certsMore = CERTS_MORE.map((g) => ({
-		group: g.group[lang], topic: g.topic,
-		// Si el emisor es el mismo nombre del grupo (Seminario TIC), no se repite en cada talón.
-		items: g.items.map((c) => ({
-			...cert(c, CERTS_TOP.length + stub),
-			by: c.by[lang] === g.group[lang] ? '' : c.by[lang],
-			delay: `${stub++ * 45}ms`,
-		})),
+	// Boletos: 5 destacados (1 headliner + 4 boletos) y 2 tiras enrollables con numeración continua.
+	const hlTilts = [-1.1, 1.6, -1.5, 1.2, -0.9];
+	const hlPapers = { c: 'hl--cobalt', m: 'hl--butter', p: 'hl--white', t: 'hl--terra', b: 'hl--blue' } as const;
+	const fmtNo = (n: number) => `Nº ${String(n).padStart(2, '0')}`;
+	const certsTop = CERTS_TOP.map((c, i) => ({
+		n: c.name[lang],
+		by: c.by[lang],
+		year: c.year ?? '',
+		kind: c.kind ?? 'course',
+		meta: `${c.kind === 'diploma' ? t.ab.certDiploma : t.ab.certCourse}${c.year ? ` · ${c.year}` : ''}`,
+		stamp: c.kind === 'diploma' && c.year ? `${c.by[lang]} · ${c.year}` : '',
+		no: fmtNo(i + 1),
+		cls: `hl ${hlPapers[c.paper]}${i === 0 ? ' hl--big' : ''}`,
+		rot: `${hlTilts[i % hlTilts.length]}deg`,
+		tape: i === 0 ? { cls: 'hl-tape', w: 112, h: 30, r: -7 } : i === 3 ? { cls: 'hl-tape hl-tape--r', w: 96, h: 28, r: 8 } : null,
 	}));
+
+	let stub = 0;
+	const certsMore = CERTS_MORE.map((g, gi) => ({
+		id: `strip-${gi}`,
+		idx: gi,
+		group: g.group[lang],
+		count: g.items.length,
+		items: g.items.map((c: Cert) => {
+			const num = CERTS_TOP.length + ++stub;
+			return {
+				no: String(num).padStart(2, '0'),
+				n: c.name[lang],
+				meta: `${c.by[lang]}${c.year ? ` · ${c.year}` : ''}`,
+			};
+		}),
+	}));
+	const certsStartNo = fmtNo(CERTS_TOP.length + 1);
+	const awardStrap = Array(4).fill(t.ab.awardStrap).join(' · ');
 	const moreLabel = t.ab.more.replace('{n}', String(stub));
 
 	const faqCls = ['qc-p', 'qc-m fold', 'qc-b', 'qc-p', 'qc-g fold', 'qc-s', 'qc-p'];
@@ -112,7 +130,7 @@ export function buildHomeView(lang: Lang) {
 		],
 		// Quién soy
 		photoClass: '', photoBtn: t.ab.seeColor,
-		certsTop: CERTS_TOP.map(cert), certsMore,
+		certsTop, certsMore, certsStartNo, awardStrap,
 		certsExp: false, certsBtn: moreLabel,
 		// Momento, trabajos, preguntas
 		extras: Array.from({ length: 8 }, (_, i) => ({ ch: t.mo.ch, cls: `x${i}` })),

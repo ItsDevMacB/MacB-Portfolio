@@ -1178,13 +1178,29 @@ function initHome(root: HTMLElement) {
 	abRight?.addEventListener('focusin', () => (state.rotHold = true));
 	abRight?.addEventListener('focusout', () => (state.rotHold = false));
 
+	const passSwing = $('.pass-swing');
+	passSwing?.addEventListener('pointermove', (e) => {
+		if (e.pointerType !== 'mouse' || !moves(state.prefs)) return;
+		const r = passSwing.getBoundingClientRect();
+		const x = (e.clientX - r.left) / r.width;
+		passSwing.style.setProperty('--gx', `${(x * 100).toFixed(1)}%`);
+		passSwing.style.setProperty('--tilt', `${((x - 0.5) * 5).toFixed(2)}deg`);
+	});
+	passSwing?.addEventListener('pointerleave', () => {
+		passSwing.style.removeProperty('--gx');
+		passSwing.style.removeProperty('--tilt');
+	});
+
 	function toggleCerts(btn: HTMLElement) {
 		const list = must('#certs-more');
-		const open = list.hidden;
+		const open = Boolean(list.hidden);
 		list.hidden = !open;
+		list.classList.toggle('is-open', open);
+		btn.classList.toggle('is-open', open);
 		btn.setAttribute('aria-expanded', String(open));
 		const label = $('[data-label]', btn);
 		if (label) label.textContent = open ? T.less : T.more;
+		requestAnimationFrame(() => ScrollTrigger.refresh());
 	}
 
 	// ---------------------------------------------------------------- Preguntas, contacto y footer
@@ -1411,7 +1427,7 @@ function initHome(root: HTMLElement) {
 			}
 			case 'togglePhoto': return togglePhoto();
 			case 'toggleCerts': return toggleCerts(btn);
-			case 'work': return goWork(Number(arg));
+			case 'work': e.preventDefault(); return goWork(Number(arg));
 			case 'faq': return toggleFaq(btn);
 			case 'copyEmail': return copyText('itsmacb.dev@gmail.com', 'email');
 			case 'copyDiscord': return copyText('devmacb', 'discord');
