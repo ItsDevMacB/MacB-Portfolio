@@ -1,0 +1,414 @@
+/* ==========================================================================
+   Trabajos · la libreta de espiral
+   components/home/Work.astro · animación en scripts/lib/work-book.ts
+   Se carga después de macb.css: a igual especificidad, gana.
+
+   Capas de cada hoja (de abajo arriba):
+     1 .pg-sketch   boceto a lápiz (se traza)
+     2 [data-l="2"] recortes de papel con los colores del proyecto (se pegan en stop-motion)
+     3 [data-l="3"] stickers (se pegan y flotan un poco)
+     4 [data-l="4"] notas a mano (se escriben)
+   Modo hoja suelta (sin escena fija): movimiento reducido, texto grande o pantalla donde la hoja no cabe
+   (.work.is-flow, lo decide el script). Ahí las hojas quedan arrancadas y apiladas sobre el tablero.
+   ========================================================================== */
+
+/* ---------- Tokens de la sección ---------- */
+.work {
+  --pg-paper:#FBF8F1; --pg-back:#E7E0CF; --pg-hole:rgba(27,26,24,.62); --pg-line:#1B1A18;
+  --mint:#BFDCC8; --mint-p:#CFE3D3; --green:#2F7A5F; --wine:#8E2F25; --fog-g:#C3C6CC; --slate:#4B5563;
+  --lilac:#D9CCF2; --violet:#6D4BB8; --violet-c:#7E57C2;
+  --k-orange:#F26B1D; --k-lime:#C7FF32; --k-ink:#1B1A18;
+  --rip:polygon(0% 2%, 6% 0%, 13% 1.6%, 21% .4%, 30% 2%, 38% .6%, 47% 1.8%, 55% 0%, 63% 1.4%, 72% .2%, 80% 1.8%, 88% .4%, 95% 1.6%, 100% .6%, 99% 12%, 100% 26%, 98.8% 40%, 100% 55%, 99% 70%, 100% 84%, 99.2% 99%, 92% 100%, 84% 98.6%, 75% 100%, 66% 98.4%, 57% 99.8%, 48% 98.2%, 39% 100%, 30% 98.6%, 21% 100%, 12% 98.4%, 4% 99.6%, 0% 98%, 1% 85%, 0% 70%, 1.2% 55%, 0% 40%, .8% 25%, 0% 12%);
+  --strip:polygon(0 6%, 18% 0, 46% 4%, 74% 0, 100% 5%, 98% 95%, 70% 100%, 40% 96%, 12% 100%, 1% 94%);
+  --pad-shadow:drop-shadow(0 1px 1px rgba(27,26,24,.2)) drop-shadow(0 14px 22px rgba(27,26,24,.12));
+  --piece-shadow:drop-shadow(0 1px 1px rgba(27,26,24,.22));
+  position:relative;
+}
+.t-soul .work {
+  --pg-paper:#DDD5C3; --pg-back:#C9C0AC; --pg-hole:rgba(10,8,7,.8);
+  --pad-shadow:drop-shadow(0 2px 2px rgba(0,0,0,.55)) drop-shadow(0 22px 34px rgba(0,0,0,.5));
+  --piece-shadow:drop-shadow(0 1px 1px rgba(0,0,0,.35));
+}
+.no-tex .work { --grain:none; }
+
+/* Solo para teclado y lectores de pantalla: oculto hasta recibir foco. */
+.skip-work { position:absolute; left:var(--pad); top:8px; z-index:9; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; padding:10px 14px; background:var(--text); color:var(--surface); font-weight:700; }
+.skip-work:focus-visible { width:auto; height:auto; overflow:visible; clip-path:none; }
+
+/* ---------- Portada en el tablero (título, instantáneas y stickers; el resto en macb.css) ---------- */
+.w-intro { position:relative; min-height:100cqh; display:grid; place-items:center; align-content:center; gap:16px; text-align:center; padding:96px var(--pad) 40px; overflow-x:clip; }
+.w-intro h2 { margin:0; position:relative; }
+.w-title { position:relative; display:inline-block; padding:.12em .34em .05em; background:var(--grain) 0 0 / 220px 220px, var(--sheet); color:var(--ink); rotate:-2deg; clip-path:polygon(0 4%, 18% 0, 46% 3%, 74% 0, 100% 3%, 98% 96%, 70% 100%, 40% 97%, 12% 100%, 1% 95%); }
+.t-soul .w-title { background:var(--grain) 0 0 / 220px 220px, var(--paperDim); }
+.w-intro p { margin:0; font-family:var(--ff-h); font-size:calc(var(--k) * 24px); rotate:-2deg; }
+
+/* ---------- Recorrido fijo y escritorio ---------- */
+.wk-track { position:relative; height:620cqh; }
+.work-sticky { position:sticky; top:0; height:100cqh; overflow:hidden; }
+.wk-desk { position:absolute; inset:0; z-index:0; pointer-events:none; }
+.wk-desk > * { position:absolute; display:block; will-change:transform; } /* capa propia: el filtro del aro se pinta una vez, no en cada cuadro */
+.wd-ring { left:max(4px, calc((100cqi - 1284px) / 2 - 40px)); bottom:5%; width:230px; fill:none; stroke:#B98A5E; stroke-width:6; opacity:.32; filter:url(#crayon); }
+.wd-pencil { right:max(10px, calc((100cqi - 1284px) / 2 - 10px)); bottom:9%; width:150px; rotate:-64deg; }
+.wd-crumbs { right:max(40px, calc((100cqi - 1284px) / 2 + 30px)); bottom:3%; width:96px; fill:#E3A69E; }
+.wd-clip { left:max(14px, calc((100cqi - 1284px) / 2 + 4px)); top:18%; width:28px; rotate:22deg; }
+.wd-clip svg, .so-ticket .clip { fill:none; stroke:#8C9096; stroke-width:3.4; stroke-linecap:round; }
+.t-soul .wd-ring { stroke:#7A5A3E; opacity:.45; }
+.no-tex .wd-ring { filter:none; }
+
+/* ---------- La libreta ---------- */
+.pad {
+  --tabw:150px;
+  --pw:min(1160px, calc(100cqi - 2 * var(--pad) - var(--tabw)));
+  --ph:min(calc(100cqh - 128px), 780px, calc(var(--pw) * .7));
+  position:absolute; z-index:1;
+  left:calc((100cqi - var(--pw) - var(--tabw)) / 2 + 6px);
+  top:calc(94px + (100cqh - 128px - var(--ph)) / 2);
+  width:var(--pw); height:var(--ph);
+  container:pad / size;
+  rotate:-.6deg;
+}
+/* Sin filtro aquí: una sombra sobre algo que gira se recalcularía en cada cuadro. La sombra la lleva el canto (quieto). */
+.pad-pages { position:absolute; inset:0; z-index:1; perspective:3400px; perspective-origin:50% -30%; }
+/* Canto de las hojas de abajo: un bloque de papel que asoma por abajo y a la derecha. */
+.pad-pages::before { content:''; position:absolute; inset:0; background:var(--pg-back);
+  box-shadow:1px 3px 0 -1px #EFE9DA, 2px 6px 0 -2px #E2DACA, 3px 9px 0 -3px #D6CDBA, 4px 12px 0 -3px #A89C86, 0 18px 26px rgba(27,26,24,.14); }
+.t-soul .pad-pages::before { box-shadow:1px 3px 0 -1px #CFC6B2, 2px 6px 0 -2px #C2B8A2, 3px 9px 0 -3px #B3A891, 4px 12px 0 -3px #5E554A, 0 26px 40px rgba(0,0,0,.55); }
+.hc .pad-pages::before { box-shadow:none; outline:3px solid #000; }
+.pad-spiral { position:absolute; z-index:3; left:3cqw; right:3cqw; top:-17px; height:40px; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 40'%3E%3Cpath d='M9.5 35C4 28 4 9 12 4.5S24 8 20.5 33' fill='none' stroke='%232B2826' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M10.5 31C7 24 7.5 11 12.5 7.5' fill='none' stroke='%23A49D93' stroke-width='1.1' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 28px 40px repeat-x; }
+.t-soul .pad-spiral { filter:brightness(1.6); }
+
+/* Cada hoja: dos caras sobre la misma bisagra (la espiral, arriba). */
+.pg { position:absolute; inset:0; transform-origin:50% 0; transform-style:preserve-3d; will-change:transform; }
+.pg-3k { will-change:auto; } /* la última hoja no se voltea */
+.pg-cover { z-index:4; } .pg-socio { z-index:3; } .pg-note { z-index:2; } .pg-3k { z-index:1; }
+.pg-face { position:absolute; inset:0; -webkit-backface-visibility:hidden; backface-visibility:hidden; color:#1B1A18; }
+.pg-back { transform:rotateX(180deg); background:linear-gradient(0deg, rgba(27,26,24,.16), transparent 60%), var(--grain) 0 0 / 220px 220px, var(--pg-back); }
+/* Perforaciones de la espiral (alineadas con los aros: mismo paso de 28 px desde el 3 % del ancho). */
+.pg-front { --holes:radial-gradient(circle, var(--pg-hole) 0 4.6px, transparent 5.2px) 3cqw 12px / 28px 14px repeat-x;
+  background:var(--holes), var(--grain) 0 0 / 220px 220px, var(--pg-paper); }
+.pg-socio .pg-front { background:var(--holes),
+  linear-gradient(rgba(47,122,95,.15) 1px, transparent 1px) 0 6px / 24px 24px, linear-gradient(90deg, rgba(47,122,95,.15) 1px, transparent 1px) 0 0 / 24px 24px,
+  var(--grain) 0 0 / 220px 220px, var(--pg-paper); }
+.pg-note .pg-front { background:var(--holes),
+  linear-gradient(90deg, transparent 52px, rgba(214,40,74,.42) 52px 54px, transparent 54px),
+  repeating-linear-gradient(180deg, transparent 0 31px, rgba(47,93,168,.2) 31px 32px) 0 46px / 100% 100% no-repeat,
+  var(--grain) 0 0 / 220px 220px, var(--pg-paper); }
+.pg-3k .pg-front { background:var(--holes),
+  radial-gradient(circle, rgba(27,26,24,.24) 1.2px, transparent 1.7px) 10px 50px / 20px 20px,
+  var(--grain) 0 0 / 220px 220px, var(--pg-paper); }
+/* Luz durante el giro: la hoja que sube se oscurece y proyecta sombra sobre la de abajo. */
+.pg-dim, .pg-shade { position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0; }
+.pg-dim { background:linear-gradient(180deg, rgba(27,26,24,.05), rgba(27,26,24,.5)); }
+.pg-shade { background:linear-gradient(180deg, rgba(27,26,24,.42), rgba(27,26,24,.12) 45%, rgba(27,26,24,0) 80%); }
+
+/* ---------- Tapa ---------- */
+.cv { overflow:hidden; background:radial-gradient(110% 80% at 26% 18%, rgba(255,240,220,.16), transparent 62%), var(--grain) 0 0 / 220px 220px, #B56B37; }
+.t-soul .cv { background:radial-gradient(110% 80% at 26% 18%, rgba(255,214,160,.14), transparent 62%), var(--grain) 0 0 / 220px 220px, #9A5A2D; }
+.cv-band { position:absolute; right:13%; top:0; bottom:0; width:22px; background:#2A2524; box-shadow:inset 3px 0 0 rgba(255,255,255,.1), 2px 0 3px rgba(0,0,0,.25); }
+.cv-label { position:absolute; left:8%; top:22%; width:min(58%, 560px); display:grid; gap:12px; padding:30px 32px 26px; border-radius:12px;
+  background:var(--grain) 0 0 / 220px 220px, #FBF8F1; color:#1B1A18; rotate:-1.6deg; outline:2px solid rgba(27,26,24,.55); outline-offset:-11px; box-shadow:0 1px 2px rgba(0,0,0,.22); }
+.cv-t { font-family:var(--ff-d); font-weight:900; font-stretch:112%; font-size:calc(var(--k) * clamp(2.3rem, 6cqw, 5.2rem)); line-height:.92; letter-spacing:-.02em; text-wrap:balance; }
+.cv-by { font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:600; font-size:calc(var(--k) * 16px); letter-spacing:.08em; text-transform:uppercase; color:#4A4540; }
+.cv-stk { position:absolute; display:block; }
+.cv-globo { left:68%; top:11%; width:clamp(92px, 12cqw, 156px); rotate:9deg; }
+.cv-star { left:5%; top:67%; width:clamp(64px, 7cqw, 90px); rotate:-12deg; }
+.cv-pens { left:55%; top:62%; width:clamp(86px, 10cqw, 126px); rotate:7deg; }
+.cv-open { position:absolute; left:12%; bottom:8%; margin:0; display:flex; align-items:center; gap:6px; color:#FBF3E8; font-size:calc(var(--k) * 26px); line-height:1.1; rotate:-3deg; }
+.cv-open svg { width:44px; height:52px; flex:none; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ---------- Interior de cada hoja ---------- */
+.pg-in { position:absolute; inset:52px clamp(20px, 3.4cqw, 46px) clamp(18px, 3.4cqh, 34px); display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:clamp(20px, 3cqw, 48px); align-items:center; }
+.pg-note .pg-in { grid-template-columns:minmax(0, 7fr) minmax(0, 5fr); }
+.pg-txt { position:relative; z-index:2; display:grid; gap:clamp(10px, 1.9cqh, 16px); align-content:center; justify-items:start; min-width:0; }
+.pg-art { position:relative; z-index:1; height:100%; min-height:0; display:grid; place-items:center; container:art / size; }
+.pg-canvas { position:relative; width:min(100cqw, calc(100cqh * 640 / 560)); aspect-ratio:640 / 560; container:cv / inline-size; }
+.pg-canvas > * { position:absolute; margin:0; }
+
+/* Ficha: el papel de la hoja es la tarjeta (sin cajas encima). */
+.pg-title { margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:.1em .16em; font-family:var(--ff-d); font-weight:800; font-size:calc(var(--k) * clamp(2.2rem, 4.5cqw, 4.1rem)); line-height:1.02; letter-spacing:-.015em; overflow-wrap:anywhere; }
+.ct { display:inline-block; padding:.08em .26em .03em; background:var(--grain) 0 0 / 220px 220px, var(--ct-bg, var(--sheet)); color:var(--ct-fg, #1B1A18); clip-path:var(--strip); rotate:var(--ct-r, -1.6deg); }
+.ct-mint { --ct-bg:var(--mint); --ct-r:-2deg; }
+.ct-wine { --ct-bg:var(--wine); --ct-fg:#FBF3E8; --ct-r:2.6deg; }
+.ct-lilac { --ct-bg:var(--lilac); --ct-r:-2.2deg; }
+.ct-violet { --ct-bg:var(--violet); --ct-fg:#FFFFFF; --ct-r:2deg; margin-left:-.14em; }
+.ct-ink { background:none; clip-path:none; padding-inline:0; rotate:0deg; }
+.ct-lime { --ct-bg:var(--k-lime); --ct-r:-2deg; clip-path:none; border:3px solid var(--k-ink); box-shadow:4px 4px 0 var(--k-ink); }
+.pg-desc { margin:0; max-width:34ch; font-size:calc(var(--k) * clamp(17px, 1.6cqw, 20px)); line-height:1.5; }
+.pg-role { margin:0; max-width:30ch; font-family:var(--ff-h); font-variation-settings:'INFM' 60, 'BNCE' 30; font-weight:500; font-size:calc(var(--k) * clamp(18px, 1.7cqw, 22px)); line-height:1.3; color:#2F5DA8; rotate:-1deg; }
+.pg-role b { color:#1B1A18; font-weight:700; }
+.pg-tags { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+.pg-tags li { padding:5px 12px; border:1.5px dashed rgba(27,26,24,.45); background:var(--grain) 0 0 / 220px 220px, #F8F5EC; font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:600; font-size:calc(var(--k) * 16px); line-height:1.25; }
+.pg-btns { display:flex; flex-wrap:wrap; gap:12px; margin-top:2px; }
+.pg-btn { display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 20px; border:2px solid #1B1A18; border-radius:10px; background:#1B1A18; color:#F4EFE2; font-family:var(--ff-t); font-weight:700; font-size:calc(var(--k) * 17px); text-decoration:none; transition:translate .2s var(--ease-out), scale .12s var(--ease-out); }
+.pg-btn.is-ghost { background:transparent; color:#1B1A18; }
+.pg-btn svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+@media (hover:hover) and (pointer:fine) { .pg-btn:hover { translate:0 -2px; } }
+.pg-btn:active { scale:.97; }
+/* 3K: el único mundo con sombra dura. */
+.pg-btn.is-3k { border-radius:0; background:var(--k-orange); color:#1B1A18; box-shadow:4px 4px 0 #1B1A18; font-variation-settings:'MONO' 1; letter-spacing:.04em; text-transform:uppercase; }
+.pg-btn.is-3k:active { scale:1; translate:2px 2px; box-shadow:2px 2px 0 #1B1A18; }
+/* El papel es claro en los dos temas: el foco siempre en tinta. */
+.pg :focus-visible { outline:3px solid #1B1A18; outline-offset:3px; box-shadow:0 0 0 7px var(--pg-paper); }
+.k-kicker { font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:700; font-size:calc(var(--k) * 16px); letter-spacing:.06em; color:#A63A00; }
+
+/* Trofeo de NoteTify: se sale del borde de la ficha. */
+.nt-badge { position:absolute; top:-6px; right:-10px; z-index:3; display:flex; align-items:center; rotate:6deg; }
+.nt-badge svg { position:relative; z-index:1; width:84px; height:84px; margin-right:-26px; filter:var(--cut-white) drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.nt-badge > span { padding:10px 16px 10px 32px; background:var(--grain) 0 0 / 220px 220px, #F4EFE2; color:#1B1A18; font-family:var(--ff-d); font-weight:800; font-size:calc(var(--k) * 21px); line-height:1.05; clip-path:var(--strip); filter:none; }
+.nt-badge small { display:block; font-family:var(--ff-t); font-weight:600; font-size:calc(var(--k) * 16px); }
+.pg-note .pg-txt { padding-top:64px; }
+
+/* ---------- Capa 1: boceto ---------- */
+.pg-sketch { inset:0; width:100%; height:100%; overflow:visible; fill:none; stroke:#8F887C; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; opacity:.62; }
+.t-soul .pg-sketch { stroke:#7C7466; }
+/* ALMA: el papel es más oscuro (#DDD5C3); las tintas bajan un tono para seguir en 4.5:1. */
+.t-soul :is(.pg-role, .so-ask) { color:#284F90; }
+.t-soul .nt-ai { color:#5A3AA6; }
+.t-soul :is(.k-kicker, .kk-how) { color:#8F3000; }
+
+/* ---------- Piezas comunes ---------- */
+.tape { position:absolute; width:78px; height:24px; background:rgba(244,239,226,.76); border-left:2px dashed rgba(27,26,24,.12); border-right:2px dashed rgba(27,26,24,.12); box-shadow:0 1px 2px rgba(27,26,24,.14); }
+/* Nodos del sociograma. Se centran con margen (no con translate: GSAP lo hornea en píxeles y al cambiar el tamaño se descentran).
+   Los % de margen vertical también se miden sobre el ancho: medio --s es medio nodo en los dos ejes. */
+.nd { position:absolute; left:var(--x); top:var(--y); width:var(--s); aspect-ratio:1; margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius:50%; background:var(--green); box-shadow:0 0 0 3px #FFFFFF, 0 2px 3px rgba(27,26,24,.3); }
+/* Rechazado: vino con franjas; neutro: gris con contorno punteado (no depende solo del color). */
+.nd-r { background:repeating-linear-gradient(45deg, rgba(255,255,255,.3) 0 3px, transparent 3px 8px), var(--wine); }
+.nd-n { background:var(--fog-g); outline:2.5px dashed var(--slate); outline-offset:3px; }
+.hand { font-family:var(--ff-h); font-variation-settings:'INFM' 60, 'BNCE' 30; font-weight:600; }
+
+/* ---------- Sociograma ---------- */
+.so-sheet { left:4%; top:9%; width:78%; aspect-ratio:500 / 390; rotate:-1.2deg; }
+.so-paper { position:absolute; inset:0; background:var(--grain) 0 0 / 220px 220px, var(--mint-p); clip-path:var(--rip); filter:var(--piece-shadow); }
+.so-ink { position:absolute; inset:0; width:100%; height:100%; overflow:visible; fill:none; stroke:#1B1A18; stroke-width:2.4; stroke-linecap:round; }
+.tape-a { left:-26px; top:-4px; rotate:-36deg; } .tape-b { right:-24px; bottom:-2px; rotate:-34deg; }
+.so-ticket { right:0; top:1%; width:164px; display:grid; justify-items:center; padding:30px 14px 14px; background:var(--grain) 0 0 / 220px 220px, #FDFBF6; rotate:4deg; box-shadow:0 1px 2px rgba(27,26,24,.2); }
+.so-ticket .clip { position:absolute; top:-24px; left:24px; width:22px; height:58px; }
+.so-donut { width:96px; height:96px; }
+.so-donut circle { fill:none; stroke-width:11; }
+.so-donut .track { stroke:#E6DDCD; }
+.so-donut .arc { stroke:var(--wine); stroke-dasharray:19 100; stroke-linecap:round; filter:url(#crayon); }
+.so-ring { position:relative; display:grid; place-items:center; }
+.so-ring b { position:absolute; inset:0; display:grid; place-items:center; font-family:var(--ff-d); font-weight:800; font-size:24px; color:var(--wine); }
+.so-ticket > span { font-family:var(--ff-h); font-weight:600; font-size:18px; }
+.so-slip { left:1%; top:67%; width:300px; padding:12px 16px 10px; border-top:7px solid var(--wine); background:repeating-linear-gradient(180deg, transparent 0 25px, rgba(47,93,168,.18) 25px 26px) 0 36px / 100% 100% no-repeat, var(--grain) 0 0 / 220px 220px, #FDFBF6; rotate:2.4deg; box-shadow:0 1px 2px rgba(27,26,24,.2); }
+.so-slip p { margin:0 0 4px; font-weight:700; font-size:16px; line-height:1.3; }
+.so-slip ol { list-style:none; margin:0; padding:0; display:grid; }
+.so-slip li { position:relative; display:flex; justify-content:space-between; align-items:center; gap:12px; font-family:var(--ff-h); font-weight:500; font-size:17px; line-height:1.5; }
+.so-slip em { font-style:normal; font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:700; font-size:16px; color:var(--wine); }
+.so-slip .tick { position:absolute; left:-30px; top:0; width:26px; fill:none; stroke:var(--green); stroke-width:3.4; stroke-linecap:round; stroke-linejoin:round; }
+.so-legend { left:54%; top:83%; list-style:none; padding:0; display:grid; gap:4px; font-family:var(--ff-h); font-weight:600; font-size:17px; line-height:1.2; }
+.so-legend li { display:flex; align-items:center; gap:12px; }
+.so-legend .nd { position:relative; left:auto; top:auto; margin:0; width:16px; flex:none; }
+.so-stamp { right:-1%; bottom:-2%; width:138px; color:#2F6B4F; opacity:.86; mix-blend-mode:multiply; rotate:-14deg; overflow:visible; }
+.so-stamp circle { fill:none; stroke:currentColor; stroke-width:4; }
+.so-stamp text { fill:currentColor; font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:700; font-size:23px; letter-spacing:.02em; }
+.so-stamp .st-graph path { fill:none; stroke:currentColor; stroke-width:4; stroke-linecap:round; }
+.so-stamp .st-graph circle { fill:currentColor; stroke:none; }
+.so-ask { left:31%; top:-3%; display:flex; align-items:flex-start; gap:2px; font-size:22px; line-height:1.1; color:#2F5DA8; rotate:-3deg; }
+.so-ask svg, .nt-ai svg, .kk-how svg { flex:none; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.so-ask svg { width:62px; height:56px; margin-top:12px; }
+
+/* ---------- NoteTify ---------- */
+.nt-hd { left:2.5%; top:0; display:grid; font-family:var(--ff-h); font-variation-settings:'INFM' 60, 'BNCE' 30; font-weight:700; font-size:40px; line-height:1; color:var(--violet); rotate:-2deg; }
+.nt-hd svg { width:100%; height:14px; fill:none; stroke:currentColor; stroke-width:4; stroke-linecap:round; }
+.nt-slips { left:1%; top:14%; width:64%; display:grid; gap:14px; }
+.nt-slip { position:relative; display:grid; grid-template-columns:30px minmax(0, 1fr) auto; align-items:center; gap:12px; padding:14px 16px 14px 34px;
+  background:var(--grain) 0 0 / 220px 220px, #FDFBF6; clip-path:var(--torn); rotate:var(--r); }
+.nt-slip::before { content:''; position:absolute; left:8px; top:0; bottom:0; width:16px; background:var(--tp); opacity:.78; }
+.is-hi { --tp:#E2566E; } .is-mid { --tp:#F0C32E; } .is-lo { --tp:#5DBB8A; }
+.nt-check { width:28px; height:28px; fill:none; stroke:#1B1A18; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+.nt-check .v { stroke:var(--violet); stroke-width:3.6; }
+.nt-tx b { display:block; font-weight:700; font-size:17px; line-height:1.25; }
+.nt-tx small { display:block; font-size:16px; line-height:1.3; color:#4A4540; }
+.nt-slip em { padding:1px 9px; border:2px solid currentColor; font-style:normal; font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:700; font-size:16px; text-transform:uppercase; rotate:-4deg; }
+.is-hi em { color:#B01E3C; } .is-mid em { color:#7A5A00; } .is-lo em { color:#22744A; }
+.is-done .nt-tx b { color:#4A4540; }
+.nt-strike { position:absolute; left:74px; top:calc(50% - 17px); width:min(54%, 230px); height:14px; fill:none; stroke:var(--violet); stroke-width:3.2; stroke-linecap:round; overflow:visible; }
+.nt-prog { right:0; top:3%; width:196px; display:grid; gap:2px; padding:16px 16px 14px; background:var(--grain) 0 0 / 220px 220px, #FFFFFF; rotate:3deg; box-shadow:0 1px 2px rgba(27,26,24,.2); }
+.nt-prog > span { font-family:var(--ff-h); font-weight:600; font-size:18px; }
+.nt-prog b { font-family:var(--ff-d); font-weight:800; font-size:46px; line-height:1; }
+.nt-prog svg { width:100%; height:18px; }
+.nt-prog .bg { fill:#E8E1F5; } .nt-prog .fg { fill:var(--violet-c); filter:url(#crayon); }
+.nt-week { right:1%; top:45%; width:206px; display:grid; grid-template-columns:repeat(5, 1fr); padding:12px 8px 10px; text-align:center;
+  background:var(--grain) 0 0 / 220px 220px, #F4EFE2; clip-path:var(--torn); rotate:-2deg; }
+.nt-week span { position:relative; z-index:1; display:grid; font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-size:16px; color:#4A4540; }
+.nt-week b { font-family:var(--ff-d); font-weight:700; font-size:20px; color:#1B1A18; }
+.nt-circle { position:absolute; left:calc(50% - 25px); top:3px; width:50px; height:62px; fill:none; stroke:var(--violet); stroke-width:3; stroke-linecap:round; overflow:visible; }
+.nt-fab { left:58%; top:72%; width:84px; }
+.nt-bolt { left:44%; top:80%; width:64px; }
+.nt-fab svg, .nt-bolt svg { display:block; width:100%; overflow:visible; filter:drop-shadow(0 2px 2px rgba(27,26,24,.3)); }
+.nt-fab circle { fill:var(--violet-c); stroke:#FFFFFF; stroke-width:6; }
+.nt-fab path { fill:none; stroke:#FFFFFF; stroke-width:7; stroke-linecap:round; }
+.nt-bolt circle { fill:#2F5DA8; stroke:#FFFFFF; stroke-width:6; }
+.nt-bolt path { fill:#F0C32E; stroke:#1B1A18; stroke-width:3; stroke-linejoin:round; }
+.nt-ai { left:3%; top:80%; display:flex; align-items:flex-end; gap:2px; font-size:22px; line-height:1.1; color:var(--violet); rotate:-2deg; }
+.nt-ai svg { width:78px; height:42px; margin-bottom:10px; }
+
+/* ---------- 3K Estudio ---------- */
+.kk-pc { left:2%; top:2%; width:41%; }
+.kk-pc svg { display:block; width:100%; height:auto; overflow:visible; shape-rendering:crispEdges; filter:drop-shadow(0 0 0 #fff) drop-shadow(4px 0 0 #FDFBF6) drop-shadow(-4px 0 0 #FDFBF6) drop-shadow(0 4px 0 #FDFBF6) drop-shadow(0 -4px 0 #FDFBF6) drop-shadow(5px 5px 0 #1B1A18); }
+.kk-carts { right:1%; top:1%; display:flex; }
+.kk-cart { position:relative; display:grid; align-content:end; width:124px; height:146px; padding:0 8px 14px; background:var(--grain) 0 0 / 220px 220px, var(--kc); border:3px solid var(--k-ink); box-shadow:4px 4px 0 var(--k-ink); rotate:var(--kr); }
+.kk-cart + .kk-cart { margin-left:-10px; }
+.kk-cart i { position:absolute; left:16px; right:16px; top:10px; height:22px; background:repeating-linear-gradient(90deg, rgba(27,26,24,.5) 0 3px, transparent 3px 9px); }
+.kk-cart b { display:block; padding:7px 4px; background:#FDFBF6; border:2px solid var(--k-ink); font-family:var(--ff-t); font-variation-settings:'MONO' 0; font-weight:800; font-size:16px; line-height:1.15; letter-spacing:-.01em; text-align:center; white-space:nowrap; }
+.kc-0 { --kc:var(--k-lime); --kr:-8deg; } .kc-1 { --kc:#F4EFE2; --kr:2deg; z-index:1; } .kc-2 { --kc:var(--k-orange); --kr:9deg; z-index:2; }
+.kk-start { left:7%; top:47%; padding:10px 18px; background:var(--k-ink); color:var(--k-lime); font-family:var(--ff-d); font-weight:800; font-stretch:125%; font-size:24px; letter-spacing:.06em; box-shadow:5px 5px 0 var(--k-orange); rotate:-4deg; }
+.kk-map { left:1%; bottom:0; width:98%; aspect-ratio:620 / 180; background:var(--grain) 0 0 / 220px 220px, #A9C8E6; clip-path:var(--rip); rotate:.8deg; }
+.kk-map svg { position:absolute; inset:0; width:100%; height:100%; }
+.kk-map .isle { fill:#A5CC98; filter:url(#crayon); }
+.kk-map .route { fill:none; stroke:#1B1A18; stroke-width:3; stroke-linecap:round; }
+.kk-lv { position:absolute; left:calc(12.6% + var(--i) * 25.1%); top:var(--y); translate:-50% -18px; display:grid; justify-items:center; gap:4px; }
+.kk-lv:nth-of-type(1) { --y:44%; } .kk-lv:nth-of-type(2) { --y:58%; } .kk-lv:nth-of-type(3) { --y:36%; } .kk-lv:nth-of-type(4) { --y:53%; }
+.kk-lv b { display:grid; place-items:center; width:36px; height:36px; background:var(--k-lime); border:3px solid var(--k-ink); box-shadow:3px 3px 0 var(--k-ink); font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:800; font-size:18px; }
+.kk-lv.is-now b { background:var(--k-orange); }
+.kk-lv > span { padding:0 6px; background:rgba(253,251,246,.88); font-family:var(--ff-h); font-weight:600; font-size:17px; line-height:1.3; white-space:nowrap; }
+.kk-how { right:2%; top:51%; display:flex; align-items:flex-end; gap:0; font-size:22px; line-height:1.1; color:#A63A00; rotate:3deg; }
+.kk-how svg { width:52px; height:60px; margin-bottom:-26px; }
+.kk-star { left:41%; top:33%; width:52px; }
+
+/* ---------- Pestañas (separadores de la libreta) ---------- */
+.w-tabs { position:absolute; z-index:0; left:calc(100% - 12px); top:15%; width:max-content; display:grid; gap:12px; }
+.w-tabs button { min-height:52px; min-width:126px; padding:0 18px 0 40px; white-space:nowrap; border:0; border-radius:0 14px 14px 0; cursor:pointer;
+  background:var(--grain) 0 0 / 220px 220px, var(--tb); color:#1B1A18; font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:700; font-size:calc(var(--k) * 16px); text-align:left;
+  translate:-16px 0; box-shadow:0 1px 1px rgba(27,26,24,.18), 0 6px 12px rgba(27,26,24,.1); transition:translate .3s var(--ease-out); }
+.tab-socio { --tb:var(--mint); } .tab-note { --tb:var(--lilac); } .tab-3k { --tb:#F6B07E; }
+@media (hover:hover) and (pointer:fine) { .w-tabs button:hover { translate:-8px 0; } }
+.w-tabs button[aria-current="true"] { translate:0 0; text-decoration:underline wavy #1B1A18 2px; text-underline-offset:6px; }
+.w-tabs button:focus-visible { outline:3px solid #1B1A18; outline-offset:-6px; box-shadow:none; }
+.t-soul .w-tabs button { box-shadow:0 2px 2px rgba(0,0,0,.5), 0 10px 18px rgba(0,0,0,.35); }
+
+/* ---------- Tableta y celular: pestañas abajo, sin escritorio ---------- */
+@container macb (max-width: 1100px) {
+  .pad { --tabw:0px; --pw:calc(100cqi - 2 * var(--pad)); --ph:calc(100cqh - 88px - 96px); left:var(--pad); top:88px; rotate:-.4deg; }
+  .wk-desk { display:none; }
+  .w-tabs { left:0; right:0; top:calc(100% - 12px); width:auto; grid-auto-flow:column; justify-content:center; gap:8px; }
+  .w-tabs button { min-width:0; min-height:64px; padding:28px 14px 0; border-radius:0 0 12px 12px; text-align:center; translate:0 -14px; }
+  @media (hover:hover) and (pointer:fine) { .w-tabs button:hover { translate:0 -6px; } }
+  .w-tabs button[aria-current="true"] { translate:0 0; }
+}
+@container macb (max-width: 700px) {
+  .wk-track { height:560cqh; }
+  .pad { --ph:calc(100cqh - 84px - 92px); top:82px; rotate:0deg; }
+  .w-tabs { gap:6px; }
+  .w-tabs button { padding:28px 10px 0; font-variation-settings:'MONO' 0; }
+  .pad-spiral { left:4cqw; right:4cqw; }
+  .pg-front { --holes:radial-gradient(circle, var(--pg-hole) 0 4.6px, transparent 5.2px) 4cqw 12px / 28px 14px repeat-x; }
+}
+/* Hoja angosta o alta: ficha arriba y collage abajo. */
+@container pad (aspect-ratio < 1.22) {
+  .pg-in, .pg-note .pg-in { inset:46px 18px 16px; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr); align-items:stretch; gap:26px; }
+  .pg-note .pg-txt { order:-1; padding-top:0; }
+  .pg-txt { gap:10px; }
+  .pg-title { font-size:calc(var(--k) * clamp(2.1rem, 8.6cqw, 3.6rem)); }
+  .pg-desc { max-width:42ch; }
+  .pg-role { max-width:none; }
+  .nt-badge { position:relative; top:auto; right:auto; order:-1; margin:4px 0 2px 6px; rotate:-2deg; }
+  .nt-badge svg { width:62px; height:62px; margin-right:-22px; }
+  .nt-badge > span { font-size:calc(var(--k) * 18px); padding:8px 12px 8px 26px; }
+  .cv-label { left:7%; top:16%; width:80%; }
+  .cv-globo { left:62%; top:56%; }
+  .cv-pens { left:24%; top:60%; }
+  .cv-band { right:8%; }
+}
+/* Lienzo mediano (tableta): las piezas de medida fija se compactan para no pisarse. */
+@container cv (max-width: 600px) {
+  .so-slip { width:250px; }
+  .so-legend { left:53%; }
+  .so-stamp { width:112px; }
+  .nt-slips { width:62%; }
+  .nt-prog { width:172px; }
+  .nt-prog b { font-size:40px; }
+  .nt-week { width:180px; }
+  .kk-carts { scale:.8; transform-origin:100% 0; }
+  .kk-start { left:3%; font-size:20px; }
+  .kk-how { font-size:20px; top:53%; }
+}
+/* Con las tareas en tres renglones: dos tareas, y el botón + y el rayo bajan para no tapar las prioridades. */
+@container cv (max-width: 540px) {
+  .nt-slip:nth-child(2) { display:none; }
+  .nt-fab { left:auto; right:7%; top:66%; width:76px; }
+  .nt-bolt { left:61%; top:80%; width:56px; }
+}
+/* Lienzo chico (celular; siempre en hojas sueltas: la libreta fija pide un lienzo de 470 px o más). El lienzo se
+   vuelve más alto para que las piezas se acomoden en columna sin taparse. Las piezas cambian de lugar, así que
+   el boceto (dibujado para el lienzo grande) ya no coincidiría: se omite. Solo se quitan el sello, la semana y
+   la tercera tarea. */
+@container art (max-width: 470px) {
+  .pg-canvas { aspect-ratio:640 / 900; }
+  .pg-note .pg-canvas { aspect-ratio:640 / 1000; } /* las tareas se parten en tres renglones */
+  .pg-3k .pg-canvas { aspect-ratio:640 / 960; }
+}
+@container cv (max-width: 470px) {
+  .mn { display:none; }
+  .pg-sketch { display:none; }
+  /* Sociograma: hoja menta y boleto arriba, papeleta encima del borde de la hoja, leyenda al pie. */
+  .so-ask { left:4%; top:-1%; font-size:19px; }
+  .so-ask svg { width:44px; height:40px; }
+  .so-sheet { left:2%; top:9%; width:72%; }
+  .so-ticket { width:132px; padding:24px 10px 10px; right:0; top:5%; }
+  .so-donut { width:76px; height:76px; }
+  .so-ring b { font-size:20px; }
+  .so-slip.mn { display:block; left:3%; top:44%; width:min(250px, 84%); }
+  .so-legend.mn { display:flex; flex-wrap:wrap; gap:4px 16px; left:4%; right:2%; top:auto; bottom:0; font-size:16px; }
+  .so-legend li { gap:9px; }
+  /* NoteTify: dos tareas, abajo el progreso del mes y el botón +, y la nota al pie. */
+  .nt-hd { font-size:30px; }
+  .nt-slips { width:100%; gap:8px; top:11%; }
+  .nt-slip { padding:9px 12px 9px 30px; gap:10px; }
+  .nt-slip:nth-child(2) { display:none; }
+  .nt-prog.mn { display:grid; left:3%; right:auto; top:auto; bottom:11%; width:170px; padding:12px 14px 12px; }
+  .nt-prog b { font-size:38px; }
+  .nt-fab { left:auto; right:5%; top:auto; bottom:12%; width:62px; }
+  .nt-bolt { left:auto; right:4%; top:0; bottom:auto; width:46px; }
+  .nt-ai { top:auto; bottom:0; font-size:19px; }
+  .nt-ai svg { display:none; }
+  /* 3K: monitor y estrella, PRESS START debajo, cartuchos, la nota y el mapa de niveles al pie. */
+  .kk-pc { left:1%; top:0; width:46%; }
+  .kk-star { left:52%; top:8%; width:40px; }
+  .kk-start { left:4%; right:auto; top:27%; padding:8px 12px; font-size:17px; box-shadow:4px 4px 0 var(--k-orange); }
+  .kk-carts { left:2%; right:auto; top:38%; bottom:auto; scale:.8; transform-origin:0 0; }
+  .kk-how.mn { display:flex; right:3%; top:auto; bottom:25%; font-size:19px; }
+  .kk-how svg { width:40px; height:46px; margin-bottom:-20px; }
+  .kk-map.mn { display:block; left:0; width:100%; bottom:0; aspect-ratio:620 / 250; }
+  .kk-lv { translate:-50% -24px; }
+  .kk-lv:first-of-type > span { translate:10px 0; } /* que «Descubrir» no se corte en la orilla rasgada */
+  .kk-lv b { width:30px; height:30px; font-size:16px; }
+  .kk-lv > span { padding:0 4px; font-size:16px; }
+}
+
+/* ---------- Modo hoja suelta: sin escena fija (movimiento reducido, texto grande o no cabe) ---------- */
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .wk-track, .work.is-flow .wk-track { height:auto; padding:24px var(--pad) 96px; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .work-sticky, .work.is-flow .work-sticky { position:relative; height:auto; overflow:visible; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) :is(.wk-desk, .w-tabs, .pad-spiral, .pg-cover, .pg-back, .pg-dim, .pg-shade),
+.work.is-flow :is(.wk-desk, .w-tabs, .pad-spiral, .pg-cover, .pg-back, .pg-dim, .pg-shade) { display:none; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pad, .work.is-flow .pad { position:relative; left:auto; top:auto; width:min(1160px, 100%); height:auto; margin:0 auto; rotate:0deg; container:pad / inline-size; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pad-pages, .work.is-flow .pad-pages { position:relative; inset:auto; perspective:none; filter:none; display:grid; gap:clamp(56px, 8cqw, 104px); }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pad-pages::before, .work.is-flow .pad-pages::before { display:none; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg, .work.is-flow .pg { position:relative; inset:auto; transform:none !important; opacity:1 !important; will-change:auto; filter:var(--pad-shadow); }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-socio, .work.is-flow .pg-socio { rotate:-.7deg; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-note, .work.is-flow .pg-note { rotate:.6deg; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-3k, .work.is-flow .pg-3k { rotate:-.4deg; }
+/* Hoja arrancada: el borde de la espiral rasgado. */
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-face, .work.is-flow .pg-face { position:relative; inset:auto; -webkit-backface-visibility:visible; backface-visibility:visible; clip-path:var(--torn); }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-in, .work.is-flow .pg-in { position:relative; inset:auto; padding:58px clamp(20px, 4cqw, 52px) 40px; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-art, .work.is-flow .pg-art { height:auto; container:art / inline-size; }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-canvas, .work.is-flow .pg-canvas { width:100%; }
+@container pad (max-width: 820px) {
+  :is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-in, .work.is-flow .pg-in { grid-template-columns:minmax(0, 1fr); gap:20px; padding:52px 18px 26px; }
+  :is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .pg-note .pg-txt, .work.is-flow .pg-note .pg-txt { order:-1; padding-top:0; }
+  :is(.m-reduced, .k125, .k150, .is-long, .is-frozen) .nt-badge, .work.is-flow .nt-badge { position:relative; top:auto; right:auto; order:-1; margin:0 0 4px 6px; rotate:-2deg; }
+}
+
+/* ---------- Alto contraste ---------- */
+.hc .work { --pad-shadow:none; --piece-shadow:none; }
+.hc .pg-front, .hc .pg-socio .pg-front, .hc .pg-note .pg-front, .hc .pg-3k .pg-front { background:var(--holes), #FFFFFF; outline:3px solid #000; outline-offset:-3px; }
+.hc .cv { background:#FFFFFF; } .hc .cv-open { color:#000; } .hc .cv-band { display:none; }
+.hc .pg-sketch, .hc .wk-desk { display:none; }
+.hc .ct { clip-path:none; outline:2px solid #000; }
+.hc .ct-wine, .hc .ct-violet { --ct-bg:#000; --ct-fg:#FFFFFF; }
+.hc .pg-role { color:#000; }
+.hc .w-tabs button { background:#FFFFFF; outline:2px solid #000; outline-offset:-2px; box-shadow:none; }
+.hc .w-tabs button[aria-current="true"] { background:#000; color:#FFFFFF; text-decoration-color:#FFFFFF; }
+.no-tex .so-donut .arc, .no-tex .nt-prog .fg, .no-tex .kk-map .isle, .hc .so-donut .arc, .hc .nt-prog .fg, .hc .kk-map .isle { filter:none; }

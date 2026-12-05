@@ -17,6 +17,7 @@ import { createEraser } from './lib/eraser';
 import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
 import { hideSignature, writeSignature } from './lib/signature';
+import { bookFits, initWorkBook, initWorkSheets, REST } from './lib/work-book';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, MotionPathPlugin);
 
@@ -110,8 +111,7 @@ function initHome(root: HTMLElement) {
 			doodle.classList.remove('is-full');
 			fx = gsap.context(() => {
 				const cleanMoment = initMoment();
-				// Con «Texto más grande» Trabajos va en flujo normal (CSS .k125/.k150): sin escena fija ni recortes.
-				const cleanWork = state.prefs.scale >= 125 ? () => undefined : initWork();
+				const cleanWork = startWork();
 				initDraws();
 				initReveals();
 				initBoard();
@@ -311,78 +311,36 @@ function initHome(root: HTMLElement) {
 	}
 
 	/**
-	 * Trabajos: cada proyecto entra con su propio recorte (hoja rasgada con fibra que sube,
-	 * círculo, escalera de píxeles) mientras el mundo anterior se hunde un poco, como una
-	 * página que queda debajo. Los recortes se arman en cada cuadro desde valores numéricos:
-	 * GSAP no interpola un polygon() de 23 puntos y la hoja saltaba de oculta a completa,
-	 * tanto al bajar como al regresar.
+	 * Trabajos: la libreta de espiral (scripts/lib/work-book.ts). Si alguna hoja no cabe en la pantalla con la
+	 * escena fija (celulares, ventanas apaisadas chicas) o el texto va más grande, van como hojas sueltas que se
+	 * arman en capas al pasar (.is-flow; con .k125/.k150 el CSS ya las suelta).
 	 */
-	function initWork() {
+	function startWork() {
 		const work = must('#work');
-		const intro = must('#work-intro');
-		const [socio, note, k3] = [must('#work-socio'), must('#work-note'), must('#work-3k')];
-		const fiber = must('#work-fiber');
-		const [socioIn, noteIn] = [$('.world-in', socio), $('.nt-grid', note)];
-		const tabs = $$('.w-tabs button');
-		const jag = [0, 1.4, -0.8, 2.1, -1.6, 0.6, -2.2, 1.1, -0.4, 1.9, -1.3, 0.9, -1.9, 2.3, -0.7, 1.2, -1.5, 0.3, 1.7, -1.1, 0.5];
-		const jagF = jag.map((j, i) => j * 0.7 + (i % 2 ? 0.6 : -0.4));
-		const tornUp = (t: number, lift = 0, jj = jag) => {
-			const y = 105 - 112 * t - lift;
-			const pts = jj.map((j, i) => `${i * 5}% ${(y + j).toFixed(2)}%`);
-			return `polygon(${pts.join(', ')}, 100% 110%, 0% 110%)`;
-		};
-		const stairs = (t: number) => {
-			const pts = ['0% 0%'];
-			for (let k = 0; k < 10; k++) {
-				const x = Math.max(0, Math.min(100, Math.round((t * 140 - k * 4) / 5) * 5));
-				pts.push(`${x}% ${k * 10}%`, `${x}% ${(k + 1) * 10}%`);
-			}
-			return `polygon(${pts.join(', ')}, 0% 100%)`;
-		};
-		/** Hundir un mundo que va quedando debajo (t = 0…1). */
-		const sink = (el: HTMLElement | null, t: number) => {
-			if (!el) return;
-			el.style.transform = t > 0.001 ? `translateY(${(-2.5 * t).toFixed(2)}%) scale(${(1 - 0.05 * t).toFixed(4)}) rotate(${(-1.1 * t).toFixed(2)}deg)` : '';
-		};
-		const s = { up: 0, circ: 0, step: 0 };
-		const render = () => {
-			socio.style.clipPath = tornUp(s.up);
-			fiber.style.clipPath = tornUp(s.up, 1.5, jagF);
-			note.style.clipPath = `circle(${(s.circ * 130).toFixed(2)}% at 50% 55%)`;
-			k3.style.clipPath = stairs(s.step);
-			intro.style.visibility = s.up >= 0.999 ? 'hidden' : '';
-			sink(intro, s.up);
-			sink(socioIn, s.circ);
-			sink(noteIn, s.step);
-		};
-
-		const tl = gsap.timeline({
-			defaults: { ease: 'none' },
-			onUpdate: render,
-			scrollTrigger: {
-				trigger: work, start: 'top top', end: 'bottom bottom', scrub: 0.5,
-				onUpdate(self) {
-					const p = self.progress;
-					const idx = p < 0.08 ? 0 : p < 0.44 ? 1 : p < 0.77 ? 2 : 3;
-					tabs.forEach((b, i) => (i + 1 === idx ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
-				},
-			},
-		});
-		// Tres entradas y un respiro final (≈ 16 % del recorrido) para leer el último proyecto. No hay salida
-		// «rasgada»: antes dejaba papel en blanco, con las pestañas aún a la vista, hasta llegar al FAQ.
-		tl.to(s, { up: 1, duration: 0.14, ease: 'power1.inOut' }, 0.04)
-			.to(s, { circ: 1, duration: 0.14, ease: 'power2.in' }, 0.37)
-			.to(s, { step: 1, duration: 0.14 }, 0.7)
-			.set({}, {}, 1);
-		render();
-
-		return () => {
-			[socio, note, k3, fiber].forEach((el) => (el.style.clipPath = ''));
-			[intro, socioIn, noteIn].forEach((el) => el && (el.style.transform = ''));
-			intro.style.visibility = '';
-			tabs.forEach((b) => b.removeAttribute('aria-current'));
-		};
+		if (state.prefs.scale >= 125) return initWorkSheets(work);
+		if (!bookFits(work)) {
+			work.classList.add('is-flow');
+			const clean = initWorkSheets(work);
+			return () => {
+				clean();
+				work.classList.remove('is-flow');
+			};
+		}
+		return initWorkBook(work);
 	}
+	// Al cambiar el tamaño de la ventana se vuelve a medir: si cambia de libreta a hojas sueltas (o al revés), se rearma.
+	let fitTimer = 0;
+	window.addEventListener('resize', () => {
+		window.clearTimeout(fitTimer);
+		fitTimer = window.setTimeout(() => {
+			if (!moves(state.prefs) || state.prefs.scale >= 125) return;
+			const work = must('#work');
+			const flow = work.classList.contains('is-flow');
+			const fits = bookFits(work);
+			if (flow) work.classList.add('is-flow');
+			if (fits === flow) setupMotion();
+		}, 300);
+	});
 
 	/**
 	 * Lo que se pega en el tablero mientras bajas (fuera del hero):
@@ -398,7 +356,7 @@ function initHome(root: HTMLElement) {
 		// Solo lo que se ve a este ancho (los stickers con display:none no llevan disparador).
 		const shown = (el: HTMLElement) => el.getClientRects().length > 0;
 		const pending = (sel: string) => $$(sel).filter(shown);
-		pending('.about .stk-art, .faq .stk-art, .foot .stk-art').forEach((art) => {
+		pending('.about .stk-art, .w-intro .stk-art, .faq .stk-art, .foot .stk-art').forEach((art) => {
 			gsap.timeline({ scrollTrigger: once(art) })
 				.fromTo(art, { scale: 1.5, rotation: gsap.utils.random(-24, 24), autoAlpha: 0 }, { scale: 0.9, rotation: 0, autoAlpha: 1, duration: 0.3, ease: 'steps(3)' })
 				.to(art, { scale: 1, duration: 0.2, ease: 'steps(2)', clearProps: 'transform,opacity,visibility' });
@@ -409,7 +367,7 @@ function initHome(root: HTMLElement) {
 				.fromTo(el, { y: -46, x: side * 18, rotation: side * 9, scale: 1.08, autoAlpha: 0 }, { autoAlpha: 1, duration: 0.06, ease: 'none' })
 				.to(el, { y: 0, x: 0, rotation: 0, scale: 1, duration: 0.5, ease: 'back.out(2)', clearProps: 'transform,opacity,visibility' }, 0);
 		});
-		pending('.about .stk-drop, .faq .stk-drop').forEach((drop, i) => {
+		pending('.about .stk-drop, .w-intro .stk-drop, .faq .stk-drop').forEach((drop, i) => {
 			const d = 22 + (i % 3) * 12;
 			gsap.fromTo(drop, { y: d }, { y: -d, ease: 'none', scrollTrigger: { trigger: drop, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
 		});
@@ -417,7 +375,7 @@ function initHome(root: HTMLElement) {
 		if (!revealSafety) {
 			revealSafety = true;
 			ScrollTrigger.addEventListener('scrollEnd', () => {
-				$$('.about .stk-art, .faq .stk-art, .foot .stk-art, .ab-post1 .pi, .ab-post2 .pi, .ab-post3 .pi, .ab-note, .ab-stamp, .faq-board .qwrap').forEach((el) => {
+				$$('.about .stk-art, .w-intro .stk-art, .faq .stk-art, .foot .stk-art, .ab-post1 .pi, .ab-post2 .pi, .ab-post3 .pi, .ab-note, .ab-stamp, .faq-board .qwrap').forEach((el) => {
 					const r = el.getBoundingClientRect();
 					if (r.bottom > 0 && r.top < window.innerHeight * 0.85 && getComputedStyle(el).visibility === 'hidden') {
 						gsap.set(el, { clearProps: 'transform,opacity,visibility' });
@@ -461,15 +419,18 @@ function initHome(root: HTMLElement) {
 		});
 	}
 
+	/** Pestañas y miniaturas: con la libreta, a donde esa hoja queda quieta y armada; si no, a la hoja suelta. */
 	function goWork(i: number) {
+		const work = must('#work');
 		const target = must(['#work-intro', '#work-socio', '#work-note', '#work-3k'][i]);
-		if (!moves(state.prefs)) {
-			smooth.scrollTo(target);
+		const pinned = moves(state.prefs) && state.prefs.scale < 125 && !work.classList.contains('is-flow');
+		if (!pinned || i === 0) {
+			smooth.scrollTo(target.getBoundingClientRect().top + window.scrollY - (i === 0 ? 0 : 84));
 			return;
 		}
-		const work = must('#work');
-		const top = work.getBoundingClientRect().top + window.scrollY;
-		smooth.scrollTo(top + (work.offsetHeight - window.innerHeight) * [0, 0.27, 0.6, 0.9][i]);
+		const track = must('#work-track');
+		const top = track.getBoundingClientRect().top + window.scrollY;
+		smooth.scrollTo(top + (track.offsetHeight - window.innerHeight) * REST[i]);
 	}
 
 	// ---------------------------------------------------------------- Splash
@@ -871,7 +832,7 @@ function initHome(root: HTMLElement) {
 	// Arrastrar no la dispara, y con movimiento reducido o pausado no hay animación.
 	const stkRunning = new WeakSet<HTMLElement>();
 	/** Sección de cada sticker (de la que no puede salir al arrastrarlo). */
-	const STK_HOME = '.moment-sticky, .work-sticky, .hero, .about, .faq, .foot';
+	const STK_HOME = '.moment-sticky, .w-intro, .hero, .about, .faq, .foot';
 	const stkDrags = new WeakMap<HTMLElement, { wasDrag: () => boolean }>();
 	function stickerPlay(el: HTMLElement) {
 		if (stkRunning.has(el) || !moves(state.prefs) || el.classList.contains('is-lifted') || stkDrags.get(el)?.wasDrag()) return;
