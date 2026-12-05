@@ -16,5 +16,13 @@
   "durable_objects": {
     "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hearts"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hearts"] }],
+  // Previews de las ramas que no son main (`npx wrangler preview`). No heredan nada de producción:
+  // por eso se repite el binding del Durable Object. Cada Preview recibe su propio espacio de
+  // Hearts, así que probar corazones en una rama nunca toca el contador real.
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }]
+    }
+  }
 }
