@@ -334,6 +334,8 @@ p { text-wrap:pretty; }
 @keyframes menuIn { from { translate:0 -100%; } to { translate:0 0; } }
 
 /* ---------- Movimiento: reducido, pausado, congelado ---------- */
+/* Fuera de pantalla no se anima (home.ts marca .is-away): los bucles siguen donde iban al volver. */
+.is-away, .is-away *, .is-away *::before, .is-away *::after { animation-play-state:paused !important; }
 .m-paused .stk-boil, .m-paused .doodle path, .m-paused .sp-logo, .m-paused .sp-ring svg, .m-paused .scroll-cue path { animation-play-state:paused; }
 .m-reduced .stk-boil, .is-frozen .stk-boil { animation:none; }
 .m-reduced .doodle path, .is-frozen .doodle path { animation:none; stroke-dashoffset:0; }
@@ -1129,7 +1131,7 @@ p { text-wrap:pretty; }
 .m-reduced :is(.mo-l1, .mo-l2, .mo-layer), .is-long :is(.mo-l1, .mo-l2, .mo-layer), .is-frozen :is(.mo-l1, .mo-l2, .mo-layer) { transform:none !important; }
 .m-reduced .mo-l2, .is-long .mo-l2, .is-frozen .mo-l2 { flex-wrap:wrap; justify-content:center; }
 
-/* ---------- Trabajos: portada con tablero e instantáneas de cada hoja (la libreta, en work.css) ---------- */
+/* ---------- Trabajos: portada con tablero e instantáneas de cada hoja (la agenda, en work.css) ---------- */
 .w-intro { gap:16px; transform-origin:50% 42%; }
 .w-intro h2, .w-intro > p, .wi-arrow { position:relative; z-index:2; }
 .wi-board { position:absolute; inset:0; z-index:0; pointer-events:none; }
@@ -1217,6 +1219,25 @@ p { text-wrap:pretty; }
 
 /* «Texto más grande» (125 / 150 %): Trabajos muestra las hojas sueltas y apiladas, sin escena fija (work.css); las instantáneas sobran. */
 .k125 .wi-snap, .k150 .wi-snap { display:none; }
+
+/* Celular en horizontal o ventana baja (≤ 500 px de alto): no hay alto para repartir las instantáneas alrededor del título
+   (tapaban «Trabajos» y la indicación). Van a los lados, a la altura del título y la indicación; el título se achica lo justo
+   para dejarles su columna, y abajo solo quedan el lápiz y el vinil. Con texto grande no hay instantáneas: queda como estaba. */
+@media (max-height: 500px) {
+  .w-intro:not(:is(.k125, .k150) *) { --snap:clamp(104px, 13cqi, 132px); grid-template-columns:var(--snap) minmax(0, 1fr) var(--snap); column-gap:16px; row-gap:12px; }
+  .w-intro:not(:is(.k125, .k150) *) > :is(h2, p, .wi-arrow) { grid-column:2; }
+  .w-intro:not(:is(.k125, .k150) *) h2 { font-size:min(calc(var(--k) * clamp(2.6rem, 1.2rem + 8cqi, 9rem)), calc((100cqi - 2 * var(--pad) - 2 * var(--snap) - 48px) / 6.4)); }
+  .w-intro .wi-snap { position:relative; inset:auto; grid-row:1 / span 2; width:var(--snap); padding:6px 6px 5px; }
+  /* El pie crece con la instantánea y no se parte («Sociogra / ma»). */
+  .w-intro .wi-cap { font-size:clamp(13px, calc(var(--snap) * .135), 17px); white-space:nowrap; overflow-wrap:normal; }
+  .w-intro .wi-snap--socio { grid-column:1; }
+  .w-intro .wi-snap--note { grid-column:3; }
+  .wi-snap--3k, .wi-spiral, .wi-zig, .w-intro :is(.stk--wk-lapices, .stk--wk-piano, .stk--wk-estrella) { display:none; }
+  .w-intro .stk--wk-lapiz { display:block; left:3%; top:64%; width:120px; }
+  .w-intro .stk--wk-vinil { left:calc(96% - 104px); top:62%; width:104px; }
+  /* Angosto y bajo: el garabato cruzaba la indicación. */
+  @container macb (max-width: 700px) { .wi-loop { display:none; } }
+}
 
 /* Al final para ganar a las reglas móviles de la solapa. */
 @container macb (max-width: 360px) { .corner-link { width:104px; height:104px; } .corner-link span { font-size:15px; } }

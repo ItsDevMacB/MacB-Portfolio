@@ -166,7 +166,7 @@ const es = {
   },
   w: {
     title: "Trabajos",
-    hint: "baja y abre la libreta",
+    hint: "baja y abre la agenda",
     skip: "Saltar a preguntas",
     tabs: "Proyectos",
     role: "Mi rol:",
@@ -232,7 +232,7 @@ const es = {
     slip: [["1er lugar", "3 pts"], ["2do lugar", "2 pts"], ["3er lugar", "1 pt"]],
     stamp: "COMITÉ DE TUTORÍAS · UTP · ",
     cover: {
-      title: "Libreta de proyectos",
+      title: "Agenda de proyectos",
       by: "Brandon Martinez · MacB",
       open: "baja para abrirla",
     },
@@ -527,7 +527,7 @@ const en: UI = {
   },
   w: {
     title: "Work",
-    hint: "scroll down and open the notebook",
+    hint: "scroll down and open the planner",
     skip: "Skip to FAQ",
     tabs: "Projects",
     role: "My role:",
@@ -593,7 +593,7 @@ const en: UI = {
     slip: [["1st place", "3 pts"], ["2nd place", "2 pts"], ["3rd place", "1 pt"]],
     stamp: "TUTORING COMMITTEE · UTP · ",
     cover: {
-      title: "Project notebook",
+      title: "Project planner",
       by: "Brandon Martinez · MacB",
       open: "scroll to open it",
     },

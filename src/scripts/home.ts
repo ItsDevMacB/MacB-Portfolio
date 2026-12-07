@@ -311,7 +311,7 @@ function initHome(root: HTMLElement) {
 	}
 
 	/**
-	 * Trabajos: la libreta de espiral (scripts/lib/work-book.ts). Si alguna hoja no cabe en la pantalla con la
+	 * Trabajos: la agenda (scripts/lib/work-book.ts). Si alguna hoja no cabe en la pantalla con la
 	 * escena fija (celulares, ventanas apaisadas chicas) o el texto va más grande, van como hojas sueltas que se
 	 * arman en capas al pasar (.is-flow; con .k125/.k150 el CSS ya las suelta).
 	 */
@@ -331,7 +331,7 @@ function initHome(root: HTMLElement) {
 		workDesk = deskShown(work);
 		return initWorkBook(work);
 	}
-	// Al cambiar el tamaño de la ventana se vuelve a medir: si cambia de libreta a hojas sueltas (o al revés), se rearma.
+	// Al cambiar el tamaño de la ventana se vuelve a medir: si cambia de agenda a hojas sueltas (o al revés), se rearma.
 	let fitTimer = 0;
 	window.addEventListener('resize', () => {
 		window.clearTimeout(fitTimer);
@@ -341,7 +341,7 @@ function initHome(root: HTMLElement) {
 			const flow = work.classList.contains('is-flow');
 			const fits = bookFits(work);
 			if (flow) work.classList.add('is-flow');
-			// También si aparece o desaparece el escritorio alrededor de la libreta (solo se arma cuando se ve).
+			// También si aparece o desaparece el escritorio alrededor de la agenda (solo se arma cuando se ve).
 			if (fits === flow || (fits && deskShown(work) !== workDesk)) setupMotion();
 		}, 300);
 	});
@@ -423,7 +423,7 @@ function initHome(root: HTMLElement) {
 		});
 	}
 
-	/** Pestañas y miniaturas: con la libreta, a donde esa hoja queda quieta y armada; si no, a la hoja suelta. */
+	/** Pestañas y miniaturas: con la agenda, a donde esa hoja queda quieta y armada; si no, a la hoja suelta. */
 	function goWork(i: number) {
 		const work = must('#work');
 		const target = must(['#work-intro', '#work-socio', '#work-note', '#work-3k'][i]);
@@ -1147,6 +1147,14 @@ function initHome(root: HTMLElement) {
 			renderRotators(true);
 		}
 	}, 2600);
+	// Lo que no está en pantalla no anima: los bucles CSS (stickers que hierven, garabatos) de las secciones lejanas se
+	// pausan con .is-away (macb.css). Si siguieran, el navegador recalcularía estilos y capas en cada cuadro mientras
+	// recorres la agenda. #work-intro va aparte: queda lejos mientras la agenda está fija en pantalla.
+	if ('IntersectionObserver' in window) {
+		const away = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('is-away', !e.isIntersecting)), { rootMargin: '25% 0px' });
+		document.querySelectorAll('main > section, #work-intro, #footer').forEach((el) => away.observe(el));
+	}
+
 	const abRight = $('.ab-right');
 	abRight?.addEventListener('pointerenter', () => (state.rotHold = true));
 	abRight?.addEventListener('pointerleave', () => (state.rotHold = false));

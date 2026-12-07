@@ -1,19 +1,34 @@
-// Escritorio alrededor de la libreta de Trabajos (components/home/Work.astro, scripts/lib/work-book.ts).
+// Escritorio alrededor de la agenda de Trabajos (components/home/Work.astro, scripts/lib/work-book.ts).
 // Lo comparten el markup (estado inicial, la tapa) y la animación (los estados siguientes).
 
 /**
- * Garabato del post-it por estado: 0 tapa (un foco, «la idea») · 1 Sociograma (grafo) · 2 NoteTify (casilla con
- * palomita) · 3 3K (control de píxeles). Tres trazos A·B·C de UN subtrazo cada uno, en un lienzo de 100 × 100:
- * MorphSVG no tiene que partir ni inventar subtrazos, y los cuadros intermedios se leen como redibujo a mano.
+ * Block de post-its: una hoja por estado, de arriba abajo. 0 tapa (un foco, «la idea»), 1 Sociograma (su grafo),
+ * 2 NoteTify (Noty, la estrella con rayo de su asistente) y 3 3K (el monitor con «3K_»). En cada vuelta de hoja se
+ * arranca la de arriba y en la de abajo se dibuja, a mano, la marca del proyecto que se abre. Lienzo de 100 × 100.
+ * `ink` son los trazos de tinta (se trazan en orden); `fill` el color que se rellena al final, como con plumón;
+ * `dots` los nodos que se pegan (cx, cy, r, color).
  */
-export const DESK_IDEA = [
-	['M40 68C40 58 28 53 28 39C28 26 38 17 50 17C62 17 72 26 72 39C72 53 60 58 60 68Z', 'M41 76H59', 'M44 84H56'],
-	['M62 50C62 57 57 62 50 62C43 62 38 57 38 50C38 43 43 38 50 38C57 38 62 43 62 50Z', 'M58 41L74 25', 'M42 59L25 76'],
-	['M31 30C44 29 57 29 70 31C71 44 71 57 69 70C56 71 43 71 30 69C29 56 29 43 31 30Z', 'M38 50L48 61L76 22', 'M30 83H64'],
-	['M22 38H78V44H84V64H78V70H22V64H16V44H22Z', 'M30 48H36V42H42V48H48V54H42V60H36V54H30Z', 'M62 48H70V56H62Z'],
-] as const;
+export const NOTE_LOGOS: readonly { ink: readonly string[]; fill?: readonly (readonly [string, string])[]; dots?: readonly (readonly [number, number, number, string])[] }[] = [
+	{
+		ink: ['M40 66C40 57 28 52 28 39C28 26 38 17 50 17C62 17 72 26 72 39C72 52 60 57 60 66Z', 'M41 74H59', 'M44 82H56', 'M50 5V9', 'M19 15L23 19', 'M81 15L77 19'],
+		fill: [['M40 66C40 57 28 52 28 39C28 26 38 17 50 17C62 17 72 26 72 39C72 52 60 57 60 66Z', '#FFF6C8']],
+	},
+	{
+		// Un nodo central (relleno) unido a cuatro. Cada línea va de orilla a orilla: ninguna cruza un nodo.
+		ink: ['M40.8 43.5L29 32.5', 'M60.1 44.6L71.5 36.2', 'M53.7 63.9L57.2 74.9', 'M39.4 58.6L24.4 68', 'M31.5 26.7Q50.5 24.5 69.5 29.3'],
+		dots: [[50, 52, 11, '#2F7A5F'], [22, 26, 8, '#2F7A5F'], [80, 30, 9, '#2F7A5F'], [60, 84, 8, '#8E2F25'], [18, 72, 6, '#B9BCC2']],
+	},
+	{
+		ink: ['M50 9C53 33 66 46 91 50C66 54 53 67 50 91C47 67 34 54 9 50C34 46 47 33 50 9Z', 'M55 28L39 55H51L45 74L63 45H51Z'],
+		fill: [['M50 9C53 33 66 46 91 50C66 54 53 67 50 91C47 67 34 54 9 50C34 46 47 33 50 9Z', '#7E57C2'], ['M55 28L39 55H51L45 74L63 45H51Z', '#FFFFFF']],
+	},
+	{
+		ink: ['M12 16H88V66H12Z', 'M42 66V77M58 66V77', 'M30 79H70', 'M24 31C27 27 35 27 36 32C37 37 31 39 29 39C33 39 38 41 37 47C36 52 27 53 23 49', 'M45 28V52', 'M58 28L46 41L59 52', 'M65 52H75'],
+		fill: [['M12 16H88V66H12Z', '#F26B1D']],
+	},
+];
 
-/** Largo del cuerpo del lápiz (escala) antes del primer boceto y después de cada uno. */
+/** Largo del cuerpo del lápiz (escala): nuevo, y después de cada vez que se saca punta (una por hoja). */
 export const PENCIL = [1, 0.84, 0.7, 0.56] as const;
 
 /** Muestras del abanico, de abajo arriba: 3K, NoteTify, Sociograma y la tapa (cartón, papel y liga). */
@@ -26,7 +41,7 @@ export const FAN = [
 
 /**
  * Recortes que sobran al pegar cada hoja: tres por hoja, en sus colores. `side` dice en qué montoncito caen
- * (izquierda o derecha de la libreta); x, y y ancho van en % del montoncito; `k` es la forma.
+ * (izquierda o derecha de la agenda); x, y y ancho van en % del montoncito; `k` es la forma.
  */
 export const SCRAPS = [
 	{ sheet: 1, side: 'l', k: 'a', c: '#CFE3D3', x: 46, y: 62, w: 44, r: -14 },
@@ -40,9 +55,9 @@ export const SCRAPS = [
 	{ sheet: 3, side: 'l', k: 'b', c: '#1B1A18', x: 74, y: 8, w: 36, r: -62 },
 ] as const;
 
-/** Virutas del sacapuntas: tres por boceto. x, y en % de la caja de herramientas y su giro. */
+/** Virutas del sacapuntas: tres por hoja, alrededor de él (está a la izquierda). x, y en % de la caja y su giro. */
 export const SHAVINGS = [
-	[60, 62, -20], [67, 76, 40], [53, 78, 10],
-	[70, 56, 80], [61, 86, -50], [47, 67, 120],
-	[76, 88, 30], [56, 50, -90], [42, 82, 60],
+	[4, 84, -20], [17, 92, 40], [27, 82, 10],
+	[0, 64, 80], [11, 99, -50], [25, 97, 120],
+	[6, 18, 30], [18, 10, -90], [29, 20, 60],
 ] as const;
