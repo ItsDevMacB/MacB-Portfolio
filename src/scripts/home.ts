@@ -17,7 +17,7 @@ import { createEraser } from './lib/eraser';
 import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
 import { hideSignature, writeSignature } from './lib/signature';
-import { bookFits, initWorkBook, initWorkSheets, REST } from './lib/work-book';
+import { bookFits, deskShown, initWorkBook, initWorkSheets, REST } from './lib/work-book';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin, MotionPathPlugin);
 
@@ -315,8 +315,10 @@ function initHome(root: HTMLElement) {
 	 * escena fija (celulares, ventanas apaisadas chicas) o el texto va más grande, van como hojas sueltas que se
 	 * arman en capas al pasar (.is-flow; con .k125/.k150 el CSS ya las suelta).
 	 */
+	let workDesk = false;
 	function startWork() {
 		const work = must('#work');
+		workDesk = false;
 		if (state.prefs.scale >= 125) return initWorkSheets(work);
 		if (!bookFits(work)) {
 			work.classList.add('is-flow');
@@ -326,6 +328,7 @@ function initHome(root: HTMLElement) {
 				work.classList.remove('is-flow');
 			};
 		}
+		workDesk = deskShown(work);
 		return initWorkBook(work);
 	}
 	// Al cambiar el tamaño de la ventana se vuelve a medir: si cambia de libreta a hojas sueltas (o al revés), se rearma.
@@ -338,7 +341,8 @@ function initHome(root: HTMLElement) {
 			const flow = work.classList.contains('is-flow');
 			const fits = bookFits(work);
 			if (flow) work.classList.add('is-flow');
-			if (fits === flow) setupMotion();
+			// También si aparece o desaparece el escritorio alrededor de la libreta (solo se arma cuando se ve).
+			if (fits === flow || (fits && deskShown(work) !== workDesk)) setupMotion();
 		}, 300);
 	});
 
@@ -1127,8 +1131,18 @@ function initHome(root: HTMLElement) {
 			});
 		});
 	}
+	// Solo rotan mientras alguna frase está en pantalla: fuera de vista no hay por qué animar ni recalcular estilos.
+	let rotSeen = false;
+	if (rotSets.length && 'IntersectionObserver' in window) {
+		const seen = new Set<Element>();
+		const io = new IntersectionObserver((entries) => {
+			entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+			rotSeen = seen.size > 0;
+		});
+		rotSets.forEach((set) => io.observe(set));
+	} else rotSeen = true;
 	window.setInterval(() => {
-		if (moves(state.prefs) && !state.rotHold && !state.wiping && state.phase === 'hero' && !document.hidden) {
+		if (rotSeen && moves(state.prefs) && !state.rotHold && !state.wiping && state.phase === 'hero' && !document.hidden) {
 			state.ri += 1;
 			renderRotators(true);
 		}
