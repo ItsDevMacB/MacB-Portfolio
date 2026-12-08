@@ -79,5 +79,8 @@
 @container macb (max-width: 1100px) { .stk--ab-gorra { display:none; } }
 /* Texto más grande: la nota de Trabajos crece hasta donde va el vinil. */
 .k125 .stk--wk-vinil, .k150 .stk--wk-vinil { display:none; }
+/* Texto más grande: su lugar (un % del alto de la sección) cae sobre las tarjetas de Preguntas y el sticker, que es un botón, intercepta el clic
+   del «+» (una o tres tarjetas, según el ancho). A 100 % cae bajo el tablero, libre. Entero o fuera, como decidió el diseño. */
+.k125 .stk--fq-reloj, .k150 .stk--fq-reloj { display:none; }
 /* Celular: entero, el reloj tapaba el correo de la tarjeta; asomado, no se reconocía. */
 @container macb (max-width: 700px) { .stk--fq-reloj { display:none; } }

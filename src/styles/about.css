@@ -68,17 +68,17 @@
    columna. Pasa con «Texto más grande» (125–150 %) en pantallas angostas. Ancho de columna: la mitad del
    contenido en escritorio y tableta (6 de 12 y 4 de 8 columnas), todo el contenido en celular. */
 .ab-right { --abcol:calc(min(100cqi - 2 * var(--mg), 1344px) / 2 - var(--gut) / 2);
-  --hello:min(calc(var(--k) * clamp(3rem, 1.5rem + 4.8cqi, 6.2rem)), calc(var(--abcol) / 5.4)); }
+  --hello:min(clamp(3rem, 1.5rem + 4.8cqi, 6.2rem), calc(var(--abcol) / 5.4)); }
 @container macb (max-width: 700px) { .ab-right { --abcol:min(100cqi - 2 * var(--mg), 1344px); } }
 .ab-hello { font-size:var(--hello); }
 /* --akw/--akh: tamaño de la flecha · --akx: su distancia al borde izquierdo del nombre.
    El giro de −3° se hace sobre la punta de la flecha, así la punta no se mueve al cambiar el ancho. */
-.ab-aka { --akw:calc(var(--k) * 68px); --akh:calc(var(--akw) * .794); --akx:calc(var(--hello) * .9);
+.ab-aka { --akw:68px; --akh:calc(var(--akw) * .794); --akx:calc(var(--hello) * .9);
   align-items:flex-start; justify-content:flex-start; gap:6px; margin:4px 0 0; padding:0 0 0 var(--akx);
   transform-origin:calc(var(--akx) + var(--akw) * .17) calc(var(--akh) * .13); }
 .ab-aka svg { width:var(--akw); height:var(--akh); translate:none; }
 .ab-aka span { min-width:0; margin-top:calc(var(--akh) * .52); }
-@container macb (max-width: 700px) { .ab-aka { --akw:calc(var(--k) * 56px); --akx:calc(var(--hello) * .55); } }
+@container macb (max-width: 700px) { .ab-aka { --akw:56px; --akx:calc(var(--hello) * .55); } }
 
 /* Botón «ver a color»: tira de papel rasgada. El recorte va en ::before para no cortar el foco. */
 .photo-btn { right:6%; bottom:4%; z-index:3; isolation:isolate; padding:0 16px; background:none; box-shadow:none; rotate:3deg; }

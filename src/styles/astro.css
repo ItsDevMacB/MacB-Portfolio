@@ -63,10 +63,10 @@ dialog.panel[open]::backdrop { background:rgba(27,26,24,.46); }
 .seg a { min-height:44px; min-width:44px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; gap:6px; font-weight:600; font-size:calc(var(--k) * 15px); color:var(--text); text-decoration:none; }
 .seg a + a { border-left:2px solid var(--line); }
 .seg a[aria-current="page"] { background:var(--text); color:var(--surface); }
-.splash .seg a { color:#fff; font-size:calc(var(--k) * 19px); font-weight:700; }
+.splash .seg a { color:#fff; font-size:max(19px, var(--kb)); font-weight:700; }
 .splash .seg a[aria-current="page"] { background:#fff; color:#1B1A18; }
 @container macb (max-width: 700px) { .splash .seg a { font-size:calc(var(--k) * 17px); } }
-.pg-seg a { display:inline-grid; place-items:center; min-width:44px; min-height:38px; padding:0 12px; border-radius:999px; color:#1B1A18; font-variation-settings:'MONO' 1; font-weight:700; font-size:16px; text-decoration:none; }
+.pg-seg a { display:inline-grid; place-items:center; min-width:44px; min-height:38px; padding:0 12px; border-radius:999px; color:#1B1A18; font-variation-settings:'MONO' 1; font-weight:700; font-size:calc(var(--k) * 16px); text-decoration:none; }
 .pg-seg a[aria-current="page"] { background:#1B1A18; color:#F4EFE2; }
 
 /* ---------- Íconos que dependen del estado (se renderizan los dos) ---------- */

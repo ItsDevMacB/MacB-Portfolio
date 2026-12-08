@@ -46,14 +46,15 @@
 
 /* Solo para teclado y lectores de pantalla: oculto hasta recibir foco. */
 .skip-work { position:absolute; left:var(--pad); top:8px; z-index:9; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; padding:10px 14px; background:var(--text); color:var(--surface); font-weight:700; }
-.skip-work:focus-visible { width:auto; height:auto; overflow:visible; clip-path:none; }
+/* Con texto grande en celular «Saltar a preguntas frecuentes» no cabe en un renglón: al recibir foco puede partirse en dos y no se sale de la pantalla. */
+.skip-work:focus-visible { width:auto; height:auto; max-width:calc(100% - 2 * var(--pad)); overflow:visible; clip-path:none; white-space:normal; }
 
 /* ---------- Portada en el tablero (título, instantáneas y stickers; el resto en macb.css) ---------- */
 .w-intro { position:relative; min-height:100cqh; display:grid; place-items:center; align-content:center; gap:16px; text-align:center; padding:96px var(--pad) 40px; overflow-x:clip; }
 .w-intro h2 { margin:0; position:relative; }
 .w-title { position:relative; display:inline-block; padding:.12em .34em .05em; background:var(--grain) 0 0 / 220px 220px, var(--sheet); color:var(--ink); rotate:-2deg; clip-path:polygon(0 4%, 18% 0, 46% 3%, 74% 0, 100% 3%, 98% 96%, 70% 100%, 40% 97%, 12% 100%, 1% 95%); }
 .t-soul .w-title { background:var(--grain) 0 0 / 220px 220px, var(--paperDim); }
-.w-intro p { margin:0; font-family:var(--ff-h); font-size:calc(var(--k) * 24px); rotate:-2deg; }
+.w-intro p { margin:0; font-family:var(--ff-h); font-size:max(24px, var(--kb)); rotate:-2deg; }
 
 /* ---------- Recorrido fijo y medidas de la escena ---------- */
 .wk-track { position:relative; height:680cqh; } /* la llegada (7 %) + tapa + tres hojas */
@@ -321,14 +322,14 @@ span.wd-peel.is-star { width:66%; }
 .cv-label { position:absolute; left:8%; top:22%; width:min(58%, 560px); display:grid; gap:12px; padding:30px 32px 26px; border-radius:12px;
   background:linear-gradient(160deg, rgba(255,255,255,.5), rgba(255,255,255,0) 40%), var(--grain) 0 0 / 220px 220px, #FBF8F1; color:#1B1A18; rotate:-1.6deg; outline:2px solid rgba(27,26,24,.55); outline-offset:-11px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 1px 1px rgba(40,18,4,.35), 1px 3px 4px rgba(60,28,8,.3), 0 10px 16px -6px rgba(60,28,8,.32); }
-.cv-t { font-family:var(--ff-d); font-weight:900; font-stretch:112%; font-size:calc(var(--k) * clamp(2.3rem, 6cqw, 5.2rem)); line-height:.92; letter-spacing:-.02em; text-wrap:balance; }
+.cv-t { font-family:var(--ff-d); font-weight:900; font-stretch:112%; font-size:clamp(2.3rem, 6cqw, 5.2rem); line-height:.92; letter-spacing:-.02em; text-wrap:balance; }
 .cv-by { font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:600; font-size:calc(var(--k) * 16px); letter-spacing:.08em; text-transform:uppercase; color:#4A4540; }
 .cv-stk { position:absolute; display:block; }
 .cv-globo { left:68%; top:11%; width:clamp(92px, 12cqw, 156px); rotate:9deg; }
 .cv-star { left:5%; top:67%; width:clamp(64px, 7cqw, 90px); rotate:-12deg; }
 .cv-pens { left:55%; top:62%; width:clamp(86px, 10cqw, 126px); rotate:7deg; }
 .cv-foco, .cv-cafe { display:none; }
-.cv-open { position:absolute; left:12%; bottom:8%; margin:0; display:flex; align-items:center; gap:6px; color:#FBF3E8; font-size:calc(var(--k) * 26px); line-height:1.1; rotate:-3deg; }
+.cv-open { position:absolute; left:12%; bottom:8%; margin:0; display:flex; align-items:center; gap:6px; color:#FBF3E8; font-size:max(26px, var(--kb)); line-height:1.1; rotate:-3deg; }
 .cv-open svg { width:44px; height:52px; flex:none; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
 
 /* ---------- Interior de cada hoja ---------- */
@@ -340,7 +341,7 @@ span.wd-peel.is-star { width:66%; }
 .pg-canvas > * { position:absolute; margin:0; }
 
 /* Ficha: el papel de la hoja es la tarjeta (sin cajas encima). */
-.pg-title { margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:.1em .16em; font-family:var(--ff-d); font-weight:800; font-size:calc(var(--k) * clamp(2.2rem, 4.5cqw, 4.1rem)); line-height:1.02; letter-spacing:-.015em; overflow-wrap:anywhere; }
+.pg-title { margin:0; display:flex; flex-wrap:wrap; align-items:center; gap:.1em .16em; font-family:var(--ff-d); font-weight:800; font-size:clamp(2.2rem, 4.5cqw, 4.1rem); line-height:1.02; letter-spacing:-.015em; overflow-wrap:anywhere; }
 .ct { display:inline-block; padding:.08em .26em .03em; background:var(--grain) 0 0 / 220px 220px, var(--ct-bg, var(--sheet)); color:var(--ct-fg, #1B1A18); clip-path:var(--strip); rotate:var(--ct-r, -1.6deg); }
 .ct-mint { --ct-bg:var(--mint); --ct-r:-2deg; }
 .ct-wine { --ct-bg:var(--wine); --ct-fg:#FBF3E8; --ct-r:2.6deg; }
@@ -348,8 +349,8 @@ span.wd-peel.is-star { width:66%; }
 .ct-violet { --ct-bg:var(--violet); --ct-fg:#FFFFFF; --ct-r:2deg; margin-left:-.14em; }
 .ct-ink { background:none; clip-path:none; padding-inline:0; rotate:0deg; }
 .ct-lime { --ct-bg:var(--k-lime); --ct-r:-2deg; clip-path:none; border:3px solid var(--k-ink); box-shadow:4px 4px 0 var(--k-ink); }
-.pg-desc { margin:0; max-width:34ch; font-size:calc(var(--k) * clamp(17px, 1.6cqw, 20px)); line-height:1.5; }
-.pg-role { margin:0; max-width:30ch; font-family:var(--ff-h); font-variation-settings:'INFM' 60, 'BNCE' 30; font-weight:500; font-size:calc(var(--k) * clamp(18px, 1.7cqw, 22px)); line-height:1.3; color:#2F5DA8; rotate:-1deg; }
+.pg-desc { margin:0; max-width:34ch; font-size:max(clamp(17px, 1.6cqw, 20px), var(--kb)); line-height:1.5; }
+.pg-role { margin:0; max-width:30ch; font-family:var(--ff-h); font-variation-settings:'INFM' 60, 'BNCE' 30; font-weight:500; font-size:max(clamp(18px, 1.7cqw, 22px), var(--kb)); line-height:1.3; color:#2F5DA8; rotate:-1deg; }
 .pg-role b { color:#1B1A18; font-weight:700; }
 .pg-tags { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
 .pg-tags li { padding:5px 12px; border:1.5px dashed rgba(27,26,24,.45); background:var(--grain) 0 0 / 220px 220px, #F8F5EC; font-family:var(--ff-t); font-variation-settings:'MONO' 1; font-weight:600; font-size:calc(var(--k) * 16px); line-height:1.25; }
@@ -369,7 +370,7 @@ span.wd-peel.is-star { width:66%; }
 /* Trofeo de NoteTify: se sale del borde de la ficha. */
 .nt-badge { position:absolute; top:-6px; right:-10px; z-index:3; display:flex; align-items:center; rotate:6deg; }
 .nt-badge svg { position:relative; z-index:1; width:84px; height:84px; margin-right:-26px; filter:var(--cut-white) drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
-.nt-badge > span { padding:10px 16px 10px 32px; background:var(--grain) 0 0 / 220px 220px, #F4EFE2; color:#1B1A18; font-family:var(--ff-d); font-weight:800; font-size:calc(var(--k) * 21px); line-height:1.05; clip-path:var(--strip); filter:none; }
+.nt-badge > span { padding:10px 16px 10px 32px; background:var(--grain) 0 0 / 220px 220px, #F4EFE2; color:#1B1A18; font-family:var(--ff-d); font-weight:800; font-size:max(21px, var(--kb)); line-height:1.05; clip-path:var(--strip); filter:none; }
 .nt-badge small { display:block; font-family:var(--ff-t); font-weight:600; font-size:calc(var(--k) * 16px); }
 .pg-note .pg-txt { padding-top:64px; }
 
@@ -517,7 +518,7 @@ span.wd-peel.is-star { width:66%; }
   .pg-in, .pg-note .pg-in { inset:46px 18px 16px; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(0, 1fr); align-items:stretch; gap:16px; }
   .pg-note .pg-txt { order:-1; padding-top:0; }
   .pg-txt { gap:10px; }
-  .pg-title { font-size:calc(var(--k) * clamp(2rem, 7cqw, 3.4rem)); }
+  .pg-title { font-size:clamp(2rem, 7cqw, 3.4rem); }
   .pg-desc { max-width:42ch; }
   .pg-role { max-width:none; }
   :is(.pg-note, .pg-3k) .pg-txt { grid-template-columns:auto minmax(0, 1fr); column-gap:16px; }
@@ -644,7 +645,7 @@ span.wd-peel.is-star { width:66%; }
 @container art (max-width: 300px) { .pg-3k .pg-canvas { aspect-ratio:640 / 1080; } }
 @container cv (max-width: 300px) { .kk-carts { scale:.68; } .kk-lv > span { font-size:14px; } }
 /* Hoja de 300 px o menos (celular de 320): el título baja un paso para que «Sociograma» no se parta. */
-@container pad (max-width: 300px) { .pg-title { font-size:calc(var(--k) * 2rem); } }
+@container pad (max-width: 300px) { .pg-title { font-size:2rem; } }
 /* Con las tareas angostas la tarea hecha se parte en dos renglones: el tachado va en el texto mismo, no como
    trazo encima. */
 @container cv (max-width: 540px) {
@@ -685,7 +686,7 @@ span.wd-peel.is-star { width:66%; }
 /* La banda elástica va a la orilla derecha y la etiqueta termina antes: en celular no le tapa el título. */
 :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-band { right:4%; }
 :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-label { left:5%; top:12%; width:78%; padding:16px 14px 14px; gap:6px; }
-:is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-t { font-size:calc(var(--k) * clamp(1.6rem, 9cqw, 3.4rem)); }
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-t { font-size:max(clamp(1.6rem, 9cqw, 3.4rem), var(--kb)); }
 :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-globo { left:60%; top:50%; width:clamp(78px, 14cqw, 120px); }
 :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-star { left:6%; top:64%; width:clamp(56px, 9cqw, 84px); }
 :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-pens { left:32%; top:60%; width:clamp(72px, 12cqw, 110px); }
@@ -699,11 +700,28 @@ span.wd-peel.is-star { width:66%; }
   :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-star { top:70%; }
   :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-ring { top:56%; }
 }
+/* Texto más grande en hoja angosta: el nombre (título + «Brandon Martinez · MacB») crece y llega hasta donde están los stickers, que
+   se acomodan con porcentajes fijos del alto de la tapa. Aquí la etiqueta queda en el flujo y manda el alto de la tapa, y los stickers
+   van en una franja propia abajo: no importa cuántos renglones ocupe el texto, nada se encima. */
+@container pad (max-width: 560px) {
+  /* (el prefijo .pad .pad-pages sube la especificidad por encima de las reglas de «hoja suelta» de arriba, que van con :is(…, .work.is-flow)) */
+  :is(.k125, .k150) .pad .pad-pages .pg-cover { aspect-ratio:auto; }
+  :is(.k125, .k150) .pad .pad-pages .pg-cover .pg-front { position:relative; inset:auto; padding:clamp(30px, 11cqw, 48px) 0 clamp(116px, 36cqw, 140px); }
+  :is(.k125, .k150) .pad .pad-pages .cv-label { position:relative; left:auto; top:auto; margin-left:5%; }
+  :is(.k125, .k150) .pad .pad-pages .cv-globo { left:61%; top:auto; bottom:6%; }
+  :is(.k125, .k150) .pad .pad-pages .cv-star { left:6%; top:auto; bottom:7%; }
+  :is(.k125, .k150) .pad .pad-pages .cv-pens { left:33%; top:auto; bottom:5%; }
+  :is(.k125, .k150) .pad .pad-pages .cv-ring { left:56%; top:auto; bottom:1%; }
+}
 @container pad (max-width: 820px) {
   :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .pg-in { grid-template-columns:minmax(0, 1fr); gap:20px; padding:52px 18px 26px; }
   :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .pg-note .pg-txt { order:-1; padding-top:0; }
   :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .nt-badge { position:relative; top:auto; right:auto; order:-1; margin:0 0 4px 6px; rotate:-2deg; }
 }
+/* Texto más grande en hoja ancha: la insignia crece, y flotando arriba a la derecha tapaba el título («Note·Tify»). Igual
+   que en la hoja angosta, pasa al flujo y abre su propio renglón sobre el título. */
+:is(.k125, .k150) .nt-badge { position:relative; top:auto; right:auto; order:-1; margin:0 0 4px 6px; rotate:-2deg; }
+:is(.k125, .k150) .pg-note .pg-txt { padding-top:0; }
 /* Táctil: los rellenos a crayón de las piezas de la hoja (filtros SVG con ruido) van lisos. Cada vez que se
    repinta un trozo de hoja al bajar, esos filtros se volvían a calcular. */
 @media (pointer: coarse) {

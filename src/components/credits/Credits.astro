@@ -20,6 +20,7 @@ const v = buildCreditsView(Astro.props.lang);
 				var p = get('prefs') || {};
 				var c = r.classList;
 				if (get('theme') === 'soul') { c.remove('t-mind'); c.add('t-soul'); }
+				if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
 				if ((p.motion && p.motion !== 'full') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('no-anim');
 				else {
 					c.add('is-signing');

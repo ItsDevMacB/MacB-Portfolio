@@ -30,6 +30,7 @@ const home = routes.home[lang];
 				var motion = p.motion || (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full');
 				var c = r.classList;
 				if (get('theme') === 'soul') { c.remove('t-mind'); c.add('t-soul'); }
+				if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
 				if (p.hc != null ? p.hc : window.matchMedia('(prefers-contrast: more)').matches) c.add('hc');
 				if (p.textures === false) c.add('no-tex');
 				c.add(motion === 'full' ? 'is-enter' : 'no-anim');

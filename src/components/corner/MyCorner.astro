@@ -21,6 +21,7 @@ const v = buildCornerView(Astro.props.lang);
 				var motion = p.motion || (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full');
 				var c = r.classList;
 				if (get('theme') === 'soul') { c.remove('t-mind'); c.add('t-soul'); }
+				if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
 				if (motion !== 'full') { c.remove('ph-intro'); c.add('ph-page', 'is-writing', 'no-anim'); }
 			} catch (e) {}
 		})(document.currentScript.parentElement);
