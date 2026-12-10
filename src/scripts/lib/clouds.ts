@@ -6,27 +6,27 @@
 // Sin WebGL2 (o si el shader no compila) createClouds devuelve null y Créditos usa la imagen de respaldo.
 
 export interface View {
-	/** Altura de la cámara (la capa de nubes va de 0 a 3,2). */
-	alt: number;
-	/** Inclinación de la mirada en radianes (negativo = hacia abajo). */
-	pitch: number;
-	/** Segundos: desplaza el viento. */
-	time: number;
-	night: boolean;
-	/** 0..1: baja pasos y octavas cuando el equipo no alcanza. */
-	quality: number;
-	/** Dónde cae el horizonte, en fracción del alto desde arriba (solo la banda). */
-	horizon?: number;
+  /** Altura de la cámara (la capa de nubes va de 0 a 3,2). */
+  alt: number;
+  /** Inclinación de la mirada en radianes (negativo = hacia abajo). */
+  pitch: number;
+  /** Segundos: desplaza el viento. */
+  time: number;
+  night: boolean;
+  /** 0..1: baja pasos y octavas cuando el equipo no alcanza. */
+  quality: number;
+  /** Dónde cae el horizonte, en fracción del alto desde arriba (solo la banda). */
+  horizon?: number;
 }
 
 export interface Clouds {
-	/** Pinta una pasada. `pass` 0 reemplaza; 1, 2… se promedian encima. Con `measure` espera a la GPU y devuelve
-	 * los ms que tardó (la subida no espera: mide entre cuadros). */
-	render(v: View, pass?: number, measure?: boolean): number;
-	/** Tamaño del lienzo en píxeles reales. */
-	size(w: number, h: number): void;
-	dispose(): void;
-	readonly lost: boolean;
+  /** Pinta una pasada. `pass` 0 reemplaza; 1, 2… se promedian encima. Con `measure` espera a la GPU y devuelve
+   * los ms que tardó (la subida no espera: mide entre cuadros). */
+  render(v: View, pass?: number, measure?: boolean): number;
+  /** Tamaño del lienzo en píxeles reales. */
+  size(w: number, h: number): void;
+  dispose(): void;
+  readonly lost: boolean;
 }
 
 const VERT = `#version 300 es
@@ -154,158 +154,186 @@ void main() {
 }`;
 
 function compile(gl: WebGL2RenderingContext, type: number, src: string) {
-	const s = gl.createShader(type);
-	if (!s) return null;
-	gl.shaderSource(s, src);
-	gl.compileShader(s);
-	if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-		console.warn('clouds:', gl.getShaderInfoLog(s));
-		gl.deleteShader(s);
-		return null;
-	}
-	return s;
+  const s = gl.createShader(type);
+  if (!s) return null;
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    console.warn('clouds:', gl.getShaderInfoLog(s));
+    gl.deleteShader(s);
+    return null;
+  }
+  return s;
 }
 
 /** Ruido de valor 64³ con semilla fija: la misma forma de nubes en cada visita. */
 function noiseData() {
-	const n = 64 * 64 * 64;
-	const data = new Uint8Array(n);
-	let a = 0x9e3779b9;
-	for (let i = 0; i < n; i++) {
-		a = (a + 0x6d2b79f5) | 0;
-		let t = Math.imul(a ^ (a >>> 15), 1 | a);
-		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-		data[i] = ((t ^ (t >>> 14)) >>> 0) & 255;
-	}
-	return data;
+  const n = 64 * 64 * 64;
+  const data = new Uint8Array(n);
+  let a = 0x9e3779b9;
+  for (let i = 0; i < n; i++) {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    data[i] = ((t ^ (t >>> 14)) >>> 0) & 255;
+  }
+  return data;
 }
 
 /** Color de la neblina del horizonte: el mismo --sky-hor del CSS (MENTE / ALMA). */
 const HAZE = { day: [0xa7 / 255, 0xc3 / 255, 0xea / 255], night: [0x2a / 255, 0x43 / 255, 0x74 / 255] } as const;
 
 export function createClouds(canvas: HTMLCanvasElement): Clouds | null {
-	let gl: WebGL2RenderingContext | null = null;
-	try {
-		// failIfMajorPerformanceCaveat: con render por software (sin GPU) mejor la imagen de respaldo.
-		gl = canvas.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
-	} catch {
-		gl = null;
-	}
-	if (!gl) return null;
-	// Si el shader no compila o no enlaza, se suelta el contexto (no queda uno vivo sin usar).
-	const giveUp = () => {
-		gl?.getExtension('WEBGL_lose_context')?.loseContext();
-		return null;
-	};
-	const vs = compile(gl, gl.VERTEX_SHADER, VERT);
-	const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
-	const prog = gl.createProgram();
-	if (!vs || !fs || !prog) return giveUp();
-	gl.attachShader(prog, vs);
-	gl.attachShader(prog, fs);
-	gl.linkProgram(prog);
-	if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-		console.warn('clouds:', gl.getProgramInfoLog(prog));
-		return giveUp();
-	}
+  let gl: WebGL2RenderingContext | null = null;
+  try {
+    // failIfMajorPerformanceCaveat: con render por software (sin GPU) mejor la imagen de respaldo.
+    gl = canvas.getContext('webgl2', {
+      premultipliedAlpha: true,
+      alpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      preserveDrawingBuffer: true,
+      powerPreference: 'high-performance',
+      failIfMajorPerformanceCaveat: true,
+    });
+  } catch {
+    gl = null;
+  }
+  if (!gl) return null;
+  // Si el shader no compila o no enlaza, se suelta el contexto (no queda uno vivo sin usar).
+  const giveUp = () => {
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return null;
+  };
+  const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+  const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+  const prog = gl.createProgram();
+  if (!vs || !fs || !prog) return giveUp();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.warn('clouds:', gl.getProgramInfoLog(prog));
+    return giveUp();
+  }
 
-	// Triángulo que cubre la pantalla.
-	const vao = gl.createVertexArray();
-	const buf = gl.createBuffer();
-	gl.bindVertexArray(vao);
-	gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-	const loc = gl.getAttribLocation(prog, 'aPos');
-	gl.enableVertexAttribArray(loc);
-	gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  // Triángulo que cubre la pantalla.
+  const vao = gl.createVertexArray();
+  const buf = gl.createBuffer();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
 
-	const tex = gl.createTexture();
-	gl.bindTexture(gl.TEXTURE_3D, tex);
-	gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-	gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 64, 64, 64, 0, gl.RED, gl.UNSIGNED_BYTE, noiseData());
-	for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, p, gl.REPEAT);
-	gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-	gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, tex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, 64, 64, 64, 0, gl.RED, gl.UNSIGNED_BYTE, noiseData());
+  for (const p of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R])
+    gl.texParameteri(gl.TEXTURE_3D, p, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-	const u = (name: string) => gl!.getUniformLocation(prog, name);
-	const U = { res: u('uRes'), alt: u('uAlt'), pitch: u('uPitch'), time: u('uTime'), pass: u('uPass'), horizon: u('uHorizon'), q: u('uQ'), night: u('uNight'), haze: u('uHaze'), noise: u('uNoise') };
+  const u = (name: string) => gl!.getUniformLocation(prog, name);
+  const U = {
+    res: u('uRes'),
+    alt: u('uAlt'),
+    pitch: u('uPitch'),
+    time: u('uTime'),
+    pass: u('uPass'),
+    horizon: u('uHorizon'),
+    q: u('uQ'),
+    night: u('uNight'),
+    haze: u('uHaze'),
+    noise: u('uNoise'),
+  };
 
-	let lost = false;
-	const onLost = (e: Event) => {
-		e.preventDefault();
-		lost = true;
-	};
-	canvas.addEventListener('webglcontextlost', onLost);
-	const px = new Uint8Array(4);
+  let lost = false;
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    lost = true;
+  };
+  canvas.addEventListener('webglcontextlost', onLost);
+  const px = new Uint8Array(4);
 
-	return {
-		get lost() {
-			return lost || !!gl?.isContextLost();
-		},
-		size(w, h) {
-			canvas.width = Math.max(1, Math.round(w));
-			canvas.height = Math.max(1, Math.round(h));
-		},
-		render(v, pass = 0, measure = true) {
-			if (!gl || this.lost) return 0;
-			const t0 = performance.now();
-			// El búfer real (el navegador puede recortarlo si el lienzo es enorme).
-			const w = gl.drawingBufferWidth;
-			const h = gl.drawingBufferHeight;
-			gl.viewport(0, 0, w, h);
-			gl.useProgram(prog);
-			gl.bindVertexArray(vao);
-			gl.activeTexture(gl.TEXTURE0);
-			gl.bindTexture(gl.TEXTURE_3D, tex);
-			gl.uniform1i(U.noise, 0);
-			gl.uniform2f(U.res, w, h);
-			gl.uniform1f(U.alt, v.alt);
-			gl.uniform1f(U.pitch, v.pitch);
-			gl.uniform1f(U.time, v.time);
-			gl.uniform1f(U.pass, pass);
-			gl.uniform1f(U.horizon, v.horizon ?? -1);
-			gl.uniform1f(U.q, v.quality);
-			gl.uniform1f(U.night, v.night ? 1 : 0);
-			gl.uniform3fv(U.haze, v.night ? HAZE.night : HAZE.day);
-			// Promedio corrido: la pasada k pesa 1/(k+1) sobre lo que ya había.
-			if (pass > 0) {
-				gl.enable(gl.BLEND);
-				gl.blendColor(0, 0, 0, 1 / (pass + 1));
-				gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
-			} else gl.disable(gl.BLEND);
-			gl.drawArrays(gl.TRIANGLES, 0, 3);
-			gl.disable(gl.BLEND);
-			// Leer un píxel obliga a terminar: así el tiempo medido incluye la GPU.
-			if (measure) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-			return performance.now() - t0;
-		},
-		dispose() {
-			canvas.removeEventListener('webglcontextlost', onLost);
-			if (!gl) return;
-			gl.deleteTexture(tex);
-			gl.deleteBuffer(buf);
-			gl.deleteVertexArray(vao);
-			gl.deleteProgram(prog);
-			gl.getExtension('WEBGL_lose_context')?.loseContext();
-			gl = null;
-		},
-	};
+  return {
+    get lost() {
+      return lost || !!gl?.isContextLost();
+    },
+    size(w, h) {
+      canvas.width = Math.max(1, Math.round(w));
+      canvas.height = Math.max(1, Math.round(h));
+    },
+    render(v, pass = 0, measure = true) {
+      if (!gl || this.lost) return 0;
+      const t0 = performance.now();
+      // El búfer real (el navegador puede recortarlo si el lienzo es enorme).
+      const w = gl.drawingBufferWidth;
+      const h = gl.drawingBufferHeight;
+      gl.viewport(0, 0, w, h);
+      gl.useProgram(prog);
+      gl.bindVertexArray(vao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_3D, tex);
+      gl.uniform1i(U.noise, 0);
+      gl.uniform2f(U.res, w, h);
+      gl.uniform1f(U.alt, v.alt);
+      gl.uniform1f(U.pitch, v.pitch);
+      gl.uniform1f(U.time, v.time);
+      gl.uniform1f(U.pass, pass);
+      gl.uniform1f(U.horizon, v.horizon ?? -1);
+      gl.uniform1f(U.q, v.quality);
+      gl.uniform1f(U.night, v.night ? 1 : 0);
+      gl.uniform3fv(U.haze, v.night ? HAZE.night : HAZE.day);
+      // Promedio corrido: la pasada k pesa 1/(k+1) sobre lo que ya había.
+      if (pass > 0) {
+        gl.enable(gl.BLEND);
+        gl.blendColor(0, 0, 0, 1 / (pass + 1));
+        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+      } else gl.disable(gl.BLEND);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disable(gl.BLEND);
+      // Leer un píxel obliga a terminar: así el tiempo medido incluye la GPU.
+      if (measure) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return performance.now() - t0;
+    },
+    dispose() {
+      canvas.removeEventListener('webglcontextlost', onLost);
+      if (!gl) return;
+      gl.deleteTexture(tex);
+      gl.deleteBuffer(buf);
+      gl.deleteVertexArray(vao);
+      gl.deleteProgram(prog);
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl = null;
+    },
+  };
 }
 
 /**
  * Pinta la banda en `passes` pasadas, una por cuadro (la primera ya se ve; las demás quitan el grano).
  * Devuelve una función para cancelar (si cambia el tamaño o el tema a medias).
  */
-export function paintBand(c: Clouds, v: View, passes = 6, onDone?: (ms: number) => void, from = 0, measure = true): () => void {
-	let k = from;
-	let total = 0;
-	let raf = 0;
-	const step = () => {
-		total += c.render(v, k, measure);
-		k++;
-		if (k < passes && !c.lost) raf = requestAnimationFrame(step);
-		else onDone?.(total);
-	};
-	step();
-	return () => cancelAnimationFrame(raf);
+export function paintBand(
+  c: Clouds,
+  v: View,
+  passes = 6,
+  onDone?: (ms: number) => void,
+  from = 0,
+  measure = true,
+): () => void {
+  let k = from;
+  let total = 0;
+  let raf = 0;
+  const step = () => {
+    total += c.render(v, k, measure);
+    k++;
+    if (k < passes && !c.lost) raf = requestAnimationFrame(step);
+    else onDone?.(total);
+  };
+  step();
+  return () => cancelAnimationFrame(raf);
 }

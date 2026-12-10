@@ -5,7 +5,7 @@
 // así el borde blanco se mueve con su pieza. Las partículas (migas, chispas, notas…) son nodos sueltos
 // dentro de .stk-art que se borran al terminar.
 // En piezas SVG, x/y van en unidades del viewBox del dibujo (no en px).
-import gsap from "gsap";
+import gsap from 'gsap';
 
 type TL = gsap.core.Timeline;
 type Target = Element | Element[];
@@ -25,7 +25,7 @@ interface Ctx {
 }
 
 // ---------------------------------------------------------------- Partículas
-const INK = "#1B1A18";
+const INK = '#1B1A18';
 const SHAPES = {
   spark: `<svg viewBox="-10 -10 20 20"><path d="M0-9L2.2-2.2 9 0 2.2 2.2 0 9-2.2 2.2-9 0-2.2-2.2Z" fill="#F0C32E" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
   crumb: `<svg viewBox="-6 -4 12 8"><ellipse rx="4.6" ry="2.8" fill="#F4EFE2" stroke="${INK}" stroke-width="1.3"/></svg>`,
@@ -63,8 +63,8 @@ interface Bit {
 function bits(c: Ctx, shape: Shape, list: Bit[]) {
   const px = (v: number) => (v / 100) * c.w;
   for (const b of list) {
-    const node = document.createElement("span");
-    node.className = "sfx-p";
+    const node = document.createElement('span');
+    node.className = 'sfx-p';
     node.innerHTML = SHAPES[shape];
     const size = Math.max(9, px(b.size ?? 13));
     node.style.cssText = `left:${b.x}%;top:${b.y}%;width:${size.toFixed(1)}px;opacity:0`;
@@ -82,7 +82,7 @@ function bits(c: Ctx, shape: Shape, list: Bit[]) {
           scale: 1,
           rotation: b.rot ?? gsap.utils.random(-50, 50),
           duration: dur * 0.55,
-          ease: "power3.out",
+          ease: 'power3.out',
           immediateRender: false,
         },
         b.at,
@@ -94,7 +94,7 @@ function bits(c: Ctx, shape: Shape, list: Bit[]) {
           opacity: 0,
           scale: 0.7,
           duration: dur * 0.45,
-          ease: "power1.in",
+          ease: 'power1.in',
         },
         b.at + dur * 0.5,
       );
@@ -122,12 +122,7 @@ function ring(
   const list: Bit[] = [];
   for (let i = 0; i < n; i++) {
     const a =
-      ((from +
-        (spread === 360
-          ? (i * 360) / n
-          : -spread / 2 + (i * spread) / Math.max(1, n - 1))) *
-        Math.PI) /
-      180;
+      ((from + (spread === 360 ? (i * 360) / n : -spread / 2 + (i * spread) / Math.max(1, n - 1))) * Math.PI) / 180;
     const r = o.r * gsap.utils.random(0.8, 1.15);
     list.push({
       x: o.x,
@@ -144,22 +139,18 @@ function ring(
 
 // ---------------------------------------------------------------- Ayudas
 /** Fotogramas clave por propiedad, con su curva entre cada uno. */
-const kf = (props: Record<string, number[]>, easeEach = "sine.inOut") => ({
+const kf = (props: Record<string, number[]>, easeEach = 'sine.inOut') => ({
   keyframes: { ...props, easeEach },
-  ease: "none",
+  ease: 'none',
 });
 
 /** Trazo que se va (de su inicio hacia su final) y vuelve a dibujarse desde el inicio. */
 function redraw(c: Ctx, t: Target, at: number, out = 0.3, back = 0.6) {
   c.tl
-    .set(t, { strokeDasharray: "1 1", strokeDashoffset: 0 }, at)
-    .to(t, { strokeDashoffset: -1, duration: out, ease: "power1.in" }, at)
+    .set(t, { strokeDasharray: '1 1', strokeDashoffset: 0 }, at)
+    .to(t, { strokeDashoffset: -1, duration: out, ease: 'power1.in' }, at)
     .set(t, { strokeDashoffset: 1 }, at + out + 0.02)
-    .to(
-      t,
-      { strokeDashoffset: 0, duration: back, ease: "power2.out" },
-      at + out + 0.05,
-    );
+    .to(t, { strokeDashoffset: 0, duration: back, ease: 'power2.out' }, at + out + 0.05);
 }
 
 /** Humo: sube y se deshace; luego vuelve a salir de la taza o del plato. */
@@ -167,24 +158,16 @@ function steam(c: Ctx, wisps: Element[][], at: number) {
   wisps.forEach((w, i) => {
     const t0 = at + i * 0.12;
     c.tl
-      .set(w, { strokeDasharray: "1 1", strokeDashoffset: 0 }, t0)
-      .to(
-        w,
-        { strokeDashoffset: -1, y: -9, duration: 0.6, ease: "sine.in" },
-        t0,
-      )
+      .set(w, { strokeDasharray: '1 1', strokeDashoffset: 0 }, t0)
+      .to(w, { strokeDashoffset: -1, y: -9, duration: 0.6, ease: 'sine.in' }, t0)
       .set(w, { strokeDashoffset: 1, y: 0 }, t0 + 0.62)
-      .to(
-        w,
-        { strokeDashoffset: 0, duration: 0.55, ease: "power2.out" },
-        t0 + 0.8,
-      )
+      .to(w, { strokeDashoffset: 0, duration: 0.55, ease: 'power2.out' }, t0 + 0.8)
       .to(
         w,
         {
           ...kf({ skewX: [0, 10, -7, 0] }),
           duration: 0.9,
-          transformOrigin: "50% 100%",
+          transformOrigin: '50% 100%',
         },
         t0 + 0.8,
       );
@@ -193,41 +176,40 @@ function steam(c: Ctx, wisps: Element[][], at: number) {
 
 /** Al final todo vuelve a su estado original. Ojo: en piezas SVG, un fromTo lleva el mismo transformOrigin en
  * sus dos estados; si no, GSAP «suaviza» el cambio de origen con un desplazamiento y la pieza se corre. */
-const done = (c: Ctx, t: Target, props = "transform") =>
-  c.tl.set(t, { clearProps: props });
+const done = (c: Ctx, t: Target, props = 'transform') => c.tl.set(t, { clearProps: props });
 
 // ---------------------------------------------------------------- Una por sticker
 const FX: Record<string, (c: Ctx) => void> = {
   /** Café: la taza se mece, el humo sube, se deshace y vuelve a salir. */
   cafe(c) {
-    const wisps = ["a-s1", "a-s2", "a-s3"].map(c.q);
+    const wisps = ['a-s1', 'a-s2', 'a-s3'].map(c.q);
     c.tl.to(
       c.el,
       {
         ...kf({ rotation: [0, -4, 3, -1, 0] }),
         duration: 0.7,
-        transformOrigin: "50% 88%",
+        transformOrigin: '50% 88%',
       },
       0,
     );
     steam(c, wisps, 0.05);
-    done(c, wisps.flat(), "transform,strokeDasharray,strokeDashoffset");
+    done(c, wisps.flat(), 'transform,strokeDasharray,strokeDashoffset');
     done(c, c.el);
   },
 
   /** Nube con lluvia: se exprime, las gotas caen y salen otras nuevas. */
   nubeLluvia(c) {
-    const cloud = c.q("a-cloud");
-    const drops = ["a-d1", "a-d2", "a-d3"].map(c.q);
+    const cloud = c.q('a-cloud');
+    const drops = ['a-d1', 'a-d2', 'a-d3'].map(c.q);
     c.tl
       .to(
         cloud,
         {
           scaleX: 1.07,
           scaleY: 0.88,
-          transformOrigin: "50% 100%",
+          transformOrigin: '50% 100%',
           duration: 0.16,
-          ease: "power2.out",
+          ease: 'power2.out',
         },
         0,
       )
@@ -236,9 +218,9 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           scaleX: 1,
           scaleY: 1,
-          transformOrigin: "50% 100%",
+          transformOrigin: '50% 100%',
           duration: 0.8,
-          ease: "elastic.out(1, 0.4)",
+          ease: 'elastic.out(1, 0.4)',
         },
         0.16,
       );
@@ -251,9 +233,9 @@ const FX: Record<string, (c: Ctx) => void> = {
             y: 36,
             scaleY: 1.3,
             opacity: 0,
-            transformOrigin: "50% 0%",
+            transformOrigin: '50% 0%',
             duration: 0.42,
-            ease: "power2.in",
+            ease: 'power2.in',
           },
           t0,
         )
@@ -265,14 +247,14 @@ const FX: Record<string, (c: Ctx) => void> = {
             scaleX: 1,
             scaleY: 1,
             opacity: 1,
-            transformOrigin: "50% 0%",
+            transformOrigin: '50% 0%',
             duration: 0.5,
-            ease: "back.out(3)",
+            ease: 'back.out(3)',
           },
           0.9 + i * 0.13,
         );
     });
-    ring(c, "drop", 4, {
+    ring(c, 'drop', 4, {
       x: 50,
       y: 96,
       r: 16,
@@ -282,7 +264,7 @@ const FX: Record<string, (c: Ctx) => void> = {
       spread: 150,
       fall: 4,
     });
-    done(c, [...cloud, ...drops.flat()], "transform,opacity");
+    done(c, [...cloud, ...drops.flat()], 'transform,opacity');
   },
 
   /** Sushi: se lo comen a mordidas hasta que no queda nada y vuelve a aparecer. */
@@ -328,14 +310,14 @@ const FX: Record<string, (c: Ctx) => void> = {
             );
         }),
       );
-      const m = layers.join(", ") || "none";
-      style.setProperty("-webkit-mask-image", m);
-      style.setProperty("mask-image", m);
+      const m = layers.join(', ') || 'none';
+      style.setProperty('-webkit-mask-image', m);
+      style.setProperty('mask-image', m);
     };
     c.tl.call(
       () => {
-        style.setProperty("-webkit-mask-composite", "source-in");
-        style.setProperty("mask-composite", "intersect");
+        style.setProperty('-webkit-mask-composite', 'source-in');
+        style.setProperty('mask-composite', 'intersect');
       },
       [],
       0,
@@ -344,24 +326,12 @@ const FX: Record<string, (c: Ctx) => void> = {
       const t0 = 0.12 + i * 0.3;
       // Mordida: el sticker da un brinquito, la mordida aparece y saltan granos de arroz.
       c.tl
-        .to(
-          c.el,
-          { x: -3, scale: 0.96, duration: 0.06, ease: "power2.out" },
-          t0,
-        )
-        .to(
-          c.el,
-          { x: 0, scale: 1, duration: 0.24, ease: "back.out(3)" },
-          t0 + 0.06,
-        );
+        .to(c.el, { x: -3, scale: 0.96, duration: 0.06, ease: 'power2.out' }, t0)
+        .to(c.el, { x: 0, scale: 1, duration: 0.24, ease: 'back.out(3)' }, t0 + 0.06);
       b.forEach((_, j) =>
-        c.tl.to(
-          size[i][j],
-          { r: 100, duration: 0.12, ease: "back.out(2)", onUpdate: render },
-          t0 + j * 0.02,
-        ),
+        c.tl.to(size[i][j], { r: 100, duration: 0.12, ease: 'back.out(2)', onUpdate: render }, t0 + j * 0.02),
       );
-      bits(c, i % 2 ? "salmon" : "crumb", [
+      bits(c, i % 2 ? 'salmon' : 'crumb', [
         {
           x: b[1][0],
           y: 46,
@@ -377,19 +347,12 @@ const FX: Record<string, (c: Ctx) => void> = {
     // Último bocado: lo que queda se va y, ya sin nada, vuelve a aparecer entero con un «plop».
     const end = 0.12 + bites.length * 0.3;
     c.tl
-      .to(
-        c.el,
-        { scale: 0.55, opacity: 0, duration: 0.18, ease: "power2.in" },
-        end,
-      )
+      .to(c.el, { scale: 0.55, opacity: 0, duration: 0.18, ease: 'power2.in' }, end)
       .call(
         () => {
-          [
-            "-webkit-mask-image",
-            "mask-image",
-            "-webkit-mask-composite",
-            "mask-composite",
-          ].forEach((p) => style.removeProperty(p));
+          ['-webkit-mask-image', 'mask-image', '-webkit-mask-composite', 'mask-composite'].forEach((p) =>
+            style.removeProperty(p),
+          );
         },
         [],
         end + 0.2,
@@ -403,25 +366,25 @@ const FX: Record<string, (c: Ctx) => void> = {
           rotation: 0,
           opacity: 1,
           duration: 0.62,
-          ease: "back.out(2.2)",
+          ease: 'back.out(2.2)',
           immediateRender: false,
         },
         end + 0.42,
       );
-    ring(c, "spark", 4, { x: 50, y: 50, r: 46, at: end + 0.62, size: 11 });
-    done(c, c.el, "transform,opacity");
+    ring(c, 'spark', 4, { x: 50, y: 50, r: 46, at: end + 0.62, size: 11 });
+    done(c, c.el, 'transform,opacity');
   },
 
   /** Ramen: los palillos sacan fideos dos veces, el huevo brinca y el humo se renueva. */
   ramen(c) {
-    const chop = c.q("a-chop");
-    const egg = c.q("a-egg");
+    const chop = c.q('a-chop');
+    const egg = c.q('a-egg');
     c.tl.to(
       c.el,
       {
         ...kf({ rotation: [0, -3, 2.5, -1, 0] }),
         duration: 1.1,
-        transformOrigin: "50% 82%",
+        transformOrigin: '50% 82%',
       },
       0,
     );
@@ -433,9 +396,9 @@ const FX: Record<string, (c: Ctx) => void> = {
             y: -13,
             x: -2,
             rotation: -7,
-            transformOrigin: "19% 7%",
+            transformOrigin: '19% 7%',
             duration: 0.22,
-            ease: "power2.out",
+            ease: 'power2.out',
           },
           t0,
         )
@@ -445,57 +408,39 @@ const FX: Record<string, (c: Ctx) => void> = {
             y: 0,
             x: 0,
             rotation: 0,
-            transformOrigin: "19% 7%",
+            transformOrigin: '19% 7%',
             duration: 0.3,
-            ease: "power2.in",
+            ease: 'power2.in',
           },
           t0 + 0.24,
         );
-      bits(c, "drop", [
-        { x: 84, y: 46, dx: 10, dy: -12, at: t0 + 0.1, size: 7, fall: 12 },
-      ]);
+      bits(c, 'drop', [{ x: 84, y: 46, dx: 10, dy: -12, at: t0 + 0.1, size: 7, fall: 12 }]);
     });
     c.tl
-      .to(egg, { y: -7, duration: 0.2, ease: "power2.out" }, 0.28)
-      .to(egg, { y: 0, duration: 0.5, ease: "bounce.out" }, 0.48);
-    steam(c, ["a-s1", "a-s2"].map(c.q), 0.1);
-    done(
-      c,
-      [...chop, ...egg, ...c.q("a-s1"), ...c.q("a-s2")],
-      "transform,strokeDasharray,strokeDashoffset",
-    );
+      .to(egg, { y: -7, duration: 0.2, ease: 'power2.out' }, 0.28)
+      .to(egg, { y: 0, duration: 0.5, ease: 'bounce.out' }, 0.48);
+    steam(c, ['a-s1', 'a-s2'].map(c.q), 0.1);
+    done(c, [...chop, ...egg, ...c.q('a-s1'), ...c.q('a-s2')], 'transform,strokeDasharray,strokeDashoffset');
     done(c, c.el);
   },
 
   /** Estrella: toma impulso, da una vuelta completa y suelta chispas. */
   estrella(c) {
     c.tl
-      .to(
-        c.el,
-        { rotation: -18, scale: 0.86, duration: 0.14, ease: "power2.out" },
-        0,
-      )
-      .to(
-        c.el,
-        { rotation: 360, scale: 1.14, duration: 0.72, ease: "power3.out" },
-        0.14,
-      )
-      .to(
-        c.el,
-        { scale: 1, duration: 0.45, ease: "elastic.out(1, 0.4)" },
-        0.72,
-      );
-    ring(c, "spark", 6, { x: 50, y: 52, r: 58, at: 0.26, size: 12 });
+      .to(c.el, { rotation: -18, scale: 0.86, duration: 0.14, ease: 'power2.out' }, 0)
+      .to(c.el, { rotation: 360, scale: 1.14, duration: 0.72, ease: 'power3.out' }, 0.14)
+      .to(c.el, { scale: 1, duration: 0.45, ease: 'elastic.out(1, 0.4)' }, 0.72);
+    ring(c, 'spark', 6, { x: 50, y: 52, r: 58, at: 0.26, size: 12 });
     done(c, c.el);
   },
 
   /** Estrellita: brinca y gira como moneda. */
   estrellita(c) {
     c.tl
-      .to(c.el, { y: -14, duration: 0.28, ease: "power2.out" }, 0)
+      .to(c.el, { y: -14, duration: 0.28, ease: 'power2.out' }, 0)
       .to(c.el, { ...kf({ scaleX: [1, -1, 1, -1, 1] }), duration: 0.64 }, 0)
-      .to(c.el, { y: 0, duration: 0.5, ease: "bounce.out" }, 0.3);
-    ring(c, "spark", 3, {
+      .to(c.el, { y: 0, duration: 0.5, ease: 'bounce.out' }, 0.3);
+    ring(c, 'spark', 3, {
       x: 50,
       y: 30,
       r: 40,
@@ -509,16 +454,16 @@ const FX: Record<string, (c: Ctx) => void> = {
 
   /** Foco: ¡idea! Se enciende, sus rayos crecen y parpadean dos veces, y se apaga. */
   foco(c) {
-    const glass = c.q("a-glass");
-    const rays = c.q("a-rays");
+    const glass = c.q('a-glass');
+    const rays = c.q('a-rays');
     c.tl
       .to(
         c.el,
         {
           scale: 0.9,
           duration: 0.12,
-          ease: "power2.out",
-          transformOrigin: "50% 90%",
+          ease: 'power2.out',
+          transformOrigin: '50% 90%',
         },
         0,
       )
@@ -528,48 +473,40 @@ const FX: Record<string, (c: Ctx) => void> = {
           scale: 1.12,
           y: -6,
           duration: 0.28,
-          ease: "back.out(3)",
-          transformOrigin: "50% 90%",
+          ease: 'back.out(3)',
+          transformOrigin: '50% 90%',
         },
         0.12,
       )
-      .to(glass, { attr: { fill: "#FFF6C4" }, duration: 0.08 }, 0.18)
+      .to(glass, { attr: { fill: '#FFF6C4' }, duration: 0.08 }, 0.18)
       .fromTo(
         rays,
-        { scale: 0.5, opacity: 0, transformOrigin: "50% 103%" },
+        { scale: 0.5, opacity: 0, transformOrigin: '50% 103%' },
         {
           scale: 1.35,
           opacity: 1,
-          transformOrigin: "50% 103%",
+          transformOrigin: '50% 103%',
           duration: 0.3,
-          ease: "back.out(2.5)",
+          ease: 'back.out(2.5)',
           immediateRender: false,
         },
         0.18,
       )
       // Dos parpadeos en 0,8 s: nunca más de 3 por segundo.
-      .to(
-        rays,
-        { ...kf({ opacity: [1, 0.25, 1, 0.25, 1] }, "none"), duration: 0.8 },
-        0.5,
-      )
+      .to(rays, { ...kf({ opacity: [1, 0.25, 1, 0.25, 1] }, 'none'), duration: 0.8 }, 0.5)
       .to(
         rays,
         {
           scale: 1,
-          transformOrigin: "50% 103%",
+          transformOrigin: '50% 103%',
           duration: 0.4,
-          ease: "power2.inOut",
+          ease: 'power2.inOut',
         },
         1.3,
       )
-      .to(glass, { attr: { fill: "#EBDD5B" }, duration: 0.35 }, 1.35)
-      .to(
-        c.el,
-        { scale: 1, y: 0, duration: 0.55, ease: "elastic.out(1, 0.5)" },
-        1.3,
-      );
-    ring(c, "spark", 4, {
+      .to(glass, { attr: { fill: '#EBDD5B' }, duration: 0.35 }, 1.35)
+      .to(c.el, { scale: 1, y: 0, duration: 0.55, ease: 'elastic.out(1, 0.5)' }, 1.3);
+    ring(c, 'spark', 4, {
       x: 50,
       y: 34,
       r: 52,
@@ -578,56 +515,56 @@ const FX: Record<string, (c: Ctx) => void> = {
       from: -90,
       spread: 200,
     });
-    done(c, [...rays, c.el], "transform,opacity");
+    done(c, [...rays, c.el], 'transform,opacity');
   },
 
   /** Cerebro: late como cuando piensas mucho, sus pliegues se redibujan y salen chispazos. */
   cerebro(c) {
-    const lines = c.q("a-gyri");
+    const lines = c.q('a-gyri');
     c.tl.to(
       c.el,
       {
         ...kf({ scale: [1, 1.1, 0.96, 1.07, 1] }),
         duration: 1.05,
-        transformOrigin: "50% 60%",
+        transformOrigin: '50% 60%',
       },
       0,
     );
     redraw(c, lines, 0.05, 0.22, 0.7);
-    bits(c, "zap", [
+    bits(c, 'zap', [
       { x: 30, y: 18, dx: -14, dy: -18, at: 0.3, size: 12, rot: -20 },
       { x: 52, y: 12, dx: 0, dy: -24, at: 0.38, size: 13, rot: 0 },
       { x: 72, y: 18, dx: 14, dy: -18, at: 0.46, size: 12, rot: 20 },
     ]);
-    done(c, lines, "strokeDasharray,strokeDashoffset");
+    done(c, lines, 'strokeDasharray,strokeDashoffset');
     done(c, c.el);
   },
 
   /** Laptop: la tapa gira sobre la bisagra y se cierra entera (se ve su parte de atrás), «clac», se abre y
    * vuelve a escribir su código. La tapa pasa por el filo (scaleY 0) y del otro lado queda acostada sobre la base. */
   laptop(c) {
-    const lid = c.q("a-lid");
-    const face = [...c.q("a-face"), ...c.q("a-pad")];
-    const back = c.q("a-back");
-    const code = ["a-c1", "a-c2", "a-c3", "a-c4"].map(c.q);
-    const chev = c.q("a-chev");
-    const o = { transformOrigin: "50% 100%" };
+    const lid = c.q('a-lid');
+    const face = [...c.q('a-face'), ...c.q('a-pad')];
+    const back = c.q('a-back');
+    const code = ['a-c1', 'a-c2', 'a-c3', 'a-c4'].map(c.q);
+    const chev = c.q('a-chev');
+    const o = { transformOrigin: '50% 100%' };
     c.tl
-      .to(lid, { scaleY: 0, duration: 0.2, ease: "power2.in", ...o }, 0)
+      .to(lid, { scaleY: 0, duration: 0.2, ease: 'power2.in', ...o }, 0)
       .set(face, { opacity: 0 }, 0.2)
       .set(back, { opacity: 1 }, 0.2)
-      .to(lid, { scaleY: -0.33, duration: 0.12, ease: "power2.out", ...o }, 0.2)
+      .to(lid, { scaleY: -0.33, duration: 0.12, ease: 'power2.out', ...o }, 0.2)
       // «Clac»: la compu entera se aplasta un poco y rebota.
       .to(
         c.el,
         {
           ...kf({ scaleY: [1, 0.88, 1.05, 1], y: [0, 3, -2, 0] }),
           duration: 0.42,
-          transformOrigin: "50% 90%",
+          transformOrigin: '50% 90%',
         },
         0.3,
       );
-    bits(c, "swish", [
+    bits(c, 'swish', [
       {
         x: 8,
         y: 66,
@@ -653,43 +590,29 @@ const FX: Record<string, (c: Ctx) => void> = {
     ]);
     // Cerrada un momento y se abre.
     c.tl
-      .to(lid, { scaleY: 0, duration: 0.12, ease: "power2.in", ...o }, 1.0)
+      .to(lid, { scaleY: 0, duration: 0.12, ease: 'power2.in', ...o }, 1.0)
       .set(back, { opacity: 0 }, 1.12)
       .set(face, { opacity: 1 }, 1.12)
-      .set(code.flat(), { strokeDasharray: "1 1", strokeDashoffset: 1 }, 1.12)
-      .to(lid, { scaleY: 1.05, duration: 0.3, ease: "power2.out", ...o }, 1.12)
-      .to(lid, { scaleY: 1, duration: 0.25, ease: "power2.inOut", ...o }, 1.42);
-    code.forEach((l, i) =>
-      c.tl.to(
-        l,
-        { strokeDashoffset: 0, duration: 0.2, ease: "steps(5)" },
-        1.45 + i * 0.16,
-      ),
-    );
-    c.tl.to(
-      chev,
-      { ...kf({ opacity: [1, 0, 1, 0, 1] }, "steps(1)"), duration: 0.9 },
-      1.45,
-    );
-    done(
-      c,
-      [...lid, ...face, ...back, ...code.flat()],
-      "transform,opacity,strokeDasharray,strokeDashoffset",
-    );
+      .set(code.flat(), { strokeDasharray: '1 1', strokeDashoffset: 1 }, 1.12)
+      .to(lid, { scaleY: 1.05, duration: 0.3, ease: 'power2.out', ...o }, 1.12)
+      .to(lid, { scaleY: 1, duration: 0.25, ease: 'power2.inOut', ...o }, 1.42);
+    code.forEach((l, i) => c.tl.to(l, { strokeDashoffset: 0, duration: 0.2, ease: 'steps(5)' }, 1.45 + i * 0.16));
+    c.tl.to(chev, { ...kf({ opacity: [1, 0, 1, 0, 1] }, 'steps(1)'), duration: 0.9 }, 1.45);
+    done(c, [...lid, ...face, ...back, ...code.flat()], 'transform,opacity,strokeDasharray,strokeDashoffset');
     done(c, c.el);
   },
 
   /** Lápiz: toma impulso y da una vuelta en el aire, como baqueta. */
   lapiz(c) {
-    const pen = c.q("a-pen");
+    const pen = c.q('a-pen');
     c.tl
       .to(
         pen,
         {
           rotation: -16,
-          transformOrigin: "50% 50%",
+          transformOrigin: '50% 50%',
           duration: 0.16,
-          ease: "power2.out",
+          ease: 'power2.out',
         },
         0,
       )
@@ -697,14 +620,14 @@ const FX: Record<string, (c: Ctx) => void> = {
         pen,
         {
           rotation: 360,
-          transformOrigin: "50% 50%",
+          transformOrigin: '50% 50%',
           duration: 0.78,
-          ease: "power3.out",
+          ease: 'power3.out',
         },
         0.16,
       )
       .to(c.el, { ...kf({ y: [0, -10, 0] }), duration: 0.9 }, 0.1);
-    bits(c, "swish", [
+    bits(c, 'swish', [
       { x: 22, y: 30, dx: -10, dy: -8, at: 0.3, size: 18, rot: -30, fall: 2 },
       { x: 78, y: 70, dx: 10, dy: 8, at: 0.36, size: 18, rot: 150, fall: 2 },
     ]);
@@ -723,18 +646,14 @@ const FX: Record<string, (c: Ctx) => void> = {
             rotation: [0, -4, 4, -4, 4, -2, 0],
           }),
           duration: 0.85,
-          transformOrigin: "50% 70%",
+          transformOrigin: '50% 70%',
         },
         0,
       )
-      .to(
-        c.q("a-crumbs"),
-        { ...kf({ x: [0, 3, -3, 3, 0] }), duration: 0.8 },
-        0,
-      );
+      .to(c.q('a-crumbs'), { ...kf({ x: [0, 3, -3, 3, 0] }), duration: 0.8 }, 0);
     bits(
       c,
-      "bit",
+      'bit',
       [0.15, 0.3, 0.45, 0.6, 0.72].map((at, i) => ({
         x: 30 + i * 9,
         y: 70,
@@ -745,23 +664,19 @@ const FX: Record<string, (c: Ctx) => void> = {
         fall: 18,
       })),
     );
-    done(c, c.q("a-crumbs"));
+    done(c, c.q('a-crumbs'));
     done(c, c.el);
   },
 
   /** Piano: las teclas negras suenan en escalera dos veces y la nota sale volando y regresa. */
   piano(c) {
-    const keys = ["a-k1", "a-k2", "a-k3", "a-k4", "a-k5"].map(c.q);
-    const note = c.q("a-note");
+    const keys = ['a-k1', 'a-k2', 'a-k3', 'a-k4', 'a-k5'].map(c.q);
+    const note = c.q('a-note');
     [0, 0.45].forEach((t0) =>
       keys.forEach((k, i) => {
         c.tl
-          .to(k, { y: 2.6, duration: 0.07, ease: "power2.out" }, t0 + i * 0.07)
-          .to(
-            k,
-            { y: 0, duration: 0.14, ease: "power2.out" },
-            t0 + i * 0.07 + 0.08,
-          );
+          .to(k, { y: 2.6, duration: 0.07, ease: 'power2.out' }, t0 + i * 0.07)
+          .to(k, { y: 0, duration: 0.14, ease: 'power2.out' }, t0 + i * 0.07 + 0.08);
       }),
     );
     c.tl
@@ -772,9 +687,9 @@ const FX: Record<string, (c: Ctx) => void> = {
           x: 5,
           rotation: 14,
           opacity: 0,
-          transformOrigin: "50% 50%",
+          transformOrigin: '50% 50%',
           duration: 0.6,
-          ease: "power1.in",
+          ease: 'power1.in',
         },
         0.1,
       )
@@ -786,34 +701,34 @@ const FX: Record<string, (c: Ctx) => void> = {
           rotation: -10,
           scale: 0.5,
           opacity: 0,
-          transformOrigin: "50% 50%",
+          transformOrigin: '50% 50%',
         },
         {
           y: 0,
           rotation: 0,
           scale: 1,
           opacity: 1,
-          transformOrigin: "50% 50%",
+          transformOrigin: '50% 50%',
           duration: 0.55,
-          ease: "back.out(2.5)",
+          ease: 'back.out(2.5)',
           immediateRender: false,
         },
         0.95,
       );
-    bits(c, "note", [
+    bits(c, 'note', [
       { x: 28, y: 30, dx: -8, dy: -26, at: 0.12, size: 12, rot: -12, fall: -4 },
       { x: 52, y: 26, dx: 4, dy: -30, at: 0.36, size: 13, rot: 8, fall: -4 },
       { x: 40, y: 30, dx: -2, dy: -24, at: 0.6, size: 11, rot: -6, fall: -4 },
     ]);
-    done(c, [...keys.flat(), ...note], "transform,opacity");
+    done(c, [...keys.flat(), ...note], 'transform,opacity');
   },
 
   /** Paraguas: le cae lluvia, se cierra, se abre de golpe y se sacude las gotas. */
   paraguas(c) {
-    const canopy = c.q("a-canopy");
+    const canopy = c.q('a-canopy');
     bits(
       c,
-      "drop",
+      'drop',
       [20, 45, 70].map((x, i) => ({
         x,
         y: -26,
@@ -827,16 +742,16 @@ const FX: Record<string, (c: Ctx) => void> = {
       })),
     );
     c.tl
-      .to(c.el, { y: 3, duration: 0.1, ease: "power2.out" }, 0.42)
-      .to(c.el, { y: 0, duration: 0.3, ease: "back.out(3)" }, 0.52)
+      .to(c.el, { y: 3, duration: 0.1, ease: 'power2.out' }, 0.42)
+      .to(c.el, { y: 0, duration: 0.3, ease: 'back.out(3)' }, 0.52)
       .to(
         canopy,
         {
           scaleX: 0.38,
           scaleY: 1.06,
-          transformOrigin: "50% 0%",
+          transformOrigin: '50% 0%',
           duration: 0.24,
-          ease: "power2.in",
+          ease: 'power2.in',
         },
         0.68,
       )
@@ -845,9 +760,9 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           scaleX: 1,
           scaleY: 1,
-          transformOrigin: "50% 0%",
+          transformOrigin: '50% 0%',
           duration: 0.75,
-          ease: "elastic.out(1, 0.45)",
+          ease: 'elastic.out(1, 0.45)',
         },
         0.94,
       )
@@ -856,11 +771,11 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           ...kf({ rotation: [0, -10, 8, -4, 0] }),
           duration: 0.75,
-          transformOrigin: "50% 88%",
+          transformOrigin: '50% 88%',
         },
         0.94,
       );
-    bits(c, "drop", [
+    bits(c, 'drop', [
       { x: 12, y: 50, dx: -20, dy: -8, at: 1.0, size: 7, fall: 14 },
       { x: 88, y: 50, dx: 20, dy: -8, at: 1.04, size: 7, fall: 14 },
       { x: 30, y: 30, dx: -12, dy: -18, at: 1.08, size: 6, fall: 14 },
@@ -870,7 +785,7 @@ const FX: Record<string, (c: Ctx) => void> = {
 
   /** Globo: se eleva, se mece con su hilo y regresa a su lugar. */
   globo(c) {
-    const str = c.q("a-string");
+    const str = c.q('a-string');
     c.tl
       .to(
         c.el,
@@ -878,8 +793,8 @@ const FX: Record<string, (c: Ctx) => void> = {
           y: -16,
           scaleY: 1.05,
           duration: 0.6,
-          ease: "sine.out",
-          transformOrigin: "50% 76%",
+          ease: 'sine.out',
+          transformOrigin: '50% 76%',
         },
         0,
       )
@@ -888,7 +803,7 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           ...kf({ rotation: [0, -7, 6, -3, 0] }),
           duration: 1.4,
-          transformOrigin: "50% 76%",
+          transformOrigin: '50% 76%',
         },
         0,
       )
@@ -897,39 +812,35 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           ...kf({ skewX: [0, 14, -12, 8, 0] }),
           duration: 1.2,
-          transformOrigin: "50% 0%",
+          transformOrigin: '50% 0%',
         },
         0.1,
       )
-      .to(
-        c.el,
-        { y: 0, scaleY: 1, duration: 0.8, ease: "elastic.out(1, 0.5)" },
-        0.75,
-      );
+      .to(c.el, { y: 0, scaleY: 1, duration: 0.8, ease: 'elastic.out(1, 0.5)' }, 0.75);
     done(c, [...str, c.el]);
   },
 
   /** Mano: saluda y sus rayitas de movimiento se redibujan. */
   mano(c) {
-    const wave = c.q("a-wave");
+    const wave = c.q('a-wave');
     c.tl.to(
       c.el,
       {
         ...kf({ rotation: [0, 18, -8, 16, -6, 0] }),
         duration: 1.15,
-        transformOrigin: "40% 88%",
+        transformOrigin: '40% 88%',
       },
       0,
     );
     redraw(c, wave, 0.1, 0.2, 0.4);
     redraw(c, wave, 0.7, 0.15, 0.35);
-    done(c, wave, "strokeDasharray,strokeDashoffset");
+    done(c, wave, 'strokeDasharray,strokeDashoffset');
     done(c, c.el);
   },
 
   /** Lápices de colores: brincan uno tras otro y se abren en abanico. */
   lapices(c) {
-    const pcs = ["a-pc1", "a-pc2", "a-pc3"].map(c.q);
+    const pcs = ['a-pc1', 'a-pc2', 'a-pc3'].map(c.q);
     const tilt = [-8, 0, 8];
     pcs.forEach((p, i) => {
       c.tl
@@ -938,9 +849,9 @@ const FX: Record<string, (c: Ctx) => void> = {
           {
             y: -12,
             rotation: tilt[i],
-            transformOrigin: "50% 100%",
+            transformOrigin: '50% 100%',
             duration: 0.2,
-            ease: "power2.out",
+            ease: 'power2.out',
           },
           i * 0.12,
         )
@@ -949,9 +860,9 @@ const FX: Record<string, (c: Ctx) => void> = {
           {
             y: 0,
             rotation: 0,
-            transformOrigin: "50% 100%",
+            transformOrigin: '50% 100%',
             duration: 0.45,
-            ease: "bounce.out",
+            ease: 'bounce.out',
           },
           i * 0.12 + 0.2,
         );
@@ -961,9 +872,9 @@ const FX: Record<string, (c: Ctx) => void> = {
         pcs[0],
         {
           rotation: -13,
-          transformOrigin: "50% 100%",
+          transformOrigin: '50% 100%',
           duration: 0.22,
-          ease: "power2.out",
+          ease: 'power2.out',
         },
         0.82,
       )
@@ -971,9 +882,9 @@ const FX: Record<string, (c: Ctx) => void> = {
         pcs[2],
         {
           rotation: 13,
-          transformOrigin: "50% 100%",
+          transformOrigin: '50% 100%',
           duration: 0.22,
-          ease: "power2.out",
+          ease: 'power2.out',
         },
         0.82,
       )
@@ -981,9 +892,9 @@ const FX: Record<string, (c: Ctx) => void> = {
         [...pcs[0], ...pcs[2]],
         {
           rotation: 0,
-          transformOrigin: "50% 100%",
+          transformOrigin: '50% 100%',
           duration: 0.55,
-          ease: "elastic.out(1, 0.5)",
+          ease: 'elastic.out(1, 0.5)',
         },
         1.04,
       );
@@ -992,19 +903,19 @@ const FX: Record<string, (c: Ctx) => void> = {
 
   /** Garabato: la tinta se borra y se vuelve a garabatear mientras la mancha se mueve. */
   garabato(c) {
-    const sc = c.q("a-scrib");
-    const patch = c.q("a-patch");
+    const sc = c.q('a-scrib');
+    const patch = c.q('a-patch');
     redraw(c, sc, 0, 0.4, 0.85);
     c.tl.to(
       patch,
       {
         ...kf({ scale: [1, 0.9, 1.08, 1], rotation: [0, -10, 6, 0] }),
         duration: 1.15,
-        transformOrigin: "50% 50%",
+        transformOrigin: '50% 50%',
       },
       0.1,
     );
-    done(c, [...sc, ...patch], "transform,strokeDasharray,strokeDashoffset");
+    done(c, [...sc, ...patch], 'transform,strokeDasharray,strokeDashoffset');
   },
 
   /** Nube: se infla, se estira, sopla viento y vuelve. */
@@ -1015,12 +926,12 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           ...kf({ scaleX: [1, 1.1, 0.95, 1], scaleY: [1, 0.9, 1.06, 1] }),
           duration: 0.85,
-          transformOrigin: "50% 70%",
+          transformOrigin: '50% 70%',
         },
         0,
       )
       .to(c.el, { ...kf({ x: [0, -6, 7, 0] }), duration: 1.2 }, 0);
-    bits(c, "wind", [
+    bits(c, 'wind', [
       { x: 96, y: 40, dx: 26, dy: -2, at: 0.25, size: 26, rot: 0, fall: 0 },
       { x: 94, y: 60, dx: 30, dy: 2, at: 0.42, size: 22, rot: 0, fall: 0 },
     ]);
@@ -1031,8 +942,8 @@ const FX: Record<string, (c: Ctx) => void> = {
   /** Swimming: turbulencia en la caja, una nube cruza la ventanilla, el hombrecito mueve los pies y suben
    * burbujas (por el nombre). */
   swimming(c) {
-    const cloud = c.q("a-cloud");
-    const feet = [c.q("a-ft1"), c.q("a-ft2")];
+    const cloud = c.q('a-cloud');
+    const feet = [c.q('a-ft1'), c.q('a-ft2')];
     c.tl
       .to(
         c.el,
@@ -1043,20 +954,15 @@ const FX: Record<string, (c: Ctx) => void> = {
               y: [0, 1.5, -2, 1, -1.5, 2, -1, 0],
               rotation: [0, -1.2, 1.5, -1, 1.2, -0.8, 0.5, 0],
             },
-            "power1.inOut",
+            'power1.inOut',
           ),
           duration: 0.9,
-          transformOrigin: "50% 92%",
+          transformOrigin: '50% 92%',
         },
         0,
       )
       // La nube entra por la izquierda de la ventanilla y sale por la derecha (el <svg> anidado la recorta).
-      .fromTo(
-        cloud,
-        { x: -13 },
-        { x: 13, duration: 1.2, ease: "sine.inOut", immediateRender: false },
-        0.05,
-      );
+      .fromTo(cloud, { x: -13 }, { x: 13, duration: 1.2, ease: 'sine.inOut', immediateRender: false }, 0.05);
     feet.forEach((f, i) => {
       const s = i ? 1 : -1;
       c.tl.to(
@@ -1064,12 +970,12 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           ...kf({ rotation: [0, s * 16, s * -6, s * 12, 0] }),
           duration: 0.8,
-          transformOrigin: i ? "10% 20%" : "90% 20%",
+          transformOrigin: i ? '10% 20%' : '90% 20%',
         },
         0.15 + i * 0.08,
       );
     });
-    bits(c, "bubble", [
+    bits(c, 'bubble', [
       {
         x: 44,
         y: 6,
@@ -1111,8 +1017,8 @@ const FX: Record<string, (c: Ctx) => void> = {
   circles(c) {
     // Los fantasmas solo en el arte (el primero es el puño fijo de la foto, ya visible).
     const ghosts = c
-      .q("a-ghost")
-      .filter((g) => g.closest(".sk-art"))
+      .q('a-ghost')
+      .filter((g) => g.closest('.sk-art'))
       .slice(1);
     const side = [-1, 1];
     ghosts.forEach((g, i) => {
@@ -1123,9 +1029,9 @@ const FX: Record<string, (c: Ctx) => void> = {
             opacity: 0.45,
             x: side[i] * 8,
             rotation: side[i] * 5,
-            svgOrigin: "50 50",
+            svgOrigin: '50 50',
             duration: 0.45,
-            ease: "power2.out",
+            ease: 'power2.out',
           },
           0.05,
         )
@@ -1135,9 +1041,9 @@ const FX: Record<string, (c: Ctx) => void> = {
             opacity: 0,
             x: 0,
             rotation: 0,
-            svgOrigin: "50 50",
+            svgOrigin: '50 50',
             duration: 0.7,
-            ease: "power3.inOut",
+            ease: 'power3.inOut',
           },
           0.72,
         );
@@ -1147,27 +1053,27 @@ const FX: Record<string, (c: Ctx) => void> = {
       {
         ...kf({ scale: [1, 0.97, 1.02, 1] }),
         duration: 0.9,
-        transformOrigin: "50% 50%",
+        transformOrigin: '50% 50%',
       },
       0.05,
     );
-    done(c, ghosts, "transform,opacity");
+    done(c, ghosts, 'transform,opacity');
     done(c, c.el);
   },
 
   /** The Divine Feminine: el marco se queda quieto; solo se mueve el cielo de la ventanita y salen nubecitas. */
   divine(c) {
-    const sky = c.q("a-sky");
+    const sky = c.q('a-sky');
     c.tl.to(
       sky,
       {
         ...kf({ rotation: [0, -28, 12, -6, 0], x: [0, 1.6, -1.2, 0.6, 0] }),
         duration: 1.5,
-        svgOrigin: "50 50",
+        svgOrigin: '50 50',
       },
       0,
     );
-    ring(c, "puff", 3, {
+    ring(c, 'puff', 3, {
       x: 50,
       y: 50,
       r: 50,
@@ -1182,8 +1088,8 @@ const FX: Record<string, (c: Ctx) => void> = {
 
   /** Dedos cruzados: «ojalá, ojalá» (tiembla y aprieta el cruce), se estira hacia arriba y suelta estrellitas. */
   dedos(c) {
-    const o = { transformOrigin: "50% 94%" };
-    const idx = c.q("a-idx");
+    const o = { transformOrigin: '50% 94%' };
+    const idx = c.q('a-idx');
     c.tl
       .to(
         c.el,
@@ -1199,7 +1105,7 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           ...kf({ rotation: [0, -7, 0, -7, 0] }),
           duration: 0.6,
-          svgOrigin: "36.4 42",
+          svgOrigin: '36.4 42',
         },
         0,
       )
@@ -1209,7 +1115,7 @@ const FX: Record<string, (c: Ctx) => void> = {
           scaleY: 1.08,
           scaleX: 0.97,
           duration: 0.18,
-          ease: "power2.out",
+          ease: 'power2.out',
           ...o,
         },
         0.62,
@@ -1220,12 +1126,12 @@ const FX: Record<string, (c: Ctx) => void> = {
           scaleY: 1,
           scaleX: 1,
           duration: 0.6,
-          ease: "elastic.out(1, 0.4)",
+          ease: 'elastic.out(1, 0.4)',
           ...o,
         },
         0.8,
       );
-    ring(c, "spark", 5, {
+    ring(c, 'spark', 5, {
       x: 50,
       y: 10,
       r: 48,
@@ -1240,25 +1146,23 @@ const FX: Record<string, (c: Ctx) => void> = {
   /** GO:OD AM: suena la alarma. Vibra y todo lo digital (dígitos, dos puntos y AM) parpadea 4 veces
    * (menos de 3 por segundo); al final se aprieta el botón de posponer. */
   reloj(c) {
-    const lcd = c.q("a-digits");
-    const snooze = c.q("a-snooze");
+    const lcd = c.q('a-digits');
+    const snooze = c.q('a-snooze');
     const shake = [0, -3, 3, -3, 3, -3, 3, -3, 3, -3, 3, -3, 3, -2, 0];
     c.tl.to(
       c.el,
       {
-        ...kf({ x: shake, rotation: shake.map((v) => v * 0.35) }, "none"),
+        ...kf({ x: shake, rotation: shake.map((v) => v * 0.35) }, 'none'),
         duration: 1.45,
-        transformOrigin: "50% 50%",
+        transformOrigin: '50% 50%',
       },
       0,
     );
-    [0, 0.469, 0.938, 1.406].forEach((t) =>
-      c.tl.set(lcd, { opacity: 0.08 }, t).set(lcd, { opacity: 1 }, t + 0.18),
-    );
+    [0, 0.469, 0.938, 1.406].forEach((t) => c.tl.set(lcd, { opacity: 0.08 }, t).set(lcd, { opacity: 1 }, t + 0.18));
     c.tl
-      .to(snooze, { y: 3.4, duration: 0.1, ease: "power2.in" }, 1.506)
-      .to(snooze, { y: 0, duration: 0.4, ease: "back.out(3)" }, 1.606);
-    bits(c, "swish", [
+      .to(snooze, { y: 3.4, duration: 0.1, ease: 'power2.in' }, 1.506)
+      .to(snooze, { y: 0, duration: 0.4, ease: 'back.out(3)' }, 1.606);
+    bits(c, 'swish', [
       {
         x: -2,
         y: 30,
@@ -1304,25 +1208,25 @@ const FX: Record<string, (c: Ctx) => void> = {
         dur: 0.45,
       },
     ]);
-    done(c, lcd, "opacity");
+    done(c, lcd, 'opacity');
     done(c, [c.el, ...snooze]);
   },
 
   /** Gorra Don't Trip: sale volando, da una vuelta en el aire y cae con un apachurrón. */
   gorra(c) {
     c.tl
-      .to(c.el, { y: -0.4 * c.w, duration: 0.42, ease: "power2.out" }, 0.05)
+      .to(c.el, { y: -0.4 * c.w, duration: 0.42, ease: 'power2.out' }, 0.05)
       .to(
         c.el,
         {
           rotation: 360,
           duration: 0.8,
-          ease: "power1.inOut",
-          transformOrigin: "50% 50%",
+          ease: 'power1.inOut',
+          transformOrigin: '50% 50%',
         },
         0.05,
       )
-      .to(c.el, { y: 0, duration: 0.34, ease: "power2.in" }, 0.47)
+      .to(c.el, { y: 0, duration: 0.34, ease: 'power2.in' }, 0.47)
       // El apachurrón va en .stk-art (otro elemento): así su origen abajo no choca con el giro al centro.
       .to(
         c.art,
@@ -1330,8 +1234,8 @@ const FX: Record<string, (c: Ctx) => void> = {
           scaleY: 0.86,
           scaleX: 1.08,
           duration: 0.08,
-          ease: "power2.out",
-          transformOrigin: "50% 100%",
+          ease: 'power2.out',
+          transformOrigin: '50% 100%',
         },
         0.81,
       )
@@ -1341,12 +1245,12 @@ const FX: Record<string, (c: Ctx) => void> = {
           scaleY: 1,
           scaleX: 1,
           duration: 0.55,
-          ease: "elastic.out(1, 0.45)",
-          transformOrigin: "50% 100%",
+          ease: 'elastic.out(1, 0.45)',
+          transformOrigin: '50% 100%',
         },
         0.89,
       );
-    bits(c, "swish", [
+    bits(c, 'swish', [
       {
         x: 80,
         y: -10,
@@ -1364,18 +1268,18 @@ const FX: Record<string, (c: Ctx) => void> = {
 
   /** Vinil: gira como en tornamesa, acelerando y frenando (el brillo se queda quieto, como la luz); suelta notas. */
   vinil(c) {
-    const disc = c.q("a-disc");
+    const disc = c.q('a-disc');
     c.tl.to(
       disc,
       {
         rotation: 720,
         duration: 1.5,
-        ease: "power2.inOut",
-        svgOrigin: "50 50",
+        ease: 'power2.inOut',
+        svgOrigin: '50 50',
       },
       0,
     );
-    bits(c, "note", [
+    bits(c, 'note', [
       {
         x: 30,
         y: 20,
@@ -1395,18 +1299,18 @@ const FX: Record<string, (c: Ctx) => void> = {
   /** Globo de Balloonerism: sube, la cabeza se mece sobre su nudo, los ojos miran a los lados y el hombrecito
    * se columpia del hilo. */
   cabeza(c) {
-    const head = c.q("a-head");
-    const str = c.q("a-string");
-    const man = c.q("a-man");
-    const pup = c.q("a-pup");
+    const head = c.q('a-head');
+    const str = c.q('a-string');
+    const man = c.q('a-man');
+    const pup = c.q('a-pup');
     c.tl
-      .to(c.el, { y: -8, duration: 0.5, ease: "sine.out" }, 0)
+      .to(c.el, { y: -8, duration: 0.5, ease: 'sine.out' }, 0)
       .to(
         head,
         {
           ...kf({ rotation: [0, -7, 6, -3, 0] }),
           duration: 1.3,
-          svgOrigin: "42 75",
+          svgOrigin: '42 75',
         },
         0,
       )
@@ -1415,7 +1319,7 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           ...kf({ skewX: [0, 12, -10, 6, 0] }),
           duration: 1.2,
-          svgOrigin: "42 75",
+          svgOrigin: '42 75',
         },
         0.08,
       )
@@ -1424,7 +1328,7 @@ const FX: Record<string, (c: Ctx) => void> = {
         {
           ...kf({ rotation: [0, 16, -14, 8, 0] }),
           duration: 1.4,
-          svgOrigin: "42 88",
+          svgOrigin: '42 88',
         },
         0.14,
       )
@@ -1436,19 +1340,19 @@ const FX: Record<string, (c: Ctx) => void> = {
         },
         0.1,
       )
-      .to(c.el, { y: 0, duration: 0.7, ease: "elastic.out(1, 0.5)" }, 0.75);
+      .to(c.el, { y: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' }, 0.75);
     done(c, [c.el, ...head, ...str, ...man, ...pup]);
   },
 
   /** Labios: castañean (el labio de abajo sube y baja) y rematan con un beso (sale un corazón). */
   labios(c) {
-    const low = c.q("a-low");
-    const o = { transformOrigin: "50% 100%" };
+    const low = c.q('a-low');
+    const o = { transformOrigin: '50% 100%' };
     c.tl
       .to(
         low,
         {
-          ...kf({ y: [0, 3, 0, 3, 0, 3, 0, 3, 0] }, "power1.inOut"),
+          ...kf({ y: [0, 3, 0, 3, 0, 3, 0, 3, 0] }, 'power1.inOut'),
           duration: 0.72,
         },
         0,
@@ -1456,7 +1360,7 @@ const FX: Record<string, (c: Ctx) => void> = {
       .to(
         c.el,
         {
-          ...kf({ x: [0, 2, -2, 2, -2, 2, -2, 1, 0] }, "power1.inOut"),
+          ...kf({ x: [0, 2, -2, 2, -2, 2, -2, 1, 0] }, 'power1.inOut'),
           duration: 0.72,
         },
         0,
@@ -1467,7 +1371,7 @@ const FX: Record<string, (c: Ctx) => void> = {
           scaleX: 0.86,
           scaleY: 1.08,
           duration: 0.16,
-          ease: "power2.out",
+          ease: 'power2.out',
           ...o,
         },
         0.8,
@@ -1478,12 +1382,12 @@ const FX: Record<string, (c: Ctx) => void> = {
           scaleX: 1,
           scaleY: 1,
           duration: 0.55,
-          ease: "elastic.out(1, 0.4)",
+          ease: 'elastic.out(1, 0.4)',
           ...o,
         },
         1.0,
       );
-    bits(c, "heart", [
+    bits(c, 'heart', [
       {
         x: 62,
         y: 26,
@@ -1509,7 +1413,7 @@ const FX: Record<string, (c: Ctx) => void> = {
           scale: [1, 1.08, 1.04, 1.02, 1],
         }),
         duration: 0.75,
-        transformOrigin: "50% 60%",
+        transformOrigin: '50% 60%',
       },
       0,
     );
@@ -1519,11 +1423,11 @@ const FX: Record<string, (c: Ctx) => void> = {
 
 /** Arma y arranca la animación del sticker. Devuelve la línea de tiempo (o null si no hay arte). */
 export function playSticker(el: HTMLElement, kind: string): TL | null {
-  const art = el.querySelector<HTMLElement>(".stk-art");
-  const main = art?.querySelector<SVGSVGElement>("svg.sk");
+  const art = el.querySelector<HTMLElement>('.stk-art');
+  const main = art?.querySelector<SVGSVGElement>('svg.sk');
   if (!art || !main) return null;
   let layer: HTMLElement | null = null;
-  const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+  const tl = gsap.timeline({ defaults: { ease: 'power2.out' } });
   const c: Ctx = {
     tl,
     el: main,
@@ -1533,8 +1437,8 @@ export function playSticker(el: HTMLElement, kind: string): TL | null {
     q: (cls) => [...main.querySelectorAll<SVGElement>(`.${cls}`)],
     layer: () => {
       if (!layer) {
-        layer = document.createElement("span");
-        layer.className = "sfx";
+        layer = document.createElement('span');
+        layer.className = 'sfx';
         art.append(layer);
       }
       return layer;
@@ -1549,44 +1453,36 @@ export function playSticker(el: HTMLElement, kind: string): TL | null {
  * Choque de un sticker contra el borde de su sección: rayitas de impacto y dos estrellitas que salen del punto
  * del golpe hacia adentro (coordenadas de pantalla). Es una capa fija que se borra sola.
  */
-export function impact(
-  x: number,
-  y: number,
-  side: "left" | "right" | "top" | "bottom",
-) {
+export function impact(x: number, y: number, side: 'left' | 'right' | 'top' | 'bottom') {
   const inward = { left: 0, right: 180, top: 90, bottom: -90 }[side];
-  const layer = document.createElement("span");
-  layer.className = "sfx-hit";
+  const layer = document.createElement('span');
+  layer.className = 'sfx-hit';
   layer.style.cssText = `left:${x.toFixed(0)}px;top:${y.toFixed(0)}px`;
   document.body.append(layer);
   const tl = gsap.timeline({ onComplete: () => layer.remove() });
   const ink =
-    getComputedStyle(document.querySelector(".macb") ?? document.body)
-      .getPropertyValue("--line")
+    getComputedStyle(document.querySelector('.macb') ?? document.body)
+      .getPropertyValue('--line')
       .trim() || INK;
   // Rayitas en abanico (de −70° a 70° alrededor de «hacia adentro»).
   for (let i = 0; i < 5; i++) {
     const a = inward - 70 + i * 35;
-    const node = document.createElement("i");
-    node.className = "sfx-ray";
+    const node = document.createElement('i');
+    node.className = 'sfx-ray';
     node.style.background = ink;
     node.style.rotate = `${a}deg`;
     layer.append(node);
     tl.fromTo(
       node,
       { scaleX: 0.2, x: 6, opacity: 1 },
-      { scaleX: 1, x: 8, duration: 0.16, ease: "power3.out" },
+      { scaleX: 1, x: 8, duration: 0.16, ease: 'power3.out' },
       i * 0.015,
-    ).to(
-      node,
-      { x: 24, scaleX: 0.3, opacity: 0, duration: 0.3, ease: "power2.in" },
-      0.18,
-    );
+    ).to(node, { x: 24, scaleX: 0.3, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.18);
   }
   [-38, 38].forEach((d, i) => {
     const a = ((inward + d) * Math.PI) / 180;
-    const node = document.createElement("span");
-    node.className = "sfx-star";
+    const node = document.createElement('span');
+    node.className = 'sfx-star';
     node.innerHTML = SHAPES.spark;
     layer.append(node);
     tl.fromTo(
@@ -1598,14 +1494,10 @@ export function impact(
         scale: 1,
         rotation: i ? 120 : -120,
         duration: 0.42,
-        ease: "power3.out",
+        ease: 'power3.out',
       },
       0.02,
-    ).to(
-      node,
-      { opacity: 0, scale: 0.6, duration: 0.25, ease: "power1.in" },
-      0.36,
-    );
+    ).to(node, { opacity: 0, scale: 0.6, duration: 0.25, ease: 'power1.in' }, 0.36);
   });
   return tl;
 }

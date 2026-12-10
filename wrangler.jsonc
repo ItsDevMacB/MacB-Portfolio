@@ -11,10 +11,10 @@
     "directory": "./dist",
     "binding": "ASSETS",
     // Solo /api/* pasa por el Worker; el resto lo sirve Cloudflare directo, sin costo de ejecución.
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
   "durable_objects": {
-    "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }]
+    "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }],
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hearts"] }],
   // Previews de las ramas que no son main (`npx wrangler preview`). No heredan nada de producción:
@@ -22,7 +22,7 @@
   // Hearts, así que probar corazones en una rama nunca toca el contador real.
   "previews": {
     "durable_objects": {
-      "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }]
-    }
-  }
+      "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }],
+    },
+  },
 }

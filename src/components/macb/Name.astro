@@ -5,12 +5,14 @@
 import { NAME } from '../../data/logo';
 
 interface Props {
-	class?: string;
+  class?: string;
 }
 
 const { class: cls } = Astro.props;
 ---
 
 <svg class:list={['macb-name', cls]} viewBox={NAME.vb} aria-hidden="true" focusable="false">
-	{NAME.d.map((d) => <path class="nm" d={d}></path>)}
+  {NAME.d.map((d) => (
+    <path class="nm" d={d}></path>
+  ))}
 </svg>

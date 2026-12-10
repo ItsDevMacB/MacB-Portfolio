@@ -4,15 +4,15 @@
 import { LOGO_FRAME, LOGO_STATIC, LOGO_VIEWBOX } from '../../data/logo';
 
 interface Props {
-	class?: string;
+  class?: string;
 }
 
 const { class: cls } = Astro.props;
 ---
 
 <svg class:list={['logo-svg', cls]} viewBox={LOGO_VIEWBOX} fill="currentColor" aria-hidden="true" focusable="false">
-	<path fill-rule="evenodd" d={LOGO_FRAME}></path>
-	<path fill-rule="evenodd" d={LOGO_STATIC.cutout}></path>
-	<path d={LOGO_STATIC.shine}></path>
-	<path d={LOGO_STATIC.band}></path>
+  <path fill-rule="evenodd" d={LOGO_FRAME}></path>
+  <path fill-rule="evenodd" d={LOGO_STATIC.cutout}></path>
+  <path d={LOGO_STATIC.shine}></path>
+  <path d={LOGO_STATIC.band}></path>
 </svg>

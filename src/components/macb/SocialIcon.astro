@@ -3,11 +3,13 @@
 import { SOCIAL, type SocialName } from '../../data/social';
 
 interface Props {
-	name: SocialName;
+  name: SocialName;
 }
 
 const { name } = Astro.props;
 const icon = SOCIAL[name];
 ---
 
-<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill={icon.color} d={icon.d}></path></svg>
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+  <path fill={icon.color} d={icon.d}></path>
+</svg>

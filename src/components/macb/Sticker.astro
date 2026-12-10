@@ -8,31 +8,37 @@ import type { BaseKind, StickerKind } from '../../data/stickers';
 import { MAC_ART, type Art } from './sticker-mac';
 
 interface Props {
-	kind: StickerKind;
-	/** Enciende los rayos de la lámpara. */
-	on?: boolean;
+  kind: StickerKind;
+  /** Enciende los rayos de la lámpara. */
+  on?: boolean;
 }
 
 const { kind, on = false } = Astro.props;
 
 /** Estrella de puntas irregulares: un radio exterior e interior por punta, giro en grados. */
 function starPath(cx: number, cy: number, outer: number[], inner: number[], rot = -90) {
-	const n = outer.length;
-	let d = '';
-	for (let i = 0; i < n * 2; i++) {
-		const r = i % 2 === 0 ? outer[i / 2] : inner[(i - 1) / 2];
-		const a = ((rot + (i * 180) / n) * Math.PI) / 180;
-		d += `${i === 0 ? 'M' : 'L'}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
-	}
-	return d + 'Z';
+  const n = outer.length;
+  let d = '';
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 === 0 ? outer[i / 2] : inner[(i - 1) / 2];
+    const a = ((rot + (i * 180) / n) * Math.PI) / 180;
+    d += `${i === 0 ? 'M' : 'L'}${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }
+  return d + 'Z';
 }
 
 const SPIKY = starPath(50, 52, [44, 37, 45, 35, 43, 39, 46], [17, 21, 16, 20, 18, 16, 21], -88);
 const FIVE = starPath(50, 52, [40, 38, 41, 37, 40], [17, 16, 18, 16, 17], -90);
-const BRAIN = 'M20 56C12 51 13 37 23 32 23 21 35 15 44 20 50 13 62 13 67 21 77 18 87 26 85 37 93 42 92 56 84 60 86 70 77 77 68 74 63 81 50 82 45 75 36 80 24 76 24 67 17 66 15 59 20 56Z';
-const BULB = 'M50 16C32 16 22 29 22 43 22 54 29 61 35 68 38 72 39 75 39 79H61C61 75 62 72 65 68 71 61 78 54 78 43 78 29 68 16 50 16Z';
+const BRAIN =
+  'M20 56C12 51 13 37 23 32 23 21 35 15 44 20 50 13 62 13 67 21 77 18 87 26 85 37 93 42 92 56 84 60 86 70 77 77 68 74 63 81 50 82 45 75 36 80 24 76 24 67 17 66 15 59 20 56Z';
+const BULB =
+  'M50 16C32 16 22 29 22 43 22 54 29 61 35 68 38 72 39 75 39 79H61C61 75 62 72 65 68 71 61 78 54 78 43 78 29 68 16 50 16Z';
 const CLOUD_R = 'M26 60C14 60 12 45 24 43 23 31 37 25 45 32 49 21 67 21 70 34 82 32 90 44 82 54 80 60 76 61 72 61Z';
-const DROPS = ['M32 68C29 73 28 77 32 79 36 77 35 73 32 68Z', 'M50 72C47 77 46 81 50 83 54 81 53 77 50 72Z', 'M68 68C65 73 64 77 68 79 72 77 71 73 68 68Z'];
+const DROPS = [
+  'M32 68C29 73 28 77 32 79 36 77 35 73 32 68Z',
+  'M50 72C47 77 46 81 50 83 54 81 53 77 50 72Z',
+  'M68 68C65 73 64 77 68 79 72 77 71 73 68 68Z',
+];
 const CLOUD = 'M24 68C10 68 8 50 22 48 21 34 37 27 46 35 50 22 72 22 74 38 88 36 95 52 85 62 84 68 79 69 74 69Z';
 const CUP = 'M24 40H74L70 72C69 79 63 84 56 84H42C35 84 29 79 28 72Z';
 const HANDLE = 'M73 45C91 43 92 70 70 70L71 63C83 63 83 52 72 52Z';
@@ -46,11 +52,20 @@ const SCREEN = 'M22 18H78C81 18 83 20 83 23V62H17V23C17 20 19 18 22 18Z';
 const BASE = 'M8 62H92L97 72C97 75 95 77 92 77H8C5 77 3 75 3 72Z';
 const BALLOON = 'M50 10C32 10 22 24 22 40 22 58 38 72 50 74 62 72 78 58 78 40 78 24 68 10 50 10Z';
 const KNOT = 'M46 74H54L52.5 79H47.5Z';
-const CANOPY = 'M10 52C12 30 30 16 50 16 70 16 88 30 90 52 84 46 76 46 70 52 64 46 56 46 50 52 44 46 36 46 30 52 24 46 16 46 10 52Z';
-const HAND = 'M38 88C26 82 20 68 22 56L24 41C24 36 31 35 32 41L33 51 32 27C32 21 40 21 40 27L41 47 42 21C42 15 50 15 50 21L51 47 53 25C53 19 61 19 61 25L60 51 64 41C66 35 74 37 72 43L66 65C62 79 52 89 38 88Z';
-const BLACK_KEYS = ['M18.4 30H24.4V56H18.4Z', 'M29.9 30H35.9V56H29.9Z', 'M52.7 30H58.7V56H52.7Z', 'M64.1 30H70.1V56H64.1Z', 'M75.6 30H81.6V56H75.6Z'];
+const CANOPY =
+  'M10 52C12 30 30 16 50 16 70 16 88 30 90 52 84 46 76 46 70 52 64 46 56 46 50 52 44 46 36 46 30 52 24 46 16 46 10 52Z';
+const HAND =
+  'M38 88C26 82 20 68 22 56L24 41C24 36 31 35 32 41L33 51 32 27C32 21 40 21 40 27L41 47 42 21C42 15 50 15 50 21L51 47 53 25C53 19 61 19 61 25L60 51 64 41C66 35 74 37 72 43L66 65C62 79 52 89 38 88Z';
+const BLACK_KEYS = [
+  'M18.4 30H24.4V56H18.4Z',
+  'M29.9 30H35.9V56H29.9Z',
+  'M52.7 30H58.7V56H52.7Z',
+  'M64.1 30H70.1V56H64.1Z',
+  'M75.6 30H81.6V56H75.6Z',
+];
 /** Una pieza por elemento, con su clase de animación numerada (a-k1, a-k2…). */
-const each = (list: string[], cls: string, attrs = '') => list.map((d, i) => `<path class="${cls}${i + 1}" ${attrs}d="${d}"/>`).join('');
+const each = (list: string[], cls: string, attrs = '') =>
+  list.map((d, i) => `<path class="${cls}${i + 1}" ${attrs}d="${d}"/>`).join('');
 
 // Dibujos propios (lámpara, goma, lápices de colores y garabato), con la misma técnica.
 const LAMP_BASE = 'M9 90.5C9 83 43 83 43 90.5 43 94.5 9 94.5 9 90.5Z';
@@ -60,120 +75,134 @@ const ERASER_BODY = 'M47 36H24C17 36 12 42 12 50 12 58 17 64 24 64H47';
 const ERASER_SLEEVE = 'M46 33.5H81C85 33.5 88 36.5 88 40.5V59.5C88 63.5 85 66.5 81 66.5H46Z';
 const PATCH = 'M24 34C34 20 56 18 70 24 86 31 92 48 86 63 80 78 60 85 44 82 26 79 12 66 13 51 13 44 18 39 24 34Z';
 const SCRIBBLE =
-	'M10.9 68C12.9 69.1 18.5 73.6 22.9 74.2C27.3 74.8 33.4 73.8 37.5 71.6C41.6 69.3 45.7 64.7 47.4 60.6C49.2 56.6 49.2 50.7 47.9 47.1C46.6 43.4 42.7 39.7 39.5 38.6C36.3 37.4 31.3 38.1 28.5 40.2C25.8 42.2 23.1 46.9 23 51C23 55 24.9 60.9 28.2 64.3C31.5 67.8 37.5 71.2 42.7 71.8C48 72.5 55.1 71.1 59.8 68.3C64.4 65.6 68.9 60 70.6 55.3C72.4 50.5 72 44 70.3 39.9C68.6 35.9 64 32.1 60.4 31C56.7 29.9 51.3 31 48.4 33.3C45.5 35.6 43 40.8 43 45C43 49.1 45.3 55 48.7 58.4C52.1 61.8 58.2 64.9 63.4 65.4C68.6 65.9 75.3 64.2 79.7 61.5C84 58.8 87.9 53.4 89.5 49.1C91 44.7 90.5 38.8 88.9 35.3C87.4 31.7 83.4 28.7 80.4 27.8C77.4 26.9 73 28.1 70.7 30.1C68.5 32.1 66.8 36.4 67 39.8C67.3 43.1 71.6 48.6 72.5 50.4';
+  'M10.9 68C12.9 69.1 18.5 73.6 22.9 74.2C27.3 74.8 33.4 73.8 37.5 71.6C41.6 69.3 45.7 64.7 47.4 60.6C49.2 56.6 49.2 50.7 47.9 47.1C46.6 43.4 42.7 39.7 39.5 38.6C36.3 37.4 31.3 38.1 28.5 40.2C25.8 42.2 23.1 46.9 23 51C23 55 24.9 60.9 28.2 64.3C31.5 67.8 37.5 71.2 42.7 71.8C48 72.5 55.1 71.1 59.8 68.3C64.4 65.6 68.9 60 70.6 55.3C72.4 50.5 72 44 70.3 39.9C68.6 35.9 64 32.1 60.4 31C56.7 29.9 51.3 31 48.4 33.3C45.5 35.6 43 40.8 43 45C43 49.1 45.3 55 48.7 58.4C52.1 61.8 58.2 64.9 63.4 65.4C68.6 65.9 75.3 64.2 79.7 61.5C84 58.8 87.9 53.4 89.5 49.1C91 44.7 90.5 38.8 88.9 35.3C87.4 31.7 83.4 28.7 80.4 27.8C77.4 26.9 73 28.1 70.7 30.1C68.5 32.1 66.8 36.4 67 39.8C67.3 43.1 71.6 48.6 72.5 50.4';
 /** Lápiz de color vertical (punta hacia arriba, centro en 0 0). Cada lápiz trae su relleno y su tinta para que se tapen en orden. */
 const colorPencil = (fill: string, transform: string) =>
-	`<g transform="${transform}"><g class="f"><path fill="${fill}" d="M-7.5 -20H7.5V30H-7.5Z"/><path fill="#E9B597" d="M-7.5 -20L0 -39 7.5 -20Z"/><path fill="${fill}" d="M-3.3 -30.6L0 -39 3.3 -30.6Z"/></g>` +
-	`<g class="i"><path d="M-7.5 -20H7.5V30H-7.5Z M-7.5 -20L0 -39 7.5 -20 M-3.3 -30.6H3.3"/><path d="M2.5 -20V30"/><path d="M-7.5 23.5H7.5"/></g></g>`;
-
+  `<g transform="${transform}"><g class="f"><path fill="${fill}" d="M-7.5 -20H7.5V30H-7.5Z"/><path fill="#E9B597" d="M-7.5 -20L0 -39 7.5 -20Z"/><path fill="${fill}" d="M-3.3 -30.6L0 -39 3.3 -30.6Z"/></g>` +
+  `<g class="i"><path d="M-7.5 -20H7.5V30H-7.5Z M-7.5 -20L0 -39 7.5 -20 M-3.3 -30.6H3.3"/><path d="M2.5 -20V30"/><path d="M-7.5 23.5H7.5"/></g></g>`;
 
 const ART: Record<BaseKind, Art> = {
-	// La lámpara enciende .ray y .bulb con .stk-art.is-on (macb.css).
-	lampara: {
-		svg:
-			`<g class="f"><path fill="#2A2524" d="${LAMP_BASE}"/></g>` +
-			`<g class="i"><path d="${LAMP_BASE}"/><path d="M32 87.3C35 87.2 37.8 87.9 39.6 89.2" style="stroke:#F4EFE2"/><path d="M26 84.5L34.7 56 58.7 37.3" style="stroke-width:5.5px"/></g>` +
-			`<g class="f"><circle fill="#F0C32E" cx="26" cy="84.5" r="4.4"/><circle fill="#F0C32E" cx="34.7" cy="56" r="4.8"/></g>` +
-			`<g class="i"><circle cx="26" cy="84.5" r="4.4"/><circle cx="34.7" cy="56" r="4.8"/></g>` +
-			`<g class="f"><path fill="#2F5DA8" d="${LAMP_SHADE}"/><circle fill="#F0C32E" cx="58.7" cy="37.3" r="4.4"/></g>` +
-			`<g class="i"><path d="${LAMP_SHADE}"/><path d="M71 31.5L84.5 48.5" style="stroke:#F4EFE2"/><circle cx="58.7" cy="37.3" r="4.4"/></g>` +
-			`<g class="f"><path class="bulb" fill="#F4EFE2" d="${LAMP_BULB}"/></g>` +
-			`<g class="i"><path d="${LAMP_BULB}"/><g class="ray"><path d="M84.4 70.3L91.2 74.6M77.6 75.2L79.4 83M69.3 73.8L65 80.6"/></g></g>`,
-	},
-	foco: {
-		svg:
-			`<g class="f"><path class="a-glass" fill="#EBDD5B" d="${BULB}"/><path fill="#9D9D9F" d="M39 79H61L60 90C57 94 43 94 40 90Z"/></g>` +
-			`<g class="i"><path d="${BULB}"/><path d="M39 79H61L60 90C57 94 43 94 40 90Z M40 84.5H60"/><path d="M43 62C44 54 47 53 46 47 45 41 55 41 54 47 53 53 56 54 57 62"/><path class="a-rays" d="M50 3V8M80 11L76 15M93 39H87M20 11L24 15M7 39H13"/><path d="M32 36C34 29 39 25 45 24"/></g>`,
-	},
-	cerebro: {
-		svg:
-			`<g class="f"><path fill="#E9B597" d="${BRAIN}"/></g>` +
-			`<g class="i"><path d="${BRAIN}"/><path class="a-gyri" pathLength="1" d="M51 21C47 31 55 38 50 48 46 57 54 64 50 76"/><path class="a-gyri" pathLength="1" d="M28 39C33 35 37 41 42 37M61 32C66 28 71 34 77 31M29 57C34 53 39 59 44 55M58 55C63 51 68 57 74 53M64 67C68 64 72 68 77 65M33 69C37 66 41 70 44 67"/></g>`,
-	},
-	estrella: {
-		svg: `<g class="f"><path fill="#F0C32E" d="${SPIKY}"/></g><g class="i"><path d="${SPIKY}"/><path d="M40 44C42 40 45 38 49 37"/></g>`,
-	},
-	estrellita: {
-		svg: `<g class="f"><path fill="#EBDD5B" d="${FIVE}"/></g><g class="i"><path d="${FIVE}"/></g>`,
-	},
-	cafe: {
-		svg:
-			`<g class="f"><path fill="#F4EFE2" d="${SAUCER}"/><path fill="#D58A66" d="${HANDLE}"/><path fill="#D58A66" d="${CUP}"/><ellipse fill="#5B3B3F" cx="49" cy="40.5" rx="24.5" ry="4.6"/></g>` +
-			`<g class="i"><path d="${SAUCER}"/><path d="${HANDLE}"/><path d="${CUP}"/><path d="M24.5 40.5C28 45 70 45 73.5 40.5"/>` + each(['M40 31C36 25 44 21 40 13', 'M52 31C48 25 56 21 52 13', 'M64 31C60 25 68 21 64 15'], 'a-s', 'pathLength="1" ') + `<path d="M33 53C35 61 37 67 41 72"/></g>`,
-	},
-	nubeLluvia: {
-		svg:
-			`<g class="f"><g class="a-cloud"><path fill="#C9CBD3" d="${CLOUD_R}"/></g>${each(DROPS, 'a-d', 'fill="#8EB5D6" ')}</g>` +
-			`<g class="i"><g class="a-cloud"><path d="${CLOUD_R}"/><path d="M30 53C34 50 37 53 41 51"/></g>${each(DROPS, 'a-d')}</g>`,
-	},
-	ramen: {
-		svg:
-			`<g class="f"><path fill="#E4D77C" d="${NOODLES}"/><g class="a-egg"><ellipse fill="#F4EFE2" cx="66" cy="45" rx="9" ry="6.5"/><circle fill="#F0C32E" cx="66" cy="45.5" r="3.6"/></g><circle fill="#F4EFE2" cx="37" cy="45" r="6.2"/><path fill="#D6284A" d="${BOWL}"/><path class="a-chop" fill="#C9A85A" d="${CHOP}"/></g>` +
-			`<g class="i"><path d="${NOODLES}"/><ellipse class="a-egg" cx="66" cy="45" rx="9" ry="6.5"/><circle cx="37" cy="45" r="6.2"/><path d="M37 45C39.5 43.5 40 46.5 37.2 47.4 34.4 47.6 34.2 42.6 38.4 42"/><path d="${BOWL}"/><path d="M25 63C31 67 39 69 45 69M57 69C63 68 70 66 76 62" style="stroke:#F4EFE2"/><path class="a-chop" d="${CHOP}"/>` + each(['M28 34C25 29 31 26 28 21', 'M42 33C39 28 45 25 42 20'], 'a-s', 'pathLength="1" ') + `</g>`,
-	},
-	sushi: {
-		svg:
-			`<g class="f"><path fill="#F4EFE2" d="${RICE}"/><path fill="#E58A5C" d="${SALMON}"/><path d="M27 37C31 43 33 49 31 55M44 34C48 41 50 48 48 55M62 35C66 42 68 48 66 55M77 38C80 43 81 48 80 53" fill="none" stroke="#F7D9C4" stroke-width="3.4" stroke-linecap="round"/><path fill="#2A2524" d="M43 30.5H57V74H43Z"/></g>` +
-			`<g class="i"><path d="${RICE}"/><path d="${SALMON}"/><path d="M43 30.5H57V74H43Z"/><path d="M26 65l3-1M34 69l3 0M64 68l3-1M72 64l3 1"/></g>`,
-	},
-	lapiz: {
-		svg:
-			`<g class="a-pen"><g transform="rotate(-38 50 50)"><g class="f"><path fill="#F0C32E" d="M20 42H74V58H20Z"/><path fill="#E9B597" d="M74 42L90 50 74 58Z"/><path fill="#2A2524" d="M85 47.5L90 50 85 52.5Z"/><path fill="#9D9D9F" d="M13 42H20V58H13Z"/><path fill="#D6284A" d="M13 42H8C5 42 4 44 4 50S5 58 8 58H13Z"/></g>` +
-			`<g class="i"><path d="M20 42H74V58H20Z M74 42L90 50 74 58 M85 47.5V52.5 M13 42H20V58H13Z M13 42H8C5 42 4 44 4 50S5 58 8 58H13"/><path d="M20 47.5H74M20 52.5H74"/></g></g></g>`,
-	},
-	goma: {
-		svg:
-			`<g transform="rotate(-18 50 50)"><g class="f"><path fill="#E9A88A" d="${ERASER_BODY}Z"/><path fill="#2F5DA8" d="${ERASER_SLEEVE}"/></g>` +
-			`<g class="i"><path d="${ERASER_BODY}"/><path d="${ERASER_SLEEVE}"/><path d="M56 45H79M56 55H71" style="stroke:#F4EFE2"/><path d="M18.5 46C19.5 42.5 22 40.5 26 40" style="stroke:#F4EFE2"/><path class="a-crumbs" d="M9.5 68.6l2 2.4M17 70.8l3 .2M25 69.2l1.5 2.4"/></g></g>`,
-	},
-	piano: {
-		svg:
-			`<g class="f"><path fill="#F4EFE2" d="M10 30H90V74H10Z"/>${each(BLACK_KEYS, 'a-k', 'fill="#1B1A18" ')}</g>` +
-			`<g class="i"><path d="M10 30H90V74H10Z"/><path d="M21.4 56V74M32.9 56V74M44.3 30V74M55.7 56V74M67.1 56V74M78.6 56V74"/>${each(BLACK_KEYS, 'a-k')}<g class="a-note"><path d="M66 22V10L80 7V19"/><ellipse class="fill-ink" cx="63" cy="22" rx="3.6" ry="2.8"/><ellipse class="fill-ink" cx="77" cy="19" rx="3.6" ry="2.8"/></g></g>`,
-	},
-	paraguas: {
-		svg:
-			`<g class="f"><g class="a-canopy"><path fill="#2F5DA8" d="${CANOPY}"/><path fill="#8EB5D6" d="M30 52C32 34 40 20 50 16 44 24 40 38 40 50 36 47 33 48 30 52Z M70 52C68 34 60 20 50 16 56 24 60 38 60 50 64 47 67 48 70 52Z"/></g></g>` +
-			`<g class="i"><g class="a-canopy"><path d="${CANOPY}"/><path d="M50 16C44 24 40 38 40 50M50 16C56 24 60 38 60 50"/></g><path d="M50 16V9M50 52V82C50 90 40 90 40 82"/></g>`,
-	},
-	globo: {
-		vb: '0 0 100 104',
-		svg:
-			`<g class="f"><path fill="#B56B37" d="${BALLOON}"/><path fill="#B56B37" d="${KNOT}"/></g>` +
-			`<g class="i"><path d="${BALLOON}"/><path d="${KNOT}"/><path class="a-string" d="M50 79C44 85 56 89 49 96"/><path d="M33 28C35 22 41 18 47 18" style="stroke:#F4EFE2;stroke-width:4px"/></g>`,
-	},
-	lapices: {
-		svg: `<g class="a-pc1">${colorPencil('#D6284A', 'translate(31 58) rotate(-17)')}</g><g class="a-pc3">${colorPencil('#F0C32E', 'translate(69 58) rotate(17)')}</g><g class="a-pc2">${colorPencil('#2F5DA8', 'translate(50 54)')}</g>`,
-	},
-	nube: {
-		svg:
-			`<g class="f"><path fill="#F4EFE2" d="${CLOUD}"/><path fill="#8EB5D6" d="M24 68C17 68 12 63 13 57 20 62 40 63 56 62 70 61 82 58 90 56 89 63 84 68 79 69L74 69Z"/></g>` +
-			`<g class="i"><path d="${CLOUD}"/></g>`,
-	},
-	laptop: {
-		// La tapa (a-lid) gira sobre la bisagra (y = 62) para cerrarse. Por detrás es plateada con un logo (a-back,
-		// oculta); la pantalla y el código (a-face) se ocultan mientras está cerrada. La base va antes que la tapa:
-		// cerrada, la tapa queda encima del teclado.
-		svg:
-			`<g class="f"><path fill="#C9CBD3" d="${BASE}"/><g class="a-lid"><path fill="#2A2524" d="${SCREEN}"/><path class="a-face" fill="#8EB5D6" d="M23 24H77V56H23Z"/>` +
-			`<path class="a-back" fill="#C9CBD3" opacity="0" d="${SCREEN}"/><circle class="a-back" fill="#F4EFE2" opacity="0" cx="50" cy="40" r="5.5"/></g></g>` +
-			`<g class="i"><path d="${BASE}"/><path class="a-pad" d="M40 69.5H60"/><g class="a-lid"><path d="${SCREEN}"/>` +
-			each(['M29 32H47', 'M29 39H57', 'M33 46H52', 'M29 51H40'], 'a-face a-c', 'pathLength="1" style="stroke:#2F5DA8" ') +
-			`<path class="a-face a-chev" d="M62 33l6 5.5-6 5.5" style="stroke:#2F5DA8"/><circle class="a-back" opacity="0" cx="50" cy="40" r="5.5"/></g></g>`,
-	},
-	mano: {
-		svg:
-			`<g class="f"><path fill="#EBDD5B" d="${HAND}"/></g>` +
-			`<g class="i"><path d="${HAND}"/><path class="a-wave" pathLength="1" d="M74 14C80 18 82 24 80 30M82 7C90 13 92 24 89 32"/><path d="M30 66C33 70 37 72 41 72"/></g>`,
-	},
-	garabato: {
-		svg: `<g class="f"><path class="a-patch" fill="#3FA7A0" d="${PATCH}"/></g><g class="i"><path class="a-scrib" pathLength="1" d="${SCRIBBLE}"/></g>`,
-	},
+  // La lámpara enciende .ray y .bulb con .stk-art.is-on (macb.css).
+  lampara: {
+    svg:
+      `<g class="f"><path fill="#2A2524" d="${LAMP_BASE}"/></g>` +
+      `<g class="i"><path d="${LAMP_BASE}"/><path d="M32 87.3C35 87.2 37.8 87.9 39.6 89.2" style="stroke:#F4EFE2"/><path d="M26 84.5L34.7 56 58.7 37.3" style="stroke-width:5.5px"/></g>` +
+      `<g class="f"><circle fill="#F0C32E" cx="26" cy="84.5" r="4.4"/><circle fill="#F0C32E" cx="34.7" cy="56" r="4.8"/></g>` +
+      `<g class="i"><circle cx="26" cy="84.5" r="4.4"/><circle cx="34.7" cy="56" r="4.8"/></g>` +
+      `<g class="f"><path fill="#2F5DA8" d="${LAMP_SHADE}"/><circle fill="#F0C32E" cx="58.7" cy="37.3" r="4.4"/></g>` +
+      `<g class="i"><path d="${LAMP_SHADE}"/><path d="M71 31.5L84.5 48.5" style="stroke:#F4EFE2"/><circle cx="58.7" cy="37.3" r="4.4"/></g>` +
+      `<g class="f"><path class="bulb" fill="#F4EFE2" d="${LAMP_BULB}"/></g>` +
+      `<g class="i"><path d="${LAMP_BULB}"/><g class="ray"><path d="M84.4 70.3L91.2 74.6M77.6 75.2L79.4 83M69.3 73.8L65 80.6"/></g></g>`,
+  },
+  foco: {
+    svg:
+      `<g class="f"><path class="a-glass" fill="#EBDD5B" d="${BULB}"/><path fill="#9D9D9F" d="M39 79H61L60 90C57 94 43 94 40 90Z"/></g>` +
+      `<g class="i"><path d="${BULB}"/><path d="M39 79H61L60 90C57 94 43 94 40 90Z M40 84.5H60"/><path d="M43 62C44 54 47 53 46 47 45 41 55 41 54 47 53 53 56 54 57 62"/><path class="a-rays" d="M50 3V8M80 11L76 15M93 39H87M20 11L24 15M7 39H13"/><path d="M32 36C34 29 39 25 45 24"/></g>`,
+  },
+  cerebro: {
+    svg:
+      `<g class="f"><path fill="#E9B597" d="${BRAIN}"/></g>` +
+      `<g class="i"><path d="${BRAIN}"/><path class="a-gyri" pathLength="1" d="M51 21C47 31 55 38 50 48 46 57 54 64 50 76"/><path class="a-gyri" pathLength="1" d="M28 39C33 35 37 41 42 37M61 32C66 28 71 34 77 31M29 57C34 53 39 59 44 55M58 55C63 51 68 57 74 53M64 67C68 64 72 68 77 65M33 69C37 66 41 70 44 67"/></g>`,
+  },
+  estrella: {
+    svg: `<g class="f"><path fill="#F0C32E" d="${SPIKY}"/></g><g class="i"><path d="${SPIKY}"/><path d="M40 44C42 40 45 38 49 37"/></g>`,
+  },
+  estrellita: {
+    svg: `<g class="f"><path fill="#EBDD5B" d="${FIVE}"/></g><g class="i"><path d="${FIVE}"/></g>`,
+  },
+  cafe: {
+    svg:
+      `<g class="f"><path fill="#F4EFE2" d="${SAUCER}"/><path fill="#D58A66" d="${HANDLE}"/><path fill="#D58A66" d="${CUP}"/><ellipse fill="#5B3B3F" cx="49" cy="40.5" rx="24.5" ry="4.6"/></g>` +
+      `<g class="i"><path d="${SAUCER}"/><path d="${HANDLE}"/><path d="${CUP}"/><path d="M24.5 40.5C28 45 70 45 73.5 40.5"/>` +
+      each(
+        ['M40 31C36 25 44 21 40 13', 'M52 31C48 25 56 21 52 13', 'M64 31C60 25 68 21 64 15'],
+        'a-s',
+        'pathLength="1" ',
+      ) +
+      `<path d="M33 53C35 61 37 67 41 72"/></g>`,
+  },
+  nubeLluvia: {
+    svg:
+      `<g class="f"><g class="a-cloud"><path fill="#C9CBD3" d="${CLOUD_R}"/></g>${each(DROPS, 'a-d', 'fill="#8EB5D6" ')}</g>` +
+      `<g class="i"><g class="a-cloud"><path d="${CLOUD_R}"/><path d="M30 53C34 50 37 53 41 51"/></g>${each(DROPS, 'a-d')}</g>`,
+  },
+  ramen: {
+    svg:
+      `<g class="f"><path fill="#E4D77C" d="${NOODLES}"/><g class="a-egg"><ellipse fill="#F4EFE2" cx="66" cy="45" rx="9" ry="6.5"/><circle fill="#F0C32E" cx="66" cy="45.5" r="3.6"/></g><circle fill="#F4EFE2" cx="37" cy="45" r="6.2"/><path fill="#D6284A" d="${BOWL}"/><path class="a-chop" fill="#C9A85A" d="${CHOP}"/></g>` +
+      `<g class="i"><path d="${NOODLES}"/><ellipse class="a-egg" cx="66" cy="45" rx="9" ry="6.5"/><circle cx="37" cy="45" r="6.2"/><path d="M37 45C39.5 43.5 40 46.5 37.2 47.4 34.4 47.6 34.2 42.6 38.4 42"/><path d="${BOWL}"/><path d="M25 63C31 67 39 69 45 69M57 69C63 68 70 66 76 62" style="stroke:#F4EFE2"/><path class="a-chop" d="${CHOP}"/>` +
+      each(['M28 34C25 29 31 26 28 21', 'M42 33C39 28 45 25 42 20'], 'a-s', 'pathLength="1" ') +
+      `</g>`,
+  },
+  sushi: {
+    svg:
+      `<g class="f"><path fill="#F4EFE2" d="${RICE}"/><path fill="#E58A5C" d="${SALMON}"/><path d="M27 37C31 43 33 49 31 55M44 34C48 41 50 48 48 55M62 35C66 42 68 48 66 55M77 38C80 43 81 48 80 53" fill="none" stroke="#F7D9C4" stroke-width="3.4" stroke-linecap="round"/><path fill="#2A2524" d="M43 30.5H57V74H43Z"/></g>` +
+      `<g class="i"><path d="${RICE}"/><path d="${SALMON}"/><path d="M43 30.5H57V74H43Z"/><path d="M26 65l3-1M34 69l3 0M64 68l3-1M72 64l3 1"/></g>`,
+  },
+  lapiz: {
+    svg:
+      `<g class="a-pen"><g transform="rotate(-38 50 50)"><g class="f"><path fill="#F0C32E" d="M20 42H74V58H20Z"/><path fill="#E9B597" d="M74 42L90 50 74 58Z"/><path fill="#2A2524" d="M85 47.5L90 50 85 52.5Z"/><path fill="#9D9D9F" d="M13 42H20V58H13Z"/><path fill="#D6284A" d="M13 42H8C5 42 4 44 4 50S5 58 8 58H13Z"/></g>` +
+      `<g class="i"><path d="M20 42H74V58H20Z M74 42L90 50 74 58 M85 47.5V52.5 M13 42H20V58H13Z M13 42H8C5 42 4 44 4 50S5 58 8 58H13"/><path d="M20 47.5H74M20 52.5H74"/></g></g></g>`,
+  },
+  goma: {
+    svg:
+      `<g transform="rotate(-18 50 50)"><g class="f"><path fill="#E9A88A" d="${ERASER_BODY}Z"/><path fill="#2F5DA8" d="${ERASER_SLEEVE}"/></g>` +
+      `<g class="i"><path d="${ERASER_BODY}"/><path d="${ERASER_SLEEVE}"/><path d="M56 45H79M56 55H71" style="stroke:#F4EFE2"/><path d="M18.5 46C19.5 42.5 22 40.5 26 40" style="stroke:#F4EFE2"/><path class="a-crumbs" d="M9.5 68.6l2 2.4M17 70.8l3 .2M25 69.2l1.5 2.4"/></g></g>`,
+  },
+  piano: {
+    svg:
+      `<g class="f"><path fill="#F4EFE2" d="M10 30H90V74H10Z"/>${each(BLACK_KEYS, 'a-k', 'fill="#1B1A18" ')}</g>` +
+      `<g class="i"><path d="M10 30H90V74H10Z"/><path d="M21.4 56V74M32.9 56V74M44.3 30V74M55.7 56V74M67.1 56V74M78.6 56V74"/>${each(BLACK_KEYS, 'a-k')}<g class="a-note"><path d="M66 22V10L80 7V19"/><ellipse class="fill-ink" cx="63" cy="22" rx="3.6" ry="2.8"/><ellipse class="fill-ink" cx="77" cy="19" rx="3.6" ry="2.8"/></g></g>`,
+  },
+  paraguas: {
+    svg:
+      `<g class="f"><g class="a-canopy"><path fill="#2F5DA8" d="${CANOPY}"/><path fill="#8EB5D6" d="M30 52C32 34 40 20 50 16 44 24 40 38 40 50 36 47 33 48 30 52Z M70 52C68 34 60 20 50 16 56 24 60 38 60 50 64 47 67 48 70 52Z"/></g></g>` +
+      `<g class="i"><g class="a-canopy"><path d="${CANOPY}"/><path d="M50 16C44 24 40 38 40 50M50 16C56 24 60 38 60 50"/></g><path d="M50 16V9M50 52V82C50 90 40 90 40 82"/></g>`,
+  },
+  globo: {
+    vb: '0 0 100 104',
+    svg:
+      `<g class="f"><path fill="#B56B37" d="${BALLOON}"/><path fill="#B56B37" d="${KNOT}"/></g>` +
+      `<g class="i"><path d="${BALLOON}"/><path d="${KNOT}"/><path class="a-string" d="M50 79C44 85 56 89 49 96"/><path d="M33 28C35 22 41 18 47 18" style="stroke:#F4EFE2;stroke-width:4px"/></g>`,
+  },
+  lapices: {
+    svg: `<g class="a-pc1">${colorPencil('#D6284A', 'translate(31 58) rotate(-17)')}</g><g class="a-pc3">${colorPencil('#F0C32E', 'translate(69 58) rotate(17)')}</g><g class="a-pc2">${colorPencil('#2F5DA8', 'translate(50 54)')}</g>`,
+  },
+  nube: {
+    svg:
+      `<g class="f"><path fill="#F4EFE2" d="${CLOUD}"/><path fill="#8EB5D6" d="M24 68C17 68 12 63 13 57 20 62 40 63 56 62 70 61 82 58 90 56 89 63 84 68 79 69L74 69Z"/></g>` +
+      `<g class="i"><path d="${CLOUD}"/></g>`,
+  },
+  laptop: {
+    // La tapa (a-lid) gira sobre la bisagra (y = 62) para cerrarse. Por detrás es plateada con un logo (a-back,
+    // oculta); la pantalla y el código (a-face) se ocultan mientras está cerrada. La base va antes que la tapa:
+    // cerrada, la tapa queda encima del teclado.
+    svg:
+      `<g class="f"><path fill="#C9CBD3" d="${BASE}"/><g class="a-lid"><path fill="#2A2524" d="${SCREEN}"/><path class="a-face" fill="#8EB5D6" d="M23 24H77V56H23Z"/>` +
+      `<path class="a-back" fill="#C9CBD3" opacity="0" d="${SCREEN}"/><circle class="a-back" fill="#F4EFE2" opacity="0" cx="50" cy="40" r="5.5"/></g></g>` +
+      `<g class="i"><path d="${BASE}"/><path class="a-pad" d="M40 69.5H60"/><g class="a-lid"><path d="${SCREEN}"/>` +
+      each(
+        ['M29 32H47', 'M29 39H57', 'M33 46H52', 'M29 51H40'],
+        'a-face a-c',
+        'pathLength="1" style="stroke:#2F5DA8" ',
+      ) +
+      `<path class="a-face a-chev" d="M62 33l6 5.5-6 5.5" style="stroke:#2F5DA8"/><circle class="a-back" opacity="0" cx="50" cy="40" r="5.5"/></g></g>`,
+  },
+  mano: {
+    svg:
+      `<g class="f"><path fill="#EBDD5B" d="${HAND}"/></g>` +
+      `<g class="i"><path d="${HAND}"/><path class="a-wave" pathLength="1" d="M74 14C80 18 82 24 80 30M82 7C90 13 92 24 89 32"/><path d="M30 66C33 70 37 72 41 72"/></g>`,
+  },
+  garabato: {
+    svg: `<g class="f"><path class="a-patch" fill="#3FA7A0" d="${PATCH}"/></g><g class="i"><path class="a-scrib" pathLength="1" d="${SCRIBBLE}"/></g>`,
+  },
 };
 
 const art: Art = kind in MAC_ART ? MAC_ART[kind as keyof typeof MAC_ART] : ART[kind as BaseKind];
 ---
 
 <span class:list={['stk-art', { 'is-on': on }]}>
-	<svg class="sk" viewBox={art.vb ?? '0 0 100 100'} aria-hidden="true" focusable="false"><g class="sk-cut" set:html={art.svg}></g><g class="sk-art" set:html={art.svg}></g></svg>
+  <svg class="sk" viewBox={art.vb ?? '0 0 100 100'} aria-hidden="true" focusable="false">
+    <g class="sk-cut" set:html={art.svg} />
+    <g class="sk-art" set:html={art.svg} />
+  </svg>
 </span>

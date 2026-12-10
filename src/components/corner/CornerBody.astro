@@ -5,49 +5,163 @@ import StickerGroup from '../home/StickerGroup.astro';
 import type { CornerView } from './view';
 
 interface Props {
-	v: CornerView;
+  v: CornerView;
 }
 
 const { v } = Astro.props;
 ---
 
-<div class="cn-desk" id={v.ids.desk} aria-hidden="true"><img class="cn-photo cn-closed" id={v.ids.closed} src={v.img.deskClosed} alt="" /><img class="cn-photo cn-open" id={v.ids.open} src={v.img.deskOpen} alt="" /></div>
-  <div class="pg-top">
-    <a class="pg-back" href={v.href.home}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>{v.t.back}</a>
-    <div class="pg-tools">
-      <div class="pg-seg" role="group" aria-label={v.t.langGroup}><a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es}>ES</a><a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en}>EN</a></div>
-      <button type="button" class="pg-tgl" aria-pressed={v.soulP} aria-label={v.t.themeLabel} data-act={v.togTheme}><span class="knob"><svg class="only-mind" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path></svg><svg class="only-soul" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path></svg></span></button>
-      <button type="button" class="pg-circ" aria-label={v.t.a11y} aria-expanded="false" aria-controls="a11y-pop" data-act={v.togPop}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle><path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path></svg></button>
-      <div class="pg-pop" id="a11y-pop" hidden><button type="button" class="pg-sw" role="switch" aria-checked={v.optP} data-act={v.togOpt}><span class="track" aria-hidden="true"><i></i></span>{v.t.opt}</button></div>
+<div class="cn-desk" id={v.ids.desk} aria-hidden="true">
+  <img class="cn-photo cn-closed" id={v.ids.closed} src={v.img.deskClosed} alt="" />
+  <img class="cn-photo cn-open" id={v.ids.open} src={v.img.deskOpen} alt="" />
+</div>
+<div class="pg-top">
+  <a class="pg-back" href={v.href.home}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M19 12H5M11 6l-6 6 6 6"></path>
+    </svg>
+    {v.t.back}
+  </a>
+  <div class="pg-tools">
+    <div class="pg-seg" role="group" aria-label={v.t.langGroup}>
+      <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es}>
+        ES
+      </a>
+      <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en}>
+        EN
+      </a>
+    </div>
+    <button type="button" class="pg-tgl" aria-pressed={v.soulP} aria-label={v.t.themeLabel} data-act={v.togTheme}>
+      <span class="knob">
+        <svg class="only-mind" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path>
+        </svg>
+        <svg class="only-soul" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path>
+        </svg>
+      </span>
+    </button>
+    <button
+      type="button"
+      class="pg-circ"
+      aria-label={v.t.a11y}
+      aria-expanded="false"
+      aria-controls="a11y-pop"
+      data-act={v.togPop}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle>
+        <path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path>
+      </svg>
+    </button>
+    <div class="pg-pop" id="a11y-pop" hidden>
+      <button type="button" class="pg-sw" role="switch" aria-checked={v.optP} data-act={v.togOpt}>
+        <span class="track" aria-hidden="true">
+          <i></i>
+        </span>
+        {v.t.opt}
+      </button>
     </div>
   </div>
-  <div class="cn-stage">
-    <div class="pg-stk">
-<StickerGroup list={v.stk} />
-    </div>
-    <main class="nb" aria-labelledby={v.ids.title}>
-      <span class="nb-holes" aria-hidden="true"></span>
-      <figure class="nb-pola"><span class="nb-tape" aria-hidden="true"></span><img src={v.img.polaroid} alt={v.t.photoAlt} width="800" height="800" /></figure>
-      <header class="nb-head"><span class="nb-day" aria-hidden="true">26</span><div><p class="nb-k">My corner</p><h1 class="nb-date" id={v.ids.title}>{v.t.date}</h1></div></header>
-      <div class={`nb-body ${v.legClass}`}>
-        <p>Lorem ipsum dolor sit amet,</p>
-        <p>consectetur adipiscing elit, sed do eiusmod tempor <span class="scr s1">incididunt</span> incididunt ut labore et dolore <span class="ink pw"><span class="pw-t">magna</span><svg class="pw-pen" viewBox="0 0 34 34" aria-hidden="true"><path d="M6 28 L8 21 L24 5 L29 10 L13 26 Z" fill="#F0C32E" stroke="#1B1A18" stroke-width="2" stroke-linejoin="round"></path><path d="M6 28 L8 21 L13 26 Z" fill="#E9D7B5" stroke="#1B1A18" stroke-width="2" stroke-linejoin="round"></path><path d="M22 7 L27 12" stroke="#D6284A" stroke-width="4"></path></svg></span> aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
-        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. <span class="scr s2">Excepteur sint</span> Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est <span class="ink">laborum</span>.</p>
-        <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia <span class="scr s3">voluptas</span> voluptas sit aspernatur aut odit aut fugit.</p>
-        <p>Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non numquam eius modi tempora incidunt ut labore et dolore <span class="ink">magnam</span> aliquam quaerat voluptatem.</p>
-        <p class="nb-sign">— MacB</p>
-      </div>
-      <svg class="nb-d d-spiral" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 30 c4 -3 8 3 5 7 c-4 6 -14 4 -15 -4 c-1 -11 12 -17 22 -11 c13 7 12 25 -2 31 c-16 7 -32 -5 -30 -21"></path></svg>
-      <svg class="nb-d d-star" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 6 L49 30 L76 31 L55 48 L63 74 L40 59 L18 75 L25 48 L4 32 L31 30 Z"></path></svg>
-      <svg class="nb-d d-loop" viewBox="0 0 70 60" aria-hidden="true"><path d="M4 54 C14 20 30 4 44 10 C58 16 50 34 38 30 C26 26 40 6 66 8"></path></svg>
-      <svg class="nb-d d-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"></circle><circle cx="50" cy="50" r="33"></circle></svg>
-      <div class="nb-ps">
-        <p class="nb-under">P.D. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-        <button type="button" class="nb-postit" aria-expanded={v.psExp} data-act={v.togPs}><span class="ps-t">P.D.</span><span class="ps-l">{v.psLabel}</span></button>
-      </div>
-    </main>
+</div>
+<div class="cn-stage">
+  <div class="pg-stk">
+    <StickerGroup list={v.stk} />
   </div>
-  <button type="button" class="lamp-btn" aria-pressed={v.lampP} data-act={v.togLamp}><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M12 36h16M20 36V24M20 24l-7-9M13 15l9-9 6 6-9 9"></path><path d="M24 8l6 6"></path></svg><span>{v.t.lamp}</span></button>
-  <div class="lamp-dim" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true" style="position: fixed; inset: 0"></div>
-  <div class="sr-only" aria-live="polite">{v.live}</div>
+  <main class="nb" aria-labelledby={v.ids.title}>
+    <span class="nb-holes" aria-hidden="true"></span>
+    <figure class="nb-pola">
+      <span class="nb-tape" aria-hidden="true"></span>
+      <img src={v.img.polaroid} alt={v.t.photoAlt} width="800" height="800" />
+    </figure>
+    <header class="nb-head">
+      <span class="nb-day" aria-hidden="true">
+        26
+      </span>
+      <div>
+        <p class="nb-k">My corner</p>
+        <h1 class="nb-date" id={v.ids.title}>
+          {v.t.date}
+        </h1>
+      </div>
+    </header>
+    <div class={`nb-body ${v.legClass}`}>
+      <p>Lorem ipsum dolor sit amet,</p>
+      <p>
+        consectetur adipiscing elit, sed do eiusmod tempor <span class="scr s1">incididunt</span> incididunt ut labore
+        et dolore{' '}
+        <span class="ink pw">
+          <span class="pw-t">magna</span>
+          <svg class="pw-pen" viewBox="0 0 34 34" aria-hidden="true">
+            <path
+              d="M6 28 L8 21 L24 5 L29 10 L13 26 Z"
+              fill="#F0C32E"
+              stroke="#1B1A18"
+              stroke-width="2"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              d="M6 28 L8 21 L13 26 Z"
+              fill="#E9D7B5"
+              stroke="#1B1A18"
+              stroke-width="2"
+              stroke-linejoin="round"
+            ></path>
+            <path d="M22 7 L27 12" stroke="#D6284A" stroke-width="4"></path>
+          </svg>
+        </span>{' '}
+        aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
+        consequat.
+      </p>
+      <p>
+        Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.{' '}
+        <span class="scr s2">Excepteur sint</span> Excepteur sint occaecat cupidatat non proident, sunt in culpa qui
+        officia deserunt mollit anim id est <span class="ink">laborum</span>.
+      </p>
+      <p>
+        Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem
+        aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo
+        enim ipsam voluptatem quia <span class="scr s3">voluptas</span> voluptas sit aspernatur aut odit aut fugit.
+      </p>
+      <p>
+        Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non
+        numquam eius modi tempora incidunt ut labore et dolore <span class="ink">magnam</span> aliquam quaerat
+        voluptatem.
+      </p>
+      <p class="nb-sign">— MacB</p>
+    </div>
+    <svg class="nb-d d-spiral" viewBox="0 0 60 60" aria-hidden="true">
+      <path d="M30 30 c4 -3 8 3 5 7 c-4 6 -14 4 -15 -4 c-1 -11 12 -17 22 -11 c13 7 12 25 -2 31 c-16 7 -32 -5 -30 -21"></path>
+    </svg>
+    <svg class="nb-d d-star" viewBox="0 0 80 80" aria-hidden="true">
+      <path d="M40 6 L49 30 L76 31 L55 48 L63 74 L40 59 L18 75 L25 48 L4 32 L31 30 Z"></path>
+    </svg>
+    <svg class="nb-d d-loop" viewBox="0 0 70 60" aria-hidden="true">
+      <path d="M4 54 C14 20 30 4 44 10 C58 16 50 34 38 30 C26 26 40 6 66 8"></path>
+    </svg>
+    <svg class="nb-d d-ring" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="40"></circle>
+      <circle cx="50" cy="50" r="33"></circle>
+    </svg>
+    <div class="nb-ps">
+      <p class="nb-under">P.D. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
+      <button type="button" class="nb-postit" aria-expanded={v.psExp} data-act={v.togPs}>
+        <span class="ps-t">P.D.</span>
+        <span class="ps-l">{v.psLabel}</span>
+      </button>
+    </div>
+  </main>
+</div>
+<button type="button" class="lamp-btn" aria-pressed={v.lampP} data-act={v.togLamp}>
+  <svg viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M12 36h16M20 36V24M20 24l-7-9M13 15l9-9 6 6-9 9"></path>
+    <path d="M24 8l6 6"></path>
+  </svg>
+  <span>{v.t.lamp}</span>
+</button>
+<div class="lamp-dim" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true" style="position: fixed; inset: 0"></div>
+<div class="sr-only" aria-live="polite">
+  {v.live}
+</div>

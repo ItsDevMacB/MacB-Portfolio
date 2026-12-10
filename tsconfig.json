@@ -1,13 +1,7 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [
-    ".astro/types.d.ts",
-    "**/*"
-  ],
-  "exclude": [
-    "dist",
-    "worker"
-  ],
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "worker"],
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "react"

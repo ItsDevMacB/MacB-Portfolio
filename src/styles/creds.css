@@ -104,8 +104,26 @@
   box-shadow: none;
   transform: rotate(var(--tr, -4deg));
   clip-path: polygon(
-    0 6%, 3% 18%, 0.5% 31%, 3% 44%, 0 56%, 3% 69%, 0.5% 82%, 3% 94%, 1% 100%,
-    99% 100%, 97% 92%, 99.5% 80%, 97% 68%, 100% 55%, 97% 43%, 99.5% 30%, 97% 17%, 100% 5%, 98% 0, 2% 0
+    0 6%,
+    3% 18%,
+    0.5% 31%,
+    3% 44%,
+    0 56%,
+    3% 69%,
+    0.5% 82%,
+    3% 94%,
+    1% 100%,
+    99% 100%,
+    97% 92%,
+    99.5% 80%,
+    97% 68%,
+    100% 55%,
+    97% 43%,
+    99.5% 30%,
+    97% 17%,
+    100% 5%,
+    98% 0,
+    2% 0
   );
   pointer-events: none;
   transition: transform var(--dur-m) var(--ease-out);
@@ -563,7 +581,12 @@
   z-index: 3;
   border-radius: inherit;
   pointer-events: none;
-  background: linear-gradient(115deg, transparent calc(var(--gx, 24%) - 20%), rgb(255 255 255 / 0.42) var(--gx, 24%), transparent calc(var(--gx, 24%) + 18%));
+  background: linear-gradient(
+    115deg,
+    transparent calc(var(--gx, 24%) - 20%),
+    rgb(255 255 255 / 0.42) var(--gx, 24%),
+    transparent calc(var(--gx, 24%) + 18%)
+  );
   mix-blend-mode: soft-light;
 }
 .pass-star {

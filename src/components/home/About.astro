@@ -5,7 +5,7 @@ import Sticker from '../macb/Sticker.astro';
 import StickerGroup from './StickerGroup.astro';
 
 interface Props {
-	v: HomeView;
+  v: HomeView;
 }
 
 const { v } = Astro.props;
@@ -19,82 +19,224 @@ const rings = [180, 150, 120, 90, 60, 32];
  * (stroke-dashoffset) y lo voltea para que empiece en la esquina más cercana al puntero.
  */
 const SCRIB = (() => {
-	const n = [0.574, 0.819]; // avance entre pasadas
-	const t = [0.819, -0.574]; // dirección de cada pasada
-	const box = { x0: -60, y0: -60, x1: 795, y1: 878 };
-	let d = '';
-	let k = 0;
-	for (let c = -40; c < 1150; c += 92) {
-		// Dónde corta la recta p·n = c a la caja (un poco más grande que la foto).
-		const pts: [number, number][] = [];
-		for (const x of [box.x0, box.x1]) {
-			const y = (c - n[0] * x) / n[1];
-			if (y >= box.y0 && y <= box.y1) pts.push([x, y]);
-		}
-		for (const y of [box.y0, box.y1]) {
-			const x = (c - n[1] * y) / n[0];
-			if (x >= box.x0 && x <= box.x1) pts.push([x, y]);
-		}
-		if (pts.length < 2) continue;
-		pts.sort((p, q) => p[0] * t[0] + p[1] * t[1] - (q[0] * t[0] + q[1] * t[1]));
-		const [a, b] = k % 2 ? [pts[pts.length - 1], pts[0]] : [pts[0], pts[pts.length - 1]];
-		const bow = (k % 2 ? 1 : -1) * 16;
-		const m = [(a[0] + b[0]) / 2 + n[0] * bow, (a[1] + b[1]) / 2 + n[1] * bow];
-		const f = (v: number) => v.toFixed(0);
-		d += `${d ? 'L' : 'M'}${f(a[0])} ${f(a[1])}Q${f(m[0])} ${f(m[1])} ${f(b[0])} ${f(b[1])}`;
-		k++;
-	}
-	return d;
+  const n = [0.574, 0.819]; // avance entre pasadas
+  const t = [0.819, -0.574]; // dirección de cada pasada
+  const box = { x0: -60, y0: -60, x1: 795, y1: 878 };
+  let d = '';
+  let k = 0;
+  for (let c = -40; c < 1150; c += 92) {
+    // Dónde corta la recta p·n = c a la caja (un poco más grande que la foto).
+    const pts: [number, number][] = [];
+    for (const x of [box.x0, box.x1]) {
+      const y = (c - n[0] * x) / n[1];
+      if (y >= box.y0 && y <= box.y1) pts.push([x, y]);
+    }
+    for (const y of [box.y0, box.y1]) {
+      const x = (c - n[1] * y) / n[0];
+      if (x >= box.x0 && x <= box.x1) pts.push([x, y]);
+    }
+    if (pts.length < 2) continue;
+    pts.sort((p, q) => p[0] * t[0] + p[1] * t[1] - (q[0] * t[0] + q[1] * t[1]));
+    const [a, b] = k % 2 ? [pts[pts.length - 1], pts[0]] : [pts[0], pts[pts.length - 1]];
+    const bow = (k % 2 ? 1 : -1) * 16;
+    const m = [(a[0] + b[0]) / 2 + n[0] * bow, (a[1] + b[1]) / 2 + n[1] * bow];
+    const f = (v: number) => v.toFixed(0);
+    d += `${d ? 'L' : 'M'}${f(a[0])} ${f(a[1])}Q${f(m[0])} ${f(m[1])} ${f(b[0])} ${f(b[1])}`;
+    k++;
+  }
+  return d;
 })();
 ---
 
 <section class="about" id={v.ids.about} aria-labelledby={v.ids.aboutTitle}>
   <div class="ab-deco" aria-hidden="true">
-    <svg class="motif motif-rings ab-rings" viewBox="0 0 400 400">{rings.map((r) => <circle cx="200" cy="200" r={r}></circle>)}</svg>
-    <svg class="motif motif-arc ab-arc" viewBox="0 0 400 440">
-      <defs><clipPath id="ab-arch-mask"><path clip-rule="evenodd" d="M10 220A190 206 0 1 0 390 220 190 206 0 1 0 10 220ZM88 220A112 128 0 1 1 312 220 112 128 0 1 1 88 220Z"></path></clipPath></defs>
-      <g clip-path="url(#ab-arch-mask)">{Array.from({ length: 20 }, (_, i) => <rect x={i * 20} y="0" width="20" height="440"></rect>)}</g>
+    <svg class="motif motif-rings ab-rings" viewBox="0 0 400 400">
+      {rings.map((r) => (
+        <circle cx="200" cy="200" r={r}></circle>
+      ))}
     </svg>
-    <svg class="doodle ab-spiral" viewBox="0 0 120 124"><path pathLength="100" d="M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7"></path></svg>
-    <svg class="doodle ab-zig" viewBox="0 0 120 124"><path pathLength="100" d="M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22"></path></svg>
+    <svg class="motif motif-arc ab-arc" viewBox="0 0 400 440">
+      <defs>
+        <clipPath id="ab-arch-mask">
+          <path
+            clip-rule="evenodd"
+            d="M10 220A190 206 0 1 0 390 220 190 206 0 1 0 10 220ZM88 220A112 128 0 1 1 312 220 112 128 0 1 1 88 220Z"
+          ></path>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#ab-arch-mask)">
+        {Array.from({ length: 20 }, (_, i) => (
+          <rect x={i * 20} y="0" width="20" height="440"></rect>
+        ))}
+      </g>
+    </svg>
+    <svg class="doodle ab-spiral" viewBox="0 0 120 124">
+      <path
+        pathLength="100"
+        d="M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7"
+      ></path>
+    </svg>
+    <svg class="doodle ab-zig" viewBox="0 0 120 124">
+      <path pathLength="100" d="M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22"></path>
+    </svg>
   </div>
   <div class="sec-stk">
-<StickerGroup list={v.stAbout} />
+    <StickerGroup list={v.stAbout} />
   </div>
   <div class="ab-wrap">
     <div class="ab-top">
       <div class="ab-left">
         <div class="ab-ph">
           <figure class={`ab-photo ${v.photoClass}`}>
-            <span class="ph-stack"><span class="ph-edge" aria-hidden="true" style={`-webkit-mask-image: url(${v.img.photoEdge}); mask-image: url(${v.img.photoEdge})`}></span><img class="ph-mono" src={v.img.photoMono} alt={v.t.ab.photoAlt} width="735" height="818" loading="lazy" decoding="async" /><svg class="ph-color" viewBox="0 0 735 818" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><mask id="ph-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="735" height="818"><g class="ph-scrib"><path d={SCRIB} pathLength="1"></path></g><rect class="ph-scrib-fill" width="735" height="818" fill="#fff" opacity="0"></rect></mask></defs><image href={v.img.photoColor} width="735" height="818" preserveAspectRatio="none" mask="url(#ph-ink)"></image></svg></span>
-            <button type="button" class="photo-btn" data-act={v.togglePhoto}>{v.photoBtn}</button>
+            <span class="ph-stack">
+              <span
+                class="ph-edge"
+                aria-hidden="true"
+                style={`-webkit-mask-image: url(${v.img.photoEdge}); mask-image: url(${v.img.photoEdge})`}
+              ></span>
+              <img
+                class="ph-mono"
+                src={v.img.photoMono}
+                alt={v.t.ab.photoAlt}
+                width="735"
+                height="818"
+                loading="lazy"
+                decoding="async"
+              />
+              <svg
+                class="ph-color"
+                viewBox="0 0 735 818"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <defs>
+                  <mask id="ph-ink" maskUnits="userSpaceOnUse" x="0" y="0" width="735" height="818">
+                    <g class="ph-scrib">
+                      <path d={SCRIB} pathLength="1"></path>
+                    </g>
+                    <rect class="ph-scrib-fill" width="735" height="818" fill="#fff" opacity="0"></rect>
+                  </mask>
+                </defs>
+                <image
+                  href={v.img.photoColor}
+                  width="735"
+                  height="818"
+                  preserveAspectRatio="none"
+                  mask="url(#ph-ink)"
+                />
+              </svg>
+            </span>
+            <button type="button" class="photo-btn" data-act={v.togglePhoto}>
+              {v.photoBtn}
+            </button>
           </figure>
           <div class="ab-stk">
-<StickerGroup list={v.stPhoto} />
+            <StickerGroup list={v.stPhoto} />
           </div>
-          <div class="ab-post1"><figure class="pi"><blockquote><p>“{v.t.ab.q1}”</p></blockquote><figcaption>Omar A. · {v.t.w.k3.name}</figcaption></figure></div>
+          <div class="ab-post1">
+            <figure class="pi">
+              <blockquote>
+                <p>“{v.t.ab.q1}”</p>
+              </blockquote>
+              <figcaption>Omar A. · {v.t.w.k3.name}</figcaption>
+            </figure>
+          </div>
         </div>
-        <div class="ab-stamp"><p>{v.t.ab.stamp}</p><svg class="ab-burst" viewBox="0 0 120 120" aria-hidden="true"><path d="M56.6 7.2 L69.7 38.2 L97.8 31.7 L83.6 51.6 L108.6 68.1 L76.2 76.5 L78.7 108.6 L59.3 81.4 L33.7 110.3 L40.7 75.2 L13.6 68.6 L37.2 53.3 L22 32.6 L51.9 38.3 Z" fill="#F0C32E" stroke="#1B1A18" stroke-width="3" stroke-linejoin="round"></path></svg></div>
+        <div class="ab-stamp">
+          <p>{v.t.ab.stamp}</p>
+          <svg class="ab-burst" viewBox="0 0 120 120" aria-hidden="true">
+            <path
+              d="M56.6 7.2 L69.7 38.2 L97.8 31.7 L83.6 51.6 L108.6 68.1 L76.2 76.5 L78.7 108.6 L59.3 81.4 L33.7 110.3 L40.7 75.2 L13.6 68.6 L37.2 53.3 L22 32.6 L51.9 38.3 Z"
+              fill="#F0C32E"
+              stroke="#1B1A18"
+              stroke-width="3"
+              stroke-linejoin="round"
+            ></path>
+          </svg>
+        </div>
       </div>
       <div class="ab-right">
-        <h2 class="ab-hello" id={v.ids.aboutTitle}><span class="ln">{v.t.ab.hi}</span><span class="ln"><span class="hl">Brandon</span></span><span class="ln"><span class="hl">Martinez</span></span></h2>
-        <p class="ab-aka"><svg viewBox="0 0 70 56" aria-hidden="true"><path d="M64 50 C40 52 20 38 12 10 M4 22 C7 16 9 12 12 7 C16 11 20 13 26 15"></path></svg><span>{v.t.ab.aka}</span></p>
-        <p class="ab-role"><span class="sr-only">{v.t.ab.rolesSr}</span><span aria-hidden="true">{v.t.ab.iam} <span class="rot-set">{v.t.ab.roles.map((r, i) => <span class={i === 0 ? 'rot is-on' : 'rot'}>{r}</span>)}</span></span></p>
+        <h2 class="ab-hello" id={v.ids.aboutTitle}>
+          <span class="ln">{v.t.ab.hi}</span>
+          <span class="ln">
+            <span class="hl">Brandon</span>
+          </span>
+          <span class="ln">
+            <span class="hl">Martinez</span>
+          </span>
+        </h2>
+        <p class="ab-aka">
+          <svg viewBox="0 0 70 56" aria-hidden="true">
+            <path d="M64 50 C40 52 20 38 12 10 M4 22 C7 16 9 12 12 7 C16 11 20 13 26 15"></path>
+          </svg>
+          <span>{v.t.ab.aka}</span>
+        </p>
+        <p class="ab-role">
+          <span class="sr-only">{v.t.ab.rolesSr}</span>
+          <span aria-hidden="true">
+            {v.t.ab.iam}{' '}
+            <span class="rot-set">
+              {v.t.ab.roles.map((r, i) => (
+                <span class={i === 0 ? 'rot is-on' : 'rot'}>{r}</span>
+              ))}
+            </span>
+          </span>
+        </p>
         <p class="ab-lead">{v.t.ab.p1}</p>
-        <div class="ab-notes"><p class="ab-note n1">{v.t.ab.p2}</p><p class="ab-note n2">{v.t.ab.p3}</p></div>
+        <div class="ab-notes">
+          <p class="ab-note n1">{v.t.ab.p2}</p>
+          <p class="ab-note n2">{v.t.ab.p3}</p>
+        </div>
       </div>
     </div>
     <div class="ab-mid">
       <div class="ab-say">
-        <p><span class="sr-only">{v.t.ab.traitsSr}</span><span aria-hidden="true">{v.t.ab.say} <span class="rot-set">{v.t.ab.traits.map((r, i) => <span class={i === 0 ? 'rot b-blue is-on' : 'rot b-blue'}>{r}</span>)}</span></span></p>
-        <p><span class="sr-only">{v.t.ab.foodSr}</span><span aria-hidden="true">{v.t.ab.foodPre} <span class="rot-set" data-fit>{v.t.ab.foods.map((r, i) => <span class={i === 0 ? 'rot b-sal is-on' : 'rot b-sal'}>{r}</span>)}</span> lover</span></p>
+        <p>
+          <span class="sr-only">{v.t.ab.traitsSr}</span>
+          <span aria-hidden="true">
+            {v.t.ab.say}{' '}
+            <span class="rot-set">
+              {v.t.ab.traits.map((r, i) => (
+                <span class={i === 0 ? 'rot b-blue is-on' : 'rot b-blue'}>{r}</span>
+              ))}
+            </span>
+          </span>
+        </p>
+        <p>
+          <span class="sr-only">{v.t.ab.foodSr}</span>
+          <span aria-hidden="true">
+            {v.t.ab.foodPre}{' '}
+            <span class="rot-set" data-fit>
+              {v.t.ab.foods.map((r, i) => (
+                <span class={i === 0 ? 'rot b-sal is-on' : 'rot b-sal'}>{r}</span>
+              ))}
+            </span>{' '}
+            lover
+          </span>
+        </p>
       </div>
       <div class="ab-food">
-<StickerGroup list={v.stFood} />
+        <StickerGroup list={v.stFood} />
       </div>
       <div class="ab-posts">
-        <div class="ab-post2"><figure class="pi"><blockquote><p>“{v.t.ab.q2}”</p></blockquote><figcaption>Mauricio P. · {v.t.w.k3.name}</figcaption></figure></div>
-        <div class="ab-post3"><span class="tape" aria-hidden="true"></span><figure class="pi"><blockquote><p>“{v.t.ab.q3}”</p></blockquote><figcaption>Carlos J. · T-Systems</figcaption></figure></div>
+        <div class="ab-post2">
+          <figure class="pi">
+            <blockquote>
+              <p>“{v.t.ab.q2}”</p>
+            </blockquote>
+            <figcaption>Mauricio P. · {v.t.w.k3.name}</figcaption>
+          </figure>
+        </div>
+        <div class="ab-post3">
+          <span class="tape" aria-hidden="true"></span>
+          <figure class="pi">
+            <blockquote>
+              <p>“{v.t.ab.q3}”</p>
+            </blockquote>
+            <figcaption>Carlos J. · T-Systems</figcaption>
+          </figure>
+        </div>
       </div>
     </div>
     <div class="creds">
@@ -145,7 +287,13 @@ const SCRIB = (() => {
       <ul class="creds-stubs" aria-label={v.t.ab.certsListLabel}>
         {v.certsTop.map((c) => (
           <li class={c.cls} style={`--r: ${c.rot}`}>
-            {c.tape && <span class={`tape ${c.tape.cls}`} style={`--tw: ${c.tape.w}px; --th: ${c.tape.h}px; --tr: ${c.tape.r}deg`} aria-hidden="true"></span>}
+            {c.tape && (
+              <span
+                class={`tape ${c.tape.cls}`}
+                style={`--tw: ${c.tape.w}px; --th: ${c.tape.h}px; --tr: ${c.tape.r}deg`}
+                aria-hidden="true"
+              ></span>
+            )}
             <div class="hl-ticket">
               <div class="hl-main">
                 <span class="hl-by">{c.by}</span>
@@ -160,7 +308,9 @@ const SCRIB = (() => {
               </span>
             </div>
             {c.stamp && (
-              <span class="stamp hl-stamp" aria-hidden="true">{c.stamp}</span>
+              <span class="stamp hl-stamp" aria-hidden="true">
+                {c.stamp}
+              </span>
             )}
           </li>
         ))}
@@ -174,10 +324,16 @@ const SCRIB = (() => {
           aria-controls={v.ids.certs}
           data-act={v.toggleCerts}
         >
-          <span class="roll-spool" aria-hidden="true"><span></span></span>
+          <span class="roll-spool" aria-hidden="true">
+            <span></span>
+          </span>
           <span class="roll-tail">
-            <span class="roll-no" aria-hidden="true">{v.certsStartNo}</span>
-            <span class="roll-label" data-label>{v.certsBtn}</span>
+            <span class="roll-no" aria-hidden="true">
+              {v.certsStartNo}
+            </span>
+            <span class="roll-label" data-label>
+              {v.certsBtn}
+            </span>
           </span>
         </button>
 
@@ -186,12 +342,16 @@ const SCRIB = (() => {
             <section class={`strip strip--${g.idx}`} aria-labelledby={g.id}>
               <h4 id={g.id} class="strip-head">
                 <span>{g.group}</span>
-                <span class="strip-count" aria-hidden="true">{g.count}</span>
+                <span class="strip-count" aria-hidden="true">
+                  {g.count}
+                </span>
               </h4>
               <ol class="strip-list">
                 {g.items.map((it) => (
                   <li class="strip-row">
-                    <span class="strip-no" aria-hidden="true">{it.no}</span>
+                    <span class="strip-no" aria-hidden="true">
+                      {it.no}
+                    </span>
                     <span class="strip-text">
                       <span class="strip-title">{it.n}</span>
                       <span class="strip-by">{it.meta}</span>

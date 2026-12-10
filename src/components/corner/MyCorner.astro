@@ -5,32 +5,53 @@ import CornerBody from './CornerBody.astro';
 import { buildCornerView } from './view';
 
 interface Props {
-	lang: Lang;
+  lang: Lang;
 }
 
 const v = buildCornerView(Astro.props.lang);
 ---
 
 <div class="corner t-mind ph-intro" id="corner" data-t={JSON.stringify(v.client)}>
-	<!-- Tema guardado y movimiento reducido antes de pintar (sin intro si no hay movimiento). -->
-	<script is:inline>
-		(function (r) {
-			try {
-				var get = function (k) { try { return JSON.parse(localStorage.getItem('macb:' + k) || 'null'); } catch (e) { return null; } };
-				var p = get('prefs') || {};
-				var motion = p.motion || (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full');
-				var c = r.classList;
-				if (get('theme') === 'soul') { c.remove('t-mind'); c.add('t-soul'); }
-				if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
-				if (motion !== 'full') { c.remove('ph-intro'); c.add('ph-page', 'is-writing', 'no-anim'); }
-			} catch (e) {}
-		})(document.currentScript.parentElement);
-	</script>
-	<CornerBody v={v} />
+  <!-- Tema guardado y movimiento reducido antes de pintar (sin intro si no hay movimiento). -->
+  <script is:inline>
+    (function (r) {
+      try {
+        var get = function (k) {
+          try {
+            return JSON.parse(localStorage.getItem('macb:' + k) || 'null');
+          } catch (e) {
+            return null;
+          }
+        };
+        var p = get('prefs') || {};
+        var motion = p.motion || (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full');
+        var c = r.classList;
+        if (get('theme') === 'soul') {
+          c.remove('t-mind');
+          c.add('t-soul');
+        }
+        if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
+        if (motion !== 'full') {
+          c.remove('ph-intro');
+          c.add('ph-page', 'is-writing', 'no-anim');
+        }
+      } catch (e) {}
+    })(document.currentScript.parentElement);
+  </script>
+  <CornerBody v={v} />
 </div>
 
-<noscript><style is:inline>.corner .cn-desk { display: none !important; } html { overflow: auto !important; }</style></noscript>
+<noscript>
+  <style is:inline>
+    .corner .cn-desk {
+      display: none !important;
+    }
+    html {
+      overflow: auto !important;
+    }
+  </style>
+</noscript>
 
 <script>
-	import '../../scripts/corner';
+  import '../../scripts/corner';
 </script>

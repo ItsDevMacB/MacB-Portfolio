@@ -5,17 +5,18 @@ import type { HomeView } from '../../lib/home-view';
 import StickerGroup from './StickerGroup.astro';
 
 interface Props {
-	v: HomeView;
+  v: HomeView;
 }
 
 const { v } = Astro.props;
 
 /** Garabatos de tinta que se dibujan y se borran (8–10 s). */
 const doodles = {
-	spiral: 'M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7',
-	loop: 'M8 84c18-6 28-40 50-42 14-1 14 24 0 26-15 2-12-30 8-38 22-9 40 6 46 22',
-	star: 'M60 14l11 30 32 2-25 20 9 31-27-18-27 18 9-31-25-20 32-2z',
-	zig: 'M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22',
+  spiral:
+    'M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7',
+  loop: 'M8 84c18-6 28-40 50-42 14-1 14 24 0 26-15 2-12-30 8-38 22-9 40 6 46 22',
+  star: 'M60 14l11 30 32 2-25 20 9 31-27-18-27 18 9-31-25-20 32-2z',
+  zig: 'M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22',
 };
 const rings = [180, 150, 120, 90, 60, 32];
 
@@ -36,34 +37,74 @@ const ARM = 'M232 10L164 72 112 36 101 86';
 <section class="hero" id={v.ids.hero} aria-labelledby={v.ids.h1}>
   <div class="hero-bg" aria-hidden="true">
     <svg class="motif motif-rings" viewBox="0 0 400 400">
-      {rings.map((r) => <circle cx="200" cy="200" r={r}></circle>)}
+      {rings.map((r) => (
+        <circle cx="200" cy="200" r={r}></circle>
+      ))}
     </svg>
     <svg class="motif motif-arc hero-ring" viewBox="0 0 400 440">
-      <defs><clipPath id={v.ids.archMask}><path clip-rule="evenodd" d="M10 220A190 206 0 1 0 390 220 190 206 0 1 0 10 220ZM88 220A112 128 0 1 1 312 220 112 128 0 1 1 88 220Z"></path></clipPath></defs>
-      <g clip-path={`url(#${v.ids.archMask})`}>{Array.from({ length: 20 }, (_, i) => <rect x={i * 20} y="0" width="20" height="440"></rect>)}</g>
+      <defs>
+        <clipPath id={v.ids.archMask}>
+          <path
+            clip-rule="evenodd"
+            d="M10 220A190 206 0 1 0 390 220 190 206 0 1 0 10 220ZM88 220A112 128 0 1 1 312 220 112 128 0 1 1 88 220Z"
+          ></path>
+        </clipPath>
+      </defs>
+      <g clip-path={`url(#${v.ids.archMask})`}>
+        {Array.from({ length: 20 }, (_, i) => (
+          <rect x={i * 20} y="0" width="20" height="440"></rect>
+        ))}
+      </g>
     </svg>
     {Object.entries(doodles).map(([name, d]) => (
-      <svg class={`doodle hd-${name}`} viewBox="0 0 120 124"><path pathLength="100" d={d}></path></svg>
+      <svg class={`doodle hd-${name}`} viewBox="0 0 120 124">
+        <path pathLength="100" d={d}></path>
+      </svg>
     ))}
   </div>
   <h1 class="phrase" id={v.ids.h1} tabindex="-1" aria-label={v.t.phrase}>
     {v.lines.map((line) => (
       <span class="line" aria-hidden="true">
         {line.words.map((w) => (
-          <span class={`w ${w.cls}`} style={`font-size: ${w.size}; font-stretch: ${w.stretch}; font-weight: ${w.weight}; font-style: ${w.fstyle}; rotate: ${w.rot}; translate: ${w.dy}`}><span class="fiber"></span><span class="paper"></span><span class="txt">{w.text}</span>{w.italic && (
-            <svg class="w-crayon" viewBox="0 0 300 40" preserveAspectRatio="none"><path d="M6 26C60 14 120 30 170 20S260 12 294 22"></path><path d="M14 34C80 24 150 36 210 28S270 24 288 30"></path></svg>
-          )}</span>
+          <span
+            class={`w ${w.cls}`}
+            style={`font-size: ${w.size}; font-stretch: ${w.stretch}; font-weight: ${w.weight}; font-style: ${w.fstyle}; rotate: ${w.rot}; translate: ${w.dy}`}
+          >
+            <span class="fiber"></span>
+            <span class="paper"></span>
+            <span class="txt">{w.text}</span>
+            {w.italic && (
+              <svg class="w-crayon" viewBox="0 0 300 40" preserveAspectRatio="none">
+                <path d="M6 26C60 14 120 30 170 20S260 12 294 22"></path>
+                <path d="M14 34C80 24 150 36 210 28S270 24 288 30"></path>
+              </svg>
+            )}
+          </span>
         ))}
       </span>
     ))}
   </h1>
   <div class:list={['hero-lamp', { 'is-on': v.lampOn }]}>
     <div class="hl-swing">
-      <span class="hl-beam" aria-hidden="true"><span class="hl-cone"></span></span>
+      <span class="hl-beam" aria-hidden="true">
+        <span class="hl-cone"></span>
+      </span>
       <span class="hl-glow" aria-hidden="true"></span>
-      <button type="button" class="hl-btn" aria-pressed={v.lampOn ? 'true' : 'false'} aria-label={v.t.lamp} data-act="lamp">
+      <button
+        type="button"
+        class="hl-btn"
+        aria-pressed={v.lampOn ? 'true' : 'false'}
+        aria-label={v.t.lamp}
+        data-act="lamp"
+      >
         <svg class="hl-art" viewBox="0 0 220 260" aria-hidden="true" focusable="false">
-          <g class="hl-cut"><path d={ARM} fill="none"></path><g transform={headTf}><path d={SHADE}></path><path d={BULB}></path></g></g>
+          <g class="hl-cut">
+            <path d={ARM} fill="none"></path>
+            <g transform={headTf}>
+              <path d={SHADE}></path>
+              <path d={BULB}></path>
+            </g>
+          </g>
           <path class="hl-arm" d={ARM}></path>
           <circle class="hl-joint" cx="164" cy="72" r="9"></circle>
           <circle class="hl-joint" cx="112" cy="36" r="8"></circle>
@@ -82,21 +123,71 @@ const ARM = 'M232 10L164 72 112 36 101 86';
     </svg>
   </div>
   <div class="stickers">
-<StickerGroup list={v.stHero} />
+    <StickerGroup list={v.stHero} />
   </div>
-  <div class="hint note" aria-hidden="true" hidden><svg viewBox="0 0 70 56"><path d="M8 50C12 34 22 20 44 10M36 6c4 0 8 1 12 3-1 4-3 8-5 11"></path></svg><span>{v.t.dragHint}</span></div>
-  <p class="er-note note er-note--hero" aria-hidden="true" data-er-note><svg class="er-arrow" viewBox="0 0 70 56"><path d="M62 8C48 10 30 20 18 40M10 30c2 5 5 10 9 12 3-4 7-7 11-8"></path></svg><span class="er-txt"><span class="er-pc">{v.t.eraseHintPc}</span><span class="er-tc">{v.t.eraseHintTouch}</span><svg class="er-strike" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M4 12C50 6 110 15 196 8"></path></svg></span></p>
+  <div class="hint note" aria-hidden="true" hidden>
+    <svg viewBox="0 0 70 56">
+      <path d="M8 50C12 34 22 20 44 10M36 6c4 0 8 1 12 3-1 4-3 8-5 11"></path>
+    </svg>
+    <span>{v.t.dragHint}</span>
+  </div>
+  <p class="er-note note er-note--hero" aria-hidden="true" data-er-note>
+    <svg class="er-arrow" viewBox="0 0 70 56">
+      <path d="M62 8C48 10 30 20 18 40M10 30c2 5 5 10 9 12 3-4 7-7 11-8"></path>
+    </svg>
+    <span class="er-txt">
+      <span class="er-pc">{v.t.eraseHintPc}</span>
+      <span class="er-tc">{v.t.eraseHintTouch}</span>
+      <svg class="er-strike" viewBox="0 0 200 20" preserveAspectRatio="none">
+        <path d="M4 12C50 6 110 15 196 8"></path>
+      </svg>
+    </span>
+  </p>
   <div class="rail">
     <div class="rail-who">
       <p class="who">{v.t.heroWho}</p>
-      <p class="avail"><span class="dot" aria-hidden="true"></span>{v.t.available}</p>
+      <p class="avail">
+        <span class="dot" aria-hidden="true"></span>
+        {v.t.available}
+      </p>
     </div>
-    <a class="scroll-cue" href={`#${v.ids.about}`}><span>{v.t.scroll}</span><svg viewBox="0 0 28 36" aria-hidden="true"><path pathLength="100" d="M14 2 C13 12 15 22 14 33 M5 24 C8 27 11 30 14 34 C17 30 20 27 23 24"></path></svg></a>
+    <a class="scroll-cue" href={`#${v.ids.about}`}>
+      <span>{v.t.scroll}</span>
+      <svg viewBox="0 0 28 36" aria-hidden="true">
+        <path pathLength="100" d="M14 2 C13 12 15 22 14 33 M5 24 C8 27 11 30 14 34 C17 30 20 27 23 24"></path>
+      </svg>
+    </a>
     <div class="rail-r">
-      <button type="button" class="rail-chip" data-act={v.tidy}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 12.6a7.5 7.5 0 1 1-2.5-6.3"></path><path d="M19.7 3.8v4.6h-4.6"></path></svg><span>{v.t.tidy}</span></button>
+      <button type="button" class="rail-chip" data-act={v.tidy}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M19.4 12.6a7.5 7.5 0 1 1-2.5-6.3"></path>
+          <path d="M19.7 3.8v4.6h-4.6"></path>
+        </svg>
+        <span>{v.t.tidy}</span>
+      </button>
       <button type="button" class="rail-chip pause-btn" aria-pressed={v.pausedPressed} data-act={v.togglePause}>
-        <svg class="only-paused" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5l10.5 6.5L8 18.5z"></path></svg>
-        <svg class="only-playing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"></path></svg>
+        <svg class="only-paused" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.5l10.5 6.5L8 18.5z"></path>
+        </svg>
+        <svg
+          class="only-playing"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M9 6v12M15 6v12"></path>
+        </svg>
         <span class="lbl">{v.pauseText}</span>
       </button>
     </div>
