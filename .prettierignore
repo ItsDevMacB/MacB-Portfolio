@@ -1,0 +1,15 @@
+dist
+node_modules
+.astro
+pnpm-lock.yaml
+.agents
+.claude
+.codex
+.cursor
+.idea
+.impeccable
+.superpowers
+.playwright-mcp
+.wrangler
+docs
+skills-lock.json
