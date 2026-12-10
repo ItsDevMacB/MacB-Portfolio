@@ -2046,10 +2046,11 @@ p {
     font-size: calc(var(--k) * 17px);
   }
   .sp-logo {
-    height: min(46svh, 360px);
+    height: min(32svh, 360px);
   }
+  /* El renglón reserva el alto del porcentaje (28 px) más el del botón (66 px), si no tapa la hora y el lugar de abajo. */
   .sp-cont {
-    min-height: 0;
+    min-height: 108px;
     width: 100%;
   }
   .btn-continue {
@@ -2771,7 +2772,7 @@ p {
     gap: 8px;
   }
   .sp-logo {
-    height: min(40svh, 260px);
+    height: min(28svh, 240px);
   }
   .tpick {
     padding-top: 10px;
@@ -2783,7 +2784,7 @@ p {
   }
 }
 /* Celulares muy bajos (p. ej. 568×320): se quitan los adornos del splash para que «continuar» quepa. */
-@media (max-height: 380px) {
+@media (max-height: 420px) {
   .sp-note,
   .tpick svg.tp-ico {
     display: none;
@@ -4090,6 +4091,26 @@ p {
     margin-inline: auto;
   }
   .k150 .faq-grid > :nth-child(even) {
+    translate: 0 0;
+  }
+}
+/* Una columna: el clip cuelga hacia la derecha (a la izquierda cubría el inicio de la pregunta). */
+@container macb (max-width: 960px) {
+  .faq .fast--clip {
+    top: -26px;
+    height: 44px;
+    left: auto;
+    right: 64px;
+  }
+}
+/* A 100 % con dos columnas la pregunta se queda con ≈ 300 px a 768 px y la goma parte palabras de 24 px: una sola columna hasta 960 px (a 900 px «herramientas» ya se partía). */
+@container macb (max-width: 960px) {
+  .faq-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 680px;
+    margin-inline: auto;
+  }
+  .faq-grid > :nth-child(even) {
     translate: 0 0;
   }
 }
@@ -6551,10 +6572,22 @@ p {
   box-shadow: none;
   outline: 3px solid var(--line);
 }
-.w-intro .stk--wk-estrella {
+/* Stickers de la intro de Trabajos: cada uno en su zona, sin pisarse entre sí ni cruzar la flecha del centro.
+   Abajo a la izquierda: lápiz → vinil → estrella (más abajo, para no tocar el vinil). */
+.w-intro .stk--wk-vinil {
   left: 29%;
-  top: 62%;
+  top: 66%;
+}
+.w-intro .stk--wk-estrella {
+  left: 43%;
+  top: 82%;
   width: 70px;
+}
+/* Con ventanas medianas el piano choca con la instantánea de la derecha: sobra. */
+@container macb (max-width: 1100px) {
+  .w-intro .stk--wk-piano {
+    display: none;
+  }
 }
 .w-intro .stk--wk-lapiz {
   left: 7%;
@@ -6757,9 +6790,15 @@ p {
     display: none;
   }
   .w-intro .stk--wk-estrella {
-    left: 12%;
-    top: 66%;
+    left: 8%;
+    top: 79%;
     width: 54px;
+  }
+  /* El vinil iba junto a la flecha del centro: pasa al lado derecho, lejos de ella y de la estrella. */
+  .w-intro .stk--wk-vinil {
+    left: calc(100% - 100px - 5%);
+    top: 66%;
+    width: 100px;
   }
 }
 
@@ -6840,12 +6879,12 @@ p {
   .w-intro .stk--wk-lapiz {
     display: block;
     left: 3%;
-    top: 64%;
+    top: 74%;
     width: 120px;
   }
   .w-intro .stk--wk-vinil {
     left: calc(96% - 104px);
-    top: 62%;
+    top: 74%;
     width: 104px;
   }
   /* Angosto y bajo: el garabato cruzaba la indicación. */
@@ -7425,6 +7464,15 @@ p {
     max-width: 10em;
   }
 }
+/* Tableta: la goma a 86 % de alto cae sobre la franja de abajo («disponible», lámpara…); un poco más arriba. */
+@container macb (min-width: 701px) and (max-width: 900px) {
+  .hero .stk--goma {
+    --y: 74%;
+  }
+  .er-note--hero {
+    top: calc(74% - 46px);
+  }
+}
 @container macb (max-width: 700px) {
   .hero .stk--goma {
     --x: 24%;
@@ -7442,12 +7490,14 @@ p {
     height: 26px;
     margin-top: 6px;
   }
+  /* La goma va arriba, en el hueco sobre el título (más abajo tapaba «pregunta?»), y el clip cuelga hacia la derecha para no cubrir el inicio de la pregunta. */
   .faq .stk--fq-goma {
     display: block;
-    left: 66%;
-    top: 78px;
-    width: 84px;
+    left: 70%;
+    top: 12px;
+    width: 64px;
   }
+
   /* Con texto más grande la nota ocupa un renglón más (≈ 34 px a 150 %): sube lo mismo para no pisar «¿Alguna pregunta?». */
   .er-note--faq {
     left: 16%;
@@ -7927,7 +7977,7 @@ p {
 }
 @container macb (max-width: 700px) {
   .letter {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas: 'date' 'h' 'avail' 'mail' 'btns' 'langs' 'ch' 'sign';
   }
   .lt-date {
@@ -8328,6 +8378,30 @@ p {
   stroke-width: 3;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+}
+/* Celular: el óvalo (120 % del ancho, 10 % afuera a cada lado) se salía de la pantalla y quedaba cortado a la derecha. */
+@container macb (max-width: 480px) {
+  /* «Escríbeme.» mide ≈ 6,6 × su tamaño: el tamaño sale del ancho de la carta (la página menos márgenes y relleno) para que la palabra y su óvalo
+     queden dentro del papel y el óvalo, centrado sobre ella. */
+  .lt-cta {
+    font-size: clamp(1.9rem, calc((100cqi - 110px) / 6.6), 2.6rem);
+  }
+  .lt-ring {
+    left: -5%;
+    width: 110%;
+  }
+  /* «Write to me.» (≈ 7,9 em) se partía en dos renglones: la caja se ensanchaba a todo el ancho y el óvalo quedaba descentrado y cortando la «W».
+     En una sola línea la caja mide lo que el texto y el óvalo lo rodea parejo. */
+  :lang(en) .lt-cta {
+    font-size: clamp(1.5rem, calc((100cqi - 110px) / 8.2), 2.6rem);
+    white-space: nowrap;
+  }
+  :lang(en) .lt-ring {
+    left: -9%;
+    top: -50%;
+    width: 118%;
+    height: 200%;
+  }
 }
 .letter .cc-socials {
   grid-area: ch;

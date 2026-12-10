@@ -38,3 +38,6 @@ docs/
 # Worker de Cloudflare: estado local de wrangler y tipos generados (npx wrangler types)
 .wrangler/
 worker/worker-configuration.d.ts
+
+# Notas locales de tareas
+TASKS.md
