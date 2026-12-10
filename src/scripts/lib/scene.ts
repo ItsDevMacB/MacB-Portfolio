@@ -30,18 +30,18 @@ export const handAt = (up = 0): Pt => ({ x: SCENE.hand.x, y: SCENE.hand.y - up }
  * cuadrática). `wave` lo ondula un poco (−1…1) mientras el globo se mece.
  */
 export function stringPath(tie: Pt, hand: Pt, wave = 0): string {
-	const dx = hand.x - tie.x;
-	const dy = hand.y - tie.y;
-	const dist = Math.hypot(dx, dy) || 1;
-	const slack = Math.max(0, REST - dist);
-	const sag = Math.min(46, Math.sqrt(slack * REST) * 0.5) + wave * 6;
-	// Perpendicular a la cuerda, hacia la derecha.
-	const nx = -dy / dist;
-	const ny = dx / dist;
-	const side = nx < 0 ? -1 : 1;
-	const cx = (tie.x + hand.x) / 2 + nx * sag * side;
-	const cy = (tie.y + hand.y) / 2 + ny * sag * side;
-	return `M${r1(tie.x)} ${r1(tie.y)}Q${r1(cx)} ${r1(cy)} ${r1(hand.x)} ${r1(hand.y)}`;
+  const dx = hand.x - tie.x;
+  const dy = hand.y - tie.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const slack = Math.max(0, REST - dist);
+  const sag = Math.min(46, Math.sqrt(slack * REST) * 0.5) + wave * 6;
+  // Perpendicular a la cuerda, hacia la derecha.
+  const nx = -dy / dist;
+  const ny = dx / dist;
+  const side = nx < 0 ? -1 : 1;
+  const cx = (tie.x + hand.x) / 2 + nx * sag * side;
+  const cy = (tie.y + hand.y) / 2 + ny * sag * side;
+  return `M${r1(tie.x)} ${r1(tie.y)}Q${r1(cx)} ${r1(cy)} ${r1(hand.x)} ${r1(hand.y)}`;
 }
 
 /** Hilo con el globo lleno y el hombrecito de pie (versión quieta). */

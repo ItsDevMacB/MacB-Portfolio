@@ -7,7 +7,7 @@ import { BALLOON_BAND, BALLOON_BODY, BALLOON_KNOT, BALLOON_SHINE, MAN, SCENE } f
 import type { HomeView } from '../../lib/home-view';
 
 interface Props {
-	v: HomeView;
+  v: HomeView;
 }
 
 const { v } = Astro.props;
@@ -16,63 +16,211 @@ const m = SCENE.man;
 ---
 
 <div class={`splash ${v.splashClass}`} id={v.ids.splash} role="dialog" aria-modal="true" aria-label={v.t.splashLabel}>
-    <div class="tear tear-l" id={v.ids.tearL}><div class="tear-fiber"></div><div class="tear-paper"></div></div>
-    <div class="tear tear-r" id={v.ids.tearR}><div class="tear-fiber"></div><div class="tear-paper"></div></div>
-    <div class="splash-ui">
-      <p class="sp-tl sp-meta" style="margin: 0">@itsdevmacb</p>
-      <div class="sp-tc">
-        <div class="seg" role="group" aria-label={v.t.langGroup}>
-          <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es} data-lang-link="es">ES</a>
-          <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en} data-lang-link="en">EN</a>
-        </div>
+  <div class="tear tear-l" id={v.ids.tearL}>
+    <div class="tear-fiber"></div>
+    <div class="tear-paper"></div>
+  </div>
+  <div class="tear tear-r" id={v.ids.tearR}>
+    <div class="tear-fiber"></div>
+    <div class="tear-paper"></div>
+  </div>
+  <div class="splash-ui">
+    <p class="sp-tl sp-meta" style="margin: 0">
+      @itsdevmacb
+    </p>
+    <div class="sp-tc">
+      <div class="seg" role="group" aria-label={v.t.langGroup}>
+        <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es} data-lang-link="es">
+          ES
+        </a>
+        <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en} data-lang-link="en">
+          EN
+        </a>
       </div>
-      <div class="sp-tr">
-        <button type="button" class="sp-a11y" id={v.ids.a11yBtnSplash} data-act={v.openA11y} aria-label={v.t.a11y}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle><path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path></svg><span class="lbl">{v.t.a11y}</span></button>
-        <button type="button" class="icon-btn" aria-label={v.t.sound} aria-pressed={v.soundPressed} data-act={v.toggleSound}><svg class="on-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M15.5 9c1.6 1.6 1.6 4.4 0 6M18 6.5c3 3 3 8 0 11"></path></svg><svg class="off-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M16 9.5l5 5M21 9.5l-5 5"></path></svg></button>
-      </div>
-      <div class="sp-ml tpick-wrap">
-        <button type="button" class="tpick tpick--mind" aria-pressed={v.mindPressed} data-act={v.setMind}>
-          <svg class="tp-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6" stroke="#1B1A18" stroke-width="3.5" stroke-linecap="round" fill="none"></path><circle cx="32" cy="32" r="13" fill="#F0C32E" stroke="#1B1A18" stroke-width="3"></circle><path d="M25 28c2-4 5-6 9-6" stroke="#F4EFE2" stroke-width="3" stroke-linecap="round" fill="none"></path></svg>
-          <svg class="tp-check" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 16 C8 19 10 22 12 25 C16 16 21 10 27 5" fill="none" stroke="#2F5DA8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          <span class="tp-name">{v.t.mind}</span>{" "}<span class="tp-sub">{v.t.mindSub}</span>
-        </button>
-      </div>
-      <div class="sp-logo-zone" aria-hidden="true" data-act={v.onContinue}>
-        <div class="sp-logo" id={v.ids.logoSplash}>
-          <svg class="sc" viewBox={SCENE.vb} focusable="false">
-            <!-- Hilo: el animado (flojo mientras el globo se infla) y el tenso de la versión quieta. -->
-            <path class="sc-string" d={v.scene.string}></path>
-            <path class="sc-string-taut" d={v.scene.taut}></path>
-            <g class="sc-lift" transform={v.scene.lift}>
-              <g class="sc-balloon" transform={`translate(${b.x} ${b.y}) scale(${b.s})`}>
-                <path class="sc-full" d={BALLOON_BODY}></path>
-                <path class="sc-body" d={v.balloon.body}></path>
-                <path class="sc-crease" d={v.balloon.crease} opacity={v.balloon.creaseOp}></path>
-                <path class="sc-shine" d={BALLOON_SHINE} transform={v.balloon.shine} opacity={v.balloon.shineOp}></path>
-                <g class="sc-tie"><path class="sc-knot" d={BALLOON_KNOT}></path><path class="sc-band" d={BALLOON_BAND}></path></g>
+    </div>
+    <div class="sp-tr">
+      <button type="button" class="sp-a11y" id={v.ids.a11yBtnSplash} data-act={v.openA11y} aria-label={v.t.a11y}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle>
+          <path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path>
+        </svg>
+        <span class="lbl">{v.t.a11y}</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label={v.t.sound}
+        aria-pressed={v.soundPressed}
+        data-act={v.toggleSound}
+      >
+        <svg
+          class="on-only"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path>
+          <path d="M15.5 9c1.6 1.6 1.6 4.4 0 6M18 6.5c3 3 3 8 0 11"></path>
+        </svg>
+        <svg
+          class="off-only"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path>
+          <path d="M16 9.5l5 5M21 9.5l-5 5"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="sp-ml tpick-wrap">
+      <button type="button" class="tpick tpick--mind" aria-pressed={v.mindPressed} data-act={v.setMind}>
+        <svg class="tp-ico" viewBox="0 0 64 64" aria-hidden="true">
+          <path
+            d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M12 52l6-6M46 18l6-6"
+            stroke="#1B1A18"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            fill="none"
+          ></path>
+          <circle cx="32" cy="32" r="13" fill="#F0C32E" stroke="#1B1A18" stroke-width="3"></circle>
+          <path d="M25 28c2-4 5-6 9-6" stroke="#F4EFE2" stroke-width="3" stroke-linecap="round" fill="none"></path>
+        </svg>
+        <svg class="tp-check" viewBox="0 0 30 30" aria-hidden="true">
+          <path
+            d="M5 16 C8 19 10 22 12 25 C16 16 21 10 27 5"
+            fill="none"
+            stroke="#2F5DA8"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        <span class="tp-name">{v.t.mind}</span> <span class="tp-sub">{v.t.mindSub}</span>
+      </button>
+    </div>
+    <div class="sp-logo-zone" aria-hidden="true" data-act={v.onContinue}>
+      <div class="sp-logo" id={v.ids.logoSplash}>
+        <svg class="sc" viewBox={SCENE.vb} focusable="false">
+          <!-- Hilo: el animado (flojo mientras el globo se infla) y el tenso de la versión quieta. -->
+          <path class="sc-string" d={v.scene.string}></path>
+          <path class="sc-string-taut" d={v.scene.taut}></path>
+          <g class="sc-lift" transform={v.scene.lift}>
+            <g class="sc-balloon" transform={`translate(${b.x} ${b.y}) scale(${b.s})`}>
+              <path class="sc-full" d={BALLOON_BODY}></path>
+              <path class="sc-body" d={v.balloon.body}></path>
+              <path class="sc-crease" d={v.balloon.crease} opacity={v.balloon.creaseOp}></path>
+              <path class="sc-shine" d={BALLOON_SHINE} transform={v.balloon.shine} opacity={v.balloon.shineOp}></path>
+              <g class="sc-tie">
+                <path class="sc-knot" d={BALLOON_KNOT}></path>
+                <path class="sc-band" d={BALLOON_BAND}></path>
               </g>
             </g>
-            <g class="sc-man" transform={`translate(${m.x} ${m.y}) scale(${m.s})`}><g class="sc-man-in"><path d={MAN.d}></path></g></g>
-          </svg>
-          <div class="sp-ring" id={v.ids.ring}>
-            <div class="ring-in">{v.ringChars.map((r) => <span class="rc" style={`rotate: ${r.rot}`}>{r.ch}</span>)}</div>
-            <div class="ring-ink" style={`--lmask: ${v.logoMask}`}><div class="ring-in">{v.ringChars.map((r) => <span class="rc" style={`rotate: ${r.rot}`}>{r.ch}</span>)}</div></div>
+          </g>
+          <g class="sc-man" transform={`translate(${m.x} ${m.y}) scale(${m.s})`}>
+            <g class="sc-man-in">
+              <path d={MAN.d}></path>
+            </g>
+          </g>
+        </svg>
+        <div class="sp-ring" id={v.ids.ring}>
+          <div class="ring-in">
+            {v.ringChars.map((r) => (
+              <span class="rc" style={`rotate: ${r.rot}`}>
+                {r.ch}
+              </span>
+            ))}
+          </div>
+          <div class="ring-ink" style={`--lmask: ${v.logoMask}`}>
+            <div class="ring-in">
+              {v.ringChars.map((r) => (
+                <span class="rc" style={`rotate: ${r.rot}`}>
+                  {r.ch}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>
-      <div class="sp-mr tpick-wrap">
-        <button type="button" class="tpick tpick--soul" aria-pressed={v.soulPressed} data-act={v.setSoul}>
-          <svg class="tp-ico" viewBox="0 0 64 64" aria-hidden="true"><path d="M38 8a24 24 0 1 0 18 34a19 19 0 0 1-18-34z" fill="#EDE6D3" stroke="#EDE6D3" stroke-width="2" stroke-linejoin="round"></path><path d="M50 10l1.6 3.4 3.4 1.6-3.4 1.6L50 20l-1.6-3.4L45 15l3.4-1.6z" fill="#E8B92B"></path><path d="M57 26l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#E8B92B"></path></svg>
-          <svg class="tp-check" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 16 C8 19 10 22 12 25 C16 16 21 10 27 5" fill="none" stroke="#E8B92B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          <span class="tp-name">{v.t.soul}</span>{" "}<span class="tp-sub">{v.t.soulSub}</span>
-        </button>
-      </div>
-      <div class="sp-cont">
-        <div class="sp-pct" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={v.progress} aria-label={v.t.loading}>{v.pctText}</div>
-        <button type="button" class="btn-sticker btn-continue" id={v.ids.contBtn} disabled={v.notLoaded} data-act={v.onContinue}><span class="lbl-desk">{v.t.cont}</span><span class="lbl-tap">{v.t.contTap}</span></button>
-        <span class="sp-note hand" aria-hidden="true"><svg viewBox="0 0 58 28"><path d="M54 24 C40 26 22 22 10 8 M4 16 C6 12 8 9 10 6 C14 8 17 9 21 10"></path></svg>{v.t.contNote}</span>
-      </div>
-      <p class="sp-bl sp-meta" style="margin: 0"><span>{v.t.place}</span><time><span data-time>{v.time}</span></time></p>
-      <p class="sp-br sp-meta" style="margin: 0">©2026</p>
     </div>
+    <div class="sp-mr tpick-wrap">
+      <button type="button" class="tpick tpick--soul" aria-pressed={v.soulPressed} data-act={v.setSoul}>
+        <svg class="tp-ico" viewBox="0 0 64 64" aria-hidden="true">
+          <path
+            d="M38 8a24 24 0 1 0 18 34a19 19 0 0 1-18-34z"
+            fill="#EDE6D3"
+            stroke="#EDE6D3"
+            stroke-width="2"
+            stroke-linejoin="round"
+          ></path>
+          <path d="M50 10l1.6 3.4 3.4 1.6-3.4 1.6L50 20l-1.6-3.4L45 15l3.4-1.6z" fill="#E8B92B"></path>
+          <path d="M57 26l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#E8B92B"></path>
+        </svg>
+        <svg class="tp-check" viewBox="0 0 30 30" aria-hidden="true">
+          <path
+            d="M5 16 C8 19 10 22 12 25 C16 16 21 10 27 5"
+            fill="none"
+            stroke="#E8B92B"
+            stroke-width="4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          ></path>
+        </svg>
+        <span class="tp-name">{v.t.soul}</span> <span class="tp-sub">{v.t.soulSub}</span>
+      </button>
+    </div>
+    <div class="sp-cont">
+      <div
+        class="sp-pct"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow={v.progress}
+        aria-label={v.t.loading}
+      >
+        {v.pctText}
+      </div>
+      <button
+        type="button"
+        class="btn-sticker btn-continue"
+        id={v.ids.contBtn}
+        disabled={v.notLoaded}
+        data-act={v.onContinue}
+      >
+        <span class="lbl-desk">{v.t.cont}</span>
+        <span class="lbl-tap">{v.t.contTap}</span>
+      </button>
+      <span class="sp-note hand" aria-hidden="true">
+        <svg viewBox="0 0 58 28">
+          <path d="M54 24 C40 26 22 22 10 8 M4 16 C6 12 8 9 10 6 C14 8 17 9 21 10"></path>
+        </svg>
+        {v.t.contNote}
+      </span>
+    </div>
+    <p class="sp-bl sp-meta" style="margin: 0">
+      <span>{v.t.place}</span>
+      <time>
+        <span data-time>{v.time}</span>
+      </time>
+    </p>
+    <p class="sp-br sp-meta" style="margin: 0">
+      ©2026
+    </p>
   </div>
+</div>

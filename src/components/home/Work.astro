@@ -1,17 +1,19 @@
 ---
-// Trabajos. Primero la portada del tablero (título e instantáneas) y, debajo, una libreta de espiral que se queda
-// fija mientras bajas: se abre la tapa y cada hoja se arma en tres capas —boceto a lápiz, recortes de papel con
-// los colores del proyecto y notas a mano— antes de voltearse por encima de la espiral. Cada proyecto tiene su
-// papel: cuadrícula (Sociograma), rayado (NoteTify) y puntos (3K). Las piezas de collage son adorno (aria-hidden);
+// Trabajos. Primero la portada del tablero (título e instantáneas) y, debajo, una agenda cosida que se queda fija
+// mientras bajas: llega sola deslizándose por la mesa, se abre la tapa (piel en MENTE, tela en ALMA, con canto) y
+// cada hoja se arma en capas —boceto a lápiz, recortes de papel con los colores del proyecto y notas a mano— antes
+// de voltearse por encima del lomo, donde se queda. Cada proyecto tiene su papel: cuadrícula (Sociograma), rayado
+// (NoteTify) y hoja lisa (3K). Las piezas de collage son adorno (aria-hidden);
 // la ficha de cada hoja es texto real desde el primer momento. Animación: scripts/lib/work-book.ts.
 // Con movimiento reducido, texto grande o una pantalla donde la hoja no cabe, las hojas quedan arrancadas y
 // apiladas sobre el tablero, completas y quietas (styles/work.css).
 import type { HomeView } from '../../lib/home-view';
 import Sticker from '../macb/Sticker.astro';
 import StickerGroup from './StickerGroup.astro';
+import { FAN, NOTE_LOGOS, SCRAPS, SHAVINGS } from '../../data/work-desk';
 
 interface Props {
-	v: HomeView;
+  v: HomeView;
 }
 
 const { v } = Astro.props;
@@ -20,185 +22,610 @@ const w = v.t.w;
 // ---------------------------------------------------------------- Bocetos a lápiz (capa 1)
 // Ruido fijo: el boceto sale igual en el servidor y en cada visita. El lienzo de cada hoja mide 640 × 560.
 const nz = (n: number) => {
-	const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453;
-	return (s - Math.floor(s)) * 2 - 1;
+  const s = Math.sin(n * 12.9898 + 4.1) * 43758.5453;
+  return (s - Math.floor(s)) * 2 - 1;
 };
 const f = (n: number) => n.toFixed(1);
 /** Rectángulo de boceto: cuatro rayas que se pasan un poco de las esquinas. */
 const box = (x: number, y: number, bw: number, bh: number, s: number) => {
-	const j = (k: number) => nz(s * 9 + k) * 2.6;
-	return `M${f(x - 6)} ${f(y + j(1))}L${f(x + bw + 5)} ${f(y + j(2))}` +
-		`M${f(x + bw + j(3))} ${f(y - 5)}L${f(x + bw + j(4))} ${f(y + bh + 6)}` +
-		`M${f(x + bw + 6)} ${f(y + bh + j(5))}L${f(x - 5)} ${f(y + bh + j(6))}` +
-		`M${f(x + j(7))} ${f(y + bh + 5)}L${f(x + j(8))} ${f(y - 6)}`;
+  const j = (k: number) => nz(s * 9 + k) * 2.6;
+  return (
+    `M${f(x - 6)} ${f(y + j(1))}L${f(x + bw + 5)} ${f(y + j(2))}` +
+    `M${f(x + bw + j(3))} ${f(y - 5)}L${f(x + bw + j(4))} ${f(y + bh + 6)}` +
+    `M${f(x + bw + 6)} ${f(y + bh + j(5))}L${f(x - 5)} ${f(y + bh + j(6))}` +
+    `M${f(x + j(7))} ${f(y + bh + 5)}L${f(x + j(8))} ${f(y - 6)}`
+  );
 };
 /** Renglones de relleno («aquí va texto»). */
 const rows = (x: number, y: number, rw: number, n: number, gap: number, s: number) =>
-	Array.from({ length: n }, (_, i) => `M${f(x)} ${f(y + i * gap)}L${f(x + rw * (0.5 + 0.5 * Math.abs(nz(s + i))))} ${f(y + i * gap + nz(s + i + 7) * 1.4)}`).join('');
+  Array.from(
+    { length: n },
+    (_, i) =>
+      `M${f(x)} ${f(y + i * gap)}L${f(x + rw * (0.5 + 0.5 * Math.abs(nz(s + i))))} ${f(y + i * gap + nz(s + i + 7) * 1.4)}`,
+  ).join('');
 /** Círculo a lápiz: un poco más de una vuelta, sin cerrar exacto. */
 const ring = (cx: number, cy: number, r: number, s: number) => {
-	let d = '';
-	for (let i = 0; i <= 27; i++) {
-		const a = (i / 24) * Math.PI * 2 - 1.1;
-		const rr = r + nz(s + i) * 1.4 + i * 0.1;
-		d += `${i ? 'L' : 'M'}${f(cx + rr * Math.cos(a))} ${f(cy + rr * Math.sin(a))}`;
-	}
-	return d;
+  let d = '';
+  for (let i = 0; i <= 27; i++) {
+    const a = (i / 24) * Math.PI * 2 - 1.1;
+    const rr = r + nz(s + i) * 1.4 + i * 0.1;
+    d += `${i ? 'L' : 'M'}${f(cx + rr * Math.cos(a))} ${f(cy + rr * Math.sin(a))}`;
+  }
+  return d;
 };
 /** Equis de «aquí va una imagen». */
-const cross = (x: number, y: number, bw: number, bh: number) => `M${f(x + 8)} ${f(y + 8)}L${f(x + bw - 8)} ${f(y + bh - 8)}M${f(x + bw - 8)} ${f(y + 8)}L${f(x + 8)} ${f(y + bh - 8)}`;
+const cross = (x: number, y: number, bw: number, bh: number) =>
+  `M${f(x + 8)} ${f(y + 8)}L${f(x + bw - 8)} ${f(y + bh - 8)}M${f(x + bw - 8)} ${f(y + 8)}L${f(x + 8)} ${f(y + bh - 8)}`;
 
 // ---------------------------------------------------------------- Sociograma: la red de puntos
 /** Nodos en % de la hoja menta: x, y, tamaño (% del ancho) y tipo (g aceptado, r rechazado, n neutro). */
 const NODES = [
-	{ x: 48, y: 50, s: 17, k: 'g' }, { x: 75, y: 24, s: 12, k: 'g' }, { x: 29, y: 21, s: 9, k: 'n' },
-	{ x: 21, y: 70, s: 14, k: 'g' }, { x: 45, y: 85, s: 9.5, k: 'g' }, { x: 79, y: 72, s: 15, k: 'r' },
-	{ x: 91, y: 12, s: 7, k: 'g' }, { x: 10, y: 36, s: 8, k: 'r' }, { x: 64, y: 63, s: 6.5, k: 'n' },
+  { x: 48, y: 50, s: 17, k: 'g' },
+  { x: 75, y: 24, s: 12, k: 'g' },
+  { x: 29, y: 21, s: 9, k: 'n' },
+  { x: 21, y: 70, s: 14, k: 'g' },
+  { x: 45, y: 85, s: 9.5, k: 'g' },
+  { x: 79, y: 72, s: 15, k: 'r' },
+  { x: 91, y: 12, s: 7, k: 'g' },
+  { x: 10, y: 36, s: 8, k: 'r' },
+  { x: 64, y: 63, s: 6.5, k: 'n' },
 ];
-const LINKS = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 6], [3, 4], [8, 0], [5, 1], [7, 3]];
+const LINKS = [
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [0, 4],
+  [1, 6],
+  [3, 4],
+  [8, 0],
+  [5, 1],
+  [7, 3],
+];
 // La hoja menta mide 500 × 390 (sus enlaces se dibujan en ese espacio) y se coloca en el lienzo en x 4 %, y 9 %, ancho 78 %.
 const SH = { x: 25.6, y: 50.4, w: 499.2, h: 389.4 };
 const linkPath = LINKS.map(([a, b]) => {
-	const [p, q] = [NODES[a], NODES[b]];
-	const [x1, y1, x2, y2] = [p.x * 5, p.y * 3.9, q.x * 5, q.y * 3.9];
-	// Un poco de curva: tinta a mano, no regla.
-	const mx = (x1 + x2) / 2 + (y2 - y1) * 0.08;
-	const my = (y1 + y2) / 2 - (x2 - x1) * 0.08;
-	return `M${f(x1)} ${f(y1)}Q${f(mx)} ${f(my)} ${f(x2)} ${f(y2)}`;
+  const [p, q] = [NODES[a], NODES[b]];
+  const [x1, y1, x2, y2] = [p.x * 5, p.y * 3.9, q.x * 5, q.y * 3.9];
+  // Un poco de curva: tinta a mano, no regla.
+  const mx = (x1 + x2) / 2 + (y2 - y1) * 0.08;
+  const my = (y1 + y2) / 2 - (x2 - x1) * 0.08;
+  return `M${f(x1)} ${f(y1)}Q${f(mx)} ${f(my)} ${f(x2)} ${f(y2)}`;
 });
-const socioSketch = [
-	box(SH.x, SH.y, SH.w, SH.h, 1),
-	...NODES.map((n, i) => ring(SH.x + (n.x / 100) * SH.w, SH.y + (n.y / 100) * SH.h, (n.s / 100) * SH.w * 0.5 + 4, 20 + i)),
-	box(466, 10, 164, 200, 2), ring(548, 84, 42, 3),
-	box(10, 378, 312, 166, 4), rows(30, 424, 250, 4, 30, 5),
-	ring(566, 488, 56, 6), rows(352, 474, 100, 3, 26, 8),
+const socioSketch: Stroke[] = [
+  box(SH.x, SH.y, SH.w, SH.h, 1),
+  ...NODES.map((n, i) =>
+    ring(SH.x + (n.x / 100) * SH.w, SH.y + (n.y / 100) * SH.h, (n.s / 100) * SH.w * 0.5 + 4, 20 + i),
+  ),
+  // Recuadro y aro del boleto (data-k="ticket": en hoja vertical el boleto sube junto al título y se omiten).
+  { d: box(466, 10, 164, 200, 2), k: 'ticket' },
+  { d: ring(548, 84, 42, 3), k: 'ticket' },
+  box(10, 378, 312, 166, 4),
+  rows(30, 424, 250, 4, 30, 5),
+  ring(566, 488, 56, 6),
+  rows(352, 474, 100, 3, 26, 8),
 ];
 
 // ---------------------------------------------------------------- NoteTify
-const noteSketch = [
-	rows(18, 34, 210, 1, 0, 11),
-	box(10, 78, 404, 84, 12), box(10, 178, 404, 84, 13), box(10, 278, 404, 84, 14),
-	ring(40, 120, 12, 15), ring(40, 220, 12, 16), ring(40, 320, 12, 17),
-	box(442, 18, 192, 168, 18), rows(462, 140, 150, 1, 0, 19),
-	box(442, 248, 192, 96, 20),
-	ring(438, 444, 36, 21), ring(326, 470, 28, 22), rows(22, 474, 170, 1, 0, 23),
+const noteSketch: Stroke[] = [
+  rows(18, 34, 210, 1, 0, 11),
+  { d: box(10, 78, 404, 84, 12), k: 'task' },
+  { d: box(10, 178, 404, 84, 13), k: 'task' },
+  { d: box(10, 278, 404, 84, 14), k: 'task3' },
+  { d: ring(40, 120, 12, 15), k: 'task' },
+  { d: ring(40, 220, 12, 16), k: 'task' },
+  { d: ring(40, 320, 12, 17), k: 'task3' },
+  box(442, 18, 192, 168, 18),
+  rows(462, 140, 150, 1, 0, 19),
+  box(442, 248, 192, 96, 20),
+  { d: ring(438, 444, 36, 21), k: 'fab' },
+  { d: ring(326, 470, 28, 22), k: 'fab' },
+  rows(22, 474, 170, 1, 0, 23),
 ];
 const tasks = [
-	{ t: w.app.t1, m: w.app.m1, p: w.app.p1, cls: 'is-hi', r: -1.6 },
-	{ t: w.app.t2, m: w.app.m2, p: w.app.p2, cls: 'is-mid', r: 1.1 },
-	{ t: w.app.t3, m: w.app.m3, p: w.app.p3, cls: 'is-lo is-done', r: -0.6 },
+  { t: w.app.t1, m: w.app.m1, p: w.app.p1, cls: 'is-hi', r: -1.6 },
+  { t: w.app.t2, m: w.app.m2, p: w.app.p2, cls: 'is-mid', r: 1.1 },
+  { t: w.app.t3, m: w.app.m3, p: w.app.p3, cls: 'is-lo is-done', r: -0.6 },
 ];
-const week = [[w.app.w1, 10], [w.app.w2, 11], [w.app.w3, 12], [w.app.w4, 13], [w.app.w5, 14]] as const;
+const week = [
+  [w.app.w1, 10],
+  [w.app.w2, 11],
+  [w.app.w3, 12],
+  [w.app.w4, 13],
+  [w.app.w5, 14],
+] as const;
 
 // ---------------------------------------------------------------- 3K: computadora de píxeles (sticker)
 // K tinta · O naranja · o naranja sombra · S pantalla · L lima · C crema. 24 × 19 celdas de 10 px.
 const PC = [
-	'..KKKKKKKKKKKKKKKKKKKK..',
-	'.KOOOOOOOOOOOOOOOOOOOOK.',
-	'.KOKKKKKKKKKKKKKKKKKKOK.',
-	'.KOKSSSSSSSSSSSSSSSSKOK.',
-	'.KOKSSLLLSLSLSSSSSSSKOK.',
-	'.KOKSSSSLSLLSSSSSSSSKOK.',
-	'.KOKSSLLLSLSSSSSSSSSKOK.',
-	'.KOKSSSSLSLLSSSSSSSSKOK.',
-	'.KOKSSLLLSLSLSLLSSSSKOK.',
-	'.KOKSSSSSSSSSSSSSSSSKOK.',
-	'.KOKKKKKKKKKKKKKKKKKKOK.',
-	'.KOOOOOOOOOOOOOCCOLOOOK.',
-	'.KooooooooooooooooooooK.',
-	'..KKKKKKKKKKKKKKKKKKKK..',
-	'........KooooooK........',
-	'.KKKKKKKKKKKKKKKKKKKKKK.',
-	'.KCKCKCKCKCKCKCKCKCKCKK.',
-	'.KOOOOOOOOOOOOOOOOOOOOK.',
-	'.KKKKKKKKKKKKKKKKKKKKKK.',
+  '..KKKKKKKKKKKKKKKKKKKK..',
+  '.KOOOOOOOOOOOOOOOOOOOOK.',
+  '.KOKKKKKKKKKKKKKKKKKKOK.',
+  '.KOKSSSSSSSSSSSSSSSSKOK.',
+  '.KOKSSLLLSLSLSSSSSSSKOK.',
+  '.KOKSSSSLSLLSSSSSSSSKOK.',
+  '.KOKSSLLLSLSSSSSSSSSKOK.',
+  '.KOKSSSSLSLLSSSSSSSSKOK.',
+  '.KOKSSLLLSLSLSLLSSSSKOK.',
+  '.KOKSSSSSSSSSSSSSSSSKOK.',
+  '.KOKKKKKKKKKKKKKKKKKKOK.',
+  '.KOOOOOOOOOOOOOCCOLOOOK.',
+  '.KooooooooooooooooooooK.',
+  '..KKKKKKKKKKKKKKKKKKKK..',
+  '........KooooooK........',
+  '.KKKKKKKKKKKKKKKKKKKKKK.',
+  '.KCKCKCKCKCKCKCKCKCKCKK.',
+  '.KOOOOOOOOOOOOOOOOOOOOK.',
+  '.KKKKKKKKKKKKKKKKKKKKKK.',
 ];
-const PCOL: Record<string, string> = { K: '#1B1A18', O: '#F26B1D', o: '#C24E0E', S: '#232821', L: '#C7FF32', C: '#F4EFE2' };
+const PCOL: Record<string, string> = {
+  K: '#1B1A18',
+  O: '#F26B1D',
+  o: '#C24E0E',
+  S: '#232821',
+  L: '#C7FF32',
+  C: '#F4EFE2',
+};
 // Celdas iguales seguidas se juntan en un solo rectángulo por renglón.
 const pcRects: { x: number; y: number; w: number; c: string }[] = [];
 PC.forEach((row, y) => {
-	let x = 0;
-	while (x < row.length) {
-		const ch = row[x];
-		let n = 1;
-		while (row[x + n] === ch) n++;
-		if (ch !== '.') pcRects.push({ x: x * 10, y: y * 10, w: n * 10, c: PCOL[ch] });
-		x += n;
-	}
+  let x = 0;
+  while (x < row.length) {
+    const ch = row[x];
+    let n = 1;
+    while (row[x + n] === ch) n++;
+    if (ch !== '.') pcRects.push({ x: x * 10, y: y * 10, w: n * 10, c: PCOL[ch] });
+    x += n;
+  }
 });
 const levels = w.k3.levels.map((l, i) => ({ l, n: i + 1, cls: ['', '', 'is-now', ''][i] }));
-const k3Sketch = [
-	box(16, 14, 258, 206, 31), cross(16, 14, 258, 206),
-	box(330, 8, 302, 176, 32), box(40, 262, 214, 54, 33),
-	box(8, 382, 624, 172, 34), rows(60, 520, 520, 1, 0, 35),
+const k3Sketch: Stroke[] = [
+  box(16, 14, 258, 206, 31),
+  cross(16, 14, 258, 206),
+  box(330, 8, 302, 176, 32),
+  { d: box(40, 262, 214, 54, 33), k: 'start' },
+  box(8, 382, 624, 172, 34),
+  rows(60, 520, 520, 1, 0, 35),
 ];
+
+/** Un trazo del boceto: la ruta sola o con una marca (data-k) para ocultarlo cuando su pieza cambia de lugar. */
+type Stroke = string | { d: string; k: string };
+const strokes = (list: Stroke[]) => list.map((p) => (typeof p === 'string' ? { d: p, k: undefined } : p));
 
 const titleSocio = w.socio.name.split(' ');
 ---
 
 <section class="work" id={v.ids.work} aria-labelledby={v.ids.workTitle}>
-  <a class="skip-work" href={`#${v.ids.faq}`}>{w.skip}</a>
+  <a class="skip-work" href={`#${v.ids.faq}`}>
+    {w.skip}
+  </a>
 
-  <!-- Portada en el tablero. Las instantáneas son un adelanto de cada hoja; con clic llevan a ella (las pestañas de la libreta son el control accesible). -->
+  <!-- Portada en el tablero. Las instantáneas son un adelanto de cada hoja; con clic llevan a ella (las pestañas de la agenda son el control accesible). -->
   <div class="w-intro" id={v.ids.w0}>
     <div class="wi-board" aria-hidden="true">
-      <svg class="wi-rings" viewBox="0 0 400 400">{[180, 150, 120, 90, 60, 32].map((r) => <circle cx="200" cy="200" r={r}></circle>)}</svg>
-      <svg class="doodle wi-spiral" viewBox="0 0 120 124"><path pathLength="100" d="M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7"></path></svg>
-      <svg class="doodle wi-zig" viewBox="0 0 120 124"><path pathLength="100" d="M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22"></path></svg>
-      <svg class="doodle wi-loop" viewBox="0 0 120 124"><path pathLength="100" d="M8 84c18-6 28-40 50-42 14-1 14 24 0 26-15 2-12-30 8-38 22-9 40 6 46 22"></path></svg>
+      <svg class="wi-rings" viewBox="0 0 400 400">
+        {[180, 150, 120, 90, 60, 32].map((r) => (
+          <circle cx="200" cy="200" r={r}></circle>
+        ))}
+      </svg>
+      <svg class="doodle wi-spiral" viewBox="0 0 120 124">
+        <path
+          pathLength="100"
+          d="M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7"
+        ></path>
+      </svg>
+      <svg class="doodle wi-zig" viewBox="0 0 120 124">
+        <path pathLength="100" d="M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22"></path>
+      </svg>
+      <svg class="doodle wi-loop" viewBox="0 0 120 124">
+        <path pathLength="100" d="M8 84c18-6 28-40 50-42 14-1 14 24 0 26-15 2-12-30 8-38 22-9 40 6 46 22"></path>
+      </svg>
     </div>
     <button type="button" class="wi-snap wi-snap--socio" tabindex="-1" aria-hidden="true" data-act={v.goW1}>
-      <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#F7F4EC"></rect><g stroke="#BCD3C4" stroke-width="1">{Array.from({ length: 11 }, (_, i) => <line x1={i * 16} x2={i * 16} y1="0" y2="120"></line>)}{Array.from({ length: 8 }, (_, i) => <line y1={i * 16} y2={i * 16} x1="0" x2="160"></line>)}</g><path d="M16 18l62-4 64 6-2 84-66 4-58-4z" fill="#CFE3D3"></path><g stroke="#1B1A18" stroke-width="1.6" fill="none"><path d="M80 60Q100 44 118 36"></path><path d="M80 60Q60 40 46 34"></path><path d="M80 60Q58 74 44 86"></path><path d="M80 60Q100 80 116 88"></path></g><circle cx="80" cy="60" r="13" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle><circle cx="118" cy="36" r="9" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle><circle cx="46" cy="34" r="7" fill="#B9BCC2" stroke="#4B5563" stroke-width="1.6" stroke-dasharray="3 2"></circle><circle cx="44" cy="86" r="10" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle><circle cx="116" cy="88" r="11" fill="#8E2F25" stroke="#fff" stroke-width="3"></circle></svg></span>
+      <span class="wi-pic">
+        <svg viewBox="0 0 160 120">
+          <rect width="160" height="120" fill="#F7F4EC"></rect>
+          <g stroke="#BCD3C4" stroke-width="1">
+            {Array.from({ length: 11 }, (_, i) => (
+              <line x1={i * 16} x2={i * 16} y1="0" y2="120"></line>
+            ))}
+            {Array.from({ length: 8 }, (_, i) => (
+              <line y1={i * 16} y2={i * 16} x1="0" x2="160"></line>
+            ))}
+          </g>
+          <path d="M16 18l62-4 64 6-2 84-66 4-58-4z" fill="#CFE3D3"></path>
+          <g stroke="#1B1A18" stroke-width="1.6" fill="none">
+            <path d="M80 60Q100 44 118 36"></path>
+            <path d="M80 60Q60 40 46 34"></path>
+            <path d="M80 60Q58 74 44 86"></path>
+            <path d="M80 60Q100 80 116 88"></path>
+          </g>
+          <circle cx="80" cy="60" r="13" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle>
+          <circle cx="118" cy="36" r="9" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle>
+          <circle
+            cx="46"
+            cy="34"
+            r="7"
+            fill="#B9BCC2"
+            stroke="#4B5563"
+            stroke-width="1.6"
+            stroke-dasharray="3 2"
+          ></circle>
+          <circle cx="44" cy="86" r="10" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle>
+          <circle cx="116" cy="88" r="11" fill="#8E2F25" stroke="#fff" stroke-width="3"></circle>
+        </svg>
+      </span>
       <span class="wi-cap">{w.socio.short}</span>
     </button>
     <button type="button" class="wi-snap wi-snap--note" tabindex="-1" aria-hidden="true" data-act={v.goW2}>
-      <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#FBF8F1"></rect><g stroke="#B5C9E2" stroke-width="1">{Array.from({ length: 9 }, (_, i) => <line x1="0" x2="160" y1={14 + i * 13} y2={14 + i * 13}></line>)}</g><line x1="22" x2="22" y1="0" y2="120" stroke="#E2566E" stroke-width="1.4"></line><path d="M30 20c10-4 22 2 34-2" stroke="#6D4BB8" stroke-width="3" fill="none" stroke-linecap="round"></path><g fill="#FFFFFF" stroke="#D9D2C1"><rect x="30" y="34" width="104" height="20"></rect><rect x="34" y="60" width="104" height="20"></rect><rect x="30" y="86" width="104" height="20"></rect></g><rect x="27" y="32" width="8" height="24" fill="#D6284A" opacity=".75"></rect><rect x="31" y="58" width="8" height="24" fill="#F0C32E" opacity=".85"></rect><rect x="27" y="84" width="8" height="24" fill="#3FA77A" opacity=".8"></rect><g stroke="#4A4540" stroke-width="2"><line x1="46" x2="98" y1="44" y2="44"></line><line x1="50" x2="110" y1="70" y2="70"></line><line x1="46" x2="92" y1="96" y2="96"></line></g><line x1="42" x2="100" y1="96" y2="94" stroke="#6D4BB8" stroke-width="2.6"></line></svg></span>
+      <span class="wi-pic">
+        <svg viewBox="0 0 160 120">
+          <rect width="160" height="120" fill="#FBF8F1"></rect>
+          <g stroke="#B5C9E2" stroke-width="1">
+            {Array.from({ length: 9 }, (_, i) => (
+              <line x1="0" x2="160" y1={14 + i * 13} y2={14 + i * 13}></line>
+            ))}
+          </g>
+          <line x1="22" x2="22" y1="0" y2="120" stroke="#E2566E" stroke-width="1.4"></line>
+          <path d="M30 20c10-4 22 2 34-2" stroke="#6D4BB8" stroke-width="3" fill="none" stroke-linecap="round"></path>
+          <g fill="#FFFFFF" stroke="#D9D2C1">
+            <rect x="30" y="34" width="104" height="20"></rect>
+            <rect x="34" y="60" width="104" height="20"></rect>
+            <rect x="30" y="86" width="104" height="20"></rect>
+          </g>
+          <rect x="27" y="32" width="8" height="24" fill="#D6284A" opacity=".75"></rect>
+          <rect x="31" y="58" width="8" height="24" fill="#F0C32E" opacity=".85"></rect>
+          <rect x="27" y="84" width="8" height="24" fill="#3FA77A" opacity=".8"></rect>
+          <g stroke="#4A4540" stroke-width="2">
+            <line x1="46" x2="98" y1="44" y2="44"></line>
+            <line x1="50" x2="110" y1="70" y2="70"></line>
+            <line x1="46" x2="92" y1="96" y2="96"></line>
+          </g>
+          <line x1="42" x2="100" y1="96" y2="94" stroke="#6D4BB8" stroke-width="2.6"></line>
+        </svg>
+      </span>
       <span class="wi-cap">NoteTify</span>
     </button>
     <button type="button" class="wi-snap wi-snap--3k" tabindex="-1" aria-hidden="true" data-act={v.goW3}>
-      <span class="wi-pic"><svg viewBox="0 0 160 120"><rect width="160" height="120" fill="#F7F4EC"></rect><g fill="#CFC6B3">{Array.from({ length: 10 }, (_, i) => Array.from({ length: 8 }, (_, j) => <circle cx={8 + i * 16} cy={8 + j * 16} r="1.2"></circle>))}</g><g transform="translate(16 14) scale(.36)">{pcRects.map((r) => <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>)}</g><rect x="98" y="16" width="26" height="34" fill="#C7FF32" stroke="#1B1A18" stroke-width="2"></rect><rect x="118" y="22" width="26" height="34" fill="#F26B1D" stroke="#1B1A18" stroke-width="2"></rect><rect x="40" y="88" width="84" height="18" fill="#1B1A18"></rect><text x="82" y="102" fill="#C7FF32" font-family="Sono, monospace" font-weight="700" font-size="11" text-anchor="middle">START</text></svg></span>
+      <span class="wi-pic">
+        <svg viewBox="0 0 160 120">
+          <rect width="160" height="120" fill="#F7F4EC"></rect>
+          <g fill="#CFC6B3">
+            {Array.from({ length: 10 }, (_, i) =>
+              Array.from({ length: 8 }, (_, j) => <circle cx={8 + i * 16} cy={8 + j * 16} r="1.2"></circle>),
+            )}
+          </g>
+          <g transform="translate(16 14) scale(.36)">
+            {pcRects.map((r) => (
+              <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>
+            ))}
+          </g>
+          <rect x="98" y="16" width="26" height="34" fill="#C7FF32" stroke="#1B1A18" stroke-width="2"></rect>
+          <rect x="118" y="22" width="26" height="34" fill="#F26B1D" stroke="#1B1A18" stroke-width="2"></rect>
+          <rect x="40" y="88" width="84" height="18" fill="#1B1A18"></rect>
+          <text
+            x="82"
+            y="102"
+            fill="#C7FF32"
+            font-family="Sono, monospace"
+            font-weight="700"
+            font-size="11"
+            text-anchor="middle"
+          >
+            START
+          </text>
+        </svg>
+      </span>
       <span class="wi-cap">{w.k3.name}</span>
     </button>
-    <h2 class="d-xxl" id={v.ids.workTitle}><span class="w-title">{w.title}</span></h2>
+    <h2 class="d-xxl" id={v.ids.workTitle}>
+      <span class="w-title">{w.title}</span>
+    </h2>
     <p>{w.hint}</p>
-    <svg class="doodle wi-arrow" viewBox="0 0 60 120" aria-hidden="true"><path pathLength="100" d="M30 4C18 26 44 40 30 66S22 96 30 112M18 98c5 5 9 10 12 16 4-6 8-11 13-16"></path></svg>
+    <svg class="doodle wi-arrow" viewBox="0 0 60 120" aria-hidden="true">
+      <path pathLength="100" d="M30 4C18 26 44 40 30 66S22 96 30 112M18 98c5 5 9 10 12 16 4-6 8-11 13-16"></path>
+    </svg>
     <div class="sec-stk">
-<StickerGroup list={v.stIntro} />
+      <StickerGroup list={v.stIntro} />
     </div>
   </div>
 
   <div class="wk-track" id={v.ids.workTrack}>
     <div class="work-sticky" id={v.ids.workSticky}>
-      <!-- El escritorio alrededor de la libreta: capas que se mueven a distinta velocidad. -->
+      <!-- El escritorio es el backstage de la agenda (solo escritorio ancho; scripts/lib/work-book.ts, buildDesk).
+           A la izquierda, cómo se hace cada hoja: la planilla de la que salen sus stickers, el pegamento (se destapa
+           cuando se abre la agenda) y las tijeras de sus recortes. A la derecha, dónde vas: el block de post-its
+           (se arranca uno y en el de abajo se dibuja la marca del proyecto), el abanico con su paleta y el
+           sacapuntas (el lápiz va aparte, encima de la agenda: .wd-pencil). Los recortes y las virutas se acumulan.
+           Las piezas están quietas sobre la mesa: solo cambian durante una vuelta de hoja o junto a su capa. -->
       <div class="wk-desk" aria-hidden="true">
-        <svg class="wd-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="78"></circle><circle cx="104" cy="96" r="70"></circle></svg>
-        <span class="wd-pencil"><Sticker kind="lapiz" /></span>
-        <svg class="wd-crumbs" viewBox="0 0 120 60"><path d="M10 40l6-4 3 6-7 2zM34 22l5-1 1 5-5 1zM52 46l7-2 1 6-6 1zM76 30l4-3 3 4-5 2zM96 48l6 0 0 5-6 0z"></path></svg>
-        <span class="wd-clip"><svg viewBox="0 0 40 100"><path d="M14 30V14a7 7 0 0 1 14 0v58a12 12 0 0 1-24 0V22"></path></svg></span>
+        <svg class="wd-ring" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="78"></circle>
+          <circle cx="104" cy="96" r="70"></circle>
+        </svg>
+        {(['l', 'r'] as const).map((side) => (
+          <div class={`wd-scraps is-${side}`}>
+            {SCRAPS.filter((s) => s.side === side).map((s) => (
+              <i
+                class={`wd-scrap k-${s.k}`}
+                data-sheet={s.sheet}
+                style={`--c:${s.c};--r:${s.r}deg;left:${s.x}%;top:${s.y}%;width:${s.w}%`}
+              ></i>
+            ))}
+          </div>
+        ))}
+        <div class="wd-sheet">
+          <span class="wd-clip">
+            <svg viewBox="0 0 40 100">
+              <path d="M14 30V14a7 7 0 0 1 14 0v58a12 12 0 0 1-24 0V22"></path>
+            </svg>
+          </span>
+          <div class="wd-sheet-in">
+            <span class="wd-slot">
+              <i class="wd-peel wd-dot" data-peel="1"></i>
+            </span>
+            <span class="wd-slot">
+              <i class="wd-peel wd-dot is-r" data-peel="1"></i>
+            </span>
+            <span class="wd-slot">
+              <i class="wd-peel wd-dot is-n" data-peel="1"></i>
+            </span>
+            <span class="wd-slot">
+              <span class="wd-peel" data-peel="2">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" fill="#7E57C2" stroke="#fff" stroke-width="7"></circle>
+                  <path d="M50 32v36M32 50h36" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"></path>
+                </svg>
+              </span>
+            </span>
+            <span class="wd-slot">
+              <span class="wd-peel" data-peel="2">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" fill="#2F5DA8" stroke="#fff" stroke-width="7"></circle>
+                  <path
+                    d="M55 22L34 54h16l-6 24 22-34H50z"
+                    fill="#F0C32E"
+                    stroke="#1B1A18"
+                    stroke-width="3"
+                    stroke-linejoin="round"
+                  ></path>
+                </svg>
+              </span>
+            </span>
+            <span class="wd-slot">
+              <i class="wd-dot"></i>
+            </span>
+            <span class="wd-slot is-wide">
+              <span class="wd-peel" data-peel="3">
+                <svg viewBox="-6 -6 252 202" shape-rendering="crispEdges">
+                  {pcRects.map((r) => (
+                    <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>
+                  ))}
+                </svg>
+              </span>
+            </span>
+            <span class="wd-slot">
+              <span class="wd-peel is-star" data-peel="3">
+                <Sticker kind="estrellita" />
+              </span>
+            </span>
+            <span class="wd-slot">
+              <i class="wd-dot is-r"></i>
+            </span>
+            <span class="wd-slot">
+              <i class="wd-dot is-n"></i>
+            </span>
+            <span class="wd-slot">
+              <i class="wd-dot"></i>
+            </span>
+          </div>
+        </div>
+        <div class="wd-scissors">
+          <svg viewBox="0 0 120 60">
+            <g class="wd-blade">
+              <path
+                d="M38 40L66 32L116 20L112 16L62 25L36 34Z"
+                fill="#C9CBD3"
+                stroke="#1B1A18"
+                stroke-width="2"
+                stroke-linejoin="round"
+              ></path>
+              <ellipse cx="22" cy="43" rx="15" ry="10" fill="none" stroke="#1B1A18" stroke-width="10"></ellipse>
+              <ellipse cx="22" cy="43" rx="15" ry="10" fill="none" stroke="#D6284A" stroke-width="6.5"></ellipse>
+            </g>
+            <g class="wd-blade">
+              <path
+                d="M38 20L66 28L116 40L112 44L62 35L36 26Z"
+                fill="#DADCE0"
+                stroke="#1B1A18"
+                stroke-width="2"
+                stroke-linejoin="round"
+              ></path>
+              <path
+                d="M70 30.5L110 39.5"
+                stroke="#FFFFFF"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                opacity=".7"
+              ></path>
+              <ellipse cx="22" cy="17" rx="15" ry="10" fill="none" stroke="#1B1A18" stroke-width="10"></ellipse>
+              <ellipse cx="22" cy="17" rx="15" ry="10" fill="none" stroke="#D6284A" stroke-width="6.5"></ellipse>
+            </g>
+            <circle cx="64" cy="30" r="3.6" fill="#8C9096" stroke="#1B1A18" stroke-width="1.6"></circle>
+          </svg>
+        </div>
+        <!-- Pegamento: llega tapado; cuando se abre la agenda salta la tapa (queda acostada al lado) y la barra sube
+             a clics, como cuando la giras. -->
+        <div class="wd-glue">
+          <svg viewBox="0 0 100 140">
+            <g class="wd-glue-tip">
+              <path
+                d="M16 34V20C16 14 22 10 29 10S42 14 42 20V34Z"
+                fill="#FBFAF5"
+                stroke="#1B1A18"
+                stroke-width="2.2"
+                stroke-linejoin="round"
+              ></path>
+              <path
+                d="M21 30V21C21 18 23 16 26 15"
+                fill="none"
+                stroke="#E2DED2"
+                stroke-width="2.4"
+                stroke-linecap="round"
+              ></path>
+            </g>
+            <rect x="10" y="33" width="38" height="11" rx="3" fill="#E9E3D3" stroke="#1B1A18" stroke-width="2.2"></rect>
+            <rect x="12" y="43" width="34" height="89" rx="6" fill="#F0C32E" stroke="#1B1A18" stroke-width="2.4"></rect>
+            <rect x="12" y="70" width="34" height="32" fill="#D6284A" stroke="#1B1A18" stroke-width="2.2"></rect>
+            <path d="M20 78H38M20 86H34M20 94H36" stroke="#FBF3E8" stroke-width="2.4" stroke-linecap="round"></path>
+            <path
+              d="M18 50V64M18 108V126"
+              stroke="#FFFFFF"
+              stroke-opacity=".5"
+              stroke-width="3"
+              stroke-linecap="round"
+            ></path>
+            <g class="wd-glue-cap">
+              <rect x="9" y="5" width="40" height="36" rx="6" fill="#D6284A" stroke="#1B1A18" stroke-width="2.4"></rect>
+              <path d="M17 11V31" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"></path>
+              <path d="M9 33H49" stroke="#1B1A18" stroke-width="2.2"></path>
+            </g>
+          </svg>
+        </div>
+        <div class="wd-note">
+          <span class="wd-note-sh"></span>
+          <span class="wd-note-block"></span>
+          {NOTE_LOGOS.map((n, i) => (
+            <span class="wd-pn" data-n={i} style={`z-index:${NOTE_LOGOS.length - i}`}>
+              <span class="wd-note-p"></span>
+              <span class="wd-note-c"></span>
+              <svg class="wd-logo" viewBox="0 0 100 100">
+                {n.fill?.map(([d, c]) => (
+                  <path class="wd-fill" d={d} style={`fill:${c}`}></path>
+                ))}
+                {n.ink.map((d) => (
+                  <path class="wd-ink" d={d}></path>
+                ))}
+                {n.dots?.map(([x, y, r, c]) => (
+                  <circle class="wd-node" cx={x} cy={y} r={r} style={`fill:${c}`}></circle>
+                ))}
+              </svg>
+            </span>
+          ))}
+        </div>
+        <div class="wd-fan">
+          {FAN.map((c) => (
+            <span class="wd-chip">
+              {c.map((x) => (
+                <i style={`--c:${x}`}></i>
+              ))}
+              <b></b>
+            </span>
+          ))}
+          <span class="wd-rivet"></span>
+        </div>
+        <div class="wd-tools">
+          {SHAVINGS.map(([x, y, r], i) => (
+            <span class="wd-shav" data-sheet={Math.floor(i / 3) + 1} style={`left:${x}%;top:${y}%;--r:${r}deg`}>
+              <svg viewBox="0 0 30 30">
+                <path
+                  d="M15 3C19 3 22 6 21 9C25 9 27 13 25 16C28 18 27 23 23 23C22 27 17 28 15 25C12 28 7 26 7 22C3 21 3 16 6 14C3 11 6 6 10 7C10 4 12 3 15 3Z"
+                  fill="#E9C9A0"
+                  stroke="#F0C32E"
+                  stroke-width="2.6"
+                  stroke-linejoin="round"
+                ></path>
+                <path
+                  d="M15 10C18 10 20 12 20 15S18 20 15 20 10 18 10 15"
+                  fill="none"
+                  stroke="#B88A5A"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                ></path>
+                <circle cx="15" cy="15" r="1.8" fill="#2A2524"></circle>
+              </svg>
+            </span>
+          ))}
+          <span class="wd-sharp">
+            <svg viewBox="0 0 44 36">
+              <path
+                d="M3 5H34Q41 5 41 11V30Q41 33 38 33H3Z"
+                fill="#2F5DA8"
+                stroke="#1B1A18"
+                stroke-width="2"
+                stroke-linejoin="round"
+              ></path>
+              <path d="M4 6H34Q40 6 40 11V14H4Z" fill="#6F93D0" opacity=".55"></path>
+              <path d="M7 9H31V15H7Z" fill="#C9CBD3" stroke="#1B1A18" stroke-width="1.4" stroke-linejoin="round"></path>
+              <circle cx="11" cy="12" r="1.7" fill="#6E727A"></circle>
+              <path d="M31 12.5Q43.5 12.5 43.5 19T31 25.5Z" fill="#1B1A18"></path>
+              <path
+                d="M33 15Q40 15.5 40 19"
+                fill="none"
+                stroke="#4B4F57"
+                stroke-width="1.2"
+                stroke-linecap="round"
+              ></path>
+              <path d="M6 29.5H37" stroke="#FFFFFF" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </span>
+        </div>
       </div>
 
       <div class="pad" id={v.ids.workPad}>
         <nav class="w-tabs" aria-label={w.tabs}>
-          <button type="button" class="tab-socio" aria-current={v.tab1} data-act={v.goW1}>{w.socio.short}</button>
-          <button type="button" class="tab-note" aria-current={v.tab2} data-act={v.goW2}>NoteTify</button>
-          <button type="button" class="tab-3k" aria-current={v.tab3} data-act={v.goW3}>{w.k3.name}</button>
+          <button type="button" class="tab-socio" aria-current={v.tab1} data-act={v.goW1}>
+            {w.socio.short}
+          </button>
+          <button type="button" class="tab-note" aria-current={v.tab2} data-act={v.goW2}>
+            NoteTify
+          </button>
+          <button type="button" class="tab-3k" aria-current={v.tab3} data-act={v.goW3}>
+            {w.k3.name}
+          </button>
         </nav>
         <div class="pad-pages">
-          <!-- Tapa de cartón (naranja de la marca). Se abre primero. -->
+          <!-- Canto de la agenda: la contratapa (del mismo forro que la tapa, un poco más grande) y el bloque de hojas,
+               cosido al lomo de arriba. Con cada vuelta el bloque baja un poco (work-book.ts). -->
+          <span class="pad-board" aria-hidden="true"></span>
+          <span class="pad-block" aria-hidden="true"></span>
+          <!-- Tapa (piel naranja en MENTE, tela gris verde punteada en ALMA), cosida a la orilla. Gira rígida sobre el
+               lomo y tiene canto (.cv-edge): mientras sube se ve su grosor. Se abre primero y se queda arriba. -->
           <div class="pg pg-cover" data-pg="0" aria-hidden="true">
             <div class="pg-face pg-front cv">
+              <span class="cv-hinge"></span>
+              <span class="cv-stitch"></span>
+              <span class="cv-ring"></span>
               <span class="cv-band"></span>
               <div class="cv-label">
                 <span class="cv-t">{w.cover.title}</span>
                 <span class="cv-by">{w.cover.by}</span>
               </div>
-              <span class="cv-stk cv-globo"><Sticker kind="globo" /></span>
-              <span class="cv-stk cv-star"><Sticker kind="estrella" /></span>
-              <span class="cv-stk cv-pens"><Sticker kind="lapices" /></span>
-              <p class="cv-open hand">{w.cover.open}<svg viewBox="0 0 60 70"><path d="M12 6C34 10 44 30 30 56M18 46c4 4 8 8 12 14 4-7 9-11 15-15"></path></svg></p>
+              <span class="cv-stk cv-globo">
+                <Sticker kind="globo" />
+              </span>
+              <span class="cv-stk cv-star">
+                <Sticker kind="estrella" />
+              </span>
+              <span class="cv-stk cv-pens">
+                <Sticker kind="lapices" />
+              </span>
+              <!-- Solo en la tapa vertical (tableta), donde sobra cartón. -->
+              <span class="cv-stk cv-foco">
+                <Sticker kind="foco" />
+              </span>
+              <span class="cv-stk cv-cafe">
+                <Sticker kind="cafe" />
+              </span>
+              <p class="cv-open hand">
+                {w.cover.open}
+                <svg viewBox="0 0 60 70">
+                  <path d="M12 6C34 10 44 30 30 56M18 46c4 4 8 8 12 14 4-7 9-11 15-15"></path>
+                </svg>
+              </p>
               <span class="pg-dim"></span>
             </div>
-            <div class="pg-face pg-back"></div>
+            <div class="pg-face pg-rev"></div>
+            <span class="cv-edge"></span>
           </div>
 
           <!-- ============ Sociograma UTP · papel cuadriculado, menta y vino ============ -->
@@ -206,41 +633,140 @@ const titleSocio = w.socio.name.split(' ');
             <div class="pg-face pg-front">
               <div class="pg-in">
                 <div class="pg-txt">
-                  <h3 class="pg-title" id={v.ids.t1}>{titleSocio.map((word, i) => <Fragment>{i > 0 && ' '}<span class={i === titleSocio.length - 1 && i > 0 ? 'ct ct-wine' : 'ct ct-mint'}>{word}</span></Fragment>)}</h3>
+                  <h3 class="pg-title" id={v.ids.t1}>
+                    {titleSocio.map((word, i) => (
+                      <Fragment>
+                        {i > 0 && ' '}
+                        <span class={i === titleSocio.length - 1 && i > 0 ? 'ct ct-wine' : 'ct ct-mint'}>{word}</span>
+                      </Fragment>
+                    ))}
+                  </h3>
                   <p class="pg-desc">{w.socio.desc}</p>
-                  <p class="pg-role"><b>{w.role}</b> {w.socio.role}</p>
-                  <ul class="pg-tags"><li>Web</li><li>Universidad Tecnológica de Puebla</li></ul>
-                  <div class="pg-btns"><a class="pg-btn" href="#">{w.view}</a><a class="pg-btn is-ghost" href="#">{w.code}</a></div>
+                  <p class="pg-role">
+                    <b>{w.role}</b> {w.socio.role}
+                  </p>
+                  <ul class="pg-tags">
+                    <li>Web</li>
+                    <li>Universidad Tecnológica de Puebla</li>
+                  </ul>
+                  <div class="pg-btns">
+                    <a class="pg-btn" href="#">
+                      {w.view}
+                    </a>
+                    <a class="pg-btn is-ghost" href="#">
+                      {w.code}
+                    </a>
+                  </div>
                 </div>
                 <div class="pg-art">
                   <div class="pg-canvas" role="img" aria-label={w.socio.art}>
-                    <svg class="pg-sketch" viewBox="0 0 640 560" preserveAspectRatio="none">{socioSketch.map((d) => <path d={d}></path>)}</svg>
+                    <svg class="pg-sketch" viewBox="0 0 640 560" preserveAspectRatio="none">
+                      {strokes(socioSketch).map((p) => (
+                        <path d={p.d} data-k={p.k}></path>
+                      ))}
+                    </svg>
                     <div class="so-sheet" data-l="2">
                       <span class="so-paper"></span>
-                      <svg class="so-ink" viewBox="0 0 500 390">{linkPath.map((d) => <path d={d}></path>)}</svg>
-                      {NODES.map((n) => <i class={`nd nd-${n.k}`} data-dot style={`--x:${n.x}%;--y:${n.y}%;--s:${n.s}%`}></i>)}
-                      <span class="tape tape-a"></span><span class="tape tape-b"></span>
+                      <svg class="so-ink" viewBox="0 0 500 390">
+                        {linkPath.map((d) => (
+                          <path d={d}></path>
+                        ))}
+                      </svg>
+                      {NODES.map((n) => (
+                        <i class={`nd nd-${n.k}`} data-dot style={`--x:${n.x}%;--y:${n.y}%;--s:${n.s}%`}></i>
+                      ))}
+                      <span class="tape tape-a"></span>
+                      <span class="tape tape-b"></span>
                     </div>
                     <div class="so-ticket" data-l="2">
-                      <svg class="clip" viewBox="0 0 40 100"><path d="M14 30V14a7 7 0 0 1 14 0v58a12 12 0 0 1-24 0V22"></path></svg>
-                      <span class="so-ring"><svg class="so-donut" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="38"></circle><circle class="arc" cx="50" cy="50" r="38" pathLength="100" transform="rotate(-90 50 50)"></circle></svg><b>19%</b></span>
+                      <svg class="clip" viewBox="0 0 40 100">
+                        <path d="M14 30V14a7 7 0 0 1 14 0v58a12 12 0 0 1-24 0V22"></path>
+                      </svg>
+                      <span class="so-ring">
+                        <svg class="so-donut" viewBox="0 0 100 100">
+                          <circle class="track" cx="50" cy="50" r="38"></circle>
+                          <circle
+                            class="arc"
+                            cx="50"
+                            cy="50"
+                            r="38"
+                            pathLength="100"
+                            transform="rotate(-90 50 50)"
+                          ></circle>
+                        </svg>
+                        <b>19%</b>
+                      </span>
                       <span>{w.progress}</span>
                     </div>
                     <div class="so-slip mn" data-l="2">
                       <p>{w.slipQ}</p>
-                      <ol>{w.slip.map(([a, b], i) => <li><span>{a}</span><em>{b}</em>{i === 0 && <svg class="tick" viewBox="0 0 30 24"><path d="M3 13l8 7L27 3"></path></svg>}</li>)}</ol>
+                      <ol>
+                        {w.slip.map(([a, b], i) => (
+                          <li>
+                            <span>{a}</span>
+                            <em>{b}</em>
+                            {i === 0 && (
+                              <svg class="tick" viewBox="0 0 30 24">
+                                <path d="M3 13l8 7L27 3"></path>
+                              </svg>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
                     </div>
                     <ul class="so-legend mn" data-l="3">
-                      <li><i class="nd nd-g"></i>{w.lg1}</li><li><i class="nd nd-r"></i>{w.lg2}</li><li><i class="nd nd-n"></i>{w.lg3}</li>
+                      <li>
+                        <i class="nd nd-g"></i>
+                        {w.lg1}
+                      </li>
+                      <li>
+                        <i class="nd nd-r"></i>
+                        {w.lg2}
+                      </li>
+                      <li>
+                        <i class="nd nd-n"></i>
+                        {w.lg3}
+                      </li>
                     </ul>
-                    <svg class="so-stamp mn" data-stamp viewBox="0 0 200 200"><defs><path id="so-stamp-path" d="M100 100m-70 0a70 70 0 1 1 140 0a70 70 0 1 1-140 0"></path></defs><circle cx="100" cy="100" r="94"></circle><circle cx="100" cy="100" r="52"></circle><text><textPath href="#so-stamp-path" textLength="436" lengthAdjust="spacing">{w.stamp}</textPath></text><g class="st-graph"><path d="M78 112L100 88L122 104M100 88V70"></path><circle cx="78" cy="112" r="7"></circle><circle cx="100" cy="88" r="9"></circle><circle cx="122" cy="104" r="6"></circle><circle cx="100" cy="68" r="5"></circle></g></svg>
-                    <p class="so-ask hand" data-l="4">{w.ask}<svg viewBox="0 0 90 80"><path d="M8 8C40 6 70 20 64 58M52 46c4 5 8 10 12 16 5-6 10-10 16-13"></path></svg></p>
+                    <svg class="so-stamp mn" data-stamp viewBox="0 0 200 200">
+                      <defs>
+                        <path id="so-stamp-path" d="M100 100m-70 0a70 70 0 1 1 140 0a70 70 0 1 1-140 0"></path>
+                      </defs>
+                      <circle cx="100" cy="100" r="94"></circle>
+                      <circle cx="100" cy="100" r="52"></circle>
+                      <text>
+                        <textPath href="#so-stamp-path" textLength="436" lengthAdjust="spacing">
+                          {w.stamp}
+                        </textPath>
+                      </text>
+                      <g class="st-graph">
+                        <path d="M78 112L100 88L122 104M100 88V70"></path>
+                        <circle cx="78" cy="112" r="7"></circle>
+                        <circle cx="100" cy="88" r="9"></circle>
+                        <circle cx="122" cy="104" r="6"></circle>
+                        <circle cx="100" cy="68" r="5"></circle>
+                      </g>
+                    </svg>
+                    <p class="so-ask hand" data-l="4">
+                      {w.ask}
+                      <svg viewBox="0 0 90 80">
+                        <path d="M8 8C40 6 70 20 64 58M52 46c4 5 8 10 12 16 5-6 10-10 16-13"></path>
+                      </svg>
+                    </p>
                   </div>
                 </div>
               </div>
-              <span class="pg-shade"></span><span class="pg-dim"></span>
+              <span class="pg-shade"></span>
             </div>
-            <div class="pg-face pg-back" aria-hidden="true"></div>
+            <span class="pg-castbox" aria-hidden="true">
+              <span class="pg-cast"></span>
+            </span>
+            <div class="pg-face pg-rev" aria-hidden="true">
+              <span class="pg-lift"></span>
+            </div>
+            <div class="pg-roll" aria-hidden="true">
+              <span class="pg-curl"></span>
+            </div>
           </article>
 
           <!-- ============ NoteTify · papel rayado, violeta ============ -->
@@ -249,82 +775,346 @@ const titleSocio = w.socio.name.split(' ');
               <div class="pg-in">
                 <div class="pg-art">
                   <div class="pg-canvas" role="img" aria-label={w.note.art}>
-                    <svg class="pg-sketch" viewBox="0 0 640 560" preserveAspectRatio="none">{noteSketch.map((d) => <path d={d}></path>)}</svg>
-                    <p class="nt-hd" data-l="4">{w.app.h}<svg viewBox="0 0 240 24" preserveAspectRatio="none"><path d="M4 14C60 6 120 20 180 10S232 8 236 12"></path></svg></p>
+                    <svg class="pg-sketch" viewBox="0 0 640 560" preserveAspectRatio="none">
+                      {strokes(noteSketch).map((p) => (
+                        <path d={p.d} data-k={p.k}></path>
+                      ))}
+                    </svg>
+                    <p class="nt-hd" data-l="4">
+                      {w.app.h}
+                      <svg viewBox="0 0 240 24" preserveAspectRatio="none">
+                        <path d="M4 14C60 6 120 20 180 10S232 8 236 12"></path>
+                      </svg>
+                    </p>
                     <div class="nt-slips">
                       {tasks.map((t) => (
                         <div class={`nt-slip ${t.cls}`} data-l="2" style={`--r:${t.r}deg`}>
-                          <svg class="nt-check" viewBox="0 0 32 32"><path class="o" d="M16 3C24 3 29 9 29 16S24 29 16 29 3 23 3 16 8 4 17 3"></path>{t.cls.includes('is-done') && <path class="v" d="M9 17l5 5L25 9"></path>}</svg>
-                          <span class="nt-tx"><b>{t.t}</b><small>{t.m}</small></span>
+                          <svg class="nt-check" viewBox="0 0 32 32">
+                            <path class="o" d="M16 3C24 3 29 9 29 16S24 29 16 29 3 23 3 16 8 4 17 3"></path>
+                            {t.cls.includes('is-done') && <path class="v" d="M9 17l5 5L25 9"></path>}
+                          </svg>
+                          <span class="nt-tx">
+                            <b>{t.t}</b>
+                            <small>{t.m}</small>
+                          </span>
                           <em>{t.p}</em>
-                          {t.cls.includes('is-done') && <svg class="nt-strike" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M2 12C50 6 120 14 198 8"></path></svg>}
+                          {t.cls.includes('is-done') && (
+                            <svg class="nt-strike" viewBox="0 0 200 20" preserveAspectRatio="none">
+                              <path d="M2 12C50 6 120 14 198 8"></path>
+                            </svg>
+                          )}
                         </div>
                       ))}
                     </div>
                     <div class="nt-prog mn" data-l="2">
                       <span>{w.app.prog}</span>
                       <b>68%</b>
-                      <svg viewBox="0 0 160 18" preserveAspectRatio="none"><rect class="bg" x="1" y="3" width="158" height="12" rx="3"></rect><rect class="fg" x="1" y="3" width="108" height="12" rx="3"></rect></svg>
+                      <svg viewBox="0 0 160 18" preserveAspectRatio="none">
+                        <rect class="bg" x="1" y="3" width="158" height="12" rx="3"></rect>
+                        <rect class="fg" x="1" y="3" width="108" height="12" rx="3"></rect>
+                      </svg>
                     </div>
                     <div class="nt-week mn" data-l="2">
-                      {week.map(([d, n]) => <span class={n === 12 ? 'is-on' : ''}>{d}<b>{n}</b></span>)}
-                      <svg class="nt-circle" viewBox="0 0 60 70"><path d="M34 6C14 4 4 20 6 38S20 66 36 64 58 46 55 28 40 4 26 8"></path></svg>
+                      {week.map(([d, n]) => (
+                        <span class={n === 12 ? 'is-on' : ''}>
+                          {d}
+                          <b>{n}</b>
+                        </span>
+                      ))}
+                      <svg class="nt-circle" viewBox="0 0 60 70">
+                        <path d="M34 6C14 4 4 20 6 38S20 66 36 64 58 46 55 28 40 4 26 8"></path>
+                      </svg>
                     </div>
-                    <span class="nt-fab" data-l="3"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"></circle><path d="M50 32v36M32 50h36"></path></svg></span>
-                    <span class="nt-bolt" data-l="3"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"></circle><path d="M55 22L34 54h16l-6 24 22-34H50z"></path></svg></span>
-                    <p class="nt-ai hand" data-l="4">{w.note.ai}<svg viewBox="0 0 110 60"><path d="M6 40C30 52 70 50 96 20M84 18c5 0 10 1 14 2-1 5-1 10 0 15"></path></svg></p>
+                    <span class="nt-fab" data-l="3">
+                      <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40"></circle>
+                        <path d="M50 32v36M32 50h36"></path>
+                      </svg>
+                    </span>
+                    <span class="nt-bolt" data-l="3">
+                      <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40"></circle>
+                        <path d="M55 22L34 54h16l-6 24 22-34H50z"></path>
+                      </svg>
+                    </span>
+                    <p class="nt-ai hand" data-l="4">
+                      {w.note.ai}
+                      <svg viewBox="0 0 110 60">
+                        <path d="M6 40C30 52 70 50 96 20M84 18c5 0 10 1 14 2-1 5-1 10 0 15"></path>
+                      </svg>
+                    </p>
                   </div>
                 </div>
                 <div class="pg-txt">
-                  <span class="nt-badge" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M38 28 H24 C24 44 30 52 40 54 M82 28 H96 C96 44 90 52 80 54" fill="none" stroke="#1B1A18" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path><path d="M38 20 H82 V44 C82 62 72 72 60 74 C48 72 38 62 38 44 Z" fill="#F0C32E" stroke="#1B1A18" stroke-width="4" stroke-linejoin="round"></path><path d="M54 74 H66 V86 H54 Z" fill="#F0C32E" stroke="#1B1A18" stroke-width="4" stroke-linejoin="round"></path><path d="M40 98 C40 90 46 86 60 86 C74 86 80 90 80 98 Z" fill="#E2B21E" stroke="#1B1A18" stroke-width="4" stroke-linejoin="round"></path><path d="M47 28 C47 42 50 52 56 58" fill="none" stroke="#FFF6C8" stroke-width="4" stroke-linecap="round"></path><path d="M60 33 L63 40 L70 40.5 L64.5 45 L66.5 52 L60 48 L53.5 52 L55.5 45 L50 40.5 L57 40 Z" fill="#FFFFFF" stroke="#1B1A18" stroke-width="2" stroke-linejoin="round"></path></svg><span>{w.note.place}<small>{w.note.fair}</small></span></span>
-                  <h3 class="pg-title" id={v.ids.t2}><span class="ct ct-lilac">Note</span><span class="ct ct-violet">Tify</span></h3>
+                  <span class="nt-badge" aria-hidden="true">
+                    <svg viewBox="0 0 120 120">
+                      <path
+                        d="M38 28 H24 C24 44 30 52 40 54 M82 28 H96 C96 44 90 52 80 54"
+                        fill="none"
+                        stroke="#1B1A18"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      ></path>
+                      <path
+                        d="M38 20 H82 V44 C82 62 72 72 60 74 C48 72 38 62 38 44 Z"
+                        fill="#F0C32E"
+                        stroke="#1B1A18"
+                        stroke-width="4"
+                        stroke-linejoin="round"
+                      ></path>
+                      <path
+                        d="M54 74 H66 V86 H54 Z"
+                        fill="#F0C32E"
+                        stroke="#1B1A18"
+                        stroke-width="4"
+                        stroke-linejoin="round"
+                      ></path>
+                      <path
+                        d="M40 98 C40 90 46 86 60 86 C74 86 80 90 80 98 Z"
+                        fill="#E2B21E"
+                        stroke="#1B1A18"
+                        stroke-width="4"
+                        stroke-linejoin="round"
+                      ></path>
+                      <path
+                        d="M47 28 C47 42 50 52 56 58"
+                        fill="none"
+                        stroke="#FFF6C8"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                      ></path>
+                      <path
+                        d="M60 33 L63 40 L70 40.5 L64.5 45 L66.5 52 L60 48 L53.5 52 L55.5 45 L50 40.5 L57 40 Z"
+                        fill="#FFFFFF"
+                        stroke="#1B1A18"
+                        stroke-width="2"
+                        stroke-linejoin="round"
+                      ></path>
+                    </svg>
+                    <span>
+                      {w.note.place}
+                      <small>{w.note.fair}</small>
+                    </span>
+                  </span>
+                  <h3 class="pg-title" id={v.ids.t2}>
+                    <span class="ct ct-lilac">Note</span>
+                    <span class="ct ct-violet">Tify</span>
+                  </h3>
                   <p class="sr-only">{w.note.sr}</p>
                   <p class="pg-desc">{w.note.desc}</p>
-                  <p class="pg-role"><b>{w.role}</b> {w.note.role}</p>
-                  <ul class="pg-tags"><li>{w.note.tag}</li><li>{w.note.tag2}</li></ul>
-                  <div class="pg-btns"><a class="pg-btn" href="#">{w.apk}</a><a class="pg-btn is-ghost" href="#">{w.code}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"></path></svg></a></div>
+                  <p class="pg-role">
+                    <b>{w.role}</b> {w.note.role}
+                  </p>
+                  <ul class="pg-tags">
+                    <li>{w.note.tag}</li>
+                    <li>{w.note.tag2}</li>
+                  </ul>
+                  <div class="pg-btns">
+                    <a class="pg-btn" href="#">
+                      {w.apk}
+                    </a>
+                    <a class="pg-btn is-ghost" href="#">
+                      {w.code}
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"></path>
+                      </svg>
+                    </a>
+                  </div>
                 </div>
               </div>
-              <span class="pg-shade"></span><span class="pg-dim"></span>
             </div>
-            <div class="pg-face pg-back" aria-hidden="true"></div>
+            <span class="pg-castbox" aria-hidden="true">
+              <span class="pg-cast"></span>
+            </span>
+            <div class="pg-face pg-rev" aria-hidden="true">
+              <span class="pg-lift"></span>
+            </div>
+            <div class="pg-roll" aria-hidden="true">
+              <span class="pg-curl"></span>
+            </div>
           </article>
 
-          <!-- ============ 3K Estudio · papel de puntos, naranja, lima y tinta (único mundo con sombra dura y números) ============ -->
+          <!-- ============ 3K Estudio · hoja lisa, naranja, lima y tinta (único mundo con sombra dura y números) ============ -->
           <article class="pg pg-3k" data-pg="3" id={v.ids.w3} aria-labelledby={v.ids.t3}>
             <div class="pg-face pg-front">
               <div class="pg-in">
                 <div class="pg-txt">
                   <span class="k-kicker">{w.k3.kicker}</span>
-                  <h3 class="pg-title" id={v.ids.t3}><span class="ct ct-ink">3K</span> <span class="ct ct-lime">{w.k3.word}</span></h3>
+                  <h3 class="pg-title" id={v.ids.t3}>
+                    <span class="ct ct-ink">3K</span> <span class="ct ct-lime">{w.k3.word}</span>
+                  </h3>
                   <p class="pg-desc">{w.k3.desc}</p>
-                  <p class="pg-role"><b>{w.role}</b> {w.k3.role}</p>
-                  <ul class="pg-tags"><li>{w.k3.tag}</li></ul>
-                  <div class="pg-btns"><a class="pg-btn is-3k" href="#">{w.site}</a></div>
+                  <p class="pg-role">
+                    <b>{w.role}</b> {w.k3.role}
+                  </p>
+                  <ul class="pg-tags">
+                    <li>{w.k3.tag}</li>
+                  </ul>
+                  <div class="pg-btns">
+                    <a class="pg-btn is-3k" href="#">
+                      {w.site}
+                    </a>
+                  </div>
                 </div>
                 <div class="pg-art">
                   <div class="pg-canvas" role="img" aria-label={w.k3.art}>
-                    <svg class="pg-sketch" viewBox="0 0 640 560" preserveAspectRatio="none">{k3Sketch.map((d) => <path d={d}></path>)}</svg>
-                    <span class="kk-pc" data-l="3"><svg viewBox="-6 -6 252 202">{pcRects.map((r) => <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>)}</svg></span>
+                    <svg class="pg-sketch" viewBox="0 0 640 560" preserveAspectRatio="none">
+                      {strokes(k3Sketch).map((p) => (
+                        <path d={p.d} data-k={p.k}></path>
+                      ))}
+                    </svg>
+                    <span class="kk-pc" data-l="3">
+                      <svg viewBox="-6 -6 252 202">
+                        {pcRects.map((r) => (
+                          <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>
+                        ))}
+                      </svg>
+                    </span>
                     <div class="kk-carts">
-                      {w.k3.carts.map((c, i) => <span class={`kk-cart kc-${i}`} data-l="2"><i></i><b>{c}</b></span>)}
+                      {w.k3.carts.map((c, i) => (
+                        <span class={`kk-cart kc-${i}`} data-l="2">
+                          <i></i>
+                          <b>{c}</b>
+                        </span>
+                      ))}
                     </div>
-                    <span class="kk-start" data-l="2">{w.k3.start}</span>
+                    <span class="kk-start" data-l="2">
+                      {w.k3.start}
+                    </span>
                     <div class="kk-map mn" data-l="2">
-                      <svg viewBox="0 0 620 180" preserveAspectRatio="none"><path class="isle" d="M40 96C40 50 120 36 200 52S330 20 420 36 590 40 584 96 520 150 420 140 290 160 200 146 40 140 40 96Z"></path><path class="route" d="M78 80C120 120 180 120 228 104S320 50 390 64 500 120 546 96"></path></svg>
-                      {levels.map((lv) => <span class={`kk-lv ${lv.cls}`} style={`--i:${lv.n - 1}`}><b>{lv.n}</b><span>{lv.l}</span></span>)}
+                      <svg viewBox="0 0 620 180" preserveAspectRatio="none">
+                        <path
+                          class="isle"
+                          d="M40 96C40 50 120 36 200 52S330 20 420 36 590 40 584 96 520 150 420 140 290 160 200 146 40 140 40 96Z"
+                        ></path>
+                        <path class="route" d="M78 80C120 120 180 120 228 104S320 50 390 64 500 120 546 96"></path>
+                      </svg>
+                      {levels.map((lv) => (
+                        <span class={`kk-lv ${lv.cls}`} style={`--i:${lv.n - 1}`}>
+                          <b>{lv.n}</b>
+                          <span>{lv.l}</span>
+                        </span>
+                      ))}
                     </div>
-                    <p class="kk-how hand mn" data-l="4">{w.k3.how}<svg viewBox="0 0 70 80"><path d="M10 8C40 10 56 30 44 66M30 56c5 4 10 8 14 14 5-6 10-10 16-13"></path></svg></p>
-                    <span class="kk-star" data-l="3"><Sticker kind="estrellita" /></span>
+                    <p class="kk-how hand mn" data-l="4">
+                      {w.k3.how}
+                      <svg viewBox="0 0 70 80">
+                        <path d="M10 8C40 10 56 30 44 66M30 56c5 4 10 8 14 14 5-6 10-10 16-13"></path>
+                      </svg>
+                    </p>
+                    <span class="kk-star" data-l="3">
+                      <Sticker kind="estrellita" />
+                    </span>
                   </div>
                 </div>
               </div>
-              <span class="pg-shade"></span><span class="pg-dim"></span>
             </div>
-            <div class="pg-face pg-back" aria-hidden="true"></div>
           </article>
+          <!-- El lomo abierto: la sombra del pliegue donde las hojas entran a la costura. -->
+          <span class="pad-gutter" aria-hidden="true"></span>
         </div>
-        <span class="pad-spiral" aria-hidden="true"></span>
+      </div>
+
+      <!-- El lápiz (encima de la agenda; work-book.ts, makePencil): se saca punta en el sacapuntas del escritorio, va a
+           la hoja y traza su boceto. Hexagonal, con barniz, sello, casquillo y goma gastada. Apunta a la izquierda: la
+           punta está en x 0 del dibujo. -->
+      <div class="wd-pencil" aria-hidden="true">
+        <span class="wd-pc-sh"></span>
+        <span class="wd-pc">
+          <svg viewBox="0 0 292 24">
+            <defs>
+              <clipPath id="wd-pc-cut">
+                <rect class="pc-cut" x="0" y="-4" width="300" height="32"></rect>
+              </clipPath>
+              <clipPath id="wd-pc-hex">
+                <path d="M50 1Q42 4.3 50 7.6Q41 12 50 16.4Q42 19.7 50 23H249.5V1Z"></path>
+              </clipPath>
+              <linearGradient id="wd-pc-metal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#F4F1EA"></stop>
+                <stop offset=".42" stop-color="#C8C2B6"></stop>
+                <stop offset=".78" stop-color="#8F897D"></stop>
+                <stop offset="1" stop-color="#B9B3A7"></stop>
+              </linearGradient>
+              <linearGradient id="wd-pc-rub" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#F6B4AA"></stop>
+                <stop offset=".55" stop-color="#E58A80"></stop>
+                <stop offset="1" stop-color="#C2645C"></stop>
+              </linearGradient>
+            </defs>
+            <g clip-path="url(#wd-pc-cut)">
+              <path d="M13 8.9L50 1V23L13 15.1Z" fill="#E6C49A"></path>
+              <path d="M13 8.9L50 1V7Z" fill="#F2D9B4"></path>
+              <path d="M13 15.1L50 23V17Z" fill="#C99C6A"></path>
+              <path
+                d="M20 11L48 5.6M20 13L48 18.4M28 12H48"
+                fill="none"
+                stroke="#B98B58"
+                stroke-width=".6"
+                stroke-opacity=".6"
+              ></path>
+              <path d="M0 12L13 8.9V15.1Z" fill="#2B2725"></path>
+              <path d="M2.5 11.4L12 9.6" stroke="#8C8681" stroke-width=".7" stroke-linecap="round"></path>
+              <g class="pc-body">
+                <g clip-path="url(#wd-pc-hex)">
+                  <g class="pc-facets">
+                    <rect x="40" y="1" width="212" height="6.6" fill="#FBE07A"></rect>
+                    <rect x="40" y="7.6" width="212" height="8.8" fill="#F0C32E"></rect>
+                    <rect x="40" y="16.4" width="212" height="6.6" fill="#C9970F"></rect>
+                    <rect x="40" y="23" width="212" height="6.6" fill="#FBE07A"></rect>
+                    <rect x="40" y="29.6" width="212" height="8.8" fill="#F0C32E"></rect>
+                    <rect x="40" y="38.4" width="212" height="6.6" fill="#C9970F"></rect>
+                    <path
+                      d="M40 7.6H252M40 16.4H252M40 23H252M40 29.6H252M40 38.4H252"
+                      stroke="#8A6608"
+                      stroke-opacity=".4"
+                      stroke-width=".6"
+                    ></path>
+                  </g>
+                </g>
+                <path
+                  d="M55 3.9H246"
+                  stroke="#FFFFFF"
+                  stroke-opacity=".6"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                ></path>
+                <path d="M50 1H249.5M50 23H249.5" stroke="#5A4306" stroke-opacity=".45" stroke-width=".8"></path>
+              </g>
+              <g class="pc-back">
+                <text class="pc-print" x="241" y="14.2" text-anchor="end">
+                  MACB · HB
+                </text>
+                <rect x="249" y=".5" width="24" height="23" fill="url(#wd-pc-metal)"></rect>
+                <rect x="256" y=".5" width="10" height="23" fill="#1B1A18" opacity=".07"></rect>
+                <path
+                  d="M252.5 .5V23.5M254.5 .5V23.5M267.5 .5V23.5M269.5 .5V23.5"
+                  stroke="#6E695F"
+                  stroke-width=".8"
+                  stroke-opacity=".75"
+                ></path>
+                <path
+                  d="M273 1.5H285.5C289.6 1.5 291.6 6 291.6 12S289.6 22.5 285.5 22.5H273Z"
+                  fill="url(#wd-pc-rub)"
+                ></path>
+                <path
+                  d="M287.5 5.5C289.6 8.5 289.6 15.5 287.5 18.5"
+                  fill="none"
+                  stroke="#9E4E47"
+                  stroke-opacity=".35"
+                  stroke-width="1"
+                ></path>
+                <path
+                  d="M274 4H286"
+                  stroke="#FFFFFF"
+                  stroke-opacity=".35"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                ></path>
+              </g>
+            </g>
+          </svg>
+        </span>
       </div>
     </div>
   </div>

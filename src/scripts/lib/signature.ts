@@ -15,7 +15,9 @@ const isBase = (p: SVGPathElement | undefined) => !!p?.hasAttribute('data-base')
 /** Deja la firma sin trazar: cada trazo queda en la punta donde empieza la pluma. El que va al revés además se
  * oculta: su guion de largo cero con punta redonda se vería como un punto. */
 export function hideSignature(paths: SVGPathElement[]) {
-	paths.forEach((p) => gsap.set(p, reversed(p) ? { drawSVG: '100% 100%', visibility: 'hidden' } : { drawSVG: '0% 0%' }));
+  paths.forEach((p) =>
+    gsap.set(p, reversed(p) ? { drawSVG: '100% 100%', visibility: 'hidden' } : { drawSVG: '0% 0%' }),
+  );
 }
 
 /**
@@ -24,18 +26,18 @@ export function hideSignature(paths: SVGPathElement[]) {
  * sin animación. `speed` > 1 escribe más rápido (Créditos, al final de la subida).
  */
 export function writeSignature(paths: SVGPathElement[], delay = 0, speed = 1): gsap.core.Timeline {
-	hideSignature(paths);
-	const tl = gsap.timeline({ delay });
-	let at = 0;
-	paths.forEach((p, i) => {
-		const dot = i === paths.length - 1;
-		const base = isBase(p);
-		const dur = (dot ? 0.12 : base ? 0.8 : gsap.utils.clamp(0.3, 0.95, p.getTotalLength() / 160)) / speed;
-		if (reversed(p)) tl.set(p, { visibility: 'visible' }, at);
-		tl.to(p, { drawSVG: '0% 100%', duration: dur, ease: base ? 'sine.inOut' : 'power1.inOut' }, at);
-		// Pausa breve entre letras; más larga antes de la base.
-		at += dur + (isBase(paths[i + 1]) ? 0.22 : 0.07) / speed;
-	});
-	tl.set(paths, { clearProps: 'strokeDasharray,strokeDashoffset,visibility' });
-	return tl;
+  hideSignature(paths);
+  const tl = gsap.timeline({ delay });
+  let at = 0;
+  paths.forEach((p, i) => {
+    const dot = i === paths.length - 1;
+    const base = isBase(p);
+    const dur = (dot ? 0.12 : base ? 0.8 : gsap.utils.clamp(0.3, 0.95, p.getTotalLength() / 160)) / speed;
+    if (reversed(p)) tl.set(p, { visibility: 'visible' }, at);
+    tl.to(p, { drawSVG: '0% 100%', duration: dur, ease: base ? 'sine.inOut' : 'power1.inOut' }, at);
+    // Pausa breve entre letras; más larga antes de la base.
+    at += dur + (isBase(paths[i + 1]) ? 0.22 : 0.07) / speed;
+  });
+  tl.set(paths, { clearProps: 'strokeDasharray,strokeDashoffset,visibility' });
+  return tl;
 }

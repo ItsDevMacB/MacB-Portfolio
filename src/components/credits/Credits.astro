@@ -5,35 +5,48 @@ import CreditsBody from './CreditsBody.astro';
 import { buildCreditsView } from './view';
 
 interface Props {
-	lang: Lang;
+  lang: Lang;
 }
 
 const v = buildCreditsView(Astro.props.lang);
 ---
 
 <div class="sky2 t-mind" id="credits">
-	<!-- Tema guardado y movimiento reducido antes de pintar. -->
-	<script is:inline>
-		(function (r) {
-			try {
-				var get = function (k) { try { return JSON.parse(localStorage.getItem('macb:' + k) || 'null'); } catch (e) { return null; } };
-				var p = get('prefs') || {};
-				var c = r.classList;
-				if (get('theme') === 'soul') { c.remove('t-mind'); c.add('t-soul'); }
-				if ((p.motion && p.motion !== 'full') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) c.add('no-anim');
-				else {
-					c.add('is-signing');
-					// La subida al cielo corre al llegar, salvo al cambiar de idioma desde Créditos.
-					var lang = false;
-					try { lang = sessionStorage.getItem('macb:skyLang') === '1'; } catch (e) {}
-					if (!lang) c.add('is-intro');
-				}
-			} catch (e) {}
-		})(document.currentScript.parentElement);
-	</script>
-	<CreditsBody v={v} />
+  <!-- Tema guardado y movimiento reducido antes de pintar. -->
+  <script is:inline>
+    (function (r) {
+      try {
+        var get = function (k) {
+          try {
+            return JSON.parse(localStorage.getItem('macb:' + k) || 'null');
+          } catch (e) {
+            return null;
+          }
+        };
+        var p = get('prefs') || {};
+        var c = r.classList;
+        if (get('theme') === 'soul') {
+          c.remove('t-mind');
+          c.add('t-soul');
+        }
+        if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
+        if ((p.motion && p.motion !== 'full') || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+          c.add('no-anim');
+        else {
+          c.add('is-signing');
+          // La subida al cielo corre al llegar, salvo al cambiar de idioma desde Créditos.
+          var lang = false;
+          try {
+            lang = sessionStorage.getItem('macb:skyLang') === '1';
+          } catch (e) {}
+          if (!lang) c.add('is-intro');
+        }
+      } catch (e) {}
+    })(document.currentScript.parentElement);
+  </script>
+  <CreditsBody v={v} />
 </div>
 
 <script>
-	import '../../scripts/credits';
+  import '../../scripts/credits';
 </script>

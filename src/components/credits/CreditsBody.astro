@@ -7,42 +7,110 @@ import Balloon from '../macb/Balloon.astro';
 import type { CreditsView } from './view';
 
 interface Props {
-	v: CreditsView;
+  v: CreditsView;
 }
 
 const { v } = Astro.props;
 ---
 
 <div class="sk-page">
-  <div class="sk-night" aria-hidden="true"><span class="sk-moon"></span><span class="sk-stars s1"></span><span class="sk-stars s2"></span></div>
+  <div class="sk-night" aria-hidden="true">
+    <span class="sk-moon"></span>
+    <span class="sk-stars s1"></span>
+    <span class="sk-stars s2"></span>
+  </div>
   <div class="pg-top">
-    <a class="sk-back" href={v.href.home}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>{v.t.back}</a>
+    <a class="sk-back" href={v.href.home}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M19 12H5M11 6l-6 6 6 6"></path>
+      </svg>
+      {v.t.back}
+    </a>
     <div class="pg-tools">
-      <div class="pg-seg" role="group" aria-label={v.t.langGroup}><a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es}>ES</a><a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en}>EN</a></div>
-      <button type="button" class="pg-tgl" aria-pressed={v.soulP} aria-label={v.t.themeLabel} data-act={v.togTheme}><span class="knob"><svg class="only-mind" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path></svg><svg class="only-soul" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path></svg></span></button>
-      <button type="button" class="pg-circ" aria-label={v.t.a11y} aria-expanded="false" aria-controls="a11y-pop" data-act={v.togPop}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle><path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path></svg></button>
-      <div class="pg-pop" id="a11y-pop" hidden><button type="button" class="pg-sw" role="switch" aria-checked={v.optP} data-act={v.togOpt}><span class="track" aria-hidden="true"><i></i></span>{v.t.opt}</button></div>
+      <div class="pg-seg" role="group" aria-label={v.t.langGroup}>
+        <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es}>
+          ES
+        </a>
+        <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en}>
+          EN
+        </a>
+      </div>
+      <button type="button" class="pg-tgl" aria-pressed={v.soulP} aria-label={v.t.themeLabel} data-act={v.togTheme}>
+        <span class="knob">
+          <svg class="only-mind" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path>
+          </svg>
+          <svg class="only-soul" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path>
+          </svg>
+        </span>
+      </button>
+      <button
+        type="button"
+        class="pg-circ"
+        aria-label={v.t.a11y}
+        aria-expanded="false"
+        aria-controls="a11y-pop"
+        data-act={v.togPop}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle>
+          <path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path>
+        </svg>
+      </button>
+      <div class="pg-pop" id="a11y-pop" hidden>
+        <button type="button" class="pg-sw" role="switch" aria-checked={v.optP} data-act={v.togOpt}>
+          <span class="track" aria-hidden="true">
+            <i></i>
+          </span>
+          {v.t.opt}
+        </button>
+      </div>
     </div>
   </div>
   <main class="sk-main">
-    <blockquote class="sk-quote" lang="en"><p>“The best is yet to come”</p><cite>— Mac Miller</cite></blockquote>
+    <blockquote class="sk-quote" lang="en">
+      <p>“The best is yet to come”</p>
+      <cite>— Mac Miller</cite>
+    </blockquote>
     <h1 class="sk-title">{v.t.title}</h1>
     <div class="sk-cols">
-      <dl class="sk-list">{v.colA.map((r) => (
-<Fragment><div class="sk-row"><dt>{r.k}</dt><dd>{r.v}</dd></div></Fragment>
-))}</dl>
-      <dl class="sk-list">{v.colB.map((r) => (
-<Fragment><div class="sk-row"><dt>{r.k}</dt><dd>{r.v}</dd></div></Fragment>
-))}</dl>
+      <dl class="sk-list">
+        {v.colA.map((r) => (
+          <Fragment>
+            <div class="sk-row">
+              <dt>{r.k}</dt>
+              <dd>{r.v}</dd>
+            </div>
+          </Fragment>
+        ))}
+      </dl>
+      <dl class="sk-list">
+        {v.colB.map((r) => (
+          <Fragment>
+            <div class="sk-row">
+              <dt>{r.k}</dt>
+              <dd>{r.v}</dd>
+            </div>
+          </Fragment>
+        ))}
+      </dl>
     </div>
     <svg class="sk-sign" viewBox={SIGNATURE.vb} role="img" aria-label={v.t.signAlt}>
-      {SIGNATURE.d.map((d, i) => <path class="sg" d={d} {...signatureAttrs(i)}></path>)}
+      {SIGNATURE.d.map((d, i) => (
+        <path class="sg" d={d} {...signatureAttrs(i)}></path>
+      ))}
     </svg>
   </main>
   <div class="sk-sea" aria-hidden="true">
     <canvas class="sk-band" id={v.ids.band}></canvas>
     <!-- Sin WebGL2, scripts/credits.ts pone aquí la imagen de respaldo (.sk-band-fallback). -->
-    <div class="sk-balloon" id={v.ids.balloon}><div class="sk-bob"><Balloon man class="sk-mb" /></div></div>
+    <div class="sk-balloon" id={v.ids.balloon}>
+      <div class="sk-bob">
+        <Balloon man class="sk-mb" />
+      </div>
+    </div>
   </div>
 </div>
 <canvas class="sk-intro" id={v.ids.intro} aria-hidden="true"></canvas>

@@ -9,7 +9,7 @@ import Sticker from '../macb/Sticker.astro';
 import StickerGroup from './StickerGroup.astro';
 
 interface Props {
-	v: HomeView;
+  v: HomeView;
 }
 
 const { v } = Astro.props;
@@ -24,33 +24,93 @@ const word = v.t.mo.b.slice(sp + 1);
 
 /** Ideas que saltan de algunas letras nuevas: índice de la letra, sticker, giro y lado. */
 const POPS: Record<number, [StickerKind, number, 'up' | 'dn']> = {
-	0: ['foco', -12, 'up'], 2: ['estrellita', 14, 'dn'], 4: ['cerebro', 8, 'up'], 6: ['estrella', -10, 'dn'], 7: ['nube', 10, 'up'],
+  0: ['foco', -12, 'up'],
+  2: ['estrellita', 14, 'dn'],
+  4: ['cerebro', 8, 'up'],
+  6: ['estrella', -10, 'dn'],
+  7: ['nube', 10, 'up'],
 };
 ---
 
 <section class="moment" id={v.ids.moment} aria-label={v.t.mo.sr}>
   <div class="moment-sticky">
     <div class="mo-layer mo-far" data-depth="0.3" aria-hidden="true">
-      <svg class="mo-rings mo-r1" viewBox="0 0 400 400">{[180, 150, 120, 90, 60, 32].map((r) => <circle cx="200" cy="200" r={r}></circle>)}</svg>
-      <svg class="mo-rings mo-r2" viewBox="0 0 400 400">{[180, 150, 120, 90, 60, 32].map((r) => <circle cx="200" cy="200" r={r}></circle>)}</svg>
-      <svg class="mo-arc" viewBox="0 0 400 440"><defs><clipPath id="mo-arc-clip"><path clip-rule="evenodd" d="M10 220A190 206 0 1 0 390 220 190 206 0 1 0 10 220ZM88 220A112 128 0 1 1 312 220 112 128 0 1 1 88 220Z"></path></clipPath></defs><g clip-path="url(#mo-arc-clip)">{Array.from({ length: 20 }, (_, i) => <rect x={i * 20} y="0" width="20" height="440"></rect>)}</g></svg>
+      <svg class="mo-rings mo-r1" viewBox="0 0 400 400">
+        {[180, 150, 120, 90, 60, 32].map((r) => (
+          <circle cx="200" cy="200" r={r}></circle>
+        ))}
+      </svg>
+      <svg class="mo-rings mo-r2" viewBox="0 0 400 400">
+        {[180, 150, 120, 90, 60, 32].map((r) => (
+          <circle cx="200" cy="200" r={r}></circle>
+        ))}
+      </svg>
+      <svg class="mo-arc" viewBox="0 0 400 440">
+        <defs>
+          <clipPath id="mo-arc-clip">
+            <path
+              clip-rule="evenodd"
+              d="M10 220A190 206 0 1 0 390 220 190 206 0 1 0 10 220ZM88 220A112 128 0 1 1 312 220 112 128 0 1 1 88 220Z"
+            ></path>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#mo-arc-clip)">
+          {Array.from({ length: 20 }, (_, i) => (
+            <rect x={i * 20} y="0" width="20" height="440"></rect>
+          ))}
+        </g>
+      </svg>
     </div>
     <div class="mo-layer mo-mid" data-depth="0.6" aria-hidden="true">
-      <svg class="doodle mo-d1" viewBox="0 0 120 124"><path pathLength="100" d="M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7"></path></svg>
-      <svg class="doodle mo-d2" viewBox="0 0 240 80"><path pathLength="100" d="M6 52C40 30 78 62 118 40S190 22 222 38M204 22c7 5 13 10 19 16-7 3-14 7-20 12"></path></svg>
-      <svg class="doodle mo-d3" viewBox="0 0 120 124"><path pathLength="100" d="M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22"></path></svg>
-      <svg class="doodle mo-d4" viewBox="0 0 120 124"><path pathLength="100" d="M8 84c18-6 28-40 50-42 14-1 14 24 0 26-15 2-12-30 8-38 22-9 40 6 46 22"></path></svg>
-      <svg class="doodle mo-d5" viewBox="0 0 120 124"><path pathLength="100" d="M60 14l11 30 32 2-25 20 9 31-27-18-27 18 9-31-25-20 32-2z"></path></svg>
-      <svg class="doodle mo-d6" viewBox="0 0 120 124"><path pathLength="100" d="M18 92C34 64 26 36 50 26c18-7 34 8 26 22-6 11-24 8-22-4 3-15 26-22 44-10"></path></svg>
+      <svg class="doodle mo-d1" viewBox="0 0 120 124">
+        <path
+          pathLength="100"
+          d="M60 60c0-4 6-5 8-1 3 5-2 11-8 11-8 0-13-8-11-15 3-10 15-14 23-9 11 6 12 21 4 30-9 11-27 11-37 1-12-11-10-32 3-41 15-11 37-8 47 7"
+        ></path>
+      </svg>
+      <svg class="doodle mo-d2" viewBox="0 0 240 80">
+        <path pathLength="100" d="M6 52C40 30 78 62 118 40S190 22 222 38M204 22c7 5 13 10 19 16-7 3-14 7-20 12"></path>
+      </svg>
+      <svg class="doodle mo-d3" viewBox="0 0 120 124">
+        <path pathLength="100" d="M10 70l12-22 12 22 12-22 12 22 12-22 12 22 12-22 12 22"></path>
+      </svg>
+      <svg class="doodle mo-d4" viewBox="0 0 120 124">
+        <path pathLength="100" d="M8 84c18-6 28-40 50-42 14-1 14 24 0 26-15 2-12-30 8-38 22-9 40 6 46 22"></path>
+      </svg>
+      <svg class="doodle mo-d5" viewBox="0 0 120 124">
+        <path pathLength="100" d="M60 14l11 30 32 2-25 20 9 31-27-18-27 18 9-31-25-20 32-2z"></path>
+      </svg>
+      <svg class="doodle mo-d6" viewBox="0 0 120 124">
+        <path pathLength="100" d="M18 92C34 64 26 36 50 26c18-7 34 8 26 22-6 11-24 8-22-4 3-15 26-22 44-10"></path>
+      </svg>
     </div>
     <div class="mo-layer mo-near" data-depth="1">
-<StickerGroup list={v.stMoment} />
+      <StickerGroup list={v.stMoment} />
     </div>
     <p class="mo-phrase" aria-hidden="true">
       <span class="mo-l1">{line1}</span>
-      <span class="mo-l2" id={v.ids.strip}><span>{line2}</span><span class="mo-grow" id={v.ids.grow}><span>{v.t.mo.ch}</span>{v.extras.map((x, i) => (
-        <span class={`mo-x ${x.cls}`}><span class="mo-g">{x.ch}</span>{POPS[i] && <span class={`mo-pop mo-pop--${POPS[i][2]}`} style={`--r: ${POPS[i][1]}deg`}><Sticker kind={POPS[i][0]} /></span>}</span>
-      ))}<span class="mo-ul"></span></span><span>{tail}</span><span class="mo-word"><span class="mo-mark"></span><span class="mo-word-txt">{word}</span></span></span>
+      <span class="mo-l2" id={v.ids.strip}>
+        <span>{line2}</span>
+        <span class="mo-grow" id={v.ids.grow}>
+          <span>{v.t.mo.ch}</span>
+          {v.extras.map((x, i) => (
+            <span class={`mo-x ${x.cls}`}>
+              <span class="mo-g">{x.ch}</span>
+              {POPS[i] && (
+                <span class={`mo-pop mo-pop--${POPS[i][2]}`} style={`--r: ${POPS[i][1]}deg`}>
+                  <Sticker kind={POPS[i][0]} />
+                </span>
+              )}
+            </span>
+          ))}
+          <span class="mo-ul"></span>
+        </span>
+        <span>{tail}</span>
+        <span class="mo-word">
+          <span class="mo-mark"></span>
+          <span class="mo-word-txt">{word}</span>
+        </span>
+      </span>
     </p>
   </div>
 </section>

@@ -8,76 +8,261 @@
    ========================================================================== */
 
 /* ---------- Tokens ---------- */
-.macb, .corner, .sky2 {
-  --stk-edge:#F7F3EA; --stk-ink:#1B1A18;
-  --stk-shadow:drop-shadow(0 1px 1px rgb(27 26 24 / .18));
+.macb,
+.corner,
+.sky2 {
+  --stk-edge: #f7f3ea;
+  --stk-ink: #1b1a18;
+  --stk-shadow: drop-shadow(0 1px 1px rgb(27 26 24 / 0.18));
 }
-.macb.t-soul, .corner.t-soul, .sky2.t-soul {
-  --stk-edge:#E2DCCD;
-  --stk-shadow:brightness(.9) saturate(.92) drop-shadow(0 2px 2px rgb(0 0 0 / .55)) drop-shadow(0 14px 24px rgb(0 0 0 / .45));
+.macb.t-soul,
+.corner.t-soul,
+.sky2.t-soul {
+  --stk-edge: #e2dccd;
+  --stk-shadow: brightness(0.9) saturate(0.92) drop-shadow(0 2px 2px rgb(0 0 0 / 0.55))
+    drop-shadow(0 14px 24px rgb(0 0 0 / 0.45));
 }
 /* Alto contraste: borde blanco, tinta negra, sin sombra ni atenuado. */
-.macb.hc, .macb.hc.t-soul { --stk-edge:#FFFFFF; --stk-ink:#000; --stk-shadow:none; }
+.macb.hc,
+.macb.hc.t-soul {
+  --stk-edge: #ffffff;
+  --stk-ink: #000;
+  --stk-shadow: none;
+}
 
 /* ---------- Arte ---------- */
 /* Sustituye el recorte de macb.css (--cut-white): el borde ya viene en el dibujo. */
-.stk-art, .t-soul .stk-art { filter:var(--stk-shadow); }
-.sk-cut * { fill:var(--stk-edge) !important; stroke:var(--stk-edge) !important; stroke-width:13px !important; stroke-linejoin:round !important; stroke-linecap:round !important; }
-.sk-art .f { filter:url(#crayon); }
-.sk-art .i { fill:none; stroke:var(--stk-ink); stroke-width:3.2px; stroke-linecap:round; stroke-linejoin:round; filter:url(#wobble); }
-.sk-art .fill-ink { fill:var(--stk-ink); stroke:none; }
+.stk-art,
+.t-soul .stk-art {
+  filter: var(--stk-shadow);
+}
+.sk-cut * {
+  fill: var(--stk-edge) !important;
+  stroke: var(--stk-edge) !important;
+  stroke-width: 13px !important;
+  stroke-linejoin: round !important;
+  stroke-linecap: round !important;
+}
+.sk-art .f {
+  filter: url(#crayon);
+}
+.sk-art .i {
+  fill: none;
+  stroke: var(--stk-ink);
+  stroke-width: 3.2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: url(#wobble);
+}
+.sk-art .fill-ink {
+  fill: var(--stk-ink);
+  stroke: none;
+}
 /* Texturas apagadas: ni crayón ni temblor. Alto contraste: además, tinta sólida (tokens de arriba). */
-.no-tex .sk-art .f, .no-tex .sk-art .i, .hc .sk-art .f, .hc .sk-art .i { filter:none; }
+.no-tex .sk-art .f,
+.no-tex .sk-art .i,
+.hc .sk-art .f,
+.hc .sk-art .i {
+  filter: none;
+}
 
 /* ---------- Tamaños fuera del hero ----------
    Las artes nuevas miden 100 × 100 (las anteriores tenían otras proporciones; el lápiz era
    164 × 44). Anchos recalculados para que lo visible (dibujo + troquel) pese lo mismo que antes. */
-.stk--ab-estrella { width:68px; } .stk--ab-foco { width:68px; } .stk--ab-lapiz { width:140px; }
-.stk--ab-mano { width:108px; } .stk--ab-ramen { width:100px; } .stk--ab-sushi { width:94px; }
-.stk--wk-estrella { width:70px; } .stk--wk-lapiz { width:140px; }
-.stk--fq-cafe { width:86px; } .stk--fq-estrellita { width:58px; } .stk--fq-paraguas { width:86px; }
-.stk--fq-goma { width:60px; } .stk--fq-nube { width:88px; }
-.stk--ft-estrella { width:66px; } .stk--ft-labios { width:112px; } .stk--ft-sushi { width:90px; }
-.mo-pop { width:.52em; } .mo-pop.p2 { width:.44em; } .mo-pop.p3 { width:.49em; }
+.stk--ab-estrella {
+  width: 68px;
+}
+.stk--ab-foco {
+  width: 68px;
+}
+.stk--ab-lapiz {
+  width: 140px;
+}
+.stk--ab-mano {
+  width: 108px;
+}
+.stk--ab-ramen {
+  width: 100px;
+}
+.stk--ab-sushi {
+  width: 94px;
+}
+.stk--wk-estrella {
+  width: 70px;
+}
+.stk--wk-lapiz {
+  width: 140px;
+}
+.stk--fq-cafe {
+  width: 86px;
+}
+.stk--fq-estrellita {
+  width: 58px;
+}
+.stk--fq-paraguas {
+  width: 86px;
+}
+.stk--fq-goma {
+  width: 60px;
+}
+.stk--fq-nube {
+  width: 88px;
+}
+.stk--ft-estrella {
+  width: 66px;
+}
+.stk--ft-labios {
+  width: 112px;
+}
+.stk--ft-sushi {
+  width: 90px;
+}
+.mo-pop {
+  width: 0.52em;
+}
+.mo-pop.p2 {
+  width: 0.44em;
+}
+.mo-pop.p3 {
+  width: 0.49em;
+}
 /* En macb.css, las últimas reglas por sección (fuera de la consulta) anulan varias móviles; aquí, al final, vuelven a valer. */
 @container macb (max-width: 700px) {
-  .stk--ab-estrella { width:52px; } .stk--ab-mano { width:80px; }
-  .stk--wk-estrella { left:10%; top:22%; width:54px; }
-  .stk--fq-cafe { width:58px; } .stk--fq-estrellita { width:42px; }
-  .stk--ft-labios { left:min(74%, calc(100% - 100px)); width:86px; } .stk--ft-estrella { width:48px; }
+  .stk--ab-estrella {
+    width: 52px;
+  }
+  .stk--ab-mano {
+    width: 80px;
+  }
+  .stk--wk-estrella {
+    left: 10%;
+    top: 22%;
+    width: 54px;
+  }
+  .stk--fq-cafe {
+    width: 58px;
+  }
+  .stk--fq-estrellita {
+    width: 42px;
+  }
+  .stk--ft-labios {
+    left: min(74%, calc(100% - 100px));
+    width: 86px;
+  }
+  .stk--ft-estrella {
+    width: 48px;
+  }
 }
 
 /* ---------- Piezas de los stickers inspirados en Mac Miller (components/macb/sticker-mac.ts) ----------
    Un <svg> anidado recorta lo que se mueve adentro (la nube de la ventanilla de Swimming): aquí sí se oculta
    lo que sale de su caja (macb.css deja visible el desborde de .stk-art svg). */
-.sk svg { overflow:hidden; }
+.sk svg {
+  overflow: hidden;
+}
 /* Círculo de tinta de Circles: escondido hasta que la animación lo dibuja. */
-.sk .a-ring { stroke-dasharray:1 1; stroke-dashoffset:1; }
+.sk .a-ring {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
 
 /* ---------- Animación propia de cada sticker (scripts/lib/sticker-fx.ts) ----------
    Las partículas (migas, chispas, notas, gotas…) viven en .sfx, dentro del arte: heredan su sombra. */
-.stk-art { position:relative; }
-.sfx { position:absolute; inset:0; z-index:2; overflow:visible; pointer-events:none; }
-.sfx-p { position:absolute; display:block; pointer-events:none; }
-.sfx-p svg { display:block; width:100%; height:auto; overflow:visible; }
+.stk-art {
+  position: relative;
+}
+.sfx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+.sfx-p {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.sfx-p svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
 /* Choque contra el borde de la sección (impact en sticker-fx.ts). */
-.sfx-hit { position:fixed; z-index:80; width:0; height:0; pointer-events:none; }
+.sfx-hit {
+  position: fixed;
+  z-index: 80;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
 /* Cada rayita gira sobre el punto del choque (rotate) y GSAP la empuja a lo largo de su propio eje (x). */
-.sfx-ray { position:absolute; left:0; top:-1.5px; width:22px; height:3px; border-radius:2px; transform-origin:0 50%; }
-.sfx-star { position:absolute; left:-8px; top:-8px; display:block; width:16px; }
-.sfx-star svg { display:block; width:100%; height:auto; overflow:visible; }
+.sfx-ray {
+  position: absolute;
+  left: 0;
+  top: -1.5px;
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  transform-origin: 0 50%;
+}
+.sfx-star {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  display: block;
+  width: 16px;
+}
+.sfx-star svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
 
 /* ---------- Stickers inspirados en Mac Miller en la home (data/home.ts) ----------
    Quién soy: en el hueco entre el sello y las notas. Trabajos: abajo a la izquierda, lejos del título.
    Preguntas: junto a la hora y los idiomas de la tarjeta de contacto, bajo el sobre. */
-.stk--ab-gorra { left:31%; top:41.5%; width:136px; }
-.stk--wk-vinil { left:24%; top:63%; width:116px; }
+.stk--ab-gorra {
+  left: 31%;
+  top: 41.5%;
+  width: 136px;
+}
+.stk--wk-vinil {
+  left: 24%;
+  top: 63%;
+  width: 116px;
+}
 /* Reloj y labios pegados al borde derecho, pero siempre enteros dentro de la pantalla (en tableta se salían). */
-.stk--fq-reloj { left:min(86.5%, calc(100% - 162px)); top:62.5%; width:140px; }
-.stk--ft-labios { left:min(88%, calc(100% - 128px)); }
+.stk--fq-reloj {
+  left: min(86.5%, calc(100% - 162px));
+  top: 62.5%;
+  width: 140px;
+}
+.stk--ft-labios {
+  left: min(88%, calc(100% - 128px));
+}
 /* Con ventanas medianas Quién soy reacomoda sus columnas y no queda un hueco seguro para la gorra. */
-@container macb (max-width: 1100px) { .stk--ab-gorra { display:none; } }
+@container macb (max-width: 1100px) {
+  .stk--ab-gorra {
+    display: none;
+  }
+}
 /* Texto más grande: la nota de Trabajos crece hasta donde va el vinil. */
-.k125 .stk--wk-vinil, .k150 .stk--wk-vinil { display:none; }
+.k125 .stk--wk-vinil,
+.k150 .stk--wk-vinil {
+  display: none;
+}
+/* Texto más grande: su lugar (un % del alto de la sección) cae sobre las tarjetas de Preguntas y el sticker, que es un botón, intercepta el clic
+   del «+» (una o tres tarjetas, según el ancho). A 100 % cae bajo el tablero, libre. Entero o fuera, como decidió el diseño. */
+.k125 .stk--fq-reloj,
+.k150 .stk--fq-reloj {
+  display: none;
+}
 /* Celular: entero, el reloj tapaba el correo de la tarjeta; asomado, no se reconocía. */
-@container macb (max-width: 700px) { .stk--fq-reloj { display:none; } }
+@container macb (max-width: 700px) {
+  .stk--fq-reloj {
+    display: none;
+  }
+}

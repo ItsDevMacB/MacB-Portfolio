@@ -6,8 +6,8 @@
 import { BALLOON_BAND, BALLOON_BODY, BALLOON_KNOT, BALLOON_SHINE, BALLOON_TIE, MAN } from '../../data/logo';
 
 interface Props {
-	class?: string;
-	man?: boolean;
+  class?: string;
+  man?: boolean;
 }
 
 const { class: cls, man = false } = Astro.props;
@@ -26,12 +26,16 @@ const vb = `-6 -4 284 ${Math.ceil(bottom + 8)}`;
 ---
 
 <svg class:list={['mb-balloon', cls]} viewBox={vb} aria-hidden="true" focusable="false">
-	<path class="mb-string" d={string}></path>
-	<g class="mb-body">
-		<path class="mb-fill" d={BALLOON_BODY}></path>
-		<path class="mb-fill" d={BALLOON_KNOT}></path>
-		<path class="mb-hole" d={BALLOON_SHINE}></path>
-		<path class="mb-hole" d={BALLOON_BAND}></path>
-	</g>
-	{man && <g class="mb-man" transform={`translate(${mx.toFixed(2)} ${my.toFixed(2)}) scale(${MS})`}><path d={MAN.d}></path></g>}
+  <path class="mb-string" d={string}></path>
+  <g class="mb-body">
+    <path class="mb-fill" d={BALLOON_BODY}></path>
+    <path class="mb-fill" d={BALLOON_KNOT}></path>
+    <path class="mb-hole" d={BALLOON_SHINE}></path>
+    <path class="mb-hole" d={BALLOON_BAND}></path>
+  </g>
+  {man && (
+    <g class="mb-man" transform={`translate(${mx.toFixed(2)} ${my.toFixed(2)}) scale(${MS})`}>
+      <path d={MAN.d}></path>
+    </g>
+  )}
 </svg>

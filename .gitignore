@@ -30,6 +30,7 @@ pnpm-debug.log*
 skills-lock.json
 AGENTS.md
 CLAUDE.md
+Context.md
 
 # documentación interna, guías y notas (viven solo en local)
 docs/

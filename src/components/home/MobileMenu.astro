@@ -5,39 +5,119 @@ import Logo from '../macb/Logo.astro';
 import Name from '../macb/Name.astro';
 
 interface Props {
-	v: HomeView;
+  v: HomeView;
 }
 
 const { v } = Astro.props;
 ---
 
 <dialog class="menu" aria-label={v.t.menu} id={v.ids.menu}>
-    <div class="menu-head">
-      <span class="nav-logo" aria-hidden="true"><Logo /><Name class="nav-name" /></span>
-      <button type="button" class="icon-btn" id={v.ids.menuClose} aria-label={v.t.close} data-act={v.closeMenu}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6c4 4 8 8 12 12M18 6c-4 4-8 8-12 12"></path></svg></button>
+  <div class="menu-head">
+    <span class="nav-logo" aria-hidden="true">
+      <Logo />
+      <Name class="nav-name" />
+    </span>
+    <button type="button" class="icon-btn" id={v.ids.menuClose} aria-label={v.t.close} data-act={v.closeMenu}>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M6 6c4 4 8 8 12 12M18 6c-4 4-8 8-12 12"></path>
+      </svg>
+    </button>
+  </div>
+  <nav class="menu-links" aria-label={v.t.navLabel}>
+    <a href={`#${v.ids.about}`} data-act={v.mAbout}>
+      {v.t.navAbout}
+    </a>
+    <a href={`#${v.ids.work}`} data-act={v.mWork}>
+      {v.t.navWork}
+    </a>
+    <a href={`#${v.ids.faq}`} data-act={v.mFaq}>
+      {v.t.navFaq}
+    </a>
+    <a class="cta-big" href={`#${v.ids.contact}`} data-act={v.mContact}>
+      <span class="dot" aria-hidden="true"></span>
+      {v.t.cta}
+    </a>
+  </nav>
+  <div class="menu-tools">
+    <div class="menu-row">
+      <span class="opt-l">{v.t.langGroup}</span>
+      <div class="seg" role="group" aria-label={v.t.langGroup}>
+        <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es} data-lang-link="es">
+          ES
+        </a>
+        <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en} data-lang-link="en">
+          EN
+        </a>
+      </div>
     </div>
-    <nav class="menu-links" aria-label={v.t.navLabel}>
-      <a href={`#${v.ids.about}`} data-act={v.mAbout}>{v.t.navAbout}</a>
-      <a href={`#${v.ids.work}`} data-act={v.mWork}>{v.t.navWork}</a>
-      <a href={`#${v.ids.faq}`} data-act={v.mFaq}>{v.t.navFaq}</a>
-      <a class="cta-big" href={`#${v.ids.contact}`} data-act={v.mContact}><span class="dot" aria-hidden="true"></span>{v.t.cta}</a>
-    </nav>
-    <div class="menu-tools">
-      <div class="menu-row"><span class="opt-l">{v.t.langGroup}</span>
-        <div class="seg" role="group" aria-label={v.t.langGroup}>
-          <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es} data-lang-link="es">ES</a>
-          <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en} data-lang-link="en">EN</a>
-        </div>
-      </div>
-      <div class="menu-row"><span class="opt-l">{v.t.themeGroup}</span>
-        <div class="seg" role="group" aria-label={v.t.themeGroup}>
-          <button type="button" aria-pressed={v.mindPressed} data-act={v.setMind}>{v.t.mind}</button>
-          <button type="button" aria-pressed={v.soulPressed} data-act={v.setSoul}>{v.t.soul}</button>
-        </div>
-      </div>
-      <div class="menu-row">
-        <button type="button" class="sp-a11y" id={v.ids.a11yBtnMenu} data-act={v.openA11y}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle><path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path></svg><span>{v.t.a11y}</span></button>
-        <button type="button" class="icon-btn" aria-label={v.t.sound} aria-pressed={v.soundPressed} data-act={v.toggleSound}><svg class="on-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M15.5 9c1.6 1.6 1.6 4.4 0 6M18 6.5c3 3 3 8 0 11"></path></svg><svg class="off-only" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path><path d="M16 9.5l5 5M21 9.5l-5 5"></path></svg></button>
+    <div class="menu-row">
+      <span class="opt-l">{v.t.themeGroup}</span>
+      <div class="seg" role="group" aria-label={v.t.themeGroup}>
+        <button type="button" aria-pressed={v.mindPressed} data-act={v.setMind}>
+          {v.t.mind}
+        </button>
+        <button type="button" aria-pressed={v.soulPressed} data-act={v.setSoul}>
+          {v.t.soul}
+        </button>
       </div>
     </div>
+    <div class="menu-row">
+      <button type="button" class="sp-a11y" id={v.ids.a11yBtnMenu} data-act={v.openA11y}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle>
+          <path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path>
+        </svg>
+        <span>{v.t.a11y}</span>
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label={v.t.sound}
+        aria-pressed={v.soundPressed}
+        data-act={v.toggleSound}
+      >
+        <svg
+          class="on-only"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path>
+          <path d="M15.5 9c1.6 1.6 1.6 4.4 0 6M18 6.5c3 3 3 8 0 11"></path>
+        </svg>
+        <svg
+          class="off-only"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"></path>
+          <path d="M16 9.5l5 5M21 9.5l-5 5"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
 </dialog>
