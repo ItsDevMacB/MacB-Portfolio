@@ -1,11 +1,11 @@
 ---
 // Preguntas frecuentes y tarjeta de contacto.
 import type { HomeView } from '../../lib/home-view';
-import StickerGroup from './StickerGroup.astro';
 import SocialIcon from '../macb/SocialIcon.astro';
+import StickerGroup from './StickerGroup.astro';
 
 interface Props {
-	v: HomeView;
+  v: HomeView;
 }
 
 const { v } = Astro.props;
@@ -17,59 +17,217 @@ const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
 
 <section class="faq" id={v.ids.faq} aria-labelledby={v.ids.faqTitle}>
   <div class="sec-stk">
-<StickerGroup list={v.stFaq} />
-    <p class="er-note note er-note--faq" aria-hidden="true" data-er-note><svg class="er-arrow" viewBox="0 0 70 56"><path d="M62 8C48 10 30 20 18 40M10 30c2 5 5 10 9 12 3-4 7-7 11-8"></path></svg><span class="er-txt"><span class="er-pc">{v.t.eraseHintPc}</span><span class="er-tc">{v.t.eraseHintTouch}</span><svg class="er-strike" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M4 12C50 6 110 15 196 8"></path></svg></span></p>
+    <StickerGroup list={v.stFaq} />
+    <p class="er-note note er-note--faq" aria-hidden="true" data-er-note>
+      <svg class="er-arrow" viewBox="0 0 70 56">
+        <path d="M62 8C48 10 30 20 18 40M10 30c2 5 5 10 9 12 3-4 7-7 11-8"></path>
+      </svg>
+      <span class="er-txt">
+        <span class="er-pc">{v.t.eraseHintPc}</span>
+        <span class="er-tc">{v.t.eraseHintTouch}</span>
+        <svg class="er-strike" viewBox="0 0 200 20" preserveAspectRatio="none">
+          <path d="M4 12C50 6 110 15 196 8"></path>
+        </svg>
+      </span>
+    </p>
   </div>
   <div class="faq-wrap">
     <div class="faq-head">
-      <h2 id={v.ids.faqTitle}>{v.t.faq.t1}<br />{v.t.faq.t2}</h2>
-      <div class={`faq-doodle ${v.qClass}`} id={v.ids.qdoodle} aria-hidden="true"><svg viewBox="0 0 520 150" preserveAspectRatio="xMinYMid meet"><path class="qm" d="M30 46 C30 14 84 8 88 40 C91 64 60 70 54 100"></path><path class="qm" d="M52 128 L53 132"></path><path class="ln" d="M150 70 C260 86 380 92 512 86"></path></svg></div>
+      <h2 id={v.ids.faqTitle}>
+        {v.t.faq.t1}
+        <br />
+        {v.t.faq.t2}
+      </h2>
+      <div class={`faq-doodle ${v.qClass}`} id={v.ids.qdoodle} aria-hidden="true">
+        <svg viewBox="0 0 520 150" preserveAspectRatio="xMinYMid meet">
+          <path class="qm" d="M30 46 C30 14 84 8 88 40 C91 64 60 70 54 100"></path>
+          <path class="qm" d="M52 128 L53 132"></path>
+          <path class="ln" d="M150 70 C260 86 380 92 512 86"></path>
+        </svg>
+      </div>
     </div>
     {/* Tablero de corcho: el corcho, los hilos y los papelitos se mueven a distinta velocidad (scripts/home.ts, initBoard). */}
     <div class="faq-board" id="faq-board">
       <div class="fb-cork" aria-hidden="true"></div>
-      <svg class="fb-yarn" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><path d="M60 40C260 140 380 60 520 150S820 120 960 60"></path><path d="M40 420C220 340 420 470 600 380S860 420 980 330"></path></svg>
+      <svg class="fb-yarn" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M60 40C260 140 380 60 520 150S820 120 960 60"></path>
+        <path d="M40 420C220 340 420 470 600 380S860 420 980 330"></path>
+      </svg>
       <div class="faq-grid">
         {v.faqs.map((q, i) => (
-<Fragment>
-          <div class={`qwrap qk--${KINDS[i % KINDS.length]}`} style={`rotate: ${q.rot}`}><span class={`fast fast--${FASTS[i % FASTS.length]} pin--${i % 4}`} aria-hidden="true"></span><div class="qcard qk">
-            <h3 class="q-h"><button type="button" class="q-btn" id={q.bid} aria-expanded={q.exp} aria-controls={q.aid} data-act={q.toggle}><span>{q.q}</span><span class="q-plus" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span></button></h3>
-            <div class="q-a" id={q.aid} role="region" aria-labelledby={q.bid} hidden={q.hidden}><p>{q.a}</p></div>
-          </div></div>
-        </Fragment>
-))}
+          <Fragment>
+            <div class={`qwrap qk--${KINDS[i % KINDS.length]}`} style={`rotate: ${q.rot}`}>
+              <span class={`fast fast--${FASTS[i % FASTS.length]} pin--${i % 4}`} aria-hidden="true"></span>
+              <div class="qcard qk">
+                <h3 class="q-h">
+                  <button
+                    type="button"
+                    class="q-btn"
+                    id={q.bid}
+                    aria-expanded={q.exp}
+                    aria-controls={q.aid}
+                    data-act={q.toggle}
+                  >
+                    <span>{q.q}</span>
+                    <span class="q-plus" aria-hidden="true">
+                      <svg viewBox="0 0 24 24">
+                        <path d="M12 5v14M5 12h14"></path>
+                      </svg>
+                    </span>
+                  </button>
+                </h3>
+                <div class="q-a" id={q.aid} role="region" aria-labelledby={q.bid} hidden={q.hidden}>
+                  <p>{q.a}</p>
+                </div>
+              </div>
+            </div>
+          </Fragment>
+        ))}
       </div>
     </div>
     {/* Contacto: al bajar, el sobre se abre (se rompe el lacre) y sale la carta (initContact). Sin movimiento, la carta ya está afuera. */}
     <div class="contact" id={v.ids.contact} data-scene-end>
-      <div class="mail-pin"><div class="mail-deco" aria-hidden="true">
-        <svg class="md-trail" viewBox="0 0 1440 800" preserveAspectRatio="none"><path id="md-path" d="M-80 700C120 640 150 470 260 420S420 470 380 540 230 520 300 380 520 150 700 120 1020 230 1140 160 1300 40 1540 60"></path></svg>
-        <svg class="md-plane" viewBox="0 0 64 40"><path d="M2 20L62 2 40 38 30 24Z"></path><path class="md-fold" d="M62 2L30 24 26 36"></path></svg>
-        <span class="md-stamp"><svg viewBox="0 0 80 96"><rect x="8" y="8" width="64" height="80" rx="2"></rect><path d="M40 26c-11 0-16 9-16 17 0 10 7 16 13 17l-1 4h8l-1-4c6-1 13-7 13-17 0-8-5-17-16-17Z"></path><path class="md-str" d="M40 64c-3 6 3 9 0 16"></path></svg></span>
-        <span class="md-postmark"><svg viewBox="0 0 160 90"><circle cx="45" cy="45" r="36"></circle><circle cx="45" cy="45" r="28"></circle><text x="45" y="42" text-anchor="middle">PUEBLA</text><text x="45" y="56" text-anchor="middle">MX</text><path d="M92 26c12-6 22 6 34 0s22 6 34 0M92 45c12-6 22 6 34 0s22 6 34 0M92 64c12-6 22 6 34 0s22 6 34 0"></path></svg></span>
-        <span class="md-env md-env--a"><svg viewBox="0 0 90 60"><rect x="3" y="3" width="84" height="54" rx="3"></rect><path d="M4 5l41 30 41-30"></path></svg></span>
-        <span class="md-env md-env--b"><svg viewBox="0 0 90 60"><rect x="3" y="3" width="84" height="54" rx="3"></rect><path d="M4 5l41 30 41-30"></path></svg></span>
-        <svg class="md-squig" viewBox="0 0 160 60"><path d="M6 40C26 6 42 56 62 24S96 6 108 34 146 50 154 14"></path></svg>
-      </div><div class="mail-stage">
-        <article class="letter">
-          <p class="lt-stamp">{v.t.available}</p>
-          <p class="lt-date note">{v.t.c.local} · <span data-time>{v.time}</span></p>
-          <h3 class="cc-h"><span class="lt-q">{v.t.c.t1} {v.t.c.t2}</span> <span class="lt-cta">{v.t.c.t3}<svg class="lt-ring" viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true"><path d="M44 30C110 6 250 4 296 34 330 58 292 96 190 102 90 108 16 92 14 62 12 36 70 20 150 16"></path></svg></span></h3>
-          <a class="cc-mail" href="mailto:itsmacb.dev@gmail.com"><span>itsmacb.dev</span><wbr /><span>@gmail.com</span></a>
-          <div class="cc-btns"><button type="button" class="cc-btn solid" data-act={v.copyEmail}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="2"></rect><path d="M5 15V5a1 1 0 0 1 1-1h9"></path></svg><span data-label>{v.copyEmailTxt}</span></button><a class="cc-btn" href="mailto:itsmacb.dev@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3.5 6.5l8.5 6 8.5-6"></path></svg>{v.t.c.open}</a></div>
-          <ul class="cc-socials"><li><a class="soc2" href="https://www.linkedin.com/in/devbrandon-martinez/" target="_blank" rel="noopener"><SocialIcon name="linkedin" />LinkedIn</a></li><li><a class="soc2" href="https://github.com/ItsDevMacB" target="_blank" rel="noopener"><SocialIcon name="github" />GitHub</a></li><li><a class="soc2" href="https://www.instagram.com/itsmac_b/" target="_blank" rel="noopener"><SocialIcon name="instagram" />Instagram</a></li><li><button type="button" class="soc2" data-act={v.copyDiscord}><SocialIcon name="discord" /><span data-label>{v.discordTxt}</span></button></li></ul>
-          <p class="lt-sign note" aria-hidden="true">— MacB</p>
-        </article>
-        <div class="env" aria-hidden="true">
-          <div class="env-back"></div>
-          <div class="env-flap"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 200L500 6 1000 200Z"></path></svg></div>
-          <div class="env-front">
-            <svg class="env-folds" viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="M0 400L430 170Q500 140 570 170L1000 400" vector-effect="non-scaling-stroke"></path></svg>
-            <p class="env-from note">{v.t.c.from}</p>
-          </div>
-          <span class="env-seal"><svg viewBox="0 0 80 80"><path d="M40 4c6 0 8 5 13 6s10-1 13 4-1 9 1 14 7 7 6 13-6 7-8 12 1 10-4 13-9 0-14 3-7 8-13 8-8-5-13-6-10 1-13-4 1-9-1-14-7-7-6-13 6-7 8-12-1-10 4-13 9 0 14-3 7-8 13-8z"></path><circle cx="40" cy="40" r="21"></circle><text x="40" y="49" text-anchor="middle">M</text></svg></span>
+      <div class="mail-pin">
+        <div class="mail-deco" aria-hidden="true">
+          <svg class="md-trail" viewBox="0 0 1440 800" preserveAspectRatio="none">
+            <path
+              id="md-path"
+              d="M-80 700C120 640 150 470 260 420S420 470 380 540 230 520 300 380 520 150 700 120 1020 230 1140 160 1300 40 1540 60"
+            ></path>
+          </svg>
+          <svg class="md-plane" viewBox="0 0 64 40">
+            <path d="M2 20L62 2 40 38 30 24Z"></path>
+            <path class="md-fold" d="M62 2L30 24 26 36"></path>
+          </svg>
+          <span class="md-stamp">
+            <svg viewBox="0 0 80 96">
+              <rect x="8" y="8" width="64" height="80" rx="2"></rect>
+              <path d="M40 26c-11 0-16 9-16 17 0 10 7 16 13 17l-1 4h8l-1-4c6-1 13-7 13-17 0-8-5-17-16-17Z"></path>
+              <path class="md-str" d="M40 64c-3 6 3 9 0 16"></path>
+            </svg>
+          </span>
+          <span class="md-postmark">
+            <svg viewBox="0 0 160 90">
+              <circle cx="45" cy="45" r="36"></circle>
+              <circle cx="45" cy="45" r="28"></circle>
+              <text x="45" y="42" text-anchor="middle">
+                PUEBLA
+              </text>
+              <text x="45" y="56" text-anchor="middle">
+                MX
+              </text>
+              <path d="M92 26c12-6 22 6 34 0s22 6 34 0M92 45c12-6 22 6 34 0s22 6 34 0M92 64c12-6 22 6 34 0s22 6 34 0"></path>
+            </svg>
+          </span>
+          <span class="md-env md-env--a">
+            <svg viewBox="0 0 90 60">
+              <rect x="3" y="3" width="84" height="54" rx="3"></rect>
+              <path d="M4 5l41 30 41-30"></path>
+            </svg>
+          </span>
+          <span class="md-env md-env--b">
+            <svg viewBox="0 0 90 60">
+              <rect x="3" y="3" width="84" height="54" rx="3"></rect>
+              <path d="M4 5l41 30 41-30"></path>
+            </svg>
+          </span>
+          <svg class="md-squig" viewBox="0 0 160 60">
+            <path d="M6 40C26 6 42 56 62 24S96 6 108 34 146 50 154 14"></path>
+          </svg>
         </div>
-      </div></div>
+        <div class="mail-stage">
+          <article class="letter">
+            <p class="lt-stamp">{v.t.available}</p>
+            <p class="lt-date note">
+              {v.t.c.local} · <span data-time>{v.time}</span>
+            </p>
+            <h3 class="cc-h">
+              <span class="lt-q">
+                {v.t.c.t1} {v.t.c.t2}
+              </span>{' '}
+              <span class="lt-cta">
+                {v.t.c.t3}
+                <svg class="lt-ring" viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M44 30C110 6 250 4 296 34 330 58 292 96 190 102 90 108 16 92 14 62 12 36 70 20 150 16"></path>
+                </svg>
+              </span>
+            </h3>
+            <a class="cc-mail" href="mailto:itsmacb.dev@gmail.com">
+              <span>itsmacb.dev</span>
+              <wbr />
+              <span>@gmail.com</span>
+            </a>
+            <div class="cc-btns">
+              <button type="button" class="cc-btn solid" data-act={v.copyEmail}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="11" height="12" rx="2"></rect>
+                  <path d="M5 15V5a1 1 0 0 1 1-1h9"></path>
+                </svg>
+                <span data-label>{v.copyEmailTxt}</span>
+              </button>
+              <a class="cc-btn" href="mailto:itsmacb.dev@gmail.com">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                  <path d="M3.5 6.5l8.5 6 8.5-6"></path>
+                </svg>
+                {v.t.c.open}
+              </a>
+            </div>
+            <ul class="cc-socials">
+              <li>
+                <a class="soc2" href="https://www.linkedin.com/in/devbrandon-martinez/" target="_blank" rel="noopener">
+                  <SocialIcon name="linkedin" />
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a class="soc2" href="https://github.com/ItsDevMacB" target="_blank" rel="noopener">
+                  <SocialIcon name="github" />
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <a class="soc2" href="https://www.instagram.com/itsmac_b/" target="_blank" rel="noopener">
+                  <SocialIcon name="instagram" />
+                  @itsmac_b
+                </a>
+              </li>
+              <li>
+                <button type="button" class="soc2" data-act={v.copyDiscord}>
+                  <SocialIcon name="discord" />
+                  <span data-label>{v.discordTxt}</span>
+                </button>
+              </li>
+            </ul>
+            <p class="lt-sign note" aria-hidden="true">
+              — MacB
+            </p>
+          </article>
+          <div class="env" aria-hidden="true">
+            <div class="env-back"></div>
+            <div class="env-flap">
+              <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+                <path d="M0 200L500 6 1000 200Z"></path>
+              </svg>
+            </div>
+            <div class="env-front">
+              <svg class="env-folds" viewBox="0 0 1000 400" preserveAspectRatio="none">
+                <path d="M0 400L430 170Q500 140 570 170L1000 400" vector-effect="non-scaling-stroke"></path>
+              </svg>
+              <p class="env-from note">{v.t.c.from}</p>
+            </div>
+            <span class="env-seal">
+              <svg viewBox="0 0 80 80">
+                <path d="M40 4c6 0 8 5 13 6s10-1 13 4-1 9 1 14 7 7 6 13-6 7-8 12 1 10-4 13-9 0-14 3-7 8-13 8-8-5-13-6-10 1-13-4 1-9-1-14-7-7-6-13 6-7 8-12-1-10 4-13 9 0 14-3 7-8 13-8z"></path>
+                <circle cx="40" cy="40" r="21"></circle>
+                <text x="40" y="49" text-anchor="middle">
+                  M
+                </text>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
