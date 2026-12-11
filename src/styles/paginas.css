@@ -546,6 +546,69 @@
   height: 30px;
   background: linear-gradient(315deg, transparent 50%, rgba(0, 0, 0, 0.16) 50%, #f1e7a6 58%);
 }
+/* ---------- Sello «i love life, THANK YOU.» (ThankYouStamp.astro) ----------
+   Tinta roja que se mezcla con el papel (se ven la fibra y las rayas del cuaderno). Va al final de la hoja, a la
+   derecha; el margen de arriba deja pasar al post-it cuando se levanta (baja unos 56 px) y el de abajo, al anillo
+   de café (.d-ring). */
+.nb-stamp {
+  --ty-ink: #f20a0a;
+  position: relative;
+  width: min(100%, 470px);
+  margin: 64px 0 46px auto;
+  rotate: -2deg;
+  mix-blend-mode: multiply;
+  opacity: 0.94;
+}
+.t-soul .nb-stamp {
+  --ty-ink: #d1292b;
+}
+.ty-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ty-fill {
+  fill: var(--ty-ink);
+}
+.ty-line {
+  fill: none;
+  stroke: var(--ty-ink);
+  stroke-width: 39px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* Al llegar a él, se estampa: entra un poco grande y se asienta (corner.ts le pone is-armed e is-inked). */
+.nb-stamp.is-armed {
+  opacity: 0;
+  scale: 1.16;
+}
+.nb-stamp.is-armed.is-inked {
+  animation: stampIn 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.1) forwards;
+}
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    scale: 1.16;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.97;
+  }
+  100% {
+    opacity: 0.94;
+    scale: 1;
+  }
+}
+.no-anim .nb-stamp.is-armed {
+  opacity: 0.94;
+  scale: 1;
+}
+.hc .nb-stamp {
+  --ty-ink: #c00000;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
 .nb-postit[aria-expanded='true'] {
   translate: 130px -40px;
   rotate: 14deg;
@@ -659,6 +722,10 @@
   .d-spiral,
   .d-loop {
     display: none;
+  }
+  /* El anillo de café (.d-ring) queda más cerca del borde y rozaba la «U.» del sello. */
+  .nb-stamp {
+    margin-bottom: 60px;
   }
   .lamp-btn {
     min-width: 66px;

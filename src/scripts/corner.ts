@@ -79,6 +79,22 @@ function initCorner(root: HTMLElement) {
     }
   });
 
+  // ---------------------------------------------------------------- Sello
+  // Con movimiento, el sello espera oculto y se estampa al llegar a pantalla (CSS: .nb-stamp.is-armed / .is-inked).
+  const stamp = $('.nb-stamp');
+  if (stamp && moves(prefs) && 'IntersectionObserver' in window) {
+    stamp.classList.add('is-armed');
+    const seen = new IntersectionObserver(
+      (hits) => {
+        if (!hits.some((h) => h.isIntersecting)) return;
+        stamp.classList.add('is-inked');
+        seen.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    seen.observe(stamp);
+  }
+
   // ---------------------------------------------------------------- Intro y trazos
   const marks = $$<SVGGeometryElement>('.nb-d path, .nb-d circle');
 

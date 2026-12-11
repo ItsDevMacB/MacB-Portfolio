@@ -2,6 +2,7 @@
 // Contenido de My corner (escritorio, hoja de diario, stickers y lámpara).
 // Los stickers son los mismos botones de la home (StickerGroup); scripts/lib/page-stickers.ts los cablea.
 import StickerGroup from '../home/StickerGroup.astro';
+import ThankYouStamp from './ThankYouStamp.astro';
 import type { CornerView } from './view';
 
 interface Props {
@@ -151,6 +152,7 @@ const { v } = Astro.props;
         <span class="ps-l">{v.psLabel}</span>
       </button>
     </div>
+    <ThankYouStamp />
   </main>
 </div>
 <button type="button" class="lamp-btn" aria-pressed={v.lampP} data-act={v.togLamp}>
