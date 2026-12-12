@@ -546,6 +546,69 @@
   height: 30px;
   background: linear-gradient(315deg, transparent 50%, rgba(0, 0, 0, 0.16) 50%, #f1e7a6 58%);
 }
+/* ---------- Sello «i love life, THANK YOU.» (ThankYouStamp.astro) ----------
+   Tinta roja que se mezcla con el papel (se ven la fibra y las rayas del cuaderno). Va al final de la hoja, a la
+   derecha; el margen de arriba deja pasar al post-it cuando se levanta (baja unos 56 px) y el de abajo, al anillo
+   de café (.d-ring). */
+.nb-stamp {
+  --ty-ink: #f20a0a;
+  position: relative;
+  width: min(100%, 470px);
+  margin: 64px 0 46px auto;
+  rotate: -2deg;
+  mix-blend-mode: multiply;
+  opacity: 0.94;
+}
+.t-soul .nb-stamp {
+  --ty-ink: #d1292b;
+}
+.ty-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ty-fill {
+  fill: var(--ty-ink);
+}
+.ty-line {
+  fill: none;
+  stroke: var(--ty-ink);
+  stroke-width: 39px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* Al llegar a él, se estampa: entra un poco grande y se asienta (corner.ts le pone is-armed e is-inked). */
+.nb-stamp.is-armed {
+  opacity: 0;
+  scale: 1.16;
+}
+.nb-stamp.is-armed.is-inked {
+  animation: stampIn 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.1) forwards;
+}
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    scale: 1.16;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.97;
+  }
+  100% {
+    opacity: 0.94;
+    scale: 1;
+  }
+}
+.no-anim .nb-stamp.is-armed {
+  opacity: 0.94;
+  scale: 1;
+}
+.hc .nb-stamp {
+  --ty-ink: #c00000;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
 .nb-postit[aria-expanded='true'] {
   translate: 130px -40px;
   rotate: 14deg;
@@ -659,6 +722,10 @@
   .d-spiral,
   .d-loop {
     display: none;
+  }
+  /* El anillo de café (.d-ring) queda más cerca del borde y rozaba la «U.» del sello. */
+  .nb-stamp {
+    margin-bottom: 60px;
   }
   .lamp-btn {
     min-width: 66px;
@@ -1218,37 +1285,39 @@
   z-index: 2;
   width: var(--pv-w);
   padding: clamp(34px, 5cqi, 64px) clamp(26px, 5cqi, 68px) clamp(40px, 5cqi, 64px);
-  rotate: -0.8deg;
+  /* Recta: es un documento largo y cualquier giro se acumula (−0.8° en 9000 px = 128 px de deriva).
+     La inclinación de collage la llevan las cintas y el post-it. */
   color: #1b1a18;
   background:
     var(--grain) 0 0 / 256px 256px,
     #f4efe2;
   filter: drop-shadow(0 1px 1px rgba(27, 26, 24, 0.2)) drop-shadow(0 16px 24px rgba(27, 26, 24, 0.14));
+  /* Orillas rasgadas en px arriba y abajo: la hoja es larga y en % el rasgado se volvería una rampa. */
   clip-path: polygon(
-    0 1.2%,
+    0 10px,
     6% 0,
-    14% 0.8%,
-    24% 0.1%,
-    36% 1%,
+    14% 7px,
+    24% 1px,
+    36% 8px,
     48% 0,
-    61% 0.9%,
-    74% 0.2%,
-    86% 1%,
-    95% 0.2%,
-    100% 1%,
+    61% 7px,
+    74% 2px,
+    86% 8px,
+    95% 2px,
+    100% 8px,
     99.3% 14%,
     100% 30%,
     99.4% 47%,
     100% 63%,
     99.3% 80%,
-    100% 97%,
-    91% 99.4%,
+    100% calc(100% - 24px),
+    91% calc(100% - 5px),
     80% 100%,
-    66% 99%,
+    66% calc(100% - 8px),
     52% 100%,
-    38% 99.2%,
+    38% calc(100% - 6px),
     24% 100%,
-    11% 99.3%,
+    11% calc(100% - 6px),
     0 100%,
     0.6% 83%,
     0 66%,
@@ -1306,20 +1375,307 @@
   stroke-dashoffset: 0;
   filter: url(#crayon);
 }
-.pv-body {
+/* Documento largo: letra a mano más tranquila (sin rebote) para leer de corrido, a 18–21 px; con texto más
+   grande manda --kb. Los títulos de sección son titulares (Anybody) y no crecen con --k. */
+.pv-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 clamp(22px, 3cqi, 34px);
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 600;
+  font-size: calc(var(--k) * 0.875rem);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #4f4840;
+}
+.pv-sum,
+.pv-body p,
+.pv-list {
+  font-family: var(--ff-h);
+  font-weight: 450;
+  font-size: max(clamp(1.125rem, 1.02rem + 0.35cqi, 1.3rem), var(--kb));
+  line-height: 1.6;
+  font-variation-settings:
+    'INFM' 25,
+    'BNCE' 0;
+}
+/* «En corto»: un post-it pegado sobre la hoja. */
+.pv-sum {
+  position: relative;
+  max-width: 62ch;
+  margin: 0 0 clamp(26px, 3.5cqi, 40px);
+  padding: clamp(18px, 2.4cqi, 26px) clamp(18px, 2.6cqi, 30px);
+  background: #f3dd86;
+  rotate: 0.5deg;
+  box-shadow:
+    0 1px 1px rgba(27, 26, 24, 0.18),
+    0 10px 18px -8px rgba(27, 26, 24, 0.35);
+}
+.pv-sum h2,
+.pv-sec h2 {
+  margin: 0;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-stretch: 104%;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #1b1a18;
+}
+.pv-sum h2 {
+  margin-bottom: 8px;
+  font-size: clamp(1.3rem, 1.1rem + 0.8cqi, 1.7rem);
+}
+.pv-sum ul,
+.pv-list {
   display: grid;
-  gap: 18px;
-  max-width: 64ch;
+  gap: 0.55em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pv-sum li,
+.pv-list li {
+  position: relative;
+  padding-left: 1.35em;
+}
+/* Viñeta: un rayón de crayón azul. */
+.pv-sum li::before,
+.pv-list li::before {
+  content: '';
+  position: absolute;
+  left: 0.15em;
+  top: 0.72em;
+  width: 0.7em;
+  height: 0.18em;
+  border-radius: 2px;
+  background: var(--cob);
+  rotate: -10deg;
+}
+.pv-list strong {
+  font-weight: 700;
+}
+.pv-toc {
+  margin: 0 0 clamp(8px, 1.5cqi, 16px);
+  padding-bottom: clamp(18px, 2.4cqi, 26px);
+  border-bottom: 2px dashed rgba(27, 26, 24, 0.28);
+}
+.pv-toc ol {
+  columns: 2 240px;
+  column-gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: toc;
+}
+.pv-toc li {
+  counter-increment: toc;
+  break-inside: avoid;
+}
+.pv-toc a {
+  display: inline-flex;
+  gap: 10px;
+  align-items: baseline;
+  min-height: 32px;
+  padding: 4px 0;
+  font-family: var(--ff-t);
+  font-weight: 600;
+  font-size: calc(var(--k) * 1rem);
+  text-decoration: none;
+}
+.pv-toc a::before {
+  content: counter(toc, decimal-leading-zero);
+  font-variation-settings: 'MONO' 1;
+  color: var(--cob);
+}
+.pv-toc a:hover span,
+.pv-toc a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pv-body {
+  max-width: 68ch;
+}
+.pv-sec {
+  padding-top: clamp(28px, 3.6cqi, 46px);
+  /* Al saltar desde el índice, la sección queda debajo de la barra superior (en celular ocupa dos filas). */
+  scroll-margin-top: 96px;
+}
+@container corner (max-width: 700px) {
+  .pv-sec {
+    scroll-margin-top: 158px;
+  }
+}
+/* Celular angosto con texto grande: ~16 letras por renglón; las palabras largas se dividen con guion. */
+@container corner (max-width: 420px) {
+  .pv-sum,
+  .pv-body p,
+  .pv-list {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+}
+.pv-sec h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin-bottom: 0.55em;
+  font-size: clamp(1.45rem, 1.1rem + 1.3cqi, 2.1rem);
+}
+.pv-n {
+  flex: none;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: 0.55em;
+  color: var(--cob);
 }
 .pv-body p {
-  margin: 0;
-  font-family: var(--ff-h);
-  font-weight: 500;
-  font-size: max(clamp(1.15rem, 1rem + 0.55cqi, 1.5rem), var(--kb));
-  line-height: 1.5;
-  font-variation-settings:
-    'INFM' 60,
-    'BNCE' 30;
+  margin: 0 0 0.7em;
+}
+.pv-list {
+  margin: 0.2em 0 0.9em;
+}
+.pv-sheet a:not(.pg-back) {
+  /* El correo es una sola palabra larga: con texto al 150 % en 320–360 px tiene que poder partirse. */
+  overflow-wrap: anywhere;
+  color: #24508f;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.t-soul .pv-sheet a:not(.pg-back) {
+  color: #1d3f73;
+}
+.pv-track {
+  margin-top: 0.4em;
+  padding: 14px 18px;
+  border: 2px solid #1b1a18;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.45);
+}
+.pv-sw {
+  width: auto;
+  font-family: var(--ff-t);
+  font-size: max(calc(var(--k) * 17px), 1.0625rem);
+}
+.pv-sw:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.pv-body .pv-track-state {
+  margin: 6px 0 0;
+  font-family: var(--ff-t);
+  font-size: calc(var(--k) * 0.9375rem);
+  line-height: 1.4;
+  color: #4f4840;
+}
+
+/* Progreso de lectura: línea de crayón arriba; la llave va en la punta y el candado espera a la derecha. */
+.pv-prog {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  height: 7px;
+  pointer-events: none;
+}
+.pv-prog-line {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 7px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bar) 76%, #1b1a18) 0 18%,
+    var(--bar) 18% 82%,
+    color-mix(in srgb, var(--bar) 76%, #1b1a18) 82%
+  );
+  clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0 round 0 7px 7px 0);
+}
+.pv-key {
+  position: absolute;
+  top: 0;
+  left: calc(var(--p, 0) * (100% - 40px));
+  width: 44px;
+  overflow: visible;
+  translate: -38px -3px;
+  rotate: -6deg;
+  opacity: 0;
+  filter: drop-shadow(0 2px 2px rgba(27, 26, 24, 0.3));
+  transition: opacity 0.25s ease;
+}
+.pv-prog.has-p .pv-key {
+  opacity: 1;
+}
+.key-bow,
+.key-blade {
+  fill: #e2b23c;
+  stroke: #1b1a18;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.key-hole {
+  fill: #f4efe2;
+  stroke: #1b1a18;
+  stroke-width: 1.4;
+}
+.pv-lock {
+  position: absolute;
+  top: 3px;
+  right: 10px;
+  width: 22px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgba(27, 26, 24, 0.3));
+}
+.lock-body {
+  fill: var(--bar);
+  stroke: #1b1a18;
+  stroke-width: 1.6;
+}
+.lock-hole {
+  fill: #1b1a18;
+}
+.lock-shackle {
+  fill: none;
+  stroke: #1b1a18;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  /* Abierto: el arco sube y gira sobre su pata izquierda; al terminar de leer baja y cierra. */
+  translate: 0 -4px;
+  rotate: -24deg;
+  transform-origin: 6.5px 13px;
+  transition:
+    translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+    rotate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.pv-prog.is-locked .lock-shackle {
+  translate: 0 0;
+  rotate: 0deg;
+}
+.pv-prog.is-locked .pv-key {
+  opacity: 0;
+}
+.no-anim .lock-shackle {
+  transition: none;
+}
+.hc .pv-prog-line {
+  background: var(--bar);
+}
+/* «Barra de scroll clásica» (panel de accesibilidad): en Privacidad también se respeta. */
+html:has(.priv.sb) {
+  scrollbar-width: thin;
+  scrollbar-color: #4a4540 transparent;
+}
+html:has(.priv.sb.t-soul) {
+  scrollbar-color: #b8ae9c transparent;
+}
+html:has(.priv.sb)::-webkit-scrollbar {
+  width: 10px;
+}
+html:has(.priv.sb)::-webkit-scrollbar-thumb {
+  background: #4a4540;
+  border-radius: 6px;
 }
 /* El sello va pegado a la orilla derecha y el título topa un poco antes: así nunca tapa el final de «Privacidad». */
 .pv-stamp {
@@ -1361,10 +1717,10 @@
 }
 
 /* Entrada: la hoja cae y se asienta, el título se subraya, el texto se escribe línea a línea y el sello golpea. */
+/* Cae recta: la hoja es larga y un giro, aunque sea breve, la sacaría de la pantalla. */
 @keyframes pvDrop {
   0% {
     translate: 0 -90px;
-    rotate: -6deg;
     opacity: 0;
   }
   55% {
@@ -1372,7 +1728,6 @@
   }
   100% {
     translate: 0 0;
-    rotate: -0.8deg;
     opacity: 1;
   }
 }
@@ -1429,16 +1784,18 @@
 .is-enter .pv-title path {
   animation: pvInk 0.6s var(--ease-out) 0.55s both;
 }
-.is-enter .pv-body p {
-  animation: pvWipe 0.55s var(--ease-io) both;
+/* Solo lo de arriba se escribe al entrar (fecha, «En corto», índice); el resto del aviso ya está quieto. */
+.is-enter :is(.pv-meta, .pv-sum, .pv-toc) {
+  /* backwards: al terminar suelta el clip-path, que si no recortaría la sombra del post-it. */
+  animation: pvWipe 0.55s var(--ease-io) backwards;
 }
-.is-enter .pv-body p:nth-child(1) {
+.is-enter .pv-meta {
   animation-delay: 0.5s;
 }
-.is-enter .pv-body p:nth-child(2) {
+.is-enter .pv-sum {
   animation-delay: 0.68s;
 }
-.is-enter .pv-body p:nth-child(3) {
+.is-enter .pv-toc {
   animation-delay: 0.86s;
 }
 .is-enter .pv-stamp {
@@ -1484,9 +1841,19 @@
   clip-path: none;
   border: 3px solid #000;
 }
-.priv.hc .pv-body p,
-.priv.hc .pv-title {
+.priv.hc :is(.pv-body, .pv-title, .pv-meta, .pv-sum, .pv-toc, .pv-track-state) {
   color: #000;
+}
+.priv.hc .pv-sum {
+  background: #fff;
+  rotate: none;
+  box-shadow: none;
+  border: 3px solid #000;
+}
+.priv.hc .pv-sheet a:not(.pg-back),
+.priv.hc .pv-n,
+.priv.hc .pv-toc a::before {
+  color: #0033a0;
 }
 .priv.hc .pv-stamp {
   border-color: #000;

@@ -10,9 +10,12 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // Solo /api/* pasa por el Worker; el resto lo sirve Cloudflare directo, sin costo de ejecución.
-    "run_worker_first": ["/api/*"],
+    // /api/* y /panel pasan por el Worker; el resto lo sirve Cloudflare directo, sin costo de ejecución.
+    "run_worker_first": ["/api/*", "/panel", "/panel/"],
   },
+  // Medición anónima (worker/analytics.ts): Workers Analytics Engine, gratis hasta 100 000 puntos al día,
+  // 3 meses de retención. El dataset se crea solo con el primer punto escrito.
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "macb_events" }],
   "durable_objects": {
     "bindings": [{ "name": "HEARTS", "class_name": "Hearts" }],
   },

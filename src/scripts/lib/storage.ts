@@ -17,6 +17,8 @@ export function save(key: string, value: unknown): void {
   } catch {
     /* almacenamiento no disponible */
   }
+  // La medición anónima (lib/track.ts) escucha esto para contar cambios de tema, ajustes, stickers y corazón.
+  window.dispatchEvent(new CustomEvent('macb:save', { detail: { key, value } }));
 }
 
 export const session = {

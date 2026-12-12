@@ -1,5 +1,6 @@
-// Worker del sitio: sirve `dist/` tal cual y responde una sola ruta propia, /api/hearts,
-// el contador universal de corazones del footer.
+// Worker del sitio: sirve `dist/` tal cual y responde tres rutas propias:
+// /api/hearts (el contador universal de corazones del footer), /api/e (la medición anónima, ver
+// analytics.ts) y /panel (el tablero privado de esa medición, ver panel.ts).
 //
 // GET  /api/hearts → { count }           (el navegador lo pide una vez al acercarse al footer)
 // POST /api/hearts → { count, counted }  (un corazón; `counted` es false si ya se contó)
@@ -13,12 +14,16 @@
 // Todo vive en un Durable Object con SQLite: una sola instancia, escrituras en orden, sin
 // carreras entre peticiones simultáneas.
 import { DurableObject } from 'cloudflare:workers';
+import { collect } from './analytics';
+import { panel, type PanelEnv } from './panel';
 
-interface Env {
+interface Env extends PanelEnv {
   ASSETS: { fetch(request: Request): Promise<Response> };
   HEARTS: DurableObjectNamespace<Hearts>;
   /** Opcional (secreto de Cloudflare). Sin él se usa una sal fija. */
   HEART_SALT?: string;
+  /** Workers Analytics Engine (dataset `macb_events`). Sin él la medición se descarta en silencio. */
+  EVENTS?: AnalyticsEngineDataset;
 }
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -41,7 +46,19 @@ export class Hearts extends DurableObject<Env> {
       );
       this.ctx.storage.sql.exec('INSERT OR IGNORE INTO total (id, n) VALUES (1, 0)');
       this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS seen (k TEXT PRIMARY KEY, at INTEGER NOT NULL)');
+      this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS salt (day TEXT PRIMARY KEY, v TEXT NOT NULL)');
     });
+  }
+
+  /** Clave aleatoria del día para el identificador de la medición. La de ayer se borra: no se puede rehacer. */
+  salt(day: string): string {
+    const sql = this.ctx.storage.sql;
+    sql.exec('DELETE FROM salt WHERE day != ?', day);
+    const row = sql.exec<{ v: string }>('SELECT v FROM salt WHERE day = ?', day).toArray()[0];
+    if (row) return row.v;
+    const v = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    sql.exec('INSERT INTO salt (day, v) VALUES (?, ?)', day, v);
+    return v;
   }
 
   count(): number {
@@ -109,10 +126,27 @@ async function hearts(request: Request, env: Env): Promise<Response> {
   return json({ count: r.count, counted: r.counted });
 }
 
+/** La clave del día se pide al Durable Object una vez por día y por instancia del Worker. */
+let saltCache = { day: '', v: '' };
+async function dailySalt(env: Env): Promise<string> {
+  const day = new Date().toISOString().slice(0, 10);
+  if (saltCache.day !== day) {
+    const stub = env.HEARTS.get(env.HEARTS.idFromName('global'));
+    saltCache = { day, v: await stub.salt(day) };
+  }
+  return saltCache.v;
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/api/hearts') return hearts(request, env);
+    if (url.pathname === '/api/e')
+      return collect(request, env.EVENTS, {
+        allowed: (origin) => allowedOrigin(origin, url),
+        salt: () => dailySalt(env),
+      });
+    if (url.pathname === '/panel' || url.pathname === '/panel/') return panel(request, env);
     return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<Env>;

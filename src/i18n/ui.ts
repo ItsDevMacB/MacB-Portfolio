@@ -298,8 +298,9 @@ const es = {
     credits: 'Créditos',
   },
   privacy: {
-    title: 'Privacidad · MacB',
-    description: 'Cómo cuenta visitas este sitio: sin cookies, sin datos personales y sin grabar sesiones.',
+    title: 'Aviso de privacidad · MacB',
+    description:
+      'Aviso de privacidad de itsmacb.dev: qué datos se tratan, para qué, quién interviene, cuánto tiempo se guardan y cómo ejercer tus derechos. Sin cookies.',
     back: 'volver',
     langGroup: 'Idioma',
     themeLabel: 'Cambiar tema',
@@ -307,12 +308,126 @@ const es = {
     opt: 'Alto contraste',
     heading: 'Privacidad',
     stamp: 'Sin cookies',
-    body: [
-      'Este sitio no usa cookies ni guarda datos personales, y no graba sesiones.',
-      'Solo cuento cosas en conjunto, sin saber quién eres: qué secciones se ven y cuánto tiempo, hasta dónde se baja, qué botones se tocan, qué se copia (la sección y los primeros 60 caracteres), si se usa el panel de accesibilidad, el tema y el idioma, cuánto tarda el splash y si dejas un corazón.',
-      'Para que el contador de corazones no se infle, el servidor guarda 24 horas una huella cifrada de la conexión que cambia cada día; tu IP no se guarda.',
-      'Tus ajustes (tema, idioma, accesibilidad, stickers y corazón) se guardan solo en tu navegador. Puedes borrarlos cuando quieras desde la configuración del navegador.',
+    kicker: 'Aviso de privacidad integral',
+    updated: 'Última actualización: 12 de diciembre de 2026',
+    progress: 'Progreso de lectura',
+    summaryTitle: 'En corto',
+    summary: [
+      'No uso cookies ni te pido registrarte para navegar.',
+      'Mido cómo se usa el sitio con una herramienta propia alojada en Cloudflare. Tu dirección IP no se guarda.',
+      'Los datos de uso se borran solos a los 3 meses y nunca se venden ni se usan para publicidad.',
+      'Puedes desactivar la medición en esta página o con Global Privacy Control / Do Not Track.',
     ],
+    tocLabel: 'Contenido',
+    switchAt: 'opciones',
+    mail: 'itsmacb.dev@gmail.com',
+    sections: [
+      {
+        id: 'responsable',
+        h: 'Quién es el responsable',
+        blocks: [
+          'Brandon Martinez («MacB»), desarrollador front-end con domicilio en San Francisco Ocotlán, municipio de Coronango, Puebla, México, es el responsable de los datos personales que se tratan en itsmacb.dev. Para cualquier asunto relacionado con este aviso, escríbeme a {mail}.',
+        ],
+      },
+      {
+        id: 'datos',
+        h: 'Qué datos se tratan',
+        blocks: [
+          'No hay formularios, registro ni cookies. Los datos se obtienen de forma automática al visitar el sitio y son estos:',
+          [
+            'Datos de conexión|tu dirección IP, el navegador que usas (user agent), la página solicitada y la fecha y hora. Los procesa Cloudflare para entregarte el sitio y protegerlo de ataques; yo no los guardo.',
+            'Contexto de la visita|página visitada, idioma del sitio y de tu navegador, tema elegido (MENTE o ALMA), el dominio desde el que llegaste (por ejemplo, linkedin.com) y, si existen, los parámetros de campaña del enlace.',
+            'Ubicación aproximada y red|país, estado o región y el nombre de la red o proveedor de internet (por ejemplo, un operador o la red de una empresa). Se deducen de la IP en el momento de la visita; la IP no se almacena.',
+            'Dispositivo|tipo (celular, tableta o computadora), navegador y sistema operativo, tamaño de la ventana y densidad de pantalla, si usas pantalla táctil y las preferencias de tu sistema: modo oscuro, movimiento reducido y alto contraste.',
+            'Interacción|secciones que ves y el tiempo en cada una, qué tanto bajas en la página, clics en enlaces y botones (menú, redes sociales, correo, proyectos), clics repetidos que indican un problema, los primeros 60 caracteres del texto que copias y los ajustes de accesibilidad que usas o cambias.',
+            'Calidad técnica|tiempos de carga y de respuesta (Core Web Vitals) y errores de JavaScript, registrados solo como mensaje y archivo.',
+            'Identificadores temporales|un número aleatorio por cada página cargada, que no se guarda en tu equipo, y un identificador seudónimo diario: una huella cifrada de tu IP y tu navegador, mezclada con una clave aleatoria que se destruye cada 24 horas. Sirve para contar visitantes distintos por día; no permite conocer tu IP ni reconocerte de un día a otro.',
+            'Corazón del pie de página|si dejas uno, se guarda 24 horas una huella cifrada de tu conexión para que cuente una sola vez al día. Después se borra.',
+            'Correo|si me escribes, trato tu nombre, tu dirección de correo y tu mensaje solo para responderte.',
+          ],
+          'No trato datos personales sensibles ni datos de menores de forma consciente.',
+        ],
+      },
+      {
+        id: 'finalidades',
+        h: 'Para qué se usan',
+        blocks: [
+          [
+            'Necesarias|entregarte el sitio, mantenerlo seguro, recordar tus ajustes y evitar votos repetidos en el contador de corazones.',
+            'Secundarias|entender cómo se usa el portafolio para mejorar su contenido, diseño, accesibilidad y rendimiento, con estadísticas agregadas. Puedes oponerte en cualquier momento (ver «Tus opciones»), sin que cambie tu experiencia en el sitio.',
+          ],
+          'No uso tus datos para publicidad, perfiles comerciales ni decisiones automatizadas, y no los vendo.',
+        ],
+      },
+      {
+        id: 'base-legal',
+        h: 'Base legal',
+        blocks: [
+          'En México, este aviso se emite conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares. Para las finalidades secundarias no necesito tu consentimiento expreso, pero puedes negarte a ellas con el interruptor de esta página o escribiéndome.',
+          'Si visitas desde el Espacio Económico Europeo o el Reino Unido, la base es el interés legítimo (art. 6.1.f del RGPD) en ofrecer un sitio seguro y mejorarlo, equilibrado con estas medidas: sin cookies, sin guardar la IP, borrado a los 3 meses y oposición con un clic. Guardar tus ajustes en el navegador es estrictamente necesario para la función que tú pides.',
+        ],
+      },
+      {
+        id: 'terceros',
+        h: 'Quién más interviene',
+        blocks: [
+          [
+            'Cloudflare, Inc. (EE. UU.)|alojamiento, red de entrega, seguridad y almacenamiento de la medición (Workers Analytics Engine), como encargado del tratamiento. Está adherida al Marco de Privacidad de Datos UE-EE. UU. y usa cláusulas contractuales tipo, por lo que tus datos pueden procesarse fuera de tu país.',
+            'Google LLC (Google Fonts)|tu navegador descarga las tipografías desde servidores de Google, lo que le comunica tu IP y tu navegador conforme a su propia política de privacidad.',
+            'Sitios externos|LinkedIn, GitHub, Instagram y tu proveedor de correo aplican sus propias políticas cuando abres sus enlaces.',
+          ],
+          'No comparto tus datos con nadie más, salvo requerimiento de una autoridad competente.',
+        ],
+      },
+      {
+        id: 'conservacion',
+        h: 'Cuánto tiempo se guardan',
+        blocks: [
+          [
+            'Medición de uso|3 meses; después se elimina de forma automática. Puedo conservar resúmenes totalmente agregados (por ejemplo, «120 visitas desde México en marzo») que ya no permiten identificar a nadie.',
+            'Clave del identificador diario y huella del corazón|24 horas.',
+            'Registros técnicos de Cloudflare|según la política de Cloudflare.',
+            'Correos|el tiempo necesario para atender la conversación.',
+          ],
+        ],
+      },
+      {
+        id: 'navegador',
+        h: 'Lo que se guarda en tu navegador',
+        blocks: [
+          'No son cookies: el sitio usa el almacenamiento local de tu navegador para recordar el tema, tus ajustes de accesibilidad, la posición de los stickers, si ya dejaste un corazón y tu elección sobre la medición, y el almacenamiento de sesión para no repetirte la introducción. El tema y los ajustes de accesibilidad también forman parte de la medición descrita arriba. Puedes borrarlo todo desde la configuración de tu navegador.',
+        ],
+      },
+      {
+        id: 'derechos',
+        h: 'Tus derechos',
+        blocks: [
+          'Puedes acceder a tus datos, rectificarlos, cancelarlos u oponerte a su uso (derechos ARCO), así como revocar tu consentimiento o limitar el uso de tus datos. Si estás en el Espacio Económico Europeo o el Reino Unido, también tienes derecho a la supresión, la limitación, la portabilidad y a presentar una reclamación ante tu autoridad de protección de datos.',
+          'Para ejercerlos, escribe a {mail} con el asunto «Privacidad», tu nombre, el derecho que quieres ejercer y una descripción de tu solicitud. Respondo en un máximo de 20 días hábiles y, si procede, la aplico en los 15 días hábiles siguientes. En México, la autoridad competente es la Secretaría Anticorrupción y Buen Gobierno.',
+          'Como no guardo tu IP ni un identificador permanente, normalmente no puedo vincular los datos de medición contigo; aun así, atenderé cualquier solicitud.',
+        ],
+      },
+      {
+        id: 'opciones',
+        h: 'Tus opciones',
+        blocks: [
+          'Con este interruptor decides si tus visitas se miden. Tu elección se guarda solo en este navegador. Si tu navegador envía Global Privacy Control o Do Not Track, la medición se desactiva sola.',
+        ],
+      },
+      {
+        id: 'cambios',
+        h: 'Cambios a este aviso',
+        blocks: [
+          'Si este aviso cambia, publicaré la nueva versión en esta página con su fecha de actualización. Si el cambio es importante, lo señalaré aquí de forma visible.',
+        ],
+      },
+    ],
+    track: {
+      label: 'Medir mis visitas de forma anónima',
+      on: 'Activada: tus visitas cuentan en las estadísticas.',
+      off: 'Desactivada: este navegador ya no envía datos de uso.',
+      gpc: 'Desactivada por tu navegador (Global Privacy Control / Do Not Track).',
+    },
   },
   skip: 'Saltar al contenido',
   meta: {
@@ -652,8 +767,9 @@ const en: UI = {
     credits: 'Credits',
   },
   privacy: {
-    title: 'Privacy · MacB',
-    description: 'How this site counts visits: no cookies, no personal data and no session recordings.',
+    title: 'Privacy notice · MacB',
+    description:
+      'Privacy notice for itsmacb.dev: what data is processed, why, who else is involved, how long it is kept and how to exercise your rights. No cookies.',
     back: 'back',
     langGroup: 'Language',
     themeLabel: 'Switch theme',
@@ -661,12 +777,126 @@ const en: UI = {
     opt: 'High contrast',
     heading: 'Privacy',
     stamp: 'No cookies',
-    body: [
-      'This site doesn’t use cookies, doesn’t store personal data and doesn’t record sessions.',
-      'I only count things in aggregate, without knowing who you are: which sections get seen and for how long, how far people scroll, which buttons get pressed, what gets copied (the section and its first 60 characters), whether the accessibility panel is used, the theme and language, how long the splash takes and whether you leave a heart.',
-      'To keep the heart counter honest, the server keeps an encrypted fingerprint of the connection for 24 hours, and it changes every day; your IP is never stored.',
-      'Your settings (theme, language, accessibility, stickers and heart) live only in your browser. You can clear them anytime from your browser settings.',
+    kicker: 'Full privacy notice',
+    updated: 'Last updated: December 12, 2026',
+    progress: 'Reading progress',
+    summaryTitle: 'In short',
+    summary: [
+      'No cookies, and you never need to sign up to browse.',
+      'I measure how the site is used with my own tool hosted on Cloudflare. Your IP address is never stored.',
+      'Usage data deletes itself after 3 months and is never sold or used for advertising.',
+      'You can turn measurement off on this page or with Global Privacy Control / Do Not Track.',
     ],
+    tocLabel: 'Contents',
+    switchAt: 'choices',
+    mail: 'itsmacb.dev@gmail.com',
+    sections: [
+      {
+        id: 'controller',
+        h: 'Who is responsible',
+        blocks: [
+          'Brandon Martinez (“MacB”), a front-end developer based in San Francisco Ocotlán, Coronango, Puebla, Mexico, is the controller of the personal data processed on itsmacb.dev. For anything related to this notice, write to {mail}.',
+        ],
+      },
+      {
+        id: 'data',
+        h: 'What data is processed',
+        blocks: [
+          'There are no forms, no sign-ups and no cookies. Data is collected automatically when you visit the site, and it is this:',
+          [
+            'Connection data|your IP address, the browser you use (user agent), the page requested and the date and time. Cloudflare processes them to deliver the site and protect it from attacks; I don’t store them.',
+            'Visit context|the page visited, the language of the site and of your browser, the theme you chose (MIND or SOUL), the domain you came from (for example, linkedin.com) and, if present, the link’s campaign parameters.',
+            'Approximate location and network|country, state or region and the name of the network or internet provider (for example, a carrier or a company network). They are derived from the IP during the visit; the IP is not stored.',
+            'Device|type (phone, tablet or computer), browser and operating system, window size and screen density, whether you use a touch screen and your system preferences: dark mode, reduced motion and high contrast.',
+            'Interaction|the sections you view and the time spent on each, how far you scroll, clicks on links and buttons (menu, social networks, email, projects), repeated clicks that signal a problem, the first 60 characters of any text you copy and the accessibility settings you use or change.',
+            'Technical quality|loading and response times (Core Web Vitals) and JavaScript errors, recorded only as a message and a file name.',
+            'Temporary identifiers|a random number for each page load, which is not stored on your device, and a daily pseudonymous identifier: an encrypted fingerprint of your IP and browser, mixed with a random key that is destroyed every 24 hours. It counts distinct visitors per day; it cannot reveal your IP or recognize you from one day to the next.',
+            'Footer heart|if you leave one, an encrypted fingerprint of your connection is kept for 24 hours so it counts only once a day. Then it is deleted.',
+            'Email|if you write to me, I process your name, email address and message only to reply.',
+          ],
+          'I don’t process sensitive personal data, nor knowingly any data from minors.',
+        ],
+      },
+      {
+        id: 'purposes',
+        h: 'What it is used for',
+        blocks: [
+          [
+            'Necessary|delivering the site, keeping it secure, remembering your settings and preventing repeated votes on the heart counter.',
+            'Secondary|understanding how the portfolio is used to improve its content, design, accessibility and performance, through aggregate statistics. You can object at any time (see “Your choices”) and your experience on the site stays the same.',
+          ],
+          'I don’t use your data for advertising, commercial profiling or automated decisions, and I don’t sell it.',
+        ],
+      },
+      {
+        id: 'legal-basis',
+        h: 'Legal basis',
+        blocks: [
+          'In Mexico, this notice is issued under the Federal Law on the Protection of Personal Data Held by Private Parties. Secondary purposes don’t require your express consent, but you can refuse them with the switch on this page or by writing to me.',
+          'If you visit from the European Economic Area or the United Kingdom, the basis is legitimate interest (Art. 6(1)(f) GDPR) in offering a secure site and improving it, balanced by these safeguards: no cookies, no stored IP, deletion after 3 months and one-click objection. Keeping your settings in your browser is strictly necessary for the feature you ask for.',
+        ],
+      },
+      {
+        id: 'third-parties',
+        h: 'Who else is involved',
+        blocks: [
+          [
+            'Cloudflare, Inc. (USA)|hosting, delivery network, security and storage of the measurement data (Workers Analytics Engine), as a processor. It is certified under the EU-U.S. Data Privacy Framework and uses standard contractual clauses, so your data may be processed outside your country.',
+            'Google LLC (Google Fonts)|your browser downloads the typefaces from Google’s servers, which shares your IP and browser with Google under its own privacy policy.',
+            'External sites|LinkedIn, GitHub, Instagram and your email provider apply their own policies when you open their links.',
+          ],
+          'I don’t share your data with anyone else, except when required by a competent authority.',
+        ],
+      },
+      {
+        id: 'retention',
+        h: 'How long it is kept',
+        blocks: [
+          [
+            'Usage measurement|3 months; after that it is deleted automatically. I may keep fully aggregated summaries (for example, “120 visits from Mexico in March”) that no longer identify anyone.',
+            'Daily identifier key and heart fingerprint|24 hours.',
+            'Cloudflare technical logs|according to Cloudflare’s policy.',
+            'Emails|as long as needed to handle the conversation.',
+          ],
+        ],
+      },
+      {
+        id: 'browser',
+        h: 'What is stored in your browser',
+        blocks: [
+          'These are not cookies: the site uses your browser’s local storage to remember the theme, your accessibility settings, where you placed the stickers, whether you already left a heart and your measurement choice, and session storage so the intro isn’t repeated. The theme and accessibility settings are also part of the measurement described above. You can clear all of it from your browser settings.',
+        ],
+      },
+      {
+        id: 'rights',
+        h: 'Your rights',
+        blocks: [
+          'You can access, rectify or cancel your data or object to its use (ARCO rights in Mexico), and withdraw your consent or limit how your data is used. If you are in the European Economic Area or the United Kingdom, you also have the right to erasure, restriction and portability, and to lodge a complaint with your data protection authority.',
+          'To exercise them, write to {mail} with the subject “Privacy”, your name, the right you want to exercise and a description of your request. I reply within 20 business days and, where applicable, act on it within the following 15 business days. In Mexico, the competent authority is the Secretaría Anticorrupción y Buen Gobierno.',
+          'Since I store neither your IP nor a permanent identifier, I usually cannot link measurement data to you; I will still handle any request.',
+        ],
+      },
+      {
+        id: 'choices',
+        h: 'Your choices',
+        blocks: [
+          'This switch decides whether your visits are measured. Your choice is stored only in this browser. If your browser sends Global Privacy Control or Do Not Track, measurement turns off on its own.',
+        ],
+      },
+      {
+        id: 'changes',
+        h: 'Changes to this notice',
+        blocks: [
+          'If this notice changes, I will publish the new version on this page with its update date. If the change is significant, I will point it out visibly here.',
+        ],
+      },
+    ],
+    track: {
+      label: 'Measure my visits anonymously',
+      on: 'On: your visits count in the statistics.',
+      off: 'Off: this browser no longer sends usage data.',
+      gpc: 'Turned off by your browser (Global Privacy Control / Do Not Track).',
+    },
   },
   skip: 'Skip to content',
   meta: {

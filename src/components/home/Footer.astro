@@ -185,7 +185,17 @@ const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
         {v.t.f.privacy}
       </a>
     </div>
+    <!-- La esquina de la hoja está doblada, como si fueras a pasar la página hacia la libreta de Mac: debajo asoma una hoja
+         de cuaderno (rayas, margen rojo, una estrella a tinta). Estilos: «Solapa» en macb.css. -->
     <a class="corner-link" href={v.href.corner} aria-label="My corner">
+      <i class="cl-page" aria-hidden="true">
+        <svg class="cl-star" viewBox="0 0 80 80" focusable="false">
+          <path d="M40 8 L48 31 L73 32 L54 47 L61 71 L40 57 L19 72 L26 47 L7 33 L32 31 Z"></path>
+        </svg>
+      </i>
+      <i class="cl-fold" aria-hidden="true">
+        <i class="cl-flap"></i>
+      </i>
       <span>my corner</span>
     </a>
   </div>
