@@ -95,6 +95,10 @@ const alternates = Astro.site
       </defs>
     </svg>
     <slot />
+    <!-- Medición anónima sin cookies (ver /privacidad/): arranca cuando el navegador está libre. -->
+    <script>
+      import '../scripts/lib/track';
+    </script>
   </body>
 </html>
 
