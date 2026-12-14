@@ -1,0 +1,156 @@
+---
+// El escritorio de Mac recortado en papel (pared con motos, mesa de madera, laptop con barra de luz, teclado rojo,
+// planta, organizador, la carta y el tendedero con su arte). Lo usan dos lugares con el MISMO marcado y CSS:
+//   · Mi rincón (interactivo): los objetos son botones que abren las vistas; el slot «stage» agrega las etiquetas
+//     con flecha y los stickers (no existen en la home).
+//   · La home con `decor` (capa de abajo del despegue de la hoja): aria-hidden + inert, sin ids ni nombres.
+// El último cuadro de la home y el primero de Mi rincón tienen que ser idénticos: no metas aquí nada que dependa de
+// la página. Estilos: styles/rincon.css. Dibujos: ./scene-art.ts. Diseño: docs/superpowers/specs/2026-12-12-mi-rincon-design.md §4.
+import { ART } from '../../data/corner';
+import { ui, type Lang } from '../../i18n/ui';
+import { cornerImages } from './images';
+import { envelope, KEYBOARD, LAPTOP, LINE, LINE_VB, MOUSE_PAD, organizer, PIN_SVG, PLANT, sag, type SceneArt } from './scene-art';
+
+interface Props {
+  lang: Lang;
+  /** Versión decorativa (home): sin interacción ni nombres accesibles. */
+  decor?: boolean;
+}
+
+const { lang, decor = false } = Astro.props;
+const t = ui[lang].corner;
+const img = await cornerImages();
+const Btn = decor ? 'div' : 'button';
+const btn = (label: string, view: string) => (decor ? {} : { type: 'button' as const, 'aria-label': label, 'data-open': view });
+const load = decor ? 'lazy' : 'eager';
+
+// Tendedero: las piezas cuelgan en el orden de ART (el mismo de la galería), con la misma altura de imagen y el ancho
+// que pida su proporción.
+const H = 90;
+const B = 6;
+const pieces = ART.map((a) => {
+  const p = img.thumb[a.img];
+  return { a, p, w: (H * p.w) / p.h + B * 2 };
+});
+const START = 46;
+const END = LINE_VB.w - 46;
+// La caja del botón mide 1000 × 250 (unidades del hilo): el hilo arriba y las piezas colgando dentro de ella.
+const BOX_H = 250;
+const gap = (END - START - pieces.reduce((s, x) => s + x.w, 0)) / (pieces.length - 1);
+const TILT = [-3, 2, -1.5, 3, -2, 2.5];
+const pct = (n: number, of: number) => `${((n / of) * 100).toFixed(3)}%`;
+let cursor = START;
+const prints = pieces.map(({ a, p, w }, i) => {
+  const x = cursor;
+  cursor += w + gap;
+  const cx = x + w / 2;
+  return {
+    id: a.id,
+    p,
+    style: `--x:${pct(x, LINE_VB.w)};--y:${pct(sag(cx) - 3, BOX_H)};--w:${pct(w, LINE_VB.w)};--r:${TILT[i % TILT.length]}deg;--d:${i * 70}ms`,
+    pin: `--x:${pct(cx, LINE_VB.w)};--y:${pct(sag(cx) - 9, BOX_H)}`,
+  };
+});
+
+const art = (a: SceneArt) => ({ vb: a.vb, cut: a.cut, art: a.art });
+const ENV = art(envelope(t.forYou));
+const ORG = art(organizer(lang));
+---
+
+<div class:list={['rn-scene', { 'rn-scene--decor': decor }]} aria-hidden={decor ? 'true' : undefined} inert={decor}>
+  <div class="rn-cam">
+    <div class="rn-wall"></div>
+    <div class="rn-desk"></div>
+    <div class="rn-stage">
+      <div class="rn-head">
+        {decor ? <p class="rn-title">{t.name}</p> : <h1 class="rn-title" id="rn-title">{t.name}</h1>}
+        <p class="rn-sub">{t.sub}</p>
+      </div>
+
+      <Btn class="rn-obj rn-line" {...btn(t.openArt, 'art')}>
+        <span class="rn-line-in">
+          <svg class="rn-line-svg sk" viewBox={LINE.vb} aria-hidden="true" focusable="false">
+            <g class="sk-art" set:html={LINE.art} />
+          </svg>
+          {prints.map((pr) => (
+            <span class="rn-print" style={pr.style} data-piece={pr.id}>
+              <img src={pr.p.src} srcset={pr.p.srcset} sizes="120px" width={pr.p.w} height={pr.p.h} alt="" loading={load} decoding="async" />
+            </span>
+          ))}
+          {prints.map((pr) => (
+            <svg class="rn-pin sk" style={pr.pin} viewBox="0 0 24 46" aria-hidden="true" focusable="false">
+              <g class="sk-art" set:html={PIN_SVG} />
+            </svg>
+          ))}
+        </span>
+      </Btn>
+
+      <div class="rn-obj rn-plant" aria-hidden="true">
+        <svg class="sk" viewBox={PLANT.vb} focusable="false">
+          <g class="sk-cut" set:html={PLANT.cut} />
+          <g class="sk-art" set:html={PLANT.art} />
+        </svg>
+      </div>
+
+      <div class="rn-laptop-wrap">
+        <Btn class="rn-obj rn-laptop" {...btn(t.openStack, 'stack')}>
+          <svg class="sk" viewBox={LAPTOP.vb} aria-hidden="true" focusable="false">
+            <g class="sk-cut" set:html={LAPTOP.cut} />
+            <g class="sk-art" set:html={LAPTOP.art} />
+          </svg>
+          <img
+            class="rn-screen-img"
+            src={img.screen.src}
+            srcset={img.screen.srcset}
+            sizes="(orientation: portrait) 60vw, 32vw"
+            width={img.screen.w}
+            height={img.screen.h}
+            alt=""
+            loading={load}
+            decoding="async"
+          />
+        </Btn>
+        <span class="rn-glow" aria-hidden="true"></span>
+        {!decor && <button type="button" class="rn-lamp" aria-label={t.lamp} aria-pressed="true" data-act="lamp" />}
+      </div>
+
+      <div class="rn-obj rn-org" aria-hidden="true">
+        <svg class="sk" viewBox={ORG.vb} focusable="false">
+          <g class="sk-cut" set:html={ORG.cut} />
+          <g class="sk-art" set:html={ORG.art} />
+        </svg>
+      </div>
+
+      <div class="rn-obj rn-kb" aria-hidden="true">
+        <svg class="sk" viewBox={KEYBOARD.vb} focusable="false">
+          <g class="sk-cut" set:html={KEYBOARD.cut} />
+          <g class="sk-art" set:html={KEYBOARD.art} />
+        </svg>
+      </div>
+
+      <div class="rn-obj rn-pad" aria-hidden="true">
+        <svg class="sk" viewBox={MOUSE_PAD.vb} focusable="false">
+          <g class="sk-cut" set:html={MOUSE_PAD.cut} />
+          <g class="sk-art" set:html={MOUSE_PAD.art} />
+        </svg>
+      </div>
+
+      <Btn class="rn-obj rn-env" {...btn(t.openLetter, 'letter')}>
+        <svg class="sk" viewBox={ENV.vb} aria-hidden="true" focusable="false">
+          <g class="sk-cut" set:html={ENV.cut} />
+          <g class="sk-art" set:html={ENV.art} />
+        </svg>
+      </Btn>
+
+      {!decor && <slot name="stage" />}
+    </div>
+    <!-- Luz: la barra alumbra la mesa (encendida); apagada, solo queda el brillo frío de la pantalla.
+         En ALMA además oscurece el cuarto. Fuera del escenario para cubrir toda la pantalla. -->
+    <div class="rn-light" aria-hidden="true">
+      <span class="rn-l rn-l--dim rn-l--on"></span>
+      <span class="rn-l rn-l--glow rn-l--on"></span>
+      <span class="rn-l rn-l--dim rn-l--off"></span>
+      <span class="rn-l rn-l--glow rn-l--off"></span>
+    </div>
+  </div>
+</div>

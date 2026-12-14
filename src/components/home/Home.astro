@@ -3,6 +3,7 @@
 // El HTML sale del servidor con el aspecto por defecto; scripts/home.ts le da vida.
 import type { Lang } from '../../i18n/ui';
 import { buildHomeView } from '../../lib/home-view';
+import CornerScene from '../corner/CornerScene.astro';
 import A11yPanel from './A11yPanel.astro';
 import About from './About.astro';
 import Faq from './Faq.astro';
@@ -63,6 +64,8 @@ const v = buildHomeView(lang);
           c.add('ph-hero');
         }
         if (ses('turn') != null && motion === 'full') c.add('is-turning');
+        // Vuelve de Mi rincón sin bfcache: la capa del despegue cubre desde el primer pintado y home.ts acuesta la hoja.
+        if (ses('corner-back') === '1' && motion === 'full' && ses('splash') === '1') c.add('is-uncorner');
       } catch (e) {}
     })(document.currentScript.parentElement);
   </script>
@@ -78,6 +81,26 @@ const v = buildHomeView(lang);
   <div class="turn" aria-hidden="true">
     <div class="turn-sheet"></div>
   </div>
+  <!-- «Levantar la esquina» (scripts/lib/peel.ts, estilos en peel.css): al tocar «mi rincón» la hoja del footer se
+       despega por completo. Abajo, el escritorio ya armado (la misma escena de Mi rincón); el rollo y el reverso del
+       papel se mueven solo con transform. Decorativo: aria-hidden, y la escena va inert. También va arriba: al volver
+       de Mi rincón sin bfcache cubre desde el primer pintado (is-uncorner) y no debe asomar el hero. -->
+  {v.cornerLive && (
+  <div class="pk" aria-hidden="true">
+    <div class="pk-under-win">
+      <div class="pk-under">
+        <CornerScene lang={lang} decor />
+      </div>
+      <i class="pk-cast"></i>
+    </div>
+    <i class="pk-roll"></i>
+    <div class="pk-flap-win">
+      <div class="pk-flap"><i class="pk-flap-shade"></i></div>
+    </div>
+  </div>
+  )}
+  <!-- Marca para <link rel="expect"> (Layout.astro): al volver de Mi rincón, el primer pintado espera hasta aquí. -->
+  <i id="pk-end" hidden></i>
 
   <!-- Línea de progreso: un plumón la va pintando en el borde de arriba. -->
   <div class="progress" aria-hidden="true">

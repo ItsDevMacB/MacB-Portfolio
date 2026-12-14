@@ -1,0 +1,2294 @@
+/* ===================== Mi rincón · la escena del escritorio y sus vistas =====================
+   Componentes: components/corner/CornerScene.astro (escena; prop decor = capa de abajo del despegue en la home),
+   CornerLetter / CornerStack / CornerArt (vistas) y CornerBody (página). Script: scripts/corner.ts.
+   Diseño completo: docs/superpowers/specs/2026-12-12-mi-rincon-design.md (§4 escena, §5 vistas).
+   Se importa global en Layout.astro: la home también la usa (debajo de la hoja que se despega), así que todo lo que
+   pinta la escena depende solo de la pantalla (media queries y unidades de contenedor), nunca de la página.
+   Prefijo rn- (verificado sin choques, lección 1). La raíz de la página es .corner.rincon: .corner sola es también
+   la raíz de Privacidad, por eso lo propio de Mi rincón cuelga de .rincon. */
+
+/* ---------- Tokens ----------
+   La madera de la mesa es compartida con la solapa del footer (lo que asoma bajo la esquina doblada): el bloque de
+   degradados mide --rn-wood-size y se ancla abajo a la derecha, así la esquina inferior derecha de la pantalla es
+   el mismo pedazo de madera en la solapa, en la capa del despegue y en Mi rincón. */
+.macb,
+.corner {
+  --rn-wood:
+    repeating-linear-gradient(177deg, rgb(255 236 205 / 0.07) 0 1.5px, transparent 1.5px 7px),
+    repeating-linear-gradient(179.4deg, rgb(92 42 14 / 0.11) 0 1px, transparent 1px 19px),
+    repeating-linear-gradient(181.6deg, rgb(255 222 176 / 0.07) 0 3px, transparent 3px 31px),
+    repeating-linear-gradient(178.2deg, rgb(110 52 18 / 0.07) 0 9px, transparent 9px 67px),
+    linear-gradient(180deg, #ca8450 0%, #bd7140 34%, #ab6131 100%);
+  --rn-wood-size: 2400px 1400px;
+  --rn-wall: #ece5d4;
+  --rn-wall-ink: rgb(27 26 24 / 0.12);
+  --rn-veil: rgb(233 227 211 / 0.8);
+  --rn-paper: #f8f2e3;
+  --rn-pen: #23304f;
+}
+.macb.t-soul,
+.corner.t-soul {
+  --rn-wood:
+    repeating-linear-gradient(177deg, rgb(255 214 170 / 0.05) 0 1.5px, transparent 1.5px 7px),
+    repeating-linear-gradient(179.4deg, rgb(20 8 2 / 0.22) 0 1px, transparent 1px 19px),
+    repeating-linear-gradient(181.6deg, rgb(255 200 150 / 0.05) 0 3px, transparent 3px 31px),
+    repeating-linear-gradient(178.2deg, rgb(30 12 4 / 0.16) 0 9px, transparent 9px 67px),
+    linear-gradient(180deg, #6e3f22 0%, #5e3419 34%, #4a2813 100%);
+  --rn-wall: #2b2521;
+  --rn-wall-ink: rgb(237 230 211 / 0.07);
+  --rn-veil: rgb(18 14 12 / 0.8);
+  --rn-paper: #efe5cf;
+}
+.macb.hc,
+.corner.hc {
+  --rn-wood: linear-gradient(#b9783f, #b9783f);
+  --rn-wall: #f4efe2;
+  --rn-wall-ink: rgb(0 0 0 / 0.16);
+  --rn-veil: rgb(255 255 255 / 0.94);
+  --rn-paper: #ffffff;
+  --rn-pen: #000000;
+}
+.macb.hc.t-soul,
+.corner.hc.t-soul {
+  --rn-wood: linear-gradient(#5a3216, #5a3216);
+  --rn-wall: #111111;
+  --rn-wall-ink: rgb(255 255 255 / 0.14);
+  --rn-veil: rgb(0 0 0 / 0.94);
+}
+/* Stickers en alto contraste (stickers.css solo lo define para la home). */
+.rincon.hc,
+.rincon.hc.t-soul {
+  --stk-edge: #ffffff;
+  --stk-ink: #000;
+  --stk-shadow: none;
+}
+
+/* ---------- Página ---------- */
+.rincon {
+  background: var(--rn-wall);
+}
+.rincon.is-js {
+  overflow: hidden;
+}
+.rincon.is-js .rn-main {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- Escena ----------
+   .rn-scene (contenedor «rincon», ocupa la pantalla) > .rn-cam (la cámara: recibe el zoom) >
+   .rn-wall + .rn-desk (a sangre) + .rn-stage (caja de proporción fija, 1600 × 1000 en horizontal y 800 × 1400 en
+   vertical) + .rn-light. El escenario deja libres arriba la barra (--rn-top) y abajo las pestañas (--rn-bot); los
+   objetos van en % de esa caja y sus medidas en cqw de la caja. La mesa empieza donde la dibuja el escenario:
+   64 % de su alto (horizontal) y 64.3 % (vertical); abajo del escenario sigue siendo mesa. */
+.rn-scene {
+  --rn-top: 88px;
+  --rn-bot: 64px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container: rincon / size;
+  isolation: isolate;
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  .rn-scene {
+    --rn-top: 84px;
+    --rn-bot: 62px;
+  }
+}
+@media (max-height: 520px) {
+  .rn-scene {
+    --rn-top: 70px;
+    --rn-bot: 54px;
+  }
+}
+.rn-cam {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+/* La cámara se mueve: capa propia desde el inicio. Así el acercamiento escala la textura ya pintada en vez de volver a
+   pintar la escena (con sus filtros de crayón) en cada cuadro; por eso los acercamientos son cortos (≤ 1.7×). */
+.rincon.is-js .rn-cam {
+  will-change: transform;
+}
+/* Con «Lo que uso» abierto, el fondo nítido de la vista tapa la escena ampliada: no se pinta (ni se re-rasteriza a 5×). */
+.rn-scene.is-hidden {
+  visibility: hidden;
+}
+.rn-wall {
+  position: absolute;
+  inset: 0;
+  background: var(--rn-wall);
+}
+.rn-wall::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--rn-wall-ink);
+  -webkit-mask: url(../assets/macb/corner/motos.svg) 0 0 / 420px 300px repeat;
+  mask: url(../assets/macb/corner/motos.svg) 0 0 / 420px 300px repeat;
+}
+.rn-wall::after,
+.rn-desk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--grain) 0 0 / 256px 256px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.rn-desk {
+  position: absolute;
+  inset: auto 0 0;
+  top: calc(100% - var(--rn-bot) - 0.36 * min(62.5cqw, 100cqh - var(--rn-top) - var(--rn-bot)));
+  background: var(--rn-wood);
+  background-size: var(--rn-wood-size);
+  background-position: right bottom;
+  box-shadow: 0 -1px 0 rgb(27 26 24 / 0.25);
+}
+/* Donde la pared se junta con la mesa: una sombra corta, como el canto de la madera contra el muro. */
+.rn-desk::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14px;
+  background: linear-gradient(rgb(27 12 4 / 0.28), transparent);
+}
+.rn-stage {
+  position: absolute;
+  left: 50%;
+  bottom: var(--rn-bot);
+  height: min(62.5cqw, 100cqh - var(--rn-top) - var(--rn-bot));
+  aspect-ratio: 1600 / 1000;
+  translate: -50% 0;
+  container: rn-stage / size;
+}
+@container rincon (orientation: portrait) {
+  .rn-desk {
+    top: calc(100% - var(--rn-bot) - 0.357 * min(175cqw, 100cqh - var(--rn-top) - var(--rn-bot)));
+  }
+  .rn-stage {
+    height: min(175cqw, 100cqh - var(--rn-top) - var(--rn-bot));
+    aspect-ratio: 800 / 1400;
+  }
+}
+.no-tex .rn-wall::after,
+.no-tex .rn-desk::after,
+.hc .rn-wall::after,
+.hc .rn-desk::after {
+  display: none;
+}
+
+/* ---------- Dónde va cada cosa (en % del escenario) ---------- */
+.rn-head,
+.rn-obj,
+.rn-laptop-wrap,
+.rn-hint {
+  position: absolute;
+  left: var(--l);
+  top: var(--t);
+}
+.rn-obj,
+.rn-laptop-wrap {
+  width: var(--w);
+}
+.rn-head {
+  --l: 5.5%;
+  --t: 6%;
+}
+.rn-line {
+  --l: 40%;
+  --t: 5.6%;
+  --w: 56.25%;
+  overflow: visible;
+}
+.rn-plant {
+  --l: 2.5%;
+  --t: 39.2%;
+  --w: 12.5%;
+}
+.rn-laptop-wrap {
+  --l: 32.5%;
+  --t: 36.2%;
+  --w: 28.75%;
+}
+.rn-org {
+  --l: 73.75%;
+  --t: 45.2%;
+  --w: 16.25%;
+}
+.rn-kb {
+  --l: 29.375%;
+  --t: 75.2%;
+  --w: 35%;
+}
+.rn-pad {
+  --l: 67.875%;
+  --t: 74.4%;
+  --w: 15.625%;
+}
+.rn-env {
+  --l: 10.75%;
+  --t: 72.8%;
+  --w: 16.25%;
+}
+.rn-hint--art {
+  --l: 31%;
+  --t: 26%;
+}
+.rn-hint--stack {
+  --l: 63.5%;
+  --t: 40%;
+}
+.rn-hint--letter {
+  --l: 13.5%;
+  --t: 64.6%;
+}
+@container rincon (orientation: portrait) {
+  .rn-head {
+    --l: 7%;
+    --t: 2.4%;
+  }
+  /* En vertical la cuerda sale por las orillas: el botón mide lo que el escenario y el hilo con las fotos (.rn-line-in)
+     sobresale, así el área del control cabe en la pantalla. */
+  .rn-line {
+    --l: 0%;
+    --t: 20.5%;
+    --w: 100%;
+    --li: -18.75%;
+    --wi: 137.5%;
+  }
+  .rn-plant {
+    --l: 0.75%;
+    --t: 46.6%;
+    --w: 20%;
+  }
+  .rn-laptop-wrap {
+    --l: 21.25%;
+    --t: 41.7%;
+    --w: 55%;
+  }
+  .rn-org {
+    --l: 76.5%;
+    --t: 52%;
+    --w: 22.5%;
+  }
+  .rn-kb {
+    --l: 11.25%;
+    --t: 66.4%;
+    --w: 77.5%;
+  }
+  .rn-env {
+    --l: 6.5%;
+    --t: 83.6%;
+    --w: 30%;
+  }
+  .rn-pad {
+    --l: 58%;
+    --t: 84.4%;
+    --w: 31.25%;
+  }
+  .rn-hint--art {
+    --l: 6%;
+    --t: 35.6%;
+  }
+  .rn-hint--stack {
+    --l: 62%;
+    --t: 35.6%;
+  }
+  .rn-hint--letter {
+    --l: 9%;
+    --t: 79.2%;
+  }
+}
+
+/* ---------- Objetos ---------- */
+.rn-obj {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button.rn-obj {
+  cursor: pointer;
+  transition: translate 0.25s var(--ease-out);
+}
+:where(.rn-obj, .rn-laptop) > svg.sk:not(.rn-pin) {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: var(--stk-shadow);
+}
+.rn-scene button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 0.6cqw;
+  border-radius: 1cqw;
+}
+/* Al volver de una vista con el mouse (y cerrar con Esc), el objeto recibe el foco sin anillo (scripts/corner.ts). */
+.rn-scene .is-quiet:focus-visible {
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rincon:not(.no-anim) button.rn-obj:hover {
+    translate: 0 -0.35cqw;
+  }
+}
+button.rn-obj:active {
+  translate: 0 0.1cqw;
+}
+
+/* Título: letras recortadas de papel (borde blanco del troquel con paint-order), con su etiqueta a mano. */
+.rn-title {
+  margin: 0;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: 6.4cqw;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  color: var(--stk-ink);
+  -webkit-text-stroke: 0.55cqw var(--stk-edge);
+  paint-order: stroke fill;
+  filter: var(--stk-shadow);
+}
+/* «My corner» es más ancho que «Mi rincón»: un poco más chico para no tocar el tendedero. */
+html[lang='en'] .rn-title {
+  font-size: 5.6cqw;
+}
+.rn-sub {
+  position: relative;
+  display: inline-block;
+  margin: 1.4cqw 0 0 0.4cqw;
+  padding: 0.5cqw 1.2cqw 0.6cqw;
+  background:
+    var(--grain) 0 0 / 220px 220px,
+    #f4efe2;
+  color: #1b1a18;
+  font-family: var(--ff-h);
+  font-weight: 500;
+  font-size: max(16px, 1.75cqw);
+  line-height: 1.3;
+  rotate: -2deg;
+  box-shadow: 0 0.2cqw 0.5cqw rgb(27 26 24 / 0.18);
+}
+.rn-sub::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -0.7cqw;
+  width: 5cqw;
+  height: 1.4cqw;
+  translate: -50% 0;
+  rotate: 3deg;
+  background: rgb(240 195 46 / 0.55);
+}
+.hc .rn-sub {
+  background: #fff;
+  border: 2px solid #000;
+}
+@container rn-stage (aspect-ratio < 1) {
+  .rn-title {
+    font-size: 12.5cqw;
+    -webkit-text-stroke-width: 1.1cqw;
+  }
+  .rn-sub {
+    margin-top: 2.8cqw;
+    padding: 1cqw 2.4cqw 1.2cqw;
+    font-size: max(16px, 3.6cqw);
+  }
+  .rn-sub::before {
+    top: -1.4cqw;
+    width: 10cqw;
+    height: 2.8cqw;
+  }
+}
+
+/* Tendedero: la caja del hilo (.rn-line-in) mide 1000 × 250 unidades; las piezas cuelgan dentro con su pinza. */
+.rn-line-in {
+  position: relative;
+  display: block;
+  width: var(--wi, 100%);
+  margin-left: var(--li, 0%);
+  aspect-ratio: 1000 / 250;
+}
+.rn-line-svg {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.rn-print {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  padding: 0.6%;
+  background: #fbf8f1;
+  box-shadow:
+    0 1px 1px rgb(27 26 24 / 0.22),
+    0 0.4cqw 0.9cqw rgb(27 26 24 / 0.16);
+  rotate: var(--r);
+  transform-origin: 50% 0;
+}
+.rn-print img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.t-soul .rn-print {
+  filter: brightness(0.9) saturate(0.92);
+}
+.rn-line .rn-pin {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 2.4%;
+  height: auto;
+  translate: -50% 0;
+  overflow: visible;
+}
+@keyframes rn-sway {
+  0%,
+  100% {
+    rotate: var(--r);
+  }
+  28% {
+    rotate: calc(var(--r) + 4deg);
+  }
+  58% {
+    rotate: calc(var(--r) - 2.4deg);
+  }
+  82% {
+    rotate: calc(var(--r) + 1deg);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rincon:not(.no-anim) .rn-line:hover .rn-print {
+    animation: rn-sway 1.4s ease-in-out var(--d) 1;
+  }
+}
+.rn-scene.is-breeze .rn-print {
+  animation: rn-sway 1.8s ease-in-out var(--d) 1;
+}
+.rn-line:hover {
+  translate: none !important;
+}
+
+/* Laptop: el fondo de pantalla encima de la pantalla oscura del dibujo; la barra de luz con su brillo. */
+/* inset: auto porque --l/--t se heredan de .rn-laptop-wrap y, con position: relative, la correrían a un lado. */
+.rn-laptop {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+}
+.rn-screen-img {
+  position: absolute;
+  left: 12.609%;
+  top: 12.727%;
+  width: 74.783%;
+  height: 69.091%;
+  object-fit: cover;
+  border-radius: 2px;
+  /* El rojo promedio del fondo de pantalla mientras carga: entre la home y Mi rincón la pantalla no parpadea. */
+  background: linear-gradient(#80261d, #6e1d17);
+}
+.rn-laptop::after {
+  content: '';
+  position: absolute;
+  left: 12.609%;
+  top: 12.727%;
+  width: 74.783%;
+  height: 69.091%;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.16), transparent 38%);
+  pointer-events: none;
+}
+.rn-led {
+  fill: #ffe7b0;
+  transition: fill 0.3s;
+}
+.rn-glow {
+  position: absolute;
+  left: 27.6%;
+  top: 5.2%;
+  width: 44.8%;
+  height: 1.3%;
+  border-radius: 99px;
+  background: #fff1cc;
+  box-shadow:
+    0 0 0.5cqw 0.15cqw rgb(255 214 140 / 0.9),
+    0 1cqw 3cqw 0.6cqw rgb(255 196 110 / 0.32);
+  pointer-events: none;
+  transition: opacity 0.35s;
+}
+/* WCAG 2.5.8: en celular la barra mide menos de 24 px de alto; crece pareja desde su centro (arriba está el tendedero
+   y abajo la laptop), así que en escritorio queda igual: de -4 % a 11 %. */
+.rn-lamp {
+  position: absolute;
+  left: 24%;
+  top: 3.5%;
+  width: 52%;
+  height: 15%;
+  min-height: 24px;
+  translate: 0 -50%;
+  padding: 0;
+  border: 0;
+  border-radius: 1cqw;
+  background: transparent;
+  cursor: pointer;
+}
+.rn-scene.is-off .rn-led {
+  fill: #4a4340;
+}
+.rn-scene.is-off .rn-glow {
+  opacity: 0;
+}
+
+/* Sobre. Abrir (corner.ts: is-open): la solapa se dobla hacia arriba (se encoge hasta la bisagra y aparece el
+   forro) y la carta sube. is-empty: la carta voló y el sobre queda abierto mientras se lee. Cerrar (is-shut): baja la
+   carta, se dobla el forro y al final cae la solapa. El troquel (.sk-cut) tiene las mismas piezas y las sigue. */
+.rn-env {
+  rotate: -6deg;
+}
+.rn-flap,
+.rn-flap-in,
+.rn-env-letter {
+  transform-box: fill-box;
+}
+.rn-flap {
+  transform-origin: 50% 0;
+  transition: transform 0.25s var(--ease-out);
+}
+.rn-flap-in {
+  transform-origin: 50% 100%;
+  transform: scaleY(0);
+  transition: transform 0.16s ease-in;
+}
+.rn-env-letter {
+  transition: transform 0.3s var(--ease-out);
+}
+.rn-env.is-open .rn-flap {
+  transform: scaleY(0);
+  transition: transform 0.14s ease-in;
+}
+.rn-env.is-open .rn-flap-in {
+  transform: scaleY(1);
+  transition: transform 0.16s ease-out 0.14s;
+}
+.rn-env.is-open .rn-env-letter {
+  transform: translateY(-48px);
+  transition: transform 0.3s var(--ease-out) 0.26s;
+}
+.rn-env.is-empty .rn-env-letter {
+  visibility: hidden;
+}
+.rn-env.is-shut .rn-env-letter {
+  transition: transform 0.22s ease-in;
+}
+.rn-env.is-shut .rn-flap-in {
+  transition: transform 0.14s ease-in 0.2s;
+}
+.rn-env.is-shut .rn-flap {
+  transition: transform 0.2s var(--ease-out) 0.32s;
+}
+.rn-env-t {
+  font-family: var(--ff-h);
+  font-size: 22px;
+  font-weight: 600;
+  fill: var(--rn-pen);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rincon:not(.no-anim) .rn-env:not(.is-open, .is-shut):hover .rn-flap {
+    transform: scaleY(0.84);
+  }
+}
+.rn-note-t {
+  font-family: var(--ff-h);
+  font-size: 13px;
+  font-weight: 600;
+  fill: #1b1a18;
+}
+
+/* Planta, teclado y mouse: piezas que se mueven. */
+.rn-foliage {
+  transform-box: view-box;
+  transform-origin: 100px 196px;
+}
+@keyframes rn-leaf {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 2.4deg;
+  }
+  65% {
+    rotate: -1.6deg;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rincon:not(.no-anim) .rn-plant:hover .rn-foliage {
+    animation: rn-leaf 1.3s ease-in-out 1;
+  }
+}
+.rn-scene.is-breeze .rn-foliage {
+  animation: rn-leaf 1.6s ease-in-out 0.1s 1;
+}
+.rn-key {
+  transform-box: fill-box;
+  transition: transform 0.07s ease-out;
+}
+.rn-key.is-down {
+  transform: translateY(1.8px);
+}
+.rn-key.is-down rect:last-child {
+  opacity: 0.55;
+}
+.rn-mouse {
+  transform-box: view-box;
+}
+
+/* ---------- Luz ----------
+   Encendida: la barra alumbra la mesa (luz cálida); en ALMA además el cuarto se oscurece alrededor. Apagada: queda el
+   brillo frío de la pantalla. Cuatro capas a pantalla completa que solo cambian de opacidad. --hs es el alto del
+   escenario (misma fórmula que .rn-stage): con él, la luz cae siempre bajo la barra, mida lo que mida la pantalla. */
+.rn-light {
+  --hs: min(62.5cqw, 100cqh - var(--rn-top) - var(--rn-bot));
+  --lx: calc(50% - var(--hs) * 0.05);
+  --ly: calc(100% - var(--rn-bot) - var(--hs) * 0.28);
+  --sy: calc(100% - var(--rn-bot) - var(--hs) * 0.47);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+@container rincon (orientation: portrait) {
+  .rn-light {
+    --hs: min(175cqw, 100cqh - var(--rn-top) - var(--rn-bot));
+    --lx: 49%;
+    --ly: calc(100% - var(--rn-bot) - var(--hs) * 0.3);
+    --sy: calc(100% - var(--rn-bot) - var(--hs) * 0.47);
+  }
+}
+.rn-l {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-io);
+}
+.rn-l--glow.rn-l--on {
+  opacity: 1;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    calc(var(--hs) * 0.62) calc(var(--hs) * 0.36) at var(--lx) var(--ly),
+    rgb(255 200 120 / 0.75),
+    rgb(255 200 120 / 0) 100%
+  );
+}
+.rn-l--glow.rn-l--off {
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    calc(var(--hs) * 0.4) calc(var(--hs) * 0.3) at var(--lx) var(--sy),
+    rgb(140 185 255 / 0.6),
+    rgb(140 185 255 / 0) 100%
+  );
+}
+.rn-scene.is-off .rn-l--glow.rn-l--on {
+  opacity: 0;
+}
+.rn-scene.is-off .rn-l--glow.rn-l--off {
+  opacity: 1;
+}
+.t-soul .rn-l--dim {
+  mix-blend-mode: multiply;
+}
+.t-soul .rn-l--dim.rn-l--on {
+  opacity: 1;
+  background: radial-gradient(
+    calc(var(--hs) * 0.95) calc(var(--hs) * 0.6) at var(--lx) var(--ly),
+    #fff 0%,
+    #a08a7a 60%,
+    #5e4f46 100%
+  );
+}
+.t-soul .rn-l--dim.rn-l--off {
+  background: radial-gradient(
+    calc(var(--hs) * 0.5) calc(var(--hs) * 0.38) at var(--lx) var(--sy),
+    #c9d3e6 0%,
+    #4b4652 55%,
+    #2a2629 100%
+  );
+}
+.t-soul .rn-l--glow.rn-l--on {
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    calc(var(--hs) * 0.55) calc(var(--hs) * 0.3) at var(--lx) var(--ly),
+    rgb(255 168 86 / 0.3),
+    rgb(255 168 86 / 0) 100%
+  );
+}
+.t-soul .rn-l--glow.rn-l--off {
+  mix-blend-mode: screen;
+  background: radial-gradient(
+    calc(var(--hs) * 0.36) calc(var(--hs) * 0.26) at var(--lx) var(--sy),
+    rgb(120 165 255 / 0.22),
+    rgb(120 165 255 / 0) 100%
+  );
+}
+.t-soul .rn-scene.is-off .rn-l--dim.rn-l--on {
+  opacity: 0;
+}
+.t-soul .rn-scene.is-off .rn-l--dim.rn-l--off {
+  opacity: 1;
+}
+.hc .rn-light {
+  display: none;
+}
+
+/* ---------- Etiquetas a mano con flecha (solo en Mi rincón) ---------- */
+.rn-hint {
+  z-index: 3;
+  display: block;
+  color: var(--ink);
+  cursor: pointer;
+}
+.t-soul .rn-hint {
+  color: var(--cream);
+}
+.rn-hint-t {
+  display: block;
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: max(16px, 1.95cqw);
+  line-height: 1.1;
+  white-space: nowrap;
+  transition: opacity 0.4s ease 0.55s;
+}
+.rn-hint-a {
+  position: absolute;
+  /* Adorno: la flecha nunca intercepta el clic de lo que tenga debajo (p. ej. la lámpara a 320 px con texto grande). */
+  pointer-events: none;
+  width: max(48px, 6.4cqw);
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rn-hint-a path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.7s var(--ease-out) 0.6s;
+}
+.rn-hint-a path + path {
+  transition-delay: 1.15s;
+  transition-duration: 0.25s;
+}
+.rn-hint--art .rn-hint-a {
+  left: 88%;
+  bottom: 45%;
+}
+.rn-hint--stack .rn-hint-a {
+  right: 96%;
+  top: 40%;
+}
+.rn-hint--letter .rn-hint-a {
+  left: 18%;
+  top: 92%;
+}
+@container rn-stage (aspect-ratio < 1) {
+  .rn-hint-t {
+    font-size: max(16px, 3.9cqw);
+  }
+  .rn-hint-a {
+    width: max(44px, 12cqw);
+  }
+  .rn-hint--stack .rn-hint-a {
+    right: auto;
+    left: -10%;
+    top: 96%;
+    rotate: -20deg;
+  }
+  .rn-hint--letter .rn-hint-a {
+    left: 72%;
+    top: 30%;
+    rotate: -60deg;
+  }
+}
+
+/* ---------- Stickers (los de Mac Miller, arrastrables) ---------- */
+.rn-stk {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  transition: opacity 0.3s steps(3, end) 0.75s;
+}
+.rincon .stk {
+  touch-action: none;
+}
+.rincon .stk-boil {
+  animation: none;
+}
+.stk--mc-estrellita {
+  left: 4.4%;
+  top: 31%;
+  width: 4.4%;
+}
+.stk--mc-vinil {
+  left: 20.6%;
+  top: 38%;
+  width: 8.75%;
+}
+/* WCAG 2.5.8: en el escenario chico (celular acostado) ningún sticker baja de 24 px de ancho; la copia decorativa de
+   la home usa la misma regla, así la hoja que se despega sigue cuadrando con la página. */
+.rn-stage .stk {
+  min-width: 24px;
+}
+.stk--mc-swimming {
+  left: 65.6%;
+  top: 23%;
+  width: 6.4%;
+}
+.stk--mc-divine {
+  left: 77%;
+  top: 27.5%;
+  width: 7.5%;
+}
+.stk--mc-circles {
+  left: 88.6%;
+  top: 32%;
+  width: 7.5%;
+}
+.stk--mc-cafe {
+  left: 86.2%;
+  top: 74%;
+  width: 6%;
+}
+.stk--mc-cabeza {
+  left: 91%;
+  top: 56%;
+  width: 5.6%;
+}
+@container rn-stage (aspect-ratio < 1) {
+  .stk--mc-swimming,
+  .stk--mc-divine,
+  .stk--mc-circles {
+    display: none;
+  }
+  .stk--mc-vinil {
+    left: 76%;
+    top: 3%;
+    width: 17%;
+  }
+  .stk--mc-estrellita {
+    left: 62%;
+    top: 14%;
+    width: 8%;
+  }
+  .stk--mc-cabeza {
+    left: 82%;
+    top: 42.5%;
+    width: 13%;
+  }
+  .stk--mc-cafe {
+    left: 88%;
+    top: 69%;
+    width: 11%;
+  }
+}
+
+/* ---------- Barra superior y pestañas de índice ---------- */
+.rincon .pg-top {
+  position: absolute;
+  inset: 0 0 auto;
+  transition: translate 0.55s var(--ease-out) 0.1s;
+}
+/* A 320 la barra no cabía en una fila: se partía en dos y la segunda tapaba la vista abierta. */
+@media (max-width: 359px) {
+  .rincon .pg-top {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  .rincon .pg-tools {
+    gap: 6px;
+  }
+}
+@media (max-width: 420px) {
+  .rn-back {
+    padding: 0 14px;
+  }
+  .rn-back-t {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* La fila nunca pasa del ancho de la pantalla: si no cabe, la etiqueta de varias palabras se parte en renglones
+   (las de una palabra no se parten). */
+.rn-tabs {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 25;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100% - 12px);
+  translate: -50% 0;
+  transition: translate 0.55s var(--ease-out) 0.2s;
+}
+.rn-tab {
+  --tab: #f4efe2;
+  flex: 0 1 auto;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  min-height: 52px;
+  padding: 12px 18px 14px;
+  border: 2px solid #1b1a18;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  background:
+    var(--grain) 0 0 / 220px 220px,
+    var(--tab);
+  color: #1b1a18;
+  font-family: var(--ff-t);
+  font-weight: 700;
+  font-size: calc(var(--k) * 16px);
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  translate: 0 10px;
+  box-shadow: 0 -2px 8px rgb(27 26 24 / 0.12);
+  transition: translate 0.2s var(--ease-out);
+}
+.rn-tab--letter {
+  --tab: #e2d36b;
+}
+.rn-tab--stack {
+  --tab: #8eb0db;
+}
+.rn-tab--art {
+  --tab: #e6a78a;
+}
+.rn-tab[aria-current] {
+  translate: 0 0;
+  padding-bottom: 22px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rn-tab:hover {
+    translate: 0 4px;
+  }
+  .rn-tab[aria-current]:hover {
+    translate: 0 0;
+  }
+}
+.rn-tab:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.rn-tab-s {
+  display: none;
+}
+.t-soul .rn-tab {
+  border-color: #0d0b0a;
+  filter: brightness(0.92);
+}
+.hc .rn-tab {
+  background: #fff;
+  border-width: 3px;
+  filter: none;
+}
+.hc .rn-tab[aria-current] {
+  background: #000;
+  color: #fff;
+}
+/* En celular la pestaña muestra la etiqueta corta, que también es su nombre accesible (WCAG 2.5.3). */
+@media (max-width: 560px) {
+  .rn-tabs {
+    gap: 4px;
+  }
+  .rn-tab {
+    padding-inline: 12px;
+    white-space: normal;
+    line-height: 1.1;
+  }
+  .rn-tab-l {
+    display: none;
+  }
+  .rn-tab-s {
+    display: inline;
+  }
+}
+@media (max-width: 360px) {
+  .rn-tab {
+    padding-inline: 9px;
+  }
+}
+
+/* ---------- Llegada y salida ----------
+   is-enter (script inline, con movimiento): la barra, las pestañas, las etiquetas y los stickers esperan escondidos;
+   así el primer cuadro es el mismo que dejó la hoja de la home. corner.ts quita is-enter y entran solos.
+   is-leaving («volver» desde el escritorio): se van rápido y la home acuesta la hoja con el escritorio solo. */
+.rincon:is(.is-enter, .is-leaving) .pg-top {
+  translate: 0 -130%;
+}
+.rincon:is(.is-enter, .is-leaving) .rn-tabs {
+  translate: -50% 120%;
+}
+.rincon:is(.is-enter, .is-leaving) .rn-hint-t {
+  opacity: 0;
+}
+.rincon:is(.is-enter, .is-leaving) .rn-hint-a path {
+  stroke-dashoffset: 1;
+}
+.rincon:is(.is-enter, .is-leaving) .rn-stk {
+  opacity: 0;
+}
+.rincon.is-leaving :is(.pg-top, .rn-tabs) {
+  transition: translate 0.26s cubic-bezier(0.5, 0, 0.75, 0);
+}
+.rincon.is-leaving :is(.rn-hint-t, .rn-stk) {
+  transition: opacity 0.18s;
+}
+.rincon.is-leaving .rn-hint-a path {
+  transition: stroke-dashoffset 0.2s;
+}
+
+/* ---------- Velo y vistas ---------- */
+.rn-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: var(--rn-veil);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.rincon.is-js .rn-view {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  visibility: hidden;
+  padding: var(--rn-top) 16px calc(var(--rn-bot) + 10px);
+  outline: none;
+}
+.rincon.is-js .rn-view.is-open {
+  visibility: visible;
+}
+/* Cerradas no se pintan ni bajan sus imágenes; corner.ts las «calienta» (is-warm) al acercarse a un objeto o en reposo. */
+.rincon.is-js .rn-view:not(.is-open, .is-warm) {
+  content-visibility: hidden;
+}
+.rn-view {
+  --rn-top: 88px;
+  --rn-bot: 64px;
+}
+@media (max-width: 700px) {
+  .rn-view {
+    --rn-top: 84px;
+    --rn-bot: 62px;
+  }
+}
+@media (max-height: 520px) {
+  .rn-view {
+    --rn-top: 70px;
+    --rn-bot: 54px;
+  }
+}
+
+/* Botones redondos de las vistas (hojas, piezas). */
+.rn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--ff-t);
+  font-weight: 700;
+  font-size: calc(var(--k) * 16px);
+  cursor: pointer;
+  transition:
+    scale 0.12s ease-out,
+    opacity 0.2s;
+}
+.rn-pill:active {
+  scale: 0.97;
+}
+.rn-pill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.rn-pill--icon {
+  width: 52px;
+  padding: 0;
+}
+.rn-pill svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rn-pill:focus-visible,
+.rn-tag:focus-visible,
+.rn-win-tab:focus-visible,
+.rn-code:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* ---------- La carta ---------- */
+.rincon.is-js .rn-letter.is-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.rn-papers {
+  position: relative;
+  width: min(600px, 100%);
+  height: min(100%, 860px);
+  flex: 0 1 auto;
+}
+.rincon.is-js .rn-papers {
+  height: min(calc(100dvh - var(--rn-top) - var(--rn-bot) - 86px), 860px);
+}
+.rn-sheet {
+  position: relative;
+  color: var(--rn-pen);
+  font-family: var(--ff-h);
+  font-weight: 400;
+  font-size: max(20px, var(--kb));
+  line-height: 1.62;
+  background:
+    linear-gradient(
+      180deg,
+      transparent calc(33.33% - 1px),
+      rgb(27 26 24 / 0.07) calc(33.33% - 1px),
+      rgb(255 255 255 / 0.55) calc(33.33% + 1px),
+      transparent calc(33.33% + 2px),
+      transparent calc(66.66% - 1px),
+      rgb(27 26 24 / 0.07) calc(66.66% - 1px),
+      rgb(255 255 255 / 0.55) calc(66.66% + 1px),
+      transparent calc(66.66% + 2px)
+    ),
+    var(--grain) 0 0 / 220px 220px,
+    var(--rn-paper);
+  box-shadow:
+    0 1px 2px rgb(27 26 24 / 0.2),
+    0 18px 40px rgb(27 26 24 / 0.22);
+}
+.t-soul .rn-sheet {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 20px 44px rgb(0 0 0 / 0.5);
+}
+.hc .rn-sheet {
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: none;
+}
+.rincon.is-js .rn-sheet {
+  position: absolute;
+  inset: 0;
+}
+/* Orden del montón (corner.ts pone data-pos y el desfase de cada hoja). */
+.rn-sheet[data-pos='0'] {
+  z-index: 3;
+}
+.rn-sheet[data-pos='1'] {
+  z-index: 2;
+}
+.rn-sheet[data-pos='2'] {
+  z-index: 1;
+}
+.rincon.is-js .rn-papers {
+  touch-action: pan-y;
+}
+.rn-sheet-in {
+  height: 100%;
+  padding: 40px 46px 36px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.rn-sheet-in::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+/* El área con scroll termina 26 px antes del borde de abajo (ahí solo hay papel) y su texto se desvanece al final:
+   avisa que la hoja sigue y, en las hojas de abajo del montón (corridas hasta ~21 px), no asoma texto por la orilla. */
+.rincon.is-js .rn-sheet-in {
+  height: calc(100% - 26px);
+  padding-bottom: 10px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 30px), transparent);
+}
+/* La hoja se recorre con teclado: el área con scroll recibe el foco y el anillo se dibuja en la hoja entera (la
+   máscara del final desvanecería el del área). El contorno transparente se ve en el modo de colores forzados. */
+.rn-sheet-in:focus-visible {
+  outline: 3px solid transparent;
+}
+.rn-sheet:has(> .rn-sheet-in:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.rn-sheet p {
+  margin: 0 0 0.85em;
+}
+.rn-lt-place {
+  font-size: max(18px, var(--kb));
+  opacity: 0.8;
+}
+.rn-lt-hello {
+  font-weight: 600;
+}
+.rn-lt-more {
+  text-align: right;
+  opacity: 0.65;
+}
+.rn-letter.is-legible .rn-sheet {
+  font-family: var(--ff-t);
+  font-size: max(18px, var(--kb));
+  line-height: 1.6;
+}
+.rn-pola {
+  position: relative;
+  float: right;
+  width: min(36%, 180px);
+  margin: -14px -18px 12px 18px;
+  padding: 8px 8px 0;
+  background: #fffdf8;
+  rotate: 4deg;
+  box-shadow: 0 6px 14px rgb(27 26 24 / 0.2);
+}
+.rn-pola img,
+.rn-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rn-pola figcaption,
+.rn-photo figcaption {
+  padding: 6px 2px 8px;
+  font-size: calc(var(--k) * 16px);
+  line-height: 1.2;
+  text-align: center;
+}
+.rn-tape {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  z-index: 1;
+  width: 70px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: rgb(240 195 46 / 0.55);
+}
+.rn-photo {
+  position: relative;
+  float: right;
+  width: min(40%, 230px);
+  margin: 6px -10px 12px 20px;
+  padding: 8px 8px 0;
+  background: #fffdf8;
+  rotate: -2.5deg;
+  box-shadow: 0 6px 14px rgb(27 26 24 / 0.2);
+}
+.rn-clip {
+  position: absolute;
+  left: 22%;
+  top: -18px;
+  z-index: 1;
+  width: 18px;
+  height: 48px;
+  border: 3px solid #9d9d9f;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 3px transparent;
+}
+.rn-clip::after {
+  content: '';
+  position: absolute;
+  inset: 6px 3px 10px;
+  border: 3px solid #9d9d9f;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+.rn-lt-foot {
+  position: relative;
+  margin-top: 0.6em;
+}
+.rn-lt-bye {
+  margin-bottom: 0.2em !important;
+}
+.rn-sign {
+  display: block;
+  width: min(190px, 52%);
+  height: auto;
+  margin: 0 0 14px 8px;
+  overflow: visible;
+}
+.rn-sign path {
+  fill: none;
+  stroke: var(--rn-pen);
+  stroke-width: 2.26;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rn-ps {
+  position: relative;
+  z-index: 1;
+  max-width: 300px;
+  padding: 14px 16px 16px;
+  background: #f0c32e;
+  color: #1b1a18;
+  rotate: -2deg;
+  box-shadow: 0 8px 16px rgb(27 26 24 / 0.2);
+}
+.rn-ps p {
+  margin: 0 !important;
+  font-size: max(18px, var(--kb));
+  line-height: 1.4;
+}
+.rn-ps a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.hc .rn-ps {
+  background: #fff;
+  border: 2px solid #000;
+}
+/* Sello «i love life, THANK YOU.» (ThankYouStamp.astro): tinta roja que se mezcla con el papel. */
+.nb-stamp {
+  --ty-ink: #e3131b;
+  position: relative;
+  width: min(54%, 280px);
+  margin: -46px 0 0 auto;
+  rotate: -4deg;
+  mix-blend-mode: multiply;
+  opacity: 0.92;
+}
+.t-soul .nb-stamp {
+  --ty-ink: #c8262a;
+}
+.ty-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ty-fill {
+  fill: var(--ty-ink);
+}
+.ty-line {
+  fill: none;
+  stroke: var(--ty-ink);
+  stroke-width: 39px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.nb-stamp.is-armed {
+  opacity: 0;
+  scale: 1.16;
+}
+.nb-stamp.is-armed.is-inked {
+  animation: rn-stamp 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.1) forwards;
+}
+@keyframes rn-stamp {
+  0% {
+    opacity: 0;
+    scale: 1.16;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.97;
+  }
+  100% {
+    opacity: 0.92;
+    scale: 1;
+  }
+}
+.hc .nb-stamp {
+  --ty-ink: #c00000;
+  mix-blend-mode: normal;
+  opacity: 1;
+}
+.rn-lt-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.rn-lt-count,
+.rn-gl-count {
+  min-width: 9ch;
+  margin: 0;
+  color: var(--text);
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: calc(var(--k) * 16px);
+  text-align: center;
+}
+/* «Hoja 1 de 3» en una línea (con texto más grande puede partirse). */
+.rincon:not(.k125, .k150) .rn-lt-count {
+  white-space: nowrap;
+}
+/* En celular las flechas de la carta van solo con icono, como las de la galería; el nombre sigue en aria-label. */
+@media (max-width: 420px) {
+  .rn-lt-nav {
+    gap: 8px;
+  }
+  .rn-lt-nav .rn-pill {
+    width: 52px;
+    padding: 0;
+  }
+  .rn-lt-nav .rn-pill span {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .rn-sheet-in {
+    padding: 28px 24px 26px;
+  }
+  .rn-sheet {
+    font-size: max(19px, var(--kb));
+  }
+  .rn-pola {
+    margin: -8px -10px 10px 12px;
+  }
+}
+
+/* Carta doblada (la arma corner.ts al abrir): tres tercios de la primera hoja que se desdoblan en 3D. Cada tercio
+   lleva una copia de la hoja entera recortada a su franja, así al terminar se cambia por la hoja real sin que se note.
+   Nada de opacity aquí: en preserve-3d aplana el doblez (lección 7). */
+.rn-fold {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  perspective: 1700px;
+  pointer-events: none;
+}
+.rn-fold-shade {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    0 1px 2px rgb(27 26 24 / 0.2),
+    0 18px 40px rgb(27 26 24 / 0.22);
+}
+.t-soul .rn-fold-shade {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 20px 44px rgb(0 0 0 / 0.5);
+}
+.hc .rn-fold-shade {
+  box-shadow: none;
+}
+.rn-fp {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 33.34%;
+  transform-style: preserve-3d;
+}
+.rn-fp--1 {
+  top: 0;
+  transform-origin: 50% 100%;
+}
+.rn-fp--2 {
+  top: 33.33%;
+}
+.rn-fp--3 {
+  top: 66.66%;
+  transform-origin: 50% 0;
+}
+.rn-fp-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background:
+    var(--grain) 0 0 / 220px 220px,
+    var(--rn-paper);
+}
+.rincon .rn-fold .rn-sheet {
+  inset: auto 0 auto 0;
+  top: 0;
+  height: 300%;
+  box-shadow: none;
+  transform: none;
+  visibility: visible;
+  opacity: 1;
+}
+.rincon .rn-fp--2 .rn-sheet {
+  top: -100%;
+}
+.rincon .rn-fp--3 .rn-sheet {
+  top: -200%;
+}
+.rn-fp-back {
+  display: grid;
+  place-items: center;
+  transform: rotateX(180deg);
+  color: var(--rn-pen);
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: clamp(26px, 4vw, 40px);
+  background:
+    linear-gradient(rgb(27 26 24 / 0.05), rgb(27 26 24 / 0.05)),
+    var(--grain) 0 0 / 220px 220px,
+    var(--rn-paper);
+}
+.hc .rn-fp-back {
+  background: #fff;
+  border: 2px solid #000;
+}
+
+/* ---------- Lo que uso (pantalla) ---------- */
+.rincon.is-js .rn-screen.is-open {
+  display: grid;
+  place-items: center;
+}
+.rn-screen {
+  isolation: isolate;
+  overflow: hidden;
+}
+/* El fondo de pantalla nítido: corner.ts le da su caja (16:9, cubriendo la ventana) y lo hace crecer desde la pantalla
+   de la laptop con transform + clip-path. */
+.rn-screen-bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.rincon:not(.is-js) .rn-screen-bg {
+  display: none;
+}
+.rn-win {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(960px, 100%);
+  height: min(640px, 100%);
+  overflow: hidden;
+  border: 2px solid #0d0b0a;
+  border-radius: 14px;
+  background:
+    linear-gradient(#141110 0 0) 0 0 / 100% var(--rn-strip, 0px) no-repeat,
+    #1d1a19;
+  color: #ede6d3;
+  box-shadow:
+    0 2px 0 rgb(255 255 255 / 0.06) inset,
+    0 30px 70px rgb(0 0 0 / 0.5);
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-size: calc(var(--k) * 16px);
+  line-height: 1.75;
+}
+.rincon.is-js .rn-win {
+  height: min(640px, calc(100dvh - var(--rn-top) - var(--rn-bot) - 24px));
+}
+.rn-win-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 10px 0;
+  overflow-x: auto;
+  background: #141110;
+  scrollbar-width: none;
+  scroll-padding-inline: 44px;
+}
+/* corner.ts marca la orilla que esconde más pestañas; scroll-padding deja la pestaña enfocada fuera del desvanecido. */
+.rn-win-tabs.is-more-r {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+}
+.rn-win-tabs.is-more-l {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px);
+  mask-image: linear-gradient(90deg, transparent, #000 44px);
+}
+.rn-win-tabs.is-more-l.is-more-r {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 44px, #000 calc(100% - 44px), transparent);
+}
+.rn-win-tab {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 9px 9px 0 0;
+  background: transparent;
+  color: #b8ae9c;
+  font: inherit;
+  cursor: pointer;
+}
+@media (max-width: 420px) {
+  .rn-win-tabs {
+    padding-inline: 6px;
+  }
+  .rn-win-tab {
+    padding: 0 11px;
+  }
+}
+.rn-win-tab[aria-selected='true'] {
+  background: #1d1a19;
+  color: #f4efe2;
+  box-shadow: inset 0 3px 0 #e8b92b;
+}
+.rn-code {
+  overflow: auto;
+  padding: 18px 0 24px;
+  overscroll-behavior: contain;
+}
+.rn-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ln;
+}
+.rn-lines li {
+  counter-increment: ln;
+  min-height: 1.75em;
+  padding: 0 22px 0 3.6em;
+  text-indent: -3.6em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rn-lines li::before {
+  content: counter(ln);
+  display: inline-block;
+  width: 3.6em;
+  padding-right: 1.3em;
+  text-align: right;
+  text-indent: 0;
+  color: #8a8174;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tk-c {
+  color: #9a917f;
+}
+.tk-k {
+  color: #84aaea;
+}
+.tk-n {
+  color: #e8b92b;
+}
+.tk-p {
+  color: #ef7a8d;
+}
+.tk-s {
+  color: #eab092;
+}
+.tk-h {
+  color: #e8b92b;
+  font-weight: 700;
+}
+.tk-x {
+  color: #ede6d3;
+}
+.rn-win-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding: 7px 16px;
+  background: #2f5da8;
+  color: #f4efe2;
+  font-size: calc(var(--k) * 16px);
+  line-height: 1.3;
+}
+.hc .rn-win {
+  border: 3px solid #fff;
+  background: #000;
+}
+.hc .rn-win-tab[aria-selected='true'] {
+  background: #000;
+  color: #fff;
+  box-shadow: inset 0 4px 0 #fff;
+}
+.hc :is(.tk-c, .tk-k, .tk-n, .tk-p, .tk-s, .tk-h, .tk-x),
+.hc .rn-lines li::before {
+  color: #fff;
+}
+.hc .rn-win-bar {
+  background: #000;
+  border-top: 2px solid #fff;
+}
+
+/* ---------- Mi arte (tendedero en grande) ---------- */
+.rincon.is-js .rn-gallery.is-open {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  padding-inline: 0;
+}
+.rn-gl-stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+}
+/* Su alto lo da la rejilla (1fr), no su contenido: es contenedor de tamaño para que la pieza mida contra él (cqh). */
+.rincon.is-js .rn-gl-stage {
+  container-type: size;
+}
+.rn-gl-line {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 100%;
+  height: 70px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2.4;
+  vector-effect: non-scaling-stroke;
+}
+.rn-gl-track {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(36px, 7vw, 110px);
+  width: max-content;
+  margin: 0;
+  padding: 26px 0 0;
+  list-style: none;
+  touch-action: pan-y;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.rn-gl-track.is-dragging {
+  cursor: grabbing;
+}
+.rn-gl-item {
+  --h: min(48dvh, 470px);
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 12px;
+  perspective: 1800px;
+  transform-origin: 50% 0;
+}
+.rn-gl-pin {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  z-index: 2;
+  width: 26px;
+  height: auto;
+  translate: -50% 0;
+  overflow: visible;
+}
+.rn-gl-card {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.75s var(--ease-io);
+}
+.rn-gl-item.is-flipped .rn-gl-card {
+  transform: rotateY(180deg);
+}
+.rn-gl-front,
+.rn-gl-back {
+  grid-area: 1 / 1;
+  margin: 0;
+  backface-visibility: hidden;
+  box-shadow:
+    0 1px 2px rgb(27 26 24 / 0.25),
+    0 16px 34px rgb(27 26 24 / 0.22);
+}
+.rn-gl-front {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 0;
+  background: #fbf8f1;
+}
+.rn-gl-img {
+  position: relative;
+  display: block;
+  width: min(calc(var(--h) * var(--ar)), 78vw, 980px);
+}
+.rn-gl-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+}
+.rn-gl-img .rn-gl-alt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-io);
+}
+.rn-gl-item.is-alt .rn-gl-alt {
+  opacity: 1;
+}
+/* Piezas con dos versiones: un halo del color de cada versión detrás de la pieza (--tone-a / --tone-b, de ART). */
+.rn-gl-item[data-swap]::before,
+.rn-gl-item[data-swap]::after {
+  content: '';
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  top: 2%;
+  bottom: 8%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(var(--tone-a) / 0.32), transparent);
+  transition: opacity 0.6s var(--ease-io);
+}
+.rn-gl-item[data-swap]::after {
+  background: radial-gradient(closest-side, rgb(var(--tone-b) / 0.32), transparent);
+  opacity: 0;
+}
+.rn-gl-item[data-swap].is-alt::before {
+  opacity: 0;
+}
+.rn-gl-item[data-swap].is-alt::after {
+  opacity: 1;
+}
+.hc .rn-gl-item::before,
+.hc .rn-gl-item::after {
+  display: none;
+}
+.rn-gl-front figcaption {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 12px 6px 16px;
+  color: var(--rn-pen);
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: max(19px, var(--kb));
+  line-height: 1.2;
+  text-align: center;
+}
+.rn-gl-back {
+  position: absolute;
+  inset: 0;
+  padding: 22px 26px 24px;
+  overflow-y: auto;
+  transform: rotateY(180deg);
+  color: var(--rn-pen);
+  background:
+    var(--grain) 0 0 / 220px 220px,
+    #f3ecdc;
+  font-family: var(--ff-h);
+  font-size: max(18px, var(--kb));
+  line-height: 1.45;
+}
+.rn-gl-back h3 {
+  margin: 0 0 10px;
+  color: #1b1a18;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1;
+}
+/* Nota (inspiración) en tinta roja de máquina, como las etiquetas; el texto, en estrofas a mano. */
+.rn-gl-back .rn-gl-note {
+  margin: 0 0 12px;
+  color: #8e2f25;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: calc(var(--k) * 16px);
+  letter-spacing: 0.02em;
+}
+.rn-gl-back p {
+  margin: 0;
+}
+.rn-gl-story p + p {
+  margin-top: 0.8em;
+}
+.rn-gl-soon {
+  opacity: 0.7;
+}
+.rn-gl-tools {
+  /* Del ancho de su pieza (sin ensancharla: width 0 + min-width). Es contenedor: si «Voltéala: su historia» no cabe
+     junto a las muestras, se queda en «Voltéala». Las em de las consultas siguen al tamaño de texto (--k). */
+  container: rn-tools / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 0;
+  min-width: max(100%, 280px);
+  font-size: calc(var(--k) * 16px);
+}
+.rn-flip-s,
+.rn-flip[aria-pressed='true'] .rn-flip-off,
+.rn-flip[aria-pressed='false'] .rn-flip-on {
+  display: none;
+}
+@container rn-tools (width < 16em) {
+  .rn-flip-l {
+    display: none;
+  }
+  .rn-flip-s {
+    display: inline;
+  }
+}
+@container rn-tools (width < 22.5em) {
+  .rn-gl-item[data-swap] .rn-flip-l {
+    display: none;
+  }
+  .rn-gl-item[data-swap] .rn-flip-s {
+    display: inline;
+  }
+}
+.rn-gl-light {
+  display: flex;
+  gap: 8px;
+}
+/* Volteada, la pieza no se ve: las muestras de versión se van. */
+.rn-gl-item.is-flipped .rn-gl-light {
+  display: none;
+}
+/* Solo la pieza del centro muestra sus botones (las vecinas asoman a las orillas). */
+.rincon.is-js .rn-gl-tools {
+  transition:
+    opacity 0.25s,
+    visibility 0.25s;
+}
+.rincon.is-js .rn-gl-item:not([aria-current]) .rn-gl-tools {
+  opacity: 0;
+  visibility: hidden;
+}
+.rn-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--ff-t);
+  font-weight: 700;
+  font-size: calc(var(--k) * 16px);
+  cursor: pointer;
+  transition: scale 0.12s ease-out;
+}
+.rn-tag:active {
+  scale: 0.97;
+}
+.rn-tag[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--surface);
+}
+/* Muestra de color redonda (versión de la pieza); su nombre va escrito junto al título, en el margen de la foto. */
+.rn-swatch {
+  justify-content: center;
+  width: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+.rn-swatch::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: var(--dot);
+}
+/* El nombre de la versión que se ve, a máquina en tinta roja junto al título (se cruza con la imagen). */
+.rn-gl-ver {
+  display: inline-grid;
+  margin-left: 0.35em;
+  color: #8e2f25;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: max(14px, calc(var(--k) * 14px));
+  vertical-align: 0.1em;
+}
+.rn-gl-ver > span {
+  grid-area: 1 / 1;
+  transition: opacity 0.6s var(--ease-io);
+}
+.rn-gl-ver > span + span,
+.rn-gl-item.is-alt .rn-gl-ver > span:first-child {
+  opacity: 0;
+}
+.rn-gl-item.is-alt .rn-gl-ver > span + span {
+  opacity: 1;
+}
+.rn-gl-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 10px;
+}
+.rn-gl-hint {
+  margin: 6px 0 0;
+  color: var(--text);
+  font-family: var(--ff-h);
+  font-size: calc(var(--k) * 16px);
+  text-align: center;
+  opacity: 0.75;
+}
+.t-soul .rn-gl-front,
+.t-soul .rn-gl-back {
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.5),
+    0 18px 40px rgb(0 0 0 / 0.5);
+}
+.hc .rn-gl-front,
+.hc .rn-gl-back {
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: none;
+}
+@media (orientation: portrait) {
+  /* --room: el alto que le queda a la imagen dentro del escenario de la galería (100cqh: ya sin flechas ni pista, que
+     crecen con el texto) cuando se descuentan el hilo, el margen de la foto con su título y los botones de la pieza.
+     En pantallas bajas (320 × 640) así los botones no se meten debajo de las flechas. */
+  .rn-gl-item {
+    --room: max(110px, calc(100cqh - 176px - (var(--k) - 1) * 44px));
+    --h: min(46dvh, 86vw, var(--room));
+  }
+  .rn-gl-img {
+    width: min(calc(var(--h) * var(--ar)), 80vw);
+  }
+  /* En vertical la tarjeta es alta (así su historia cabe atrás): la imagen va al centro, como en una marialuisa, y el
+     título abajo. */
+  .rn-gl-front {
+    min-height: min(52dvh, 440px, calc(var(--room) + 76px));
+  }
+  .rn-gl-img {
+    margin-block: auto;
+  }
+  .rn-gl-front figcaption {
+    flex: none;
+  }
+}
+.rn-gl-hint {
+  transition: opacity 0.4s;
+}
+.rn-gl-hint.is-done {
+  opacity: 0;
+}
+
+/* ---------- Sin movimiento: todo quieto y completo ---------- */
+.rincon.no-anim *,
+.rincon.no-anim *::before,
+.rincon.no-anim *::after {
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+}
+
+/* ---------- Escenario chico (ventana baja o celular acostado) ----------
+   Las etiquetas a mano y el subtítulo no bajan de 16 px y en un escenario de menos de 640 px se enciman con los objetos:
+   ahí se quitan (son decorativas; las pestañas de abajo llevan a cada vista). */
+@container rn-stage (aspect-ratio > 1) and (max-width: 640px) {
+  .rn-hint,
+  .rn-sub {
+    display: none;
+  }
+}
+
+/* ---------- Celular acostado (poca altura): carta y galería compactas ----------
+   Las flechas pasan a los costados (sin texto: llevan aria-label) y el contador queda solo para lectores de pantalla
+   (el cambio de hoja o de pieza ya se anuncia); así la hoja y la pieza ganan el alto. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .rincon.is-js :is(.rn-lt-nav, .rn-gl-nav) {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    top: 50%;
+    z-index: 6;
+    justify-content: space-between;
+    padding: 0;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+  .rincon.is-js :is(.rn-lt-nav, .rn-gl-nav) .rn-pill {
+    width: 48px;
+    padding: 0;
+    pointer-events: auto;
+  }
+  .rincon.is-js .rn-lt-nav .rn-pill span {
+    display: none;
+  }
+  .rincon.is-js :is(.rn-lt-count, .rn-gl-count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .rincon.is-js .rn-papers {
+    width: min(600px, 100% - 132px);
+    height: calc(100dvh - var(--rn-top) - var(--rn-bot) - 14px);
+  }
+  .rn-pola {
+    width: min(26%, 120px);
+    margin: -8px -10px 8px 12px;
+  }
+  .rincon.is-js .rn-gallery.is-open {
+    grid-template-rows: 1fr;
+  }
+  .rincon .rn-gl-hint {
+    display: none;
+  }
+  .rincon.is-js .rn-gl-track {
+    padding-top: 14px;
+  }
+  .rincon.is-js .rn-gl-item {
+    /* Con texto grande el pie de foto y los botones crecen: la imagen cede ese alto. */
+    --h: max(44px, calc(100dvh - var(--rn-top) - var(--rn-bot) - 124px - (var(--k) - 1) * 48px));
+    gap: 8px;
+  }
+  .rincon.is-js .rn-gl-front {
+    padding: 8px 8px 0;
+  }
+  .rincon.is-js .rn-gl-front figcaption {
+    padding: 4px 6px 6px;
+    font-size: max(15px, var(--kb));
+  }
+}
+
+/* ---------- Texto más grande: crece lo pequeño (lección 13) ---------- */
+:is(.k125, .k150) .rn-tab {
+  padding-inline: 14px;
+}
+/* Con texto grande la etiqueta larga ya no cabe en tableta chica ni en celular acostado: va la corta. */
+@media (max-width: 720px) {
+  :is(.k125, .k150) .rn-tab {
+    white-space: normal;
+    line-height: 1.1;
+  }
+  :is(.k125, .k150) .rn-tab-l {
+    display: none;
+  }
+  :is(.k125, .k150) .rn-tab-s {
+    display: inline;
+  }
+}
+/* En celular la pestaña topa en 20 px (18 px bajo 390) para que «Lo que uso» quepa en un renglón desde 353 px
+   y nunca pase de dos. */
+@media (max-width: 560px) {
+  :is(.k125, .k150) .rn-tab {
+    padding-inline: 8px;
+    font-size: min(calc(var(--k) * 16px), 20px);
+  }
+}
+@media (width < 390px) {
+  :is(.k125, .k150) .rn-tab {
+    padding-inline: 7px;
+    font-size: min(calc(var(--k) * 16px), 18px);
+  }
+}
+/* A 320 con texto grande el selector ES/EN crece y la barra superior volvía a partirse: menos relleno. */
+@media (max-width: 359px) {
+  :is(.k125, .k150) .rn-top .pg-seg a {
+    padding-inline: 8px;
+  }
+}
+/* La barra de estado del editor es un detalle: en celular topa en 18 px para no comerse el código. */
+@media (max-width: 420px) {
+  :is(.k125, .k150) .rn-win-bar {
+    font-size: min(calc(var(--k) * 16px), 18px);
+  }
+}
+:is(.k125, .k150) .rn-hint-t {
+  font-size: max(calc(var(--k) * 16px), 1.95cqw);
+}
+/* En vertical angosto, «lo que uso» crece hacia la derecha: se recorre a la izquierda para no salirse. */
+@container rincon (orientation: portrait) and (max-width: 360px) {
+  :is(.k125, .k150) .rn-hint--stack {
+    --l: 54%;
+  }
+}
+
+/* ---------- Sin JavaScript: el escritorio arriba y todo lo demás se lee de corrido ---------- */
+.rincon:not(.is-js) .rn-scene {
+  position: relative;
+  height: 100dvh;
+}
+.rincon:not(.is-js) .rn-veil,
+.rincon:not(.is-js) .rn-hint,
+.rincon:not(.is-js) .rn-lt-nav,
+.rincon:not(.is-js) .rn-lt-more,
+.rincon:not(.is-js) .rn-gl-nav,
+.rincon:not(.is-js) .rn-gl-hint,
+.rincon:not(.is-js) .rn-gl-tools,
+.rincon:not(.is-js) .rn-gl-line,
+.rincon:not(.is-js) .rn-lamp {
+  display: none;
+}
+.rincon:not(.is-js) .rn-view {
+  padding: 64px 16px;
+}
+.rincon:not(.is-js) .rn-papers {
+  display: grid;
+  gap: 32px;
+  margin: 0 auto;
+}
+.rincon:not(.is-js) .rn-sheet-in {
+  height: auto;
+  overflow: visible;
+}
+.rincon:not(.is-js) .rn-win {
+  margin: 0 auto;
+  height: auto;
+}
+.rincon:not(.is-js) .rn-gl-track {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: auto;
+  gap: 48px;
+}
+.rincon:not(.is-js) .rn-gl-card {
+  display: grid;
+  gap: 16px;
+}
+.rincon:not(.is-js) .rn-gl-back {
+  grid-area: 2 / 1;
+  transform: none;
+  max-height: none;
+}
+.rincon:not(.is-js) .rn-tabs {
+  position: fixed;
+}

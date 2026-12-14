@@ -1,0 +1,145 @@
+---
+// Mi arte: el tendedero en grande. Las piezas cuelgan con pinzas; se arrastra (o flechas / botones) y se mecen.
+// Al frente la pieza con su título a mano en el margen; atrás, su texto (estrofas). Las piezas con `swap` (Nueva vida,
+// Latido) tienen dos versiones que se cruzan con dos botones. Textos y orden: data/corner.ts (ART). Comportamiento:
+// scripts/corner.ts.
+import { ART } from '../../data/corner';
+import { ui, type Lang } from '../../i18n/ui';
+import type { CornerImages } from './images';
+import { PIN_SVG } from './scene-art';
+
+interface Props {
+  lang: Lang;
+  img: CornerImages;
+  id: string;
+}
+
+const { lang, img, id } = Astro.props;
+const t = ui[lang].corner;
+const total = ART.length;
+const of = (n: number) => t.of.replace('{n}', String(n)).replace('{t}', String(total));
+const SIZES = '(orientation: portrait) 86vw, 46vw';
+/** Estrofas (separadas por línea en blanco) → líneas. */
+const stanzas = (s: string) => s.split(/\n\s*\n/).map((st) => st.split('\n'));
+---
+
+<section class="rn-view rn-gallery" id={id} data-view="art" aria-labelledby="rn-art-h" tabindex="-1">
+  <h2 class="sr-only" id="rn-art-h">{t.artLabel}</h2>
+  <div class="rn-gl-stage">
+    <svg class="rn-gl-line" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M-20 14Q500 96 1020 14"></path>
+    </svg>
+    <ol class="rn-gl-track">
+      {
+        ART.map((a, i) => {
+          const front = img.large[a.img];
+          const sw = a.swap;
+          const second = sw ? img.large[sw.img] : null;
+          const tone = sw ? `;--tone-a:${sw.colors[0]};--tone-b:${sw.colors[1]}` : '';
+          return (
+            <li
+              class="rn-gl-item"
+              data-i={i}
+              data-piece={a.id}
+              data-swap={sw ? '' : undefined}
+              aria-label={`${of(i + 1)}: ${a.title[lang]}`}
+              style={`--ar:${(front.w / front.h).toFixed(4)}${tone}`}
+            >
+              <svg class="rn-gl-pin sk" viewBox="0 0 24 46" aria-hidden="true" focusable="false">
+                <g class="sk-art" set:html={PIN_SVG} />
+              </svg>
+              <div class="rn-gl-card">
+                <figure class="rn-gl-front">
+                  <span class="rn-gl-img">
+                    <img src={front.src} srcset={front.srcset} sizes={SIZES} width={front.w} height={front.h} alt={a.desc[lang]} loading="lazy" decoding="async" />
+                    {second && (
+                      <img
+                        class="rn-gl-alt"
+                        src={second.src}
+                        srcset={second.srcset}
+                        sizes={SIZES}
+                        width={second.w}
+                        height={second.h}
+                        alt={sw?.desc[lang] ?? ''}
+                        loading="lazy"
+                        decoding="async"
+                        hidden
+                      />
+                    )}
+                  </span>
+                  <figcaption>
+                    <span class="rn-gl-cap">
+                      {a.title[lang]}
+                      {sw && (
+                        <span class="rn-gl-ver" aria-hidden="true">
+                          {sw.names.map((n) => (
+                            <span>{n[lang]}</span>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                  </figcaption>
+                </figure>
+                <div class="rn-gl-back">
+                  <h3>{a.title[lang]}</h3>
+                  {a.note && <p class="rn-gl-note">{a.note[lang]}</p>}
+                  {a.story ? (
+                    <div class="rn-gl-story">
+                      {stanzas(a.story[lang]).map((lines) => (
+                        <p>
+                          {lines.map((l, j) => (
+                            <Fragment>
+                              {j > 0 && <br />}
+                              {l}
+                            </Fragment>
+                          ))}
+                        </p>
+                      ))}
+                    </div>
+                  ) : (
+                    <p class="rn-gl-soon">{t.soon}</p>
+                  )}
+                </div>
+              </div>
+              <div class="rn-gl-tools">
+                <button type="button" class="rn-tag rn-flip" data-flip={i} aria-pressed="false">
+                  <span class="rn-flip-off">
+                    <span class="rn-flip-l">{t.flip}</span>
+                    <span class="rn-flip-s">{t.flipShort}</span>
+                  </span>
+                  <span class="rn-flip-on">{t.unflip}</span>
+                </button>
+                {sw && (
+                  <div class="rn-gl-light" role="group" aria-label={sw.label[lang]}>
+                    {sw.names.map((n, k) => (
+                      <button
+                        type="button"
+                        class="rn-tag rn-swatch"
+                        style={`--dot:rgb(${sw.colors[k]})`}
+                        data-light={k}
+                        aria-pressed={k === 0 ? 'true' : 'false'}
+                        title={n[lang]}
+                      >
+                        <span class="sr-only">{n[lang]}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+  <div class="rn-gl-nav">
+    <button type="button" class="rn-pill rn-pill--icon" data-go="-1" aria-label={t.prevArt}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+    </button>
+    <p class="rn-gl-count" data-of={t.of} data-total={total}>{of(1)}</p>
+    <button type="button" class="rn-pill rn-pill--icon" data-go="1" aria-label={t.nextArt}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+  <p class="rn-gl-hint" aria-hidden="true">{t.drag}</p>
+</section>

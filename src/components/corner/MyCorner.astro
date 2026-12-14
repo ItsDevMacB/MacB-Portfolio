@@ -1,5 +1,6 @@
 ---
-// My corner: hoja de diario con intro del escritorio. Se usa en /my-corner/ y /en/my-corner/.
+// Mi rincón (/mi-rincon/ y /en/my-corner/): el escritorio de Mac, debajo de la hoja que se despega en la home.
+// Diseño: docs/superpowers/specs/2026-12-12-mi-rincon-design.md. Estilos: styles/rincon.css. Script: scripts/corner.ts.
 import type { Lang } from '../../i18n/ui';
 import CornerBody from './CornerBody.astro';
 import { buildCornerView } from './view';
@@ -11,8 +12,11 @@ interface Props {
 const v = buildCornerView(Astro.props.lang);
 ---
 
-<div class="corner t-mind ph-intro" id="corner" data-t={JSON.stringify(v.client)}>
-  <!-- Tema guardado y movimiento reducido antes de pintar (sin intro si no hay movimiento). -->
+<div class="corner rincon t-mind" id="corner" data-t={JSON.stringify(v.client)}>
+  <!-- Tema, preferencias y relevo antes de pintar, para que no parpadeen. Con movimiento, la barra, las pestañas,
+       las etiquetas y los stickers esperan escondidos (is-enter) a que corner.ts los haga entrar: así, si se llegó
+       levantando la hoja de la home (sessionStorage macb:corner-in → is-peeled), el primer cuadro es el escritorio
+       solo, idéntico al último de la home. Si el script nunca llega, entran solos a los 3 s. -->
   <script is:inline>
     (function (r) {
       try {
@@ -23,34 +27,38 @@ const v = buildCornerView(Astro.props.lang);
             return null;
           }
         };
+        var mq = function (q) {
+          return window.matchMedia(q).matches;
+        };
         var p = get('prefs') || {};
-        var motion = p.motion || (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full');
+        var motion = p.motion || (mq('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full');
         var c = r.classList;
+        c.add('is-js');
         if (get('theme') === 'soul') {
           c.remove('t-mind');
           c.add('t-soul');
         }
+        if (p.hc != null ? p.hc : mq('(prefers-contrast: more)')) c.add('hc');
         if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
-        if (motion !== 'full') {
-          c.remove('ph-intro');
-          c.add('ph-page', 'is-writing', 'no-anim');
+        if (p.textures === false) c.add('no-tex');
+        if (motion !== 'full') c.add('no-anim');
+        else {
+          c.add('is-enter');
+          window.setTimeout(function () {
+            c.remove('is-enter');
+          }, 3000);
         }
+        try {
+          if (sessionStorage.getItem('macb:corner-in') === '1') {
+            sessionStorage.removeItem('macb:corner-in');
+            if (motion === 'full') c.add('is-peeled');
+          }
+        } catch (e) {}
       } catch (e) {}
     })(document.currentScript.parentElement);
   </script>
   <CornerBody v={v} />
 </div>
-
-<noscript>
-  <style is:inline>
-    .corner .cn-desk {
-      display: none !important;
-    }
-    html {
-      overflow: auto !important;
-    }
-  </style>
-</noscript>
 
 <script>
   import '../../scripts/corner';

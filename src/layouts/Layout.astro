@@ -8,6 +8,8 @@ import '../styles/stickers.css';
 import '../styles/about.css';
 import '../styles/creds.css';
 import '../styles/work.css';
+import '../styles/rincon.css';
+import '../styles/peel.css';
 import { languages, type Lang } from '../i18n/ui';
 import { routes, type PageKey } from '../i18n/utils';
 
@@ -57,6 +59,17 @@ const alternates = Astro.site
           document.querySelectorAll('link[data-fav]').forEach(function (l) {
             l.setAttribute('href', l.getAttribute('href').replace('favicon-mind', 'favicon-soul'));
           });
+        } catch (e) {}
+        // Vuelve de Mi rincón sin bfcache: el primer pintado de la home espera a la capa del despegue (.pk, que la cubre
+        // con el escritorio), así no se ve un cuadro vacío entre las dos páginas. Chromium; los demás lo ignoran.
+        try {
+          if (sessionStorage.getItem('macb:corner-back') === '1' && /^\/(en\/?)?$/.test(location.pathname)) {
+            var l = document.createElement('link');
+            l.rel = 'expect';
+            l.href = '#pk-end';
+            l.setAttribute('blocking', 'render');
+            document.head.appendChild(l);
+          }
         } catch (e) {}
       })();
     </script>

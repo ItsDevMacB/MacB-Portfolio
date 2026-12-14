@@ -14,6 +14,9 @@ interface Props {
 }
 
 const { v } = Astro.props;
+// Con la función cerrada («próximamente») el enlace pasa a ser un simple <div>/<span> sin href: no se enfoca ni se pulsa.
+const Balloon = v.creditsLive ? 'a' : 'div';
+const Corner = v.cornerLive ? 'a' : 'div';
 
 // El nombre, recortado letra por letra de papeles distintos (collage tipo nota de rescate). Cada letra trae su
 // papel, su tipo de letra y su giro; fijos (no aleatorios) para que la página no cambie entre visitas.
@@ -137,7 +140,8 @@ const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
            hombrecito de Balloonerism con su globo: al tocarlo se va al cielo y abre Créditos (scripts/lib/ascent.ts).
            Las letras se pegan en stop-motion y luego se escribe la firma (home.ts, initDraws). -->
       <div class="foot-sign">
-        <p class="foot-name" aria-label="Brandon Martinez">
+        <p class="foot-name">
+          <span class="sr-only">Brandon Martinez</span>
           {nameLines.map((line) => (
             <span class="fn-line" aria-hidden="true">
               {line.map((l) => (
@@ -167,15 +171,19 @@ const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
             </g>
           </svg>
         </div>
-        <a class="foot-balloon" href={v.href.credits}>
+        {/* Créditos está en «próximamente» (data/features.ts): el hombrecito sigue colgado, pero no es un enlace. */}
+        <Balloon class:list={['foot-balloon', { 'is-soon': !v.creditsLive }]} href={v.creditsLive ? v.href.credits : undefined}>
           <span class="fb-float" aria-hidden="true">
             <Sticker kind="cabeza" />
           </span>
-          <span class="fb-tag">{v.t.f.credits}</span>
+          <span class="fb-tag">
+            {v.t.f.credits}
+            {!v.creditsLive && <span class="fb-soon">{v.t.f.soon}</span>}
+          </span>
           <svg class="fb-arrow" viewBox="0 0 60 40" aria-hidden="true" focusable="false">
             <path d="M4 32C16 34 34 30 46 14M46 14L36 16M46 14L47 25"></path>
           </svg>
-        </a>
+        </Balloon>
       </div>
     </div>
 
@@ -185,18 +193,18 @@ const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
         {v.t.f.privacy}
       </a>
     </div>
-    <!-- La esquina de la hoja está doblada, como si fueras a pasar la página hacia la libreta de Mac: debajo asoma una hoja
-         de cuaderno (rayas, margen rojo, una estrella a tinta). Estilos: «Solapa» en macb.css. -->
-    <a class="corner-link" href={v.href.corner} aria-label="My corner">
-      <i class="cl-page" aria-hidden="true">
-        <svg class="cl-star" viewBox="0 0 80 80" focusable="false">
-          <path d="M40 8 L48 31 L73 32 L54 47 L61 71 L40 57 L19 72 L26 47 L7 33 L32 31 Z"></path>
-        </svg>
-      </i>
+    <!-- La esquina de la hoja está doblada, como si fueras a levantarla: debajo asoma la madera del escritorio de Mac
+         (Mi rincón). Al tocarla la hoja se despega por completo (scripts/lib/peel.ts). Estilos: «Solapa» en macb.css. -->
+    <Corner
+      class:list={['corner-link', { 'is-soon': !v.cornerLive }]}
+      href={v.cornerLive ? v.href.corner : undefined}
+      aria-label={v.cornerLive ? v.t.f.cornerAria : undefined}
+    >
+      <i class="cl-page" aria-hidden="true"></i>
       <i class="cl-fold" aria-hidden="true">
         <i class="cl-flap"></i>
       </i>
-      <span>my corner</span>
-    </a>
+      <span>{v.cornerLive ? v.t.f.corner : v.t.f.soon}</span>
+    </Corner>
   </div>
 </footer>

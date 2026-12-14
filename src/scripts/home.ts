@@ -23,6 +23,8 @@ import {
 } from './lib/prefs';
 import { bindAnchors, smooth } from './lib/smooth';
 import { resetAscent, runAscent } from './lib/ascent';
+import { guardViewTransitions, handoff } from './lib/corner-handoff';
+import { createPeel } from './lib/peel';
 import { createSplashScene, type SplashScene } from './lib/splash-scene';
 import { createEraser } from './lib/eraser';
 import { impact, playSticker } from './lib/sticker-fx';
@@ -932,6 +934,33 @@ function initHome(root: HTMLElement) {
     );
   }
 
+  /** Llega de Mi rincón sin bfcache: la capa ya cubre (is-uncorner); se baja al footer y la hoja se acuesta. */
+  function arriveFromCorner() {
+    const back = handoff.takeBack();
+    if (!root.classList.contains('is-uncorner')) return;
+    if (!back || !peel || !moves(state.prefs)) {
+      root.classList.remove('is-uncorner');
+      return;
+    }
+    // La capa ya cubre. Se espera a que la página termine de medirse (carga, fuentes, escenas fijas) y entonces se baja
+    // al fondo: la esquina de la hoja tiene que quedar en la esquina de la pantalla.
+    const loaded = new Promise<void>((r) =>
+      document.readyState === 'complete' ? r() : window.addEventListener('load', () => r(), { once: true }),
+    );
+    const ready = Promise.race([
+      Promise.all([loaded, document.fonts?.ready]).then(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      ),
+      new Promise((r) => window.setTimeout(r, 2500)),
+    ]);
+    void ready.then(() => {
+      ScrollTrigger.refresh();
+      // Nativo: Lenis se entera por el evento de scroll (su límite puede estar desactualizado).
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      return peel.lay();
+    });
+  }
+
   // ---------------------------------------------------------------- Menú y panel (dialog nativo)
   let a11yOpener: HTMLElement | null = null;
 
@@ -987,12 +1016,13 @@ function initHome(root: HTMLElement) {
     $$('[data-act^="pref:scale:"]').forEach((b) =>
       b.setAttribute('aria-pressed', String(b.dataset.act === `pref:scale:${p.scale}`)),
     );
-    $$('.switch[data-act^="toggle:"]').forEach((b) => {
+    // Lo que está en «próximamente» (disabled) conserva su estado fijo: no se sincroniza con las preferencias.
+    $$('.switch[data-act^="toggle:"]:not(:disabled)').forEach((b) => {
       const on = Boolean(p[b.dataset.act!.slice(7) as keyof Prefs]);
       b.setAttribute('aria-checked', String(on));
       if (b.lastElementChild) b.lastElementChild.textContent = on ? T.on : T.off;
     });
-    $$('[data-act="toggleSound"]').forEach((b) => b.setAttribute('aria-pressed', String(p.sound)));
+    $$('[data-act="toggleSound"]:not(:disabled)').forEach((b) => b.setAttribute('aria-pressed', String(p.sound)));
     const pause = $('.pause-btn');
     pause?.setAttribute('aria-pressed', String(p.motion === 'paused'));
     const lbl = $('.pause-btn .lbl');
@@ -1520,6 +1550,56 @@ function initHome(root: HTMLElement) {
     if (e.persisted) resetAscent(root);
   });
 
+  // ---------------------------------------------------------------- «Mi rincón»: levantar la esquina del footer
+  // Clic normal con movimiento completo: la hoja se despega por completo (scripts/lib/peel.ts), debajo queda el
+  // escritorio armado y entonces se navega; Mi rincón arranca con ese mismo cuadro. Sin movimiento, con teclas o clic
+  // medio, el enlace funciona como siempre. «Atrás» desde Mi rincón: del bfcache la home vuelve con la capa cubriendo
+  // y la hoja se acuesta; sin bfcache, Mi rincón deja `corner-back` y la home arranca cubierta (is-uncorner).
+  const cornerLink = $<HTMLAnchorElement>('a.corner-link');
+  const peel = cornerLink ? createPeel(root, cornerLink) : null;
+  if (cornerLink && peel) {
+    guardViewTransitions(new URL(cornerLink.href, location.href).pathname);
+    cornerLink.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (!moves(state.prefs) || state.phase !== 'hero') {
+        // Sin despegue: igual la home queda en el historial para que «volver» use history.back().
+        handoff.markHome();
+        return;
+      }
+      e.preventDefault();
+      peel.lift(() => {
+        handoff.markArrival();
+        location.assign(cornerLink.href);
+      });
+    });
+    // Cuando el footer se acerca (~1 pantalla) la escena de abajo se rinde oculta y se precarga la ruta.
+    const foot = $('.foot');
+    if (foot && moves(state.prefs) && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((en) => en.isIntersecting)) return;
+          io.disconnect();
+          peel.warm();
+        },
+        { rootMargin: '0px 0px 100% 0px' },
+      );
+      io.observe(foot);
+    }
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      // Volvió del bfcache tal como se fue: la marca `corner-back` que haya dejado Mi rincón ya no hace falta.
+      handoff.takeBack();
+      if (peel.covering) void peel.lay();
+    });
+    // Gancho de depuración: /?pkseek=0.5 congela el despegue a mitad de camino (capturas y revisión de cuadros).
+    const seek = new URLSearchParams(location.search).get('pkseek');
+    if (seek != null)
+      window.setTimeout(() => {
+        smooth.scrollTo(document.documentElement.scrollHeight, true);
+        peel.seek(Number(seek) || 0);
+      }, 1200);
+  }
+
   // ---------------------------------------------------------------- Corazón (contador universal)
   // El total vive en el Worker (/api/hearts). No es en vivo: se pide una sola vez, cuando el footer
   // se acerca, y al recargar se ve el valor más reciente. Cada navegador manda un corazón una sola
@@ -1881,4 +1961,5 @@ function initHome(root: HTMLElement) {
   setupMotion();
   if (state.phase === 'splash') startLoader();
   else heroShown(false);
+  arriveFromCorner();
 }

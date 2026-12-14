@@ -57,9 +57,11 @@ const m = SCENE.man;
       <button
         type="button"
         class="icon-btn"
-        aria-label={v.t.sound}
+        aria-label={v.soundLabel}
         aria-pressed={v.soundPressed}
         data-act={v.toggleSound}
+        disabled={v.soundSoon}
+        title={v.soundSoon ? v.t.soundSoon : undefined}
       >
         <svg
           class="on-only"
