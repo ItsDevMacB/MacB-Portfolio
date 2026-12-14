@@ -3,7 +3,7 @@ import { ui, type Lang, type UI } from './ui';
 /** Ruta de cada página en cada idioma (español sin prefijo, inglés bajo /en/). */
 export const routes = {
   home: { es: '/', en: '/en/' },
-  corner: { es: '/my-corner/', en: '/en/my-corner/' },
+  corner: { es: '/mi-rincon/', en: '/en/my-corner/' },
   credits: { es: '/creditos/', en: '/en/credits/' },
   privacy: { es: '/privacidad/', en: '/en/privacy/' },
 } as const satisfies Record<string, Record<Lang, string>>;

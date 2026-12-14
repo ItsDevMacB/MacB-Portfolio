@@ -581,6 +581,14 @@ p {
 .icon-btn[aria-pressed='true'] .off-only {
   display: none;
 }
+/* «Próximamente» (data/features.ts): se ve apagado y no responde. */
+.icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.icon-btn:disabled:hover::before {
+  display: none;
+}
 .cta {
   display: inline-flex;
   align-items: center;
@@ -709,6 +717,10 @@ p {
 .switch[aria-checked='true'] .knob {
   translate: 24px 0;
   background: var(--ink);
+}
+.switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 /* ---------- Splash ---------- */
@@ -4652,9 +4664,10 @@ p {
     width 0.3s var(--ease-out),
     height 0.3s var(--ease-out);
 }
-/* ---------- Solapa «my corner»: una esquina doblada que deja ver la libreta ----------
-   Capas (Footer.astro): .cl-page = la hoja de cuaderno que asoma donde la esquina se dobló (rayas, margen rojo, una
-   estrella a tinta y la sombra del canto de la hoja); .cl-fold lleva la sombra y .cl-flap es la esquina doblada, el
+/* ---------- Solapa «mi rincón»: una esquina doblada que deja ver la madera del escritorio ----------
+   Capas (Footer.astro): .cl-page = la madera de la mesa de Mi rincón (rincon.css, --rn-wood anclada abajo a la derecha:
+   es el mismo pedazo de madera que la capa del despegue y que la esquina de la mesa) con la sombra del canto de la
+   hoja; la hoja levantada es peel.css/peel.ts. .cl-fold lleva la sombra y .cl-flap es la esquina doblada, el
    revés del papel: un triángulo con el pliegue apenas arqueado, la punta suave y los bordes libres un poco
    irregulares. El pliegue se marca con un degradado lineal (línea oscura y penumbra, sin filos de luz).
    Los recortes van en porcentajes, así escalan con los tamaños de la solapa de más abajo. */
@@ -4701,40 +4714,17 @@ p {
     0% 100%,
     100% 100%
   );
-  /* La hoja de abajo no se mueve: margen, rayas, grano y estrella cuelgan de la esquina inferior derecha, en px
-     fijos (--cl es el tamaño en reposo). Al apuntar con el cursor solo crece el pliegue y asoma más hoja. */
-  background:
-    linear-gradient(
-      270deg,
-      transparent 0 calc(var(--cl) * 0.34),
-      rgba(214, 40, 74, 0.55) calc(var(--cl) * 0.34) calc(var(--cl) * 0.34 + 1.5px),
-      transparent calc(var(--cl) * 0.34 + 1.5px)
-    ),
-    repeating-linear-gradient(0deg, transparent 0 13px, rgba(47, 93, 168, 0.34) 13px 14px),
-    var(--cl-grain) right bottom / 220px 220px,
-    #f1ecdc;
+  /* La madera cuelga de la esquina inferior derecha, igual que la mesa: no se mueve al crecer la esquina. */
+  background: var(--rn-wood);
+  background-size: var(--rn-wood-size);
+  background-position: right bottom;
 }
-/* El canto de la hoja de arriba da sombra a la libreta, pegada al pliegue. */
+/* El canto de la hoja de arriba da sombra a la madera, pegada al pliegue. */
 .cl-page::after {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(315deg, transparent 0 36%, rgba(27, 26, 24, 0.36) 48.6%, rgba(27, 26, 24, 0) 50.2%);
-}
-.cl-star {
-  position: absolute;
-  right: calc(var(--cl) * 0.09);
-  bottom: calc(var(--cl) * 0.09);
-  width: calc(var(--cl) * 0.17);
-  rotate: 14deg;
-  overflow: visible;
-}
-.cl-star path {
-  fill: none;
-  stroke: #22477f;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 /* El filtro va en el contenedor: el recorte irregular de .cl-flap no se lo come, y la sombra sigue su silueta. */
 .cl-fold {
@@ -4820,22 +4810,15 @@ p {
     var(--cl-grain) 0 0 / 220px 220px,
     #f7f2e5;
 }
-.t-soul .cl-page,
 .t-soul .cl-flap {
   filter: brightness(0.88);
 }
-/* Alto contraste: papel liso y blanco, rayas negras, sin sombras suaves. */
+/* Alto contraste: reverso liso y blanco; la madera ya llega plana (--rn-wood) y sin sombra suave. */
 .hc .cl-flap {
   background: #ffffff;
 }
-.hc .cl-page {
-  background: repeating-linear-gradient(180deg, transparent 0 13px, #000000 13px 14px), #ffffff;
-}
 .hc .cl-page::after {
   display: none;
-}
-.hc .cl-star path {
-  stroke: #000000;
 }
 .corner-link span {
   position: absolute;
@@ -4864,6 +4847,19 @@ p {
 .corner-link:focus-visible {
   outline: 3px solid #f4efe2;
   outline-offset: -10px;
+}
+
+/* «Próximamente» (data/features.ts): la esquina queda doblada pero ya no es un enlace; no crece ni se subraya. */
+.corner-link.is-soon {
+  cursor: default;
+}
+.corner-link.is-soon:hover {
+  width: var(--cl);
+  height: var(--cl);
+}
+.corner-link.is-soon span {
+  font-size: max(17px, calc(var(--kb) * 0.8));
+  text-decoration: none;
 }
 
 /* ---------- Responsive ---------- */
@@ -9189,6 +9185,26 @@ p {
 .foot-balloon:hover .fb-tag {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* Créditos en «próximamente»: el hombrecito sigue meciéndose, pero ni sube ni se subraya. */
+.foot-balloon.is-soon,
+.foot-balloon.is-soon .fb-tag {
+  cursor: default;
+}
+.foot-balloon.is-soon:hover .fb-tag {
+  text-decoration: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .foot-balloon.is-soon:hover .stk-art {
+    translate: none;
+  }
+}
+.fb-soon {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
 }
 .foot-balloon:focus-visible {
   outline: 3px solid #1b1a18;

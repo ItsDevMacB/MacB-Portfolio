@@ -19,6 +19,11 @@ export default defineConfig({
     routing: { prefixDefaultLocale: false },
   },
 
+  // Mi rincón cambió su ruta en español (antes /my-corner/): los enlaces viejos siguen llegando.
+  redirects: {
+    '/my-corner': '/mi-rincon',
+  },
+
   vite: {
     plugins: [tailwindcss()],
     // Solo en `astro dev`: el contador de corazones se lee del sitio publicado (el Worker no corre aquí).

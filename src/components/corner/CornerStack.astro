@@ -1,0 +1,71 @@
+---
+// Lo que uso: la cámara entra a la pantalla de la laptop y se abre un editor con tres archivos (stack.ts,
+// proceso.md, ahora.txt) escritos con su estilo. Pestañas con el patrón de ARIA (flechas para cambiar).
+// El fondo es el mismo fondo de pantalla de la laptop, nítido a pantalla completa: al terminar el acercamiento
+// releva a la escena ampliada. Textos: data/corner.ts (STACK). Comportamiento: scripts/corner.ts.
+import { STACK } from '../../data/corner';
+import { ui, type Lang } from '../../i18n/ui';
+import type { CornerImages } from './images';
+
+interface Props {
+  lang: Lang;
+  id: string;
+  img: CornerImages;
+}
+
+const { lang, id, img } = Astro.props;
+const t = ui[lang].corner;
+const files = STACK[lang];
+---
+
+<section class="rn-view rn-screen" id={id} data-view="stack" aria-labelledby="rn-stack-h" tabindex="-1">
+  <h2 class="sr-only" id="rn-stack-h">{t.stackLabel}</h2>
+  <img
+    class="rn-screen-bg"
+    src={img.screen.src}
+    srcset={img.screen.srcset}
+    sizes="100vw"
+    width={img.screen.w}
+    height={img.screen.h}
+    alt=""
+    loading="lazy"
+    decoding="async"
+  />
+  <div class="rn-win">
+    <div class="rn-win-tabs" role="tablist" aria-label={t.files}>
+      {
+        files.map((f, i) => (
+          <button
+            type="button"
+            class="rn-win-tab"
+            role="tab"
+            id={`rn-tab-${i}`}
+            aria-controls={`rn-file-${i}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            data-lang={f.lang}
+          >
+            {f.name}
+          </button>
+        ))
+      }
+    </div>
+    {
+      files.map((f, i) => (
+        <div class="rn-code" role="tabpanel" id={`rn-file-${i}`} aria-labelledby={`rn-tab-${i}`} tabindex="0" hidden={i !== 0}>
+          <ol class="rn-lines">
+            {f.lines.map((line) => (
+              <li>
+                {line.length ? line.map(([k, s]) => <span class={`tk-${k}`}>{s}</span>) : <span class="tk-x"> </span>}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))
+    }
+    <div class="rn-win-bar">
+      <span class="rn-win-lang">{files[0].lang}</span>
+      <span>{t.status}</span>
+    </div>
+  </div>
+</section>

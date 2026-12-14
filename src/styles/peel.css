@@ -1,0 +1,210 @@
+/* ===================== Despegue de la hoja (home → Mi rincón) =====================
+   Motor: scripts/lib/peel.ts. Diseño: docs/superpowers/specs/2026-12-12-mi-rincon-design.md §6.
+   Se importa global en Layout.astro (después de rincon.css). Prefijo pk- (despegue), verificado sin choques.
+
+   Capas (Home.astro, al inicio de #macb, junto al splash): .pk (fija a la pantalla) >
+     .pk-under-win  ventana (semiplano) con el lado destapado: .pk-under (el escritorio, CornerScene decor, fijo a la
+                    pantalla por la transformación inversa) y .pk-cast (sombra del rollo sobre la mesa)
+     .pk-roll       franja del rollo, a lo largo del doblez
+     .pk-flap-win   ventana con el lado plano: .pk-flap (el reverso del papel, la pantalla reflejada) y .pk-flap-shade
+   Los tamaños de las ventanas los fija peel.ts una vez; por cuadro solo se escribe `transform`. */
+
+/* ---------- La capa ---------- */
+.macb .pk {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  contain: layout paint style;
+  pointer-events: none;
+  visibility: hidden;
+  /* Sin dibujar ni cargar nada hasta que el footer se acerca (peel.ts: warm). */
+  content-visibility: hidden;
+  --pk-paper: #f7f2e5;
+  --pk-grain: var(--grain);
+  --pk-ink: 27, 26, 24;
+}
+.macb.t-soul .pk {
+  --pk-paper: #d9d5ca;
+  --pk-ink: 8, 6, 5;
+}
+.macb.no-tex .pk {
+  --pk-grain: linear-gradient(#0000, #0000);
+}
+.macb .pk.is-warm {
+  content-visibility: visible;
+}
+/* Corriendo: visible y bloqueando clics. En la anticipación se pinta casi invisible, para que la escena ya esté lista. */
+.macb .pk.is-on {
+  visibility: visible;
+  pointer-events: auto;
+}
+.macb .pk.is-prime {
+  opacity: 0.001;
+}
+/* Vuelve de Mi rincón sin bfcache: cubre desde el primer pintado (el script inline de Home.astro pone la clase). */
+.macb.is-uncorner .pk {
+  content-visibility: visible;
+  visibility: visible;
+  pointer-events: auto;
+}
+.macb .pk-under-win,
+.macb .pk-under,
+.macb .pk-cast,
+.macb .pk-roll,
+.macb .pk-flap-win,
+.macb .pk-flap,
+.macb .pk-flap-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  transform-origin: 0 0;
+}
+/* Sin JS el estado de «cubriendo» es el escritorio completo: la ventana de abajo llena la pantalla. */
+.macb .pk-under-win {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.macb .pk-under {
+  width: 100%;
+  height: 100%;
+}
+.macb .pk:not(.is-on) :is(.pk-roll, .pk-flap-win, .pk-cast) {
+  display: none;
+}
+.macb.is-uncorner .pk:not(.is-on) :is(.pk-roll, .pk-flap-win, .pk-cast) {
+  display: none;
+}
+/* will-change solo mientras algo se mueve. */
+.macb .pk.is-run :is(.pk-under-win, .pk-under, .pk-cast, .pk-roll, .pk-flap-win, .pk-flap, .pk-flap-shade) {
+  will-change: transform;
+}
+
+/* ---------- Sombra del rollo sobre la mesa ---------- */
+.macb .pk-cast {
+  width: 160px;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--pk-ink) / 0.5) 0,
+    rgb(var(--pk-ink) / 0.22) 28%,
+    rgb(var(--pk-ink) / 0.07) 62%,
+    transparent 100%
+  );
+  opacity: 0;
+}
+
+/* ---------- El rollo: un cilindro de papel visto desde arriba ----------
+   Oscuro al canto (donde el papel va de perfil), claro en el lomo y una penumbra junto al doblez. */
+.macb .pk-roll {
+  width: 100px;
+  background: linear-gradient(
+    90deg,
+    #6f6755 0,
+    #a69e89 12%,
+    #d9d2bd 28%,
+    #fffdf4 52%,
+    #f0ead8 70%,
+    #d3cab3 90%,
+    #b6ad96 100%
+  );
+  opacity: 0;
+}
+.macb.t-soul .pk-roll {
+  background: linear-gradient(
+    90deg,
+    #2f2b24 0,
+    #5e5a4f 12%,
+    #8c887b 28%,
+    #cdc9bc 52%,
+    #bdb9ac 70%,
+    #9d998c 90%,
+    #7b7769 100%
+  );
+}
+
+/* ---------- El reverso del papel (como .cl-flap): crema, con grano y la penumbra de junto al rollo ---------- */
+.macb .pk-flap-win {
+  overflow: hidden;
+}
+.macb .pk-flap {
+  overflow: hidden;
+  background:
+    var(--pk-grain) 0 0 / 220px 220px,
+    var(--pk-paper);
+  /* Sombra del papel sobre la hoja de abajo: se corta sola en el doblez (la ventana recorta). */
+  box-shadow:
+    0 0 0 0.5px rgb(var(--pk-ink) / 0.3),
+    0 4px 22px rgb(var(--pk-ink) / 0.34);
+}
+.macb .pk-flap-shade {
+  width: 220px;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--pk-ink) / 0.3) 0,
+    rgb(var(--pk-ink) / 0.12) 24%,
+    rgb(var(--pk-ink) / 0.03) 62%,
+    transparent 100%
+  );
+  opacity: 0;
+}
+
+/* ---------- Alto contraste: reverso blanco con orilla negra y rollo con banda oscura (lección 12) ---------- */
+.macb.hc .pk-flap {
+  background: #ffffff;
+  box-shadow: 0 0 0 2px #000000;
+}
+.macb.hc .pk-flap-shade,
+.macb.hc .pk-cast {
+  display: none;
+}
+.macb.hc .pk-roll,
+.macb.hc.t-soul .pk-roll {
+  background: linear-gradient(90deg, #000000 0, #000000 22%, #ffffff 22%, #ffffff 92%, #000000 92%, #000000 100%);
+}
+.macb.hc.t-soul .pk-flap {
+  background: #111111;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+.macb.hc.t-soul .pk-roll {
+  background: linear-gradient(90deg, #ffffff 0, #ffffff 22%, #111111 22%, #111111 92%, #ffffff 92%, #ffffff 100%);
+}
+
+/* ---------- La solapa del footer al pellizcarla (anticipación) y mientras la hoja está levantada ----------
+   .is-pinch: crece un poco y la etiqueta se desvanece (peel.ts usa el mismo factor, PINCH = 1.16).
+   .is-lifted: la capa .pk ya dibuja la esquina, así que la solapa deja de pintar la suya. */
+.macb .corner-link.is-pinch {
+  width: calc(var(--cl) * 1.16);
+  height: calc(var(--cl) * 1.16);
+  transition-duration: 0.16s;
+}
+.macb .corner-link.is-pinch span {
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.1s;
+}
+.macb .corner-link span {
+  transition: opacity 0.18s var(--ease-out);
+}
+.macb .corner-link.is-lifted :is(.cl-page, .cl-fold) {
+  visibility: hidden;
+}
+
+/* ---------- View Transitions entre documentos (mejora progresiva) ----------
+   Solo el par home ⇄ Mi rincón se funde (peel.ts marca el tipo «corner» y cancela las demás); el último cuadro de
+   una página y el primero de la otra son el mismo, así que el fundido casi no se nota: sirve para que el navegador
+   no enseñe un cuadro en blanco. Firefox no lo soporta del todo: ahí queda el cuadro idéntico + el paint holding. */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0s;
+}
+:root:active-view-transition-type(corner)::view-transition-old(root),
+:root:active-view-transition-type(corner)::view-transition-new(root) {
+  animation-duration: 0.16s;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}

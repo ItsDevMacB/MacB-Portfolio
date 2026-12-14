@@ -1,8 +1,12 @@
 ---
-// Contenido de My corner (escritorio, hoja de diario, stickers y lámpara).
-// Los stickers son los mismos botones de la home (StickerGroup); scripts/lib/page-stickers.ts los cablea.
+// Mi rincón: barra superior, el escritorio (CornerScene) con sus etiquetas y stickers, las tres vistas que se abren
+// desde los objetos (la carta, lo que uso, mi arte) y las pestañas de índice. Comportamiento: scripts/corner.ts.
 import StickerGroup from '../home/StickerGroup.astro';
-import ThankYouStamp from './ThankYouStamp.astro';
+import CornerArt from './CornerArt.astro';
+import CornerLetter from './CornerLetter.astro';
+import CornerScene from './CornerScene.astro';
+import CornerStack from './CornerStack.astro';
+import { cornerImages } from './images';
 import type { CornerView } from './view';
 
 interface Props {
@@ -10,29 +14,35 @@ interface Props {
 }
 
 const { v } = Astro.props;
+const t = v.t;
+const img = await cornerImages();
+const TABS = [
+  ['desk', ''],
+  ['letter', v.ids.letter],
+  ['stack', v.ids.stack],
+  ['art', v.ids.art],
+] as const;
+// Flechas a mano de las etiquetas (pathLength=1: el script las dibuja al llegar).
+const ARROWS = {
+  art: ['M14 76C30 62 52 44 92 18', 'M74 14L94 16L88 36'],
+  stack: ['M110 14C84 12 54 26 26 62', 'M22 42L24 64L46 58'],
+  letter: ['M24 8C52 18 66 38 70 74', 'M54 62L70 78L84 60'],
+} as const;
 ---
 
-<div class="cn-desk" id={v.ids.desk} aria-hidden="true">
-  <img class="cn-photo cn-closed" id={v.ids.closed} src={v.img.deskClosed} alt="" />
-  <img class="cn-photo cn-open" id={v.ids.open} src={v.img.deskOpen} alt="" />
-</div>
-<div class="pg-top">
-  <a class="pg-back" href={v.href.home}>
+<div class="pg-top rn-top">
+  <a class="pg-back rn-back" href={v.href.home} data-act="back">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M19 12H5M11 6l-6 6 6 6"></path>
     </svg>
-    {v.t.back}
+    <span class="rn-back-t">{t.back}</span>
   </a>
   <div class="pg-tools">
-    <div class="pg-seg" role="group" aria-label={v.t.langGroup}>
-      <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es}>
-        ES
-      </a>
-      <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en}>
-        EN
-      </a>
+    <div class="pg-seg" role="group" aria-label={t.langGroup}>
+      <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es} data-lang-link="es">ES</a>
+      <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en} data-lang-link="en">EN</a>
     </div>
-    <button type="button" class="pg-tgl" aria-pressed={v.soulP} aria-label={v.t.themeLabel} data-act={v.togTheme}>
+    <button type="button" class="pg-tgl" aria-pressed="false" aria-label={t.themeLabel} data-act="theme">
       <span class="knob">
         <svg class="only-mind" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="4"></circle>
@@ -43,127 +53,55 @@ const { v } = Astro.props;
         </svg>
       </span>
     </button>
-    <button
-      type="button"
-      class="pg-circ"
-      aria-label={v.t.a11y}
-      aria-expanded="false"
-      aria-controls="a11y-pop"
-      data-act={v.togPop}
-    >
+    <button type="button" class="pg-circ" aria-label={t.a11y} aria-expanded="false" aria-controls="a11y-pop" data-act="pop">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle>
         <path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path>
       </svg>
     </button>
     <div class="pg-pop" id="a11y-pop" hidden>
-      <button type="button" class="pg-sw" role="switch" aria-checked={v.optP} data-act={v.togOpt}>
-        <span class="track" aria-hidden="true">
-          <i></i>
-        </span>
-        {v.t.opt}
+      <button type="button" class="pg-sw" role="switch" aria-checked="false" data-act="legible">
+        <span class="track" aria-hidden="true"><i></i></span>
+        {t.opt}
       </button>
     </div>
   </div>
 </div>
-<div class="cn-stage">
-  <div class="pg-stk">
-    <StickerGroup list={v.stk} />
-  </div>
-  <main class="nb" aria-labelledby={v.ids.title}>
-    <span class="nb-holes" aria-hidden="true"></span>
-    <figure class="nb-pola">
-      <span class="nb-tape" aria-hidden="true"></span>
-      <img src={v.img.polaroid} alt={v.t.photoAlt} width="800" height="800" />
-    </figure>
-    <header class="nb-head">
-      <span class="nb-day" aria-hidden="true">
-        26
-      </span>
-      <div>
-        <p class="nb-k">My corner</p>
-        <h1 class="nb-date" id={v.ids.title}>
-          {v.t.date}
-        </h1>
+
+<main class="rn-main" id="main" aria-labelledby="rn-title">
+  <CornerScene lang={v.lang}>
+    <Fragment slot="stage">
+      {
+        (['art', 'stack', 'letter'] as const).map((k) => (
+          <span class={`rn-hint rn-hint--${k}`} data-open={k} aria-hidden="true">
+            <span class="rn-hint-t">{t.hints[k === 'letter' ? 0 : k === 'stack' ? 1 : 2]}</span>
+            <svg class="rn-hint-a" viewBox="0 0 120 90" focusable="false">
+              {ARROWS[k].map((d) => (
+                <path d={d} pathLength="1" />
+              ))}
+            </svg>
+          </span>
+        ))
+      }
+      <div class="pg-stk rn-stk">
+        <StickerGroup list={v.stk} />
       </div>
-    </header>
-    <div class={`nb-body ${v.legClass}`}>
-      <p>Lorem ipsum dolor sit amet,</p>
-      <p>
-        consectetur adipiscing elit, sed do eiusmod tempor <span class="scr s1">incididunt</span> incididunt ut labore
-        et dolore{' '}
-        <span class="ink pw">
-          <span class="pw-t">magna</span>
-          <svg class="pw-pen" viewBox="0 0 34 34" aria-hidden="true">
-            <path
-              d="M6 28 L8 21 L24 5 L29 10 L13 26 Z"
-              fill="#F0C32E"
-              stroke="#1B1A18"
-              stroke-width="2"
-              stroke-linejoin="round"
-            ></path>
-            <path
-              d="M6 28 L8 21 L13 26 Z"
-              fill="#E9D7B5"
-              stroke="#1B1A18"
-              stroke-width="2"
-              stroke-linejoin="round"
-            ></path>
-            <path d="M22 7 L27 12" stroke="#D6284A" stroke-width="4"></path>
-          </svg>
-        </span>{' '}
-        aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-        consequat.
-      </p>
-      <p>
-        Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.{' '}
-        <span class="scr s2">Excepteur sint</span> Excepteur sint occaecat cupidatat non proident, sunt in culpa qui
-        officia deserunt mollit anim id est <span class="ink">laborum</span>.
-      </p>
-      <p>
-        Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem
-        aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo
-        enim ipsam voluptatem quia <span class="scr s3">voluptas</span> voluptas sit aspernatur aut odit aut fugit.
-      </p>
-      <p>
-        Neque porro quisquam est, qui dolorem ipsum quia dolor sit amet, consectetur, adipisci velit, sed quia non
-        numquam eius modi tempora incidunt ut labore et dolore <span class="ink">magnam</span> aliquam quaerat
-        voluptatem.
-      </p>
-      <p class="nb-sign">— MacB</p>
-    </div>
-    <svg class="nb-d d-spiral" viewBox="0 0 60 60" aria-hidden="true">
-      <path d="M30 30 c4 -3 8 3 5 7 c-4 6 -14 4 -15 -4 c-1 -11 12 -17 22 -11 c13 7 12 25 -2 31 c-16 7 -32 -5 -30 -21"></path>
-    </svg>
-    <svg class="nb-d d-star" viewBox="0 0 80 80" aria-hidden="true">
-      <path d="M40 6 L49 30 L76 31 L55 48 L63 74 L40 59 L18 75 L25 48 L4 32 L31 30 Z"></path>
-    </svg>
-    <svg class="nb-d d-loop" viewBox="0 0 70 60" aria-hidden="true">
-      <path d="M4 54 C14 20 30 4 44 10 C58 16 50 34 38 30 C26 26 40 6 66 8"></path>
-    </svg>
-    <svg class="nb-d d-ring" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="40"></circle>
-      <circle cx="50" cy="50" r="33"></circle>
-    </svg>
-    <div class="nb-ps">
-      <p class="nb-under">P.D. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor.</p>
-      <button type="button" class="nb-postit" aria-expanded={v.psExp} data-act={v.togPs}>
-        <span class="ps-t">P.D.</span>
-        <span class="ps-l">{v.psLabel}</span>
-      </button>
-    </div>
-    <ThankYouStamp />
-  </main>
-</div>
-<button type="button" class="lamp-btn" aria-pressed={v.lampP} data-act={v.togLamp}>
-  <svg viewBox="0 0 40 40" aria-hidden="true">
-    <path d="M12 36h16M20 36V24M20 24l-7-9M13 15l9-9 6 6-9 9"></path>
-    <path d="M24 8l6 6"></path>
-  </svg>
-  <span>{v.t.lamp}</span>
-</button>
-<div class="lamp-dim" aria-hidden="true"></div>
-<div class="grain" aria-hidden="true" style="position: fixed; inset: 0"></div>
-<div class="sr-only" aria-live="polite">
-  {v.live}
-</div>
+    </Fragment>
+  </CornerScene>
+  <div class="rn-veil" aria-hidden="true"></div>
+  <CornerLetter lang={v.lang} img={img} id={v.ids.letter} home={v.href.home} />
+  <CornerStack lang={v.lang} id={v.ids.stack} img={img} />
+  <CornerArt lang={v.lang} img={img} id={v.ids.art} />
+</main>
+
+<nav class="rn-tabs" aria-label={t.tabsLabel}>
+  {
+    TABS.map(([key, hash], i) => (
+      <a class={`rn-tab rn-tab--${key}`} href={`#${hash}`} data-tab={key} aria-current={key === 'desk' ? 'page' : undefined}>
+        <span class="rn-tab-l">{t.tabs[i]}</span>
+        <span class="rn-tab-s">{t.tabsShort[i]}</span>
+      </a>
+    ))
+  }
+</nav>
+<div class="sr-only" aria-live="polite"></div>

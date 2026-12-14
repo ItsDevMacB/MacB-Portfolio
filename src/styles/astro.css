@@ -67,12 +67,15 @@ html:has(.macb.sb.t-soul) {
   scrollbar-color: #b8ae9c transparent;
 }
 
-/* Sin scroll mientras está el splash, la intro de My corner o un diálogo. */
+/* Sin scroll mientras está el splash o un diálogo, ni en Mi rincón con JS (todo pasa en una pantalla). */
 html:has(.macb.ph-splash),
 html:has(.macb.ph-leaving),
 html:has(.macb dialog[open]),
-html:has(.corner.ph-intro) {
+html:has(.rincon.is-js) {
   overflow: hidden;
+}
+html:has(.rincon.is-js) body {
+  overscroll-behavior: none;
 }
 .macb.ph-hero .splash {
   display: none;

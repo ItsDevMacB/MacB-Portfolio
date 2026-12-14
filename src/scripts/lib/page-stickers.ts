@@ -10,8 +10,8 @@ let fx: Promise<Fx> | null = null;
 const loadFx = () => (fx ??= import('./sticker-fx'));
 
 interface Options {
-  /** Clave de almacenamiento de las posiciones. */
-  key: 'mcstk' | 'pvstk';
+  /** Clave de almacenamiento de las posiciones (Mi rincón usa `rnstk`: su escritorio nuevo no es la libreta vieja). */
+  key: 'rnstk' | 'pvstk';
   /** Si hay movimiento (las páginas secundarias marcan `no-anim` cuando no). */
   canPlay: () => boolean;
 }

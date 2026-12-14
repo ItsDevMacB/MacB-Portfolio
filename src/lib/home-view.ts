@@ -6,6 +6,7 @@ import photoColorImg from '../assets/macb/about-color.webp';
 import photoEdgeImg from '../assets/macb/about-edge.webp';
 import photoMonoImg from '../assets/macb/about-mono.webp';
 import { CERTS_MORE, CERTS_TOP, STICKERS, WORDS, type Cert, type StickerSection } from '../data/home';
+import { LIVE } from '../data/features';
 import { sceneMaskUrl } from '../data/logo';
 import { bodyPath, creaseOpacity, creasePath, shineOpacity, shineTransform } from '../scripts/lib/balloon';
 import { handAt, liftTransform, stringPath, tautString, tieAt } from '../scripts/lib/scene';
@@ -171,12 +172,13 @@ export function buildHomeView(lang: Lang) {
 
   const ringStr = `${t.contRing} • ${t.contRing} • `;
   const opt = (pressed: boolean, act: string, label: string) => ({ label, pressed, pick: act });
-  const sw = (key: string, label: string, on: boolean, note = '') => ({
+  const sw = (key: string, label: string, on: boolean, note = '', soon = false) => ({
     label,
     note,
-    checked: on,
-    state: on ? t.p.on : t.p.off,
+    checked: on && !soon,
+    state: soon ? t.p.soon : on ? t.p.on : t.p.off,
     toggle: `toggle:${key}`,
+    disabled: soon,
   });
 
   return {
@@ -224,7 +226,11 @@ export function buildHomeView(lang: Lang) {
     mindPressed: true,
     soulPressed: false,
     themeToggleLabel: t.toSoul,
-    soundPressed: true,
+    soundPressed: LIVE.sound,
+    soundSoon: !LIVE.sound,
+    soundLabel: LIVE.sound ? t.sound : t.soundSoon,
+    cornerLive: LIVE.corner,
+    creditsLive: LIVE.credits,
     menuExpanded: false,
     pausedPressed: false,
     pauseText: t.pause,
@@ -240,7 +246,7 @@ export function buildHomeView(lang: Lang) {
       sw('textures', t.p.tex, true),
       sw('legible', t.p.legible, false, t.p.legibleNote),
       sw('classicSb', t.p.sb, false),
-      sw('sound', t.p.sound, true, t.p.soundNote),
+      sw('sound', t.p.sound, true, t.p.soundNote, !LIVE.sound),
     ],
     // Quién soy
     photoClass: '',

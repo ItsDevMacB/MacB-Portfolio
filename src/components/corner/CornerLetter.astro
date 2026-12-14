@@ -1,0 +1,110 @@
+---
+// La carta: sale del sobre, se desdobla y se lee en tres hojas que se pasan como papeles sobre la mesa.
+// Fotos con cinta y con clip, la firma de verdad que se escribe al llegar a la última hoja, la P.D. en un post-it y
+// el sello «i love life, THANK YOU.». Textos: data/corner.ts (LETTER). Comportamiento: scripts/corner.ts.
+// Sin JavaScript las tres hojas se leen una tras otra.
+import { LETTER } from '../../data/corner';
+import { SIGNATURE, signatureAttrs } from '../../data/logo';
+import { ui, type Lang } from '../../i18n/ui';
+import type { CornerImages } from './images';
+import ThankYouStamp from './ThankYouStamp.astro';
+
+interface Props {
+  lang: Lang;
+  img: CornerImages;
+  id: string;
+  home: string;
+}
+
+const { lang, img, id, home } = Astro.props;
+const t = ui[lang].corner;
+const L = LETTER[lang];
+const total = L.sheets.length;
+const sheetLabel = (n: number) => t.sheet.replace('{n}', String(n)).replace('{t}', String(total));
+const ps = lang === 'es' ? 'P.D.' : 'P.S.';
+---
+
+<section class="rn-view rn-letter" id={id} data-view="letter" aria-labelledby="rn-letter-h" tabindex="-1">
+  <h2 class="sr-only" id="rn-letter-h">{t.letterLabel}</h2>
+  <div class="rn-papers">
+    {
+      L.sheets.map((s, i) => (
+        <article class="rn-sheet" data-sheet={i}>
+          <div class="rn-sheet-in" role="region" aria-label={sheetLabel(i + 1)} tabindex="0">
+            {i === 0 && (
+              <Fragment>
+                <figure class="rn-pola">
+                  <span class="rn-tape" aria-hidden="true" />
+                  <img
+                    src={img.polaroid.src}
+                    srcset={img.polaroid.srcset}
+                    sizes="200px"
+                    width={img.polaroid.w}
+                    height={img.polaroid.h}
+                    alt={t.polaroidAlt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <figcaption>{L.polaroid}</figcaption>
+                </figure>
+                <p class="rn-lt-place">{L.place}</p>
+                <p class="rn-lt-hello">{L.hello}</p>
+              </Fragment>
+            )}
+            {i === 1 && (
+              <figure class="rn-photo">
+                <span class="rn-clip" aria-hidden="true" />
+                <img
+                  src={img.suit.src}
+                  srcset={img.suit.srcset}
+                  sizes="(max-width: 600px) 40vw, 240px"
+                  width={img.suit.w}
+                  height={img.suit.h}
+                  alt={L.photoAlt}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>{L.photo}</figcaption>
+              </figure>
+            )}
+            {s.p.map((p) => (
+              <p class="rn-lt-p">{p}</p>
+            ))}
+            {i === total - 1 && (
+              <footer class="rn-lt-foot">
+                <p class="rn-lt-bye">{L.bye}</p>
+                <svg class="rn-sign" viewBox={SIGNATURE.vb} role="img" aria-label={ui[lang].f.signAlt}>
+                  {SIGNATURE.d.map((d, k) => (
+                    <path d={d} {...signatureAttrs(k)} />
+                  ))}
+                </svg>
+                <div class="rn-ps">
+                  <p>
+                    <strong>{ps}</strong> {L.ps} <a href={`${home}#contact`}>{L.psLink}</a>.
+                  </p>
+                </div>
+                <ThankYouStamp />
+              </footer>
+            )}
+            {i < total - 1 && (
+              <p class="rn-lt-more" aria-hidden="true">
+                ({t.next}…)
+              </p>
+            )}
+          </div>
+        </article>
+      ))
+    }
+  </div>
+  <div class="rn-lt-nav">
+    <button type="button" class="rn-pill" data-sheet-go="-1" aria-label={t.prevLabel} disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+      <span>{t.prev}</span>
+    </button>
+    <p class="rn-lt-count" data-of={t.sheet} data-total={total}>{sheetLabel(1)}</p>
+    <button type="button" class="rn-pill" data-sheet-go="1" aria-label={t.nextLabel}>
+      <span>{t.next}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </div>
+</section>
