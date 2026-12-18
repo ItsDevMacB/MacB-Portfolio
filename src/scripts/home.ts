@@ -1918,26 +1918,42 @@ function initHome(root: HTMLElement) {
     pts = [];
     ctx?.clearRect(0, 0, trail.width, trail.height);
   }
+  /**
+   * Vida de cada punto de la estela (ms), espacio mínimo entre muestras (px), tope de puntos por rendimiento y cuántos
+   * de los más viejos se desvanecen cuando se llega al tope (movimientos muy rápidos), para que la cola no se corte seca.
+   */
+  const TRAIL_LIFE = 620;
+  const TRAIL_STEP = 4;
+  const TRAIL_MAX = 280;
+  const TRAIL_FADE = 90;
   function drawTrail() {
     if (!ctx) return;
     const now = performance.now();
-    const life = 620;
     const d = dpr();
-    pts = pts.filter((p) => now - p.t < life);
+    pts = pts.filter((p) => now - p.t < TRAIL_LIFE);
     ctx.clearRect(0, 0, trail.width, trail.height);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const soul = state.theme === 'soul';
+    const mid = (p: { x: number; y: number }, q: { x: number; y: number }) => [(p.x + q.x) / 2, (p.y + q.y) / 2];
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1];
       const b = pts[i];
       if (b.brk) continue;
-      const k = Math.max(0, 1 - (now - b.t) / life);
+      // Se apaga con la edad y, cerca del tope de puntos, también por posición (la cola se desvanece, no se corta).
+      const tail = (i + TRAIL_MAX - pts.length) / TRAIL_FADE;
+      const k = Math.max(0, Math.min(1 - (now - b.t) / TRAIL_LIFE, tail));
       ctx.strokeStyle = soul ? `rgba(237,230,211,${(k * 0.7).toFixed(3)})` : `rgba(27,26,24,${(k * 0.62).toFixed(3)})`;
       ctx.lineWidth = (1.1 + 1.7 * k) * d;
+      // Curva por los puntos medios con la muestra como control: aunque haya pocas muestras (movimiento brusco),
+      // el trazo sale redondo y cada tramo empieza justo donde acabó el anterior, sin huecos.
+      const prev = pts[i - 2];
+      const [sx, sy] = !a.brk && prev ? mid(prev, a) : [a.x, a.y];
+      const next = pts[i + 1];
+      const [ex, ey] = !next || next.brk ? [b.x, b.y] : mid(a, b);
       ctx.beginPath();
-      ctx.moveTo(a.x * d, a.y * d);
-      ctx.lineTo(b.x * d, b.y * d);
+      ctx.moveTo(sx * d, sy * d);
+      ctx.quadraticCurveTo(a.x * d, a.y * d, ex * d, ey * d);
       ctx.stroke();
     }
     if (!pts.length) {
@@ -1945,17 +1961,29 @@ function initHome(root: HTMLElement) {
       drawing = false;
     }
   }
+  // El puntero salió de la ventana: al volver, la estela empieza otro trazo en vez de unir la salida con la entrada.
+  let trailLeft = false;
+  window.addEventListener('pointerout', (e) => {
+    if (!e.relatedTarget) trailLeft = true;
+  });
   window.addEventListener(
     'pointermove',
     (e) => {
       if (e.pointerType !== 'mouse' || !trailOn()) return;
-      const now = performance.now();
-      const last = pts[pts.length - 1];
-      // Un salto (el puntero entró desde fuera de la ventana, o pasó tiempo sin moverse) empieza otro trazo:
-      // si no, la estela unía el punto viejo con el nuevo con una raya larga que cruzaba la página.
-      const brk = !last || Math.hypot(e.clientX - last.x, e.clientY - last.y) > 140 || now - last.t > 120;
-      pts.push({ x: e.clientX, y: e.clientY, t: now, brk });
-      if (pts.length > 80) pts.shift();
+      // Con movimientos bruscos el navegador junta varias posiciones en un solo evento: se usan todas.
+      const samples = e.getCoalescedEvents?.() ?? [];
+      for (const s of samples.length ? samples : [e]) {
+        const now = performance.now();
+        const last = pts[pts.length - 1];
+        const dist = last ? Math.hypot(s.clientX - last.x, s.clientY - last.y) : 0;
+        // Otro trazo solo si de verdad hubo un salto: entró desde fuera de la ventana, o tras una pausa apareció lejos
+        // (una reentrada que no avisó). La velocidad sola ya no corta: un mouse no se teletransporta.
+        const brk = !last || trailLeft || (now - last.t > 120 && dist > 140);
+        trailLeft = false;
+        if (!brk && dist < TRAIL_STEP) continue;
+        pts.push({ x: s.clientX, y: s.clientY, t: now, brk });
+      }
+      if (pts.length > TRAIL_MAX) pts = pts.slice(-TRAIL_MAX);
       if (!drawing) {
         drawing = true;
         gsap.ticker.add(drawTrail);
