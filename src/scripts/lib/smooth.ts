@@ -6,6 +6,13 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Scroll programado con duración (s), curva (0…1 → 0…1) y aviso al llegar. */
+export interface Glide {
+  duration: number;
+  easing: (t: number) => number;
+  done?: () => void;
+}
+
 let lenis: Lenis | null = null;
 let stopped = false;
 const tick = (time: number) => lenis?.raf(time * 1000);
@@ -34,14 +41,26 @@ export const smooth = {
     stopped = false;
     lenis?.start();
   },
-  scrollTo(target: number | HTMLElement, immediate = false): void {
+  /**
+   * Scroll a un punto. Con `glide` (solo con Lenis) va con duración y curva propias, y `done` avisa al llegar; si la
+   * persona mueve la rueda o el dedo a medio camino, Lenis le cede el control y `done` no se llama.
+   */
+  scrollTo(target: number | HTMLElement, immediate = false, glide?: Glide): void {
     if (lenis) {
-      lenis.scrollTo(target, { immediate, force: true });
-    } else if (typeof target === 'number') {
-      window.scrollTo({ top: target });
-    } else {
-      target.scrollIntoView({ block: 'start' });
+      lenis.scrollTo(target, {
+        immediate,
+        force: true,
+        ...(glide && { duration: glide.duration, easing: glide.easing, onComplete: () => glide.done?.() }),
+      });
+      return;
     }
+    if (typeof target === 'number') window.scrollTo({ top: target });
+    else target.scrollIntoView({ block: 'start' });
+    glide?.done?.();
+  },
+  /** ¿Hay scroll suave? (Con movimiento reducido no: el scroll es nativo y los saltos, directos.) */
+  get on(): boolean {
+    return lenis !== null;
   },
 };
 

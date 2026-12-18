@@ -237,6 +237,14 @@ const es = {
   faq: {
     t1: '¿Alguna',
     t2: 'pregunta?',
+    /** Rasca y borra (Faq.astro, lib/scratch.ts): nota escondida bajo grafito que solo borra la goma. */
+    sc: {
+      title: 'Los detalles también cuentan.',
+      body: 'Te gusta ver lo que hay debajo, ¿verdad? A mí también. Si tu empresa o tu equipo busca a alguien que cuide hasta el último detalle, piensa en mí.',
+      sign: 'MacB',
+      hint: 'bórralo con la goma',
+      label: 'Nota escondida bajo grafito',
+    },
     items: [
       [
         '¿Qué es lo que mejor haces?',
@@ -742,6 +750,13 @@ const en: UI = {
   faq: {
     t1: 'Have a',
     t2: 'question?',
+    sc: {
+      title: 'The details count too.',
+      body: "You like seeing what's underneath, right? So do I. If your company or your team needs someone who sweats every last detail, think of me.",
+      sign: 'MacB',
+      hint: 'erase it with the eraser',
+      label: 'Note hidden under graphite',
+    },
     items: [
       [
         'What do you do best?',

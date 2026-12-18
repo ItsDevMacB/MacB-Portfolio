@@ -231,6 +231,7 @@ export function buildHomeView(lang: Lang) {
     soundLabel: LIVE.sound ? t.sound : t.soundSoon,
     cornerLive: LIVE.corner,
     creditsLive: LIVE.credits,
+    projectsLive: LIVE.projects,
     menuExpanded: false,
     pausedPressed: false,
     pauseText: t.pause,

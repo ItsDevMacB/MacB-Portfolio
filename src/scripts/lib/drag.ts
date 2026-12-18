@@ -17,6 +17,8 @@ interface DragOptions {
   contain?: () => HTMLElement | null;
   /** Choque contra el borde: posición actual, empujón para volver adentro, lado y punto del choque (px de pantalla). */
   onHit?: (offset: Offset, hit: Hit) => void;
+  /** Se presionó sobre el sticker (antes de leer `current`): para detener una animación que lo esté moviendo. */
+  onGrab?: () => void;
   /** Empezó a moverse (ya cuenta como arrastre), se movió, y terminó (al soltar o al chocar). */
   onStart?: (e: PointerEvent) => void;
   onMove?: (e: PointerEvent) => void;
@@ -124,6 +126,7 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
   el.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     const touch = e.pointerType === 'touch';
+    opts.onGrab?.();
     drag = {
       id: e.pointerId,
       x0: e.clientX,

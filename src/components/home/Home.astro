@@ -48,7 +48,7 @@ const v = buildHomeView(lang);
         var p = get('prefs') || {};
         var motion = p.motion || (mq('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full');
         var c = r.classList;
-        if (get('theme') === 'soul') {
+        if (document.documentElement.getAttribute('data-theme') === 'dark') {
           c.remove('t-mind');
           c.add('t-soul');
         }
