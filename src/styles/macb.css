@@ -9309,8 +9309,11 @@ p {
   top: 70%;
   width: 96px;
 }
+/* El sushi va en el hueco sobre las pestañas, medido desde el inicio de la columna de contenido (--wrap, centrada en
+   about.css), no desde el borde: en pantallas anchas la columna se corre al centro y un `left` fijo lo dejaba encima de
+   «Preguntas». Hasta 1440 la columna empieza en --mg y queda donde estaba. */
 .foot .stk--ft-sushi {
-  left: calc(var(--mg) + 610px);
+  left: calc((100% - var(--wrap)) / 2 + 610px);
   top: 1%;
   width: 80px;
 }
