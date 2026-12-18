@@ -24,6 +24,7 @@ import {
 import { bindAnchors, smooth } from './lib/smooth';
 import { resetAscent, runAscent } from './lib/ascent';
 import { guardViewTransitions, handoff } from './lib/corner-handoff';
+import { privacyReturn } from './lib/privacy-return';
 import { createPeel } from './lib/peel';
 import { createSplashScene, type SplashScene } from './lib/splash-scene';
 import { createEraser } from './lib/eraser';
@@ -934,6 +935,19 @@ function initHome(root: HTMLElement) {
     );
   }
 
+  /** La página terminó de medirse (carga, fuentes, escenas fijas), con un tope de 2.5 s por si algo no llega. */
+  function laidOut(): Promise<unknown> {
+    const loaded = new Promise<void>((r) =>
+      document.readyState === 'complete' ? r() : window.addEventListener('load', () => r(), { once: true }),
+    );
+    return Promise.race([
+      Promise.all([loaded, document.fonts?.ready]).then(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      ),
+      new Promise((r) => window.setTimeout(r, 2500)),
+    ]);
+  }
+
   /** Llega de Mi rincón sin bfcache: la capa ya cubre (is-uncorner); se baja al footer y la hoja se acuesta. */
   function arriveFromCorner() {
     const back = handoff.takeBack();
@@ -942,22 +956,41 @@ function initHome(root: HTMLElement) {
       root.classList.remove('is-uncorner');
       return;
     }
-    // La capa ya cubre. Se espera a que la página termine de medirse (carga, fuentes, escenas fijas) y entonces se baja
-    // al fondo: la esquina de la hoja tiene que quedar en la esquina de la pantalla.
-    const loaded = new Promise<void>((r) =>
-      document.readyState === 'complete' ? r() : window.addEventListener('load', () => r(), { once: true }),
-    );
-    const ready = Promise.race([
-      Promise.all([loaded, document.fonts?.ready]).then(
-        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-      ),
-      new Promise((r) => window.setTimeout(r, 2500)),
-    ]);
-    void ready.then(() => {
+    // La capa ya cubre. Cuando la página termina de medirse se baja al fondo: la esquina de la hoja tiene que quedar
+    // en la esquina de la pantalla.
+    void laidOut().then(() => {
       ScrollTrigger.refresh();
       // Nativo: Lenis se entera por el evento de scroll (su límite puede estar desactualizado).
       window.scrollTo(0, document.documentElement.scrollHeight);
       return peel.lay();
+    });
+  }
+
+  // Ida y vuelta a Privacidad: «Volver» regresa al mismo punto del footer (lib/privacy-return.ts).
+  const PRIVACY_PATH = /\/(privacidad|privacy)\/?$/;
+  const privacyLinks = $$<HTMLAnchorElement>('a[href]').filter(
+    (a) => a.origin === location.origin && PRIVACY_PATH.test(a.pathname),
+  );
+  privacyLinks.forEach((a) => a.addEventListener('click', (e) => privacyReturn.leave(a, e)));
+
+  /** Llega con «Volver» de Privacidad: el enlace queda a la misma altura de la pantalla que tenía al salir. */
+  function arriveFromPrivacy() {
+    const top = privacyReturn.take();
+    const link = privacyLinks.find((a) => a.getClientRects().length > 0);
+    if (top == null || !link) return;
+    // Nativo, como arriba: Lenis se entera por el evento de scroll.
+    const align = () => window.scrollTo(0, link.getBoundingClientRect().top + window.scrollY - top);
+    align();
+    // Las escenas fijas y las fuentes cambian el alto al terminar de cargar: se alinea otra vez entonces, salvo que la
+    // persona ya se haya movido (rueda, dedo o teclado): su scroll manda.
+    let moved = false;
+    const stop = () => (moved = true);
+    const kinds = ['wheel', 'touchstart', 'keydown'] as const;
+    kinds.forEach((k) => window.addEventListener(k, stop, { once: true, passive: true }));
+    void laidOut().then(() => {
+      kinds.forEach((k) => window.removeEventListener(k, stop));
+      ScrollTrigger.refresh();
+      if (!moved) align();
     });
   }
 
@@ -1962,4 +1995,5 @@ function initHome(root: HTMLElement) {
   if (state.phase === 'splash') startLoader();
   else heroShown(false);
   arriveFromCorner();
+  arriveFromPrivacy();
 }
