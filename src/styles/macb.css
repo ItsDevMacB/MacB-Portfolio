@@ -2744,8 +2744,10 @@ p {
   padding-bottom: 8px;
 }
 
-/* Celular en horizontal o ventana baja (≤ 520 px de alto): el splash se compacta para que «continuar» no quede fuera de la pantalla. */
-@media (max-height: 520px) {
+/* Celular en horizontal o ventana baja (≤ 520 px de alto): el splash se compacta para que «continuar» no quede fuera de la pantalla.
+   Solo en horizontal: un celular vertical bajo (320×480) también mide ≤ 520 de alto, pero la retícula de tres columnas no
+   cabe a lo angosto (las piezas de los lados se salían); ese se compacta en su columna (reglas de abajo). */
+@media (max-height: 520px) and (orientation: landscape) {
   /* Misma retícula de tres columnas del escritorio (el diseño de celular apila todo en vertical y no cabe en horizontal). */
   .splash-ui {
     padding: 12px 28px 14px;
@@ -2793,6 +2795,31 @@ p {
   .tpick svg.tp-ico {
     width: 32px;
     height: 32px;
+  }
+}
+/* Vertical aún más bajo (p. ej. 320×480 o una ventana cuadrada de 500): la columna apilada no cabe; como en horizontal
+   muy bajo, se quitan la nota y los iconos de los selectores, y el globo se achica. «Toca para continuar» se queda. */
+@media (max-height: 560px) and (orientation: portrait) {
+  .splash-ui {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 6px;
+  }
+  .sp-note,
+  .tpick svg.tp-ico {
+    display: none;
+  }
+  .sp-logo {
+    height: min(20svh, 240px);
+  }
+  .tpick {
+    padding-top: 32px;
+  }
+  .tpick .tp-check {
+    width: 20px;
+    height: 20px;
+    top: 3px;
+    right: 6px;
   }
 }
 /* Celulares muy bajos (p. ej. 568×320): se quitan los adornos del splash para que «continuar» quepa. */

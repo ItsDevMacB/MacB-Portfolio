@@ -11,7 +11,8 @@ interface Props {
 const { v } = Astro.props;
 ---
 
-<dialog class="menu" aria-label={v.t.menu} id={v.ids.menu}>
+<!-- data-lenis-prevent: el menú hace su propio scroll en pantallas bajas (ver A11yPanel.astro). -->
+<dialog class="menu" aria-label={v.t.menu} id={v.ids.menu} data-lenis-prevent>
   <div class="menu-head">
     <span class="nav-logo" aria-hidden="true">
       <Logo />

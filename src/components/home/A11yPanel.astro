@@ -9,7 +9,9 @@ interface Props {
 const { v } = Astro.props;
 ---
 
-<dialog class="panel" aria-labelledby={v.ids.panelTitle} id={v.ids.panel}>
+<!-- data-lenis-prevent: la rueda y el dedo hacen scroll dentro del panel. Sin él, Lenis desviaba la rueda a la
+     página y, con Lenis detenido (splash), bloqueaba el toque, y no se llegaba a «Restablecer» ni a «Listo». -->
+<dialog class="panel" aria-labelledby={v.ids.panelTitle} id={v.ids.panel} data-lenis-prevent>
   <div class="panel-head">
     <h2 id={v.ids.panelTitle} tabindex="-1">
       {v.t.p.title}
