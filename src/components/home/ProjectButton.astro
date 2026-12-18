@@ -1,0 +1,30 @@
+---
+// Botón de una hoja de la agenda (Ver proyecto, Código, APK, Ver sitio). Mientras el proyecto no tenga URL
+// (LIVE.projects en data/features.ts) se ve apagado, con un «pronto» escrito a lápiz encima: no es enlace ni
+// se enfoca, y un lector de pantalla lee «Ver proyecto, pronto».
+interface Props {
+  /** Clases extra del botón (is-ghost, is-3k). */
+  class?: string;
+  href?: string;
+  live: boolean;
+  soon: string;
+}
+
+const { class: cls, href = '#', live, soon } = Astro.props;
+---
+
+{
+  live ? (
+    <a class:list={['pg-btn', cls]} href={href}>
+      <slot />
+    </a>
+  ) : (
+    <span class:list={['pg-btn', 'is-soon', cls]}>
+      <slot />
+      <span class="pg-btn-soon">
+        <span class="sr-only">, </span>
+        {soon}
+      </span>
+    </span>
+  )
+}

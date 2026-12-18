@@ -104,7 +104,7 @@ const es = {
     legibleNote: 'Cambia la letra a mano por una más fácil de leer',
     sb: 'Barra de scroll clásica',
     sound: 'Sonido',
-    soundNote: 'Próximamente: los sonidos llegan en la v3',
+    soundNote: 'Próximamente: los sonidos llegarán en la versión 3',
     soon: 'pronto',
     reset: 'Restablecer',
     done: 'Listo',
@@ -237,6 +237,14 @@ const es = {
   faq: {
     t1: '¿Alguna',
     t2: 'pregunta?',
+    /** Rasca y borra (Faq.astro, lib/scratch.ts): nota escondida bajo grafito que solo borra la goma. */
+    sc: {
+      title: 'Los detalles también cuentan.',
+      body: 'Te gusta ver lo que hay debajo, ¿verdad? A mí también. Si tu empresa o tu equipo busca a alguien que cuide hasta el último detalle, piensa en mí.',
+      sign: 'MacB',
+      hint: 'bórralo con la goma',
+      label: 'Nota escondida bajo grafito',
+    },
     items: [
       [
         '¿Qué es lo que mejor haces?',
@@ -609,7 +617,7 @@ const en: UI = {
     legibleNote: 'Swaps the handwriting for an easier font',
     sb: 'Classic scrollbar',
     sound: 'Sound',
-    soundNote: 'Coming soon: sounds arrive in v3',
+    soundNote: 'Coming soon: sounds will arrive in version 3',
     soon: 'soon',
     reset: 'Reset',
     done: 'Done',
@@ -742,6 +750,13 @@ const en: UI = {
   faq: {
     t1: 'Have a',
     t2: 'question?',
+    sc: {
+      title: 'The details count too.',
+      body: "You like seeing what's underneath, right? So do I. If your company or your team needs someone who sweats every last detail, think of me.",
+      sign: 'MacB',
+      hint: 'erase it with the eraser',
+      label: 'Note hidden under graphite',
+    },
     items: [
       [
         'What do you do best?',

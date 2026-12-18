@@ -286,7 +286,7 @@
 .stk--ab-mano {
   left: 86%;
   top: 0;
-  margin-top: 31%;
+  margin-top: 36%;
   width: clamp(84px, 8cqi, 118px);
 }
 /* La estrella de arriba no baja con la altura de la sección (en celular y con texto grande caía sobre la cara y el título). */

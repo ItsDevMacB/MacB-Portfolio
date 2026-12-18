@@ -46,6 +46,9 @@ const alternates = Astro.site
     <meta property="og:description" content={description} />
     <meta property="og:locale" content={lang === 'es' ? 'es_MX' : 'en_US'} />
     <meta name="theme-color" content="#E9E3D3" />
+    <meta name="color-scheme" content="light" />
+    <!-- El sitio tiene su propio modo oscuro (ALMA): Dark Reader se desactiva en todas las páginas y no repinta MENTE. -->
+    <meta name="darkreader-lock" />
     {alternates.map((a) => (
       <link rel="alternate" hreflang={a.lang} href={a.href} />
     ))}
@@ -54,12 +57,23 @@ const alternates = Astro.site
     <link rel="icon" type="image/svg+xml" href="/favicon-mind.svg" data-fav />
     <script is:inline>
       (function () {
+        // Tema antes del primer pintado: el guardado y, si no hay, el del sistema (oscuro → ALMA). Queda en
+        // <html data-theme>, que leen los scripts en línea de cada página; lib/prefs.ts (syncDocTheme) lo
+        // mantiene al cambiar de tema, igual que meta color-scheme y theme-color (la barra del navegador y los
+        // controles nativos). Dark Reader no entra: darkreader-lock, arriba, lo desactiva en los dos temas.
+        var soul = false;
         try {
-          if (JSON.parse(localStorage.getItem('macb:theme') || 'null') !== 'soul') return;
+          var saved = JSON.parse(localStorage.getItem('macb:theme') || 'null');
+          soul = saved === 'soul' || (saved !== 'mind' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        } catch (e) {}
+        document.documentElement.setAttribute('data-theme', soul ? 'dark' : 'light');
+        if (soul) {
+          document.querySelector('meta[name="color-scheme"]').setAttribute('content', 'dark');
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1A1614');
           document.querySelectorAll('link[data-fav]').forEach(function (l) {
             l.setAttribute('href', l.getAttribute('href').replace('favicon-mind', 'favicon-soul'));
           });
-        } catch (e) {}
+        }
         // Vuelve de Mi rincón sin bfcache: el primer pintado de la home espera a la capa del despegue (.pk, que la cubre
         // con el escritorio), así no se ve un cuadro vacío entre las dos páginas. Chromium; los demás lo ignoran.
         try {
@@ -121,7 +135,17 @@ const alternates = Astro.site
     margin: 0;
     min-height: 100%;
   }
+  html {
+    color-scheme: light;
+  }
   body {
     background: #e9e3d3;
+  }
+  /* ALMA: la raíz también es oscura (barra de scroll, rebote del scroll y la detección de Dark Reader). */
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+  html[data-theme='dark'] body {
+    background: #1a1614;
   }
 </style>

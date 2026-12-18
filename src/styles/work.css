@@ -1501,6 +1501,41 @@ span.wd-peel.is-star {
   translate: 2px 2px;
   box-shadow: 2px 2px 0 #1b1a18;
 }
+/* «Pronto» (LIVE.projects, ProjectButton.astro): el botón queda como boceto a lápiz, igual que la capa 1 de la hoja
+   (contorno punteado, sin relleno ni sombra) y no reacciona; encima, «pronto» escrito a mano. */
+.pg-btn.is-soon {
+  position: relative;
+  border-style: dashed;
+  border-color: rgba(27, 26, 24, 0.45);
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(27, 26, 24, 0.55);
+  cursor: default;
+}
+.pg-btn.is-soon:is(:hover, :active) {
+  translate: none;
+  scale: 1;
+  box-shadow: none;
+}
+.pg-btn.is-soon svg {
+  display: none;
+}
+.pg-btn-soon {
+  position: absolute;
+  top: -0.95em;
+  right: -0.4em;
+  rotate: -6deg;
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: calc(var(--k) * 15px);
+  letter-spacing: 0;
+  text-transform: none;
+  font-variation-settings: normal;
+  color: #1b1a18;
+  white-space: nowrap;
+  pointer-events: none;
+}
 /* El papel es claro en los dos temas: el foco siempre en tinta. */
 .pg :focus-visible {
   outline: 3px solid #1b1a18;

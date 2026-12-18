@@ -17,6 +17,8 @@ interface DragOptions {
   contain?: () => HTMLElement | null;
   /** Choque contra el borde: posición actual, empujón para volver adentro, lado y punto del choque (px de pantalla). */
   onHit?: (offset: Offset, hit: Hit) => void;
+  /** Se presionó sobre el sticker (antes de leer `current`): para detener una animación que lo esté moviendo. */
+  onGrab?: () => void;
   /** Empezó a moverse (ya cuenta como arrastre), se movió, y terminó (al soltar o al chocar). */
   onStart?: (e: PointerEvent) => void;
   onMove?: (e: PointerEvent) => void;
@@ -82,18 +84,38 @@ export function arrowStep(e: KeyboardEvent): Offset | null {
   return map[e.key] ?? null;
 }
 
+/**
+ * Esquina del contenedor del sticker en pantalla. Si la página hace scroll a medio arrastre (rueda, Lenis, una
+ * sección fijada que se suelta), el contenedor se mueve y el sticker con él aunque el puntero siga quieto: lo
+ * que se movió el contenedor se descuenta para que el sticker no se despegue del puntero.
+ */
+function anchorOf(el: HTMLElement): [number, number] {
+  const r = (el.parentElement ?? el).getBoundingClientRect();
+  return [r.left, r.top];
+}
+
 /** Hace arrastrable un sticker. Devuelve si el último clic fue en realidad un arrastre. */
 export function draggable(el: HTMLElement, opts: DragOptions) {
   let drag: {
     id: number;
     x0: number;
     y0: number;
+    /** Esquina del contenedor al agarrar (ver anchorOf). */
+    anchor: [number, number];
+    /** Último evento del puntero, para recolocar el sticker cuando hay scroll sin mover el puntero. */
+    last: PointerEvent | null;
     base: Offset;
     moved: boolean;
     active: boolean;
     timer: number;
     allow: Record<Side, number>;
   } | null = null;
+
+  /** Posición bajo el puntero: lo que se movió el puntero menos lo que se movió el contenedor. */
+  const offsetAt = (d: NonNullable<typeof drag>, e: PointerEvent): Offset => {
+    const [ax, ay] = anchorOf(el);
+    return [d.base[0] + e.clientX - d.x0 - (ax - d.anchor[0]), d.base[1] + e.clientY - d.y0 - (ay - d.anchor[1])];
+  };
   let justDragged = false;
   /** Tras un choque, el clic que llega al soltar no cuenta como toque. */
   const swallowClick = () => {
@@ -104,10 +126,13 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
   el.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
     const touch = e.pointerType === 'touch';
+    opts.onGrab?.();
     drag = {
       id: e.pointerId,
       x0: e.clientX,
       y0: e.clientY,
+      anchor: anchorOf(el),
+      last: null,
       base: opts.current(),
       moved: false,
       active: !(touch && opts.longPressTouch),
@@ -128,6 +153,37 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
     }
   });
 
+  // Scroll a medio arrastre: el puntero no se movió, pero el contenedor sí. Se recoloca con el último evento.
+  // En captura, para enterarse también del scroll de contenedores internos (el evento no burbujea).
+  const onScroll = () => {
+    const d = drag;
+    if (d?.moved && d.last) place(d, d.last);
+  };
+  const stopFollowingScroll = () => document.removeEventListener('scroll', onScroll, { capture: true });
+
+  /** Pone el sticker bajo el puntero y comprueba si chocó con el borde de su sección. */
+  function place(d: NonNullable<typeof drag>, e: PointerEvent) {
+    const offset = offsetAt(d, e);
+    setOffset(el, offset);
+    opts.onMove?.(e);
+    const box = opts.contain?.();
+    const hit = box && opts.onHit ? overflow(el, box, d.allow) : null;
+    if (hit) {
+      // Tocó el borde de su sección: se suelta del puntero y rebota hacia adentro.
+      drag = null;
+      stopFollowingScroll();
+      if (opts.liftClass) el.classList.remove(opts.liftClass);
+      try {
+        el.releasePointerCapture(e.pointerId);
+      } catch {
+        /* sin captura */
+      }
+      swallowClick();
+      opts.onEnd?.();
+      opts.onHit!(offset, hit);
+    }
+  }
+
   el.addEventListener('pointermove', (e) => {
     const d = drag;
     if (!d || d.id !== e.pointerId) return;
@@ -145,25 +201,10 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
       d.moved = true;
       if (opts.liftClass) el.classList.add(opts.liftClass);
       opts.onStart?.(e);
+      document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     }
-    const offset: Offset = [d.base[0] + dx, d.base[1] + dy];
-    setOffset(el, offset);
-    opts.onMove?.(e);
-    const box = opts.contain?.();
-    const hit = box && opts.onHit ? overflow(el, box, d.allow) : null;
-    if (hit) {
-      // Tocó el borde de su sección: se suelta del puntero y rebota hacia adentro.
-      drag = null;
-      if (opts.liftClass) el.classList.remove(opts.liftClass);
-      try {
-        el.releasePointerCapture(e.pointerId);
-      } catch {
-        /* sin captura */
-      }
-      swallowClick();
-      opts.onEnd?.();
-      opts.onHit!(offset, hit);
-    }
+    d.last = e;
+    place(d, e);
   });
 
   const end = (e: PointerEvent, cancelled: boolean) => {
@@ -171,6 +212,7 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
     if (!d || d.id !== e.pointerId) return;
     window.clearTimeout(d.timer);
     drag = null;
+    stopFollowingScroll();
     if (opts.liftClass) el.classList.remove(opts.liftClass);
     try {
       el.releasePointerCapture(e.pointerId);
@@ -190,7 +232,8 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
       el.classList.add(cls);
       window.setTimeout(() => el.classList.remove(cls), 240);
     }
-    opts.commit([Math.round(d.base[0] + e.clientX - d.x0), Math.round(d.base[1] + e.clientY - d.y0)]);
+    const [x, y] = offsetAt(d, e);
+    opts.commit([Math.round(x), Math.round(y)]);
   };
   el.addEventListener('pointerup', (e) => end(e, false));
   el.addEventListener('pointercancel', (e) => end(e, true));

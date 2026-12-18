@@ -44,7 +44,7 @@ const item = (s: string) => {
         var p = get('prefs') || {};
         var motion = p.motion || (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full');
         var c = r.classList;
-        if (get('theme') === 'soul') {
+        if (document.documentElement.getAttribute('data-theme') === 'dark') {
           c.remove('t-mind');
           c.add('t-soul');
         }

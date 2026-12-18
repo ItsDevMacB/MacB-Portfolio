@@ -7,4 +7,6 @@ export const LIVE = {
   credits: false,
   /** Sonido (llega en la v3): los botones del splash, la barra y el menú, y el interruptor del panel. */
   sound: false,
+  /** Botones de cada hoja de la agenda (Ver proyecto, Código, APK, Ver sitio): apagados con «pronto» hasta tener URL. */
+  projects: false,
 } as const;

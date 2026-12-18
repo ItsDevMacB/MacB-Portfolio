@@ -1,12 +1,17 @@
 // La goma de borrar funciona: al arrastrarla sobre ciertos textos, las letras que toca se van borrando
-// por grados (tallar varias veces las desaparece) y sueltan migajas. Poco después de dejar de tallar,
-// las letras se reescriben solas, una por una. Lo borrado es solo visual: el texto sigue en el DOM.
+// por grados (una pasada que la cruza la desaparece) y sueltan migajas enrolladas, unas de goma y otras
+// manchadas de grafito. Cada letra se reescribe sola poco después de que la goma deja de tocarla, aunque
+// no se suelte. Lo borrado es solo visual: el texto sigue en el DOM.
+// Un destino con data-er-whole (p. ej. el «?» dibujado de Preguntas, un <g> de SVG) se borra entero, como una letra.
 // Rendimiento: las cajas de las letras se miden una vez al empezar (y al hacer scroll), nunca en cada
 // movimiento; a cada letra solo se le escribe opacity y transform.
 import gsap from 'gsap';
 
+/** Lo que se borra: una letra (span) o un trazo de SVG entero. */
+type Mark = HTMLElement | SVGGraphicsElement;
+
 interface Ch {
-  el: HTMLElement;
+  el: Mark;
   /** Cuánto está borrada (0…1). */
   e: number;
   /** Centro y medio ancho/alto, en coordenadas de página. */
@@ -14,6 +19,8 @@ interface Ch {
   cy: number;
   hw: number;
   hh: number;
+  /** Última vez que la goma la tocó (ms, performance.now). */
+  t: number;
 }
 
 export interface Eraser {
@@ -29,22 +36,41 @@ export interface Eraser {
 
 interface Options {
   stk: HTMLElement;
-  targets: HTMLElement[];
+  targets: Mark[];
   /** Se llama cada vez que una letra queda borrada del todo. */
   onErased?: () => void;
 }
 
-const RESTORE_AFTER = 2600;
-const STAGGER = 45;
-const CRUMB_EVERY = 22;
+/** Cada letra se reescribe sola tras este tiempo sin que la goma la toque (aunque la goma siga agarrada). */
+const RESTORE_IDLE = 1300;
+/** Cuánto borra cada px que la goma pasa sobre una letra (más alto = borra más rápido). */
+const RUB_RATE = 1 / 3;
+const CRUMB_EVERY = 20;
 const CRUMB_MAX = 26;
-const CRUMB =
-  '<svg viewBox="-5 -3 10 6"><rect x="-4" y="-2" width="8" height="4" rx="1.6" fill="#E9A88A" stroke="#1B1A18" stroke-width="1.2"/></svg>';
+/** Una de cada tantas migajas sale manchada de grafito (del color de la letra). */
+const GRAPHITE_EVERY = 2;
+// Migajas enrolladas, como las que deja una goma real: un gusanito de goma con contorno, o uno de grafito.
+const CURL = 'M-4.2 0.8c1-2.2 2.6-2.4 3.8-0.7s2.8 1.6 4.4-0.7';
+const RUBBER = `<svg viewBox="-6 -3 12 6"><path d="${CURL}" fill="none" stroke="#1B1A18" stroke-width="3.4" stroke-linecap="round"/><path d="${CURL}" fill="none" stroke="#E9A88A" stroke-width="2" stroke-linecap="round"/></svg>`;
+const graphite = (color: string) =>
+  `<svg viewBox="-6 -3 12 6"><path d="${CURL}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/></svg>`;
+
+/** Color de la tinta: el del texto, o el del trazo si es SVG. */
+function inkOf(el: Mark): string {
+  const cs = getComputedStyle(el);
+  // Un trazo con stroke none o url(...) no sirve de color: se usa el del texto.
+  return el instanceof SVGElement && cs.stroke.startsWith('rgb') ? cs.stroke : cs.color;
+}
 
 /** Parte el texto de cada destino en palabras (que no se cortan) y letras. Solo una vez por destino. */
-function split(targets: HTMLElement[]): HTMLElement[] {
-  const out: HTMLElement[] = [];
+function split(targets: Mark[]): Mark[] {
+  const out: Mark[] = [];
   for (const t of targets) {
+    if (t.dataset.erWhole !== undefined) {
+      out.push(t);
+      continue;
+    }
+    if (!(t instanceof HTMLElement)) continue;
     if (t.dataset.erSplit) {
       out.push(...t.querySelectorAll<HTMLElement>('.er-ch'));
       continue;
@@ -94,7 +120,9 @@ function split(targets: HTMLElement[]): HTMLElement[] {
 
 let crumbLayer: HTMLElement | null = null;
 let crumbsAlive = 0;
-function crumb(x: number, y: number) {
+let crumbCount = 0;
+/** Una migaja que cae con gravedad y giro; una de cada GRAPHITE_EVERY sale manchada del color de la letra. */
+export function crumb(x: number, y: number, color: string): void {
   if (crumbsAlive >= CRUMB_MAX) return;
   if (!crumbLayer) {
     crumbLayer = document.createElement('div');
@@ -104,7 +132,9 @@ function crumb(x: number, y: number) {
   }
   const n = document.createElement('span');
   n.className = 'er-crumb';
-  n.innerHTML = CRUMB;
+  const lead = ++crumbCount % GRAPHITE_EVERY === 0;
+  n.dataset.kind = lead ? 'graphite' : 'rubber';
+  n.innerHTML = lead ? graphite(color) : RUBBER;
   n.style.left = `${x}px`;
   n.style.top = `${y}px`;
   crumbLayer.append(n);
@@ -128,13 +158,11 @@ function crumb(x: number, y: number) {
 }
 
 export function createEraser({ stk, targets, onErased }: Options): Eraser {
-  const chars: Ch[] = split(targets).map((el) => ({ el, e: 0, cx: 0, cy: 0, hw: 0, hh: 0 }));
+  const chars: Ch[] = split(targets).map((el) => ({ el, e: 0, cx: 0, cy: 0, hw: 0, hh: 0, t: 0 }));
   const art = stk.querySelector<HTMLElement>('.stk-art');
   const tilt = art ? gsap.quickTo(art, 'rotation', { duration: 0.22, ease: 'power3.out' }) : null;
   let prev: [number, number] | null = null;
   let travel = 0;
-  let restoreTimer = 0;
-  let pending: number[] = [];
 
   const paint = (c: Ch) => {
     if (c.e <= 0) {
@@ -163,36 +191,42 @@ export function createEraser({ stk, targets, onErased }: Options): Eraser {
     }
   };
 
-  const cancelRestore = () => {
-    window.clearTimeout(restoreTimer);
-    pending.forEach((id) => window.clearTimeout(id));
-    pending = [];
+  /** Reescribe la letra: aparece con un trazo rápido, desde un poco más pequeña (nunca desde cero). */
+  const rewrite = (c: Ch) => {
+    c.e = 0;
+    paint(c);
+    c.el.animate(
+      [
+        { opacity: 0, transform: 'translateY(-0.14em) scale(0.9) rotate(-8deg)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+    );
   };
 
-  const restore = () => {
-    pending = [];
-    chars
-      .filter((c) => c.e > 0)
-      .forEach((c, i) => {
-        pending.push(
-          window.setTimeout(() => {
-            c.e = 0;
-            paint(c);
-            // Reescrita: aparece con un trazo rápido, desde un poco más pequeña (nunca desde cero).
-            c.el.animate(
-              [
-                { opacity: 0, transform: 'translateY(-0.14em) scale(0.9) rotate(-8deg)' },
-                { opacity: 1, transform: 'none' },
-              ],
-              { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
-            );
-          }, i * STAGGER),
-        );
-      });
+  // Reloj por letra: cada una regresa sola cuando lleva RESTORE_IDLE sin que la goma la toque, aunque la goma siga
+  // agarrada. Corre en el ticker de GSAP solo mientras haya letras borradas.
+  let ticking = false;
+  const tick = () => {
+    const now = performance.now();
+    let left = false;
+    for (const c of chars) {
+      if (c.e <= 0) continue;
+      if (now - c.t >= RESTORE_IDLE) rewrite(c);
+      else left = true;
+    }
+    if (!left) {
+      gsap.ticker.remove(tick);
+      ticking = false;
+    }
+  };
+  const watch = () => {
+    if (ticking) return;
+    ticking = true;
+    gsap.ticker.add(tick);
   };
 
   const rubAt = (x: number, y: number) => {
-    cancelRestore();
     const px = x + window.scrollX;
     const py = y + window.scrollY;
     const dist = prev ? Math.hypot(x - prev[0], y - prev[1]) : 0;
@@ -200,21 +234,26 @@ export function createEraser({ stk, targets, onErased }: Options): Eraser {
     prev = [x, y];
     if (!dist) return;
     const r = stk.offsetWidth * 0.3;
-    let hit = false;
+    const now = performance.now();
+    let hit: Ch | null = null;
     for (const c of chars) {
       if (Math.abs(px - c.cx) > r + c.hw || Math.abs(py - c.cy) > r + c.hh) continue;
-      hit = true;
+      hit = c;
+      c.t = now;
       if (c.e >= 1) continue;
-      // Cada pasada borra según lo que se movió la goma sobre la letra: tallar 2 o 3 veces la desaparece.
-      c.e = Math.min(1, c.e + dist / (Math.max(c.hw, 6) * 5) + 0.015);
+      // Borra según lo que se movió la goma sobre la letra: una pasada que la cruza la desaparece.
+      c.e = Math.min(1, c.e + (dist * RUB_RATE) / Math.max(c.hw, 6) + 0.02);
       paint(c);
       if (c.e >= 1) onErased?.();
     }
     if (hit) {
+      watch();
       travel += dist;
+      // El color se lee al soltar migajas (no al medir): así sigue un cambio de tema.
+      const color = travel > CRUMB_EVERY ? inkOf(hit.el) : '';
       while (travel > CRUMB_EVERY) {
         travel -= CRUMB_EVERY;
-        crumb(x + gsap.utils.random(-r * 0.6, r * 0.6), y + r * 0.4);
+        crumb(x + gsap.utils.random(-r * 0.6, r * 0.6), y + r * 0.4, color);
       }
     }
   };
@@ -223,8 +262,6 @@ export function createEraser({ stk, targets, onErased }: Options): Eraser {
     prev = null;
     travel = 0;
     tilt?.(0);
-    cancelRestore();
-    if (chars.some((c) => c.e > 0)) restoreTimer = window.setTimeout(restore, RESTORE_AFTER);
   };
 
   const nearest = (x: number, y: number) => {

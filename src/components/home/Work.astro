@@ -9,6 +9,7 @@
 // apiladas sobre el tablero, completas y quietas (styles/work.css).
 import type { HomeView } from '../../lib/home-view';
 import Sticker from '../macb/Sticker.astro';
+import ProjectButton from './ProjectButton.astro';
 import StickerGroup from './StickerGroup.astro';
 import { FAN, NOTE_LOGOS, SCRAPS, SHAVINGS } from '../../data/work-desk';
 
@@ -650,12 +651,12 @@ const titleSocio = w.socio.name.split(' ');
                     <li>Universidad Tecnológica de Puebla</li>
                   </ul>
                   <div class="pg-btns">
-                    <a class="pg-btn" href="#">
+                    <ProjectButton live={v.projectsLive} soon={v.t.p.soon}>
                       {w.view}
-                    </a>
-                    <a class="pg-btn is-ghost" href="#">
+                    </ProjectButton>
+                    <ProjectButton class="is-ghost" live={v.projectsLive} soon={v.t.p.soon}>
                       {w.code}
-                    </a>
+                    </ProjectButton>
                   </div>
                 </div>
                 <div class="pg-art">
@@ -911,15 +912,15 @@ const titleSocio = w.socio.name.split(' ');
                     <li>{w.note.tag2}</li>
                   </ul>
                   <div class="pg-btns">
-                    <a class="pg-btn" href="#">
+                    <ProjectButton live={v.projectsLive} soon={v.t.p.soon}>
                       {w.apk}
-                    </a>
-                    <a class="pg-btn is-ghost" href="#">
+                    </ProjectButton>
+                    <ProjectButton class="is-ghost" live={v.projectsLive} soon={v.t.p.soon}>
                       {w.code}
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"></path>
                       </svg>
-                    </a>
+                    </ProjectButton>
                   </div>
                 </div>
               </div>
@@ -952,9 +953,9 @@ const titleSocio = w.socio.name.split(' ');
                     <li>{w.k3.tag}</li>
                   </ul>
                   <div class="pg-btns">
-                    <a class="pg-btn is-3k" href="#">
+                    <ProjectButton class="is-3k" live={v.projectsLive} soon={v.t.p.soon}>
                       {w.site}
-                    </a>
+                    </ProjectButton>
                   </div>
                 </div>
                 <div class="pg-art">

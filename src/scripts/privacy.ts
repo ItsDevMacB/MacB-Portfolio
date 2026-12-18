@@ -2,6 +2,7 @@
 // progreso de lectura (llave → candado) y el interruptor de la medición anónima.
 import { initPageStickers } from './lib/page-stickers';
 import { applyTheme, loadPrefs, loadTheme, savePrefs, saveTheme, type Theme } from './lib/prefs';
+import { privacyReturn } from './lib/privacy-return';
 import { browserOptOut, setTrackingOptOut, trackingOptedOut } from './lib/track';
 
 /** La llave avanza con el scroll del documento; al llegar al final el candado se cierra. */
@@ -52,6 +53,8 @@ function init(root: HTMLElement) {
   // Sin movimiento (`no-anim`) se arrastran igual, pero no corre su animación.
   initPageStickers(root, { key: 'pvstk', canPlay: () => !root.classList.contains('no-anim') });
   initProgress(root);
+  // «Volver»: la home regresa al punto del footer desde el que se entró (lib/privacy-return.ts).
+  root.querySelector<HTMLElement>('.pg-back')?.addEventListener('click', (e) => privacyReturn.markBack(e));
 
   // Interruptor «Medir mis visitas»: lo apaga GPC/DNT sin opción (el navegador ya decidió).
   const sw = root.querySelector<HTMLButtonElement>('[data-act="track"]');

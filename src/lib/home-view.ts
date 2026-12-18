@@ -231,6 +231,7 @@ export function buildHomeView(lang: Lang) {
     soundLabel: LIVE.sound ? t.sound : t.soundSoon,
     cornerLive: LIVE.corner,
     creditsLive: LIVE.credits,
+    projectsLive: LIVE.projects,
     menuExpanded: false,
     pausedPressed: false,
     pauseText: t.pause,
@@ -240,12 +241,14 @@ export function buildHomeView(lang: Lang) {
       opt(false, 'pref:motion:paused', t.p.mPaused),
     ],
     sizeOpts: [100, 125, 150].map((n) => opt(n === 100, `pref:scale:${n}`, `${n}%`)),
+    // Arriba lo que ya funciona; al final lo que está en «próximamente» (deshabilitado).
+    // «Letra legible» solo afecta a Mi rincón, así que se abre junto con él.
     switches: [
       sw('hc', t.p.hc, false),
       sw('cursorFx', t.p.cursor, true),
       sw('textures', t.p.tex, true),
-      sw('legible', t.p.legible, false, t.p.legibleNote),
       sw('classicSb', t.p.sb, false),
+      sw('legible', t.p.legible, false, t.p.legibleNote, !LIVE.corner),
       sw('sound', t.p.sound, true, t.p.soundNote, !LIVE.sound),
     ],
     // Quién soy

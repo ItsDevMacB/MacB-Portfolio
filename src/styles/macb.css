@@ -2744,8 +2744,10 @@ p {
   padding-bottom: 8px;
 }
 
-/* Celular en horizontal o ventana baja (≤ 520 px de alto): el splash se compacta para que «continuar» no quede fuera de la pantalla. */
-@media (max-height: 520px) {
+/* Celular en horizontal o ventana baja (≤ 520 px de alto): el splash se compacta para que «continuar» no quede fuera de la pantalla.
+   Solo en horizontal: un celular vertical bajo (320×480) también mide ≤ 520 de alto, pero la retícula de tres columnas no
+   cabe a lo angosto (las piezas de los lados se salían); ese se compacta en su columna (reglas de abajo). */
+@media (max-height: 520px) and (orientation: landscape) {
   /* Misma retícula de tres columnas del escritorio (el diseño de celular apila todo en vertical y no cabe en horizontal). */
   .splash-ui {
     padding: 12px 28px 14px;
@@ -2793,6 +2795,31 @@ p {
   .tpick svg.tp-ico {
     width: 32px;
     height: 32px;
+  }
+}
+/* Vertical aún más bajo (p. ej. 320×480 o una ventana cuadrada de 500): la columna apilada no cabe; como en horizontal
+   muy bajo, se quitan la nota y los iconos de los selectores, y el globo se achica. «Toca para continuar» se queda. */
+@media (max-height: 560px) and (orientation: portrait) {
+  .splash-ui {
+    padding-top: 10px;
+    padding-bottom: 10px;
+    gap: 6px;
+  }
+  .sp-note,
+  .tpick svg.tp-ico {
+    display: none;
+  }
+  .sp-logo {
+    height: min(20svh, 240px);
+  }
+  .tpick {
+    padding-top: 32px;
+  }
+  .tpick .tp-check {
+    width: 20px;
+    height: 20px;
+    top: 3px;
+    right: 6px;
   }
 }
 /* Celulares muy bajos (p. ej. 568×320): se quitan los adornos del splash para que «continuar» quepa. */
@@ -4017,8 +4044,9 @@ p {
 }
 .faq-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
-  gap: clamp(24px, 6cqi, 120px);
+  gap: 18px clamp(24px, 6cqi, 120px);
   margin-bottom: 56px;
 }
 .faq-head h2 {
@@ -4039,16 +4067,29 @@ p {
 }
 .faq-doodle {
   position: relative;
+  display: flex;
   flex: 1;
+  min-width: 120px;
   height: 150px;
   margin-top: 40px;
 }
+/* El «?» y la raya van en dos SVG: el «?» guarda su tamaño (alto del dibujo) y la raya llena lo que sobra. */
 .faq-doodle svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
   height: 100%;
   overflow: visible;
+}
+.faq-doodle .qm-svg {
+  flex: none;
+  aspect-ratio: 120 / 150;
+}
+.faq-doodle .ln-svg {
+  flex: 1;
+  min-width: 0;
+}
+/* La goma borra el «?» entero (lib/eraser.ts): se sesga y se desvanece desde su propio centro. */
+.faq-doodle .qm-g {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 .faq-doodle path {
   fill: none;
@@ -4071,6 +4112,165 @@ p {
 .t-soul .faq-doodle .ln {
   stroke: var(--text);
   opacity: 0.5;
+}
+
+/* ---------- Rasca y borra (Preguntas) ----------
+   Una nota de papel con cinta y estrella, cubierta de grafito (canvas, lib/scratch.ts) que solo borra la goma.
+   Escritorio ancho: a la derecha del «?», en la fila del título. Más angosto o con texto grande: en su propia fila,
+   centrada (a la derecha la tapaba el paraguas al 150 %). */
+.rb-wrap {
+  --rb-dust: #3a3a40;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.rb-card {
+  position: relative;
+  /* Deja aire para la estrella, que se asoma 14 px por la derecha. */
+  width: min(100% - 16px, 440px);
+  padding: 24px 24px 18px;
+  background: var(--sheet) var(--grain);
+  color: var(--ink);
+  rotate: 1.4deg;
+  box-shadow:
+    0 1px 0 rgba(27, 26, 24, 0.1),
+    0 16px 26px -16px rgba(27, 26, 24, 0.5);
+}
+.t-soul .rb-card {
+  background-color: var(--paperDim);
+}
+.rb-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 3;
+  width: 96px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: rgba(244, 239, 226, 0.78);
+  box-shadow: 0 1px 2px rgba(27, 26, 24, 0.15);
+  border-left: 2px dashed rgba(27, 26, 24, 0.1);
+  border-right: 2px dashed rgba(27, 26, 24, 0.1);
+}
+.rb-star {
+  position: absolute;
+  top: -16px;
+  right: -14px;
+  z-index: 3;
+  width: 40px;
+  rotate: 14deg;
+  fill: var(--star);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.rb-title {
+  margin: 0 0 8px;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: max(clamp(1.15rem, 1rem + 0.45cqi, 1.4rem), var(--kb));
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+.rb-body {
+  margin: 0;
+  font-family: var(--ff-h);
+  font-size: max(clamp(1rem, 0.94rem + 0.2cqi, 1.1rem), var(--kb));
+  line-height: 1.38;
+  color: var(--cob);
+}
+.rb-sign {
+  margin: 6px 0 0;
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: max(1.3rem, var(--kb));
+  line-height: 1;
+  text-align: right;
+  color: var(--cob);
+  rotate: -3deg;
+}
+/* Hasta que el canvas se pinta, un gris liso tapa la nota (que no se asome al cargar). */
+.rb-coat {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  background: #34343a;
+  pointer-events: none;
+}
+.rb-card.is-painted .rb-coat {
+  background: none;
+}
+.rb-card.is-revealed .rb-coat {
+  opacity: 0;
+  transition: opacity 0.45s ease-out;
+}
+.rb-card.is-clear .rb-star {
+  animation: rb-twinkle 0.7s var(--ease-out) both;
+}
+@keyframes rb-twinkle {
+  40% {
+    scale: 1.35;
+    rotate: -8deg;
+  }
+}
+.rb-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 2px 6px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-family: var(--ff-h);
+  font-weight: 500;
+  font-size: max(1.15rem, var(--kb));
+  cursor: pointer;
+  rotate: -2deg;
+}
+.rb-hint svg {
+  width: 36px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rb-hint:hover {
+  text-decoration: underline wavy;
+  text-underline-offset: 4px;
+}
+.rb-hint:focus-visible {
+  outline: 2.5px solid var(--focus);
+  outline-offset: 3px;
+}
+.m-reduced .rb-card.is-clear .rb-star,
+.m-paused .rb-card.is-clear .rb-star {
+  animation: none;
+}
+/* Escritorio ancho: la nota entra en la fila del título, pegada al «?» por una raya corta. No más a la derecha: ahí
+   viven el café (≈ 89 % del ancho, arriba) y la nota de la goma; bajarla a la altura del dibujo los libra a los dos. */
+@container macb (min-width: 1400px) {
+  .macb:not(.k125, .k150) .faq-doodle {
+    flex: 0 0 150px;
+  }
+  .macb:not(.k125, .k150) .rb-wrap {
+    flex: none;
+    width: 300px;
+    margin-top: 40px;
+    margin-left: calc(16px - clamp(24px, 6cqi, 120px));
+  }
+  .macb:not(.k125, .k150) .rb-card {
+    width: 100%;
+  }
 }
 .faq-grid {
   display: grid;
@@ -5029,10 +5229,15 @@ p {
     flex-direction: column;
     gap: 0;
   }
+  /* flex: none: con flex: 1 en columna el dibujo medía 0 de alto y el «?» se salía de su caja (pisaba el tablero). */
   .faq-doodle {
+    flex: none;
     width: 100%;
     height: 100px;
     margin-top: 6px;
+  }
+  .rb-wrap {
+    margin-top: 22px;
   }
   .faq-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -9282,8 +9487,11 @@ p {
   top: 70%;
   width: 96px;
 }
+/* El sushi va en el hueco sobre las pestañas, medido desde el inicio de la columna de contenido (--wrap, centrada en
+   about.css), no desde el borde: en pantallas anchas la columna se corre al centro y un `left` fijo lo dejaba encima de
+   «Preguntas». Hasta 1440 la columna empieza en --mg y queda donde estaba. */
 .foot .stk--ft-sushi {
-  left: calc(var(--mg) + 610px);
+  left: calc((100% - var(--wrap)) / 2 + 610px);
   top: 1%;
   width: 80px;
 }

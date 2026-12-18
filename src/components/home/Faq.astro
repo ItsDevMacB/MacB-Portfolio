@@ -39,11 +39,37 @@ const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
         {v.t.faq.t2}
       </h2>
       <div class={`faq-doodle ${v.qClass}`} id={v.ids.qdoodle} aria-hidden="true">
-        <svg viewBox="0 0 520 150" preserveAspectRatio="xMinYMid meet">
-          <path class="qm" d="M30 46 C30 14 84 8 88 40 C91 64 60 70 54 100"></path>
-          <path class="qm" d="M52 128 L53 132"></path>
+        {/* El «?» va aparte de la raya: guarda su tamaño aunque el dibujo se angoste (la nota rascable va a su lado). */}
+        <svg class="qm-svg" viewBox="0 0 120 150">
+          {/* Se borra entero con la goma, como una letra más (lib/eraser.ts, data-er-whole). */}
+          <g class="qm-g" data-er-whole>
+            <path class="qm" d="M30 46 C30 14 84 8 88 40 C91 64 60 70 54 100"></path>
+            <path class="qm" d="M52 128 L53 132"></path>
+          </g>
+        </svg>
+        <svg class="ln-svg" viewBox="130 0 390 150" preserveAspectRatio="xMinYMid meet">
           <path class="ln" d="M150 70 C260 86 380 92 512 86"></path>
         </svg>
+      </div>
+      {/* Rasca y borra: una nota cubierta de grafito que solo borra la goma, trazo a trazo, y no se rellena
+          (lib/scratch.ts). El texto está en el HTML: un lector de pantalla lo lee aunque siga cubierta. */}
+      <div class="rb-wrap" id="faq-scratch">
+        <div class="rb-card" role="group" aria-label={v.t.faq.sc.label}>
+          <span class="rb-tape" aria-hidden="true"></span>
+          <svg class="rb-star" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 3l4.6 10.6 11.4 1-8.7 7.6 2.6 11.3L20 27.5 10.1 33.5l2.6-11.3L4 14.6l11.4-1z"></path>
+          </svg>
+          <p class="rb-title">{v.t.faq.sc.title}</p>
+          <p class="rb-body">{v.t.faq.sc.body}</p>
+          <p class="rb-sign">— {v.t.faq.sc.sign}</p>
+          <canvas class="rb-coat" aria-hidden="true"></canvas>
+        </div>
+        <button type="button" class="rb-hint">
+          <svg viewBox="0 0 46 30" aria-hidden="true">
+            <path d="M42 26C30 26 14 20 8 6M3 12c2-3 4-6 5-8 3 2 6 3 9 3"></path>
+          </svg>
+          {v.t.faq.sc.hint}
+        </button>
       </div>
     </div>
     {/* Tablero de corcho: el corcho, los hilos y los papelitos se mueven a distinta velocidad (scripts/home.ts, initBoard). */}

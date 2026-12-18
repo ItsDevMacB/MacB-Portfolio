@@ -34,7 +34,7 @@ const v = buildCornerView(Astro.props.lang);
         var motion = p.motion || (mq('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full');
         var c = r.classList;
         c.add('is-js');
-        if (get('theme') === 'soul') {
+        if (document.documentElement.getAttribute('data-theme') === 'dark') {
           c.remove('t-mind');
           c.add('t-soul');
         }

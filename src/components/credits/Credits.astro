@@ -25,7 +25,7 @@ const v = buildCreditsView(Astro.props.lang);
         };
         var p = get('prefs') || {};
         var c = r.classList;
-        if (get('theme') === 'soul') {
+        if (document.documentElement.getAttribute('data-theme') === 'dark') {
           c.remove('t-mind');
           c.add('t-soul');
         }

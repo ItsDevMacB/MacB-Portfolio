@@ -8,7 +8,7 @@ import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { HomeStrings } from '../lib/home-view';
 import { announcer } from './lib/announce';
-import { draggable, setOffset, type Hit, type Offset } from './lib/drag';
+import { arrowStep, draggable, setOffset, type Hit, type Offset } from './lib/drag';
 import {
   applyPrefClasses,
   applyTheme,
@@ -24,9 +24,11 @@ import {
 import { bindAnchors, smooth } from './lib/smooth';
 import { resetAscent, runAscent } from './lib/ascent';
 import { guardViewTransitions, handoff } from './lib/corner-handoff';
+import { privacyReturn } from './lib/privacy-return';
 import { createPeel } from './lib/peel';
 import { createSplashScene, type SplashScene } from './lib/splash-scene';
-import { createEraser } from './lib/eraser';
+import { createEraser, crumb } from './lib/eraser';
+import { createScratch, type Scratch } from './lib/scratch';
 import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
 import { hideSignature, writeSignature } from './lib/signature';
@@ -587,7 +589,71 @@ function initHome(root: HTMLElement) {
     }
     const track = must('#work-track');
     const top = track.getBoundingClientRect().top + window.scrollY;
-    smooth.scrollTo(top + (track.offsetHeight - window.innerHeight) * REST[i]);
+    const span = track.offsetHeight - window.innerHeight;
+    tourTo(top + span * REST[0], top + span * REST[i], target);
+  }
+
+  /**
+   * Recorrido hasta una hoja de la agenda (el gafete de «Quién soy», las miniaturas y las pestañas): en vez de saltar,
+   * baja con calma; si viene de antes de la agenda, se detiene un momento frente a ella cerrada y luego la abre y
+   * pasa las hojas hasta la elegida. La rueda, el dedo o una tecla de la persona lo interrumpen. Sin scroll suave
+   * (movimiento reducido), salta directo.
+   */
+  let tourCancel: (() => void) | null = null;
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  function tourTo(closed: number, dest: number, sheet: HTMLElement) {
+    tourCancel?.();
+    if (!smooth.on) {
+      smooth.scrollTo(dest);
+      return;
+    }
+    const PX_PER_S = 1300;
+    const PAUSE = 450;
+    const glide = (to: number, max: number) => gsap.utils.clamp(0.7, max, Math.abs(to - window.scrollY) / PX_PER_S);
+    let timer = 0;
+    let alive = true;
+    const stop = () => {
+      alive = false;
+      window.clearTimeout(timer);
+      removeEventListener('wheel', stop);
+      removeEventListener('touchstart', stop);
+      removeEventListener('keydown', onKey);
+      tourCancel = null;
+    };
+    // Solo las teclas que mueven la página lo cancelan (Tab o Shift no); Lenis no las escucha, así que se le detiene aquí.
+    const onKey = (e: KeyboardEvent) => {
+      if (!SCROLL_KEYS.has(e.key)) return;
+      stop();
+      smooth.scrollTo(window.scrollY, true);
+    };
+    tourCancel = stop;
+    addEventListener('wheel', stop, { passive: true });
+    addEventListener('touchstart', stop, { passive: true });
+    addEventListener('keydown', onKey);
+    const finish = () => {
+      if (!alive) return;
+      stop();
+      if (!sheet.hasAttribute('tabindex')) sheet.setAttribute('tabindex', '-1');
+      sheet.focus({ preventScroll: true });
+    };
+    const open = () => {
+      if (!alive) return;
+      smooth.scrollTo(dest, false, { duration: glide(dest, 2.2), easing: gsap.parseEase('sine.inOut'), done: finish });
+    };
+    if (window.scrollY < closed - 2) {
+      const arrive = () => {
+        if (!alive) return;
+        // Si otro scroll (la barra, otro enlace) la movió durante la pausa, el recorrido ya no manda.
+        timer = window.setTimeout(() => (Math.abs(window.scrollY - closed) > 4 ? stop() : open()), PAUSE);
+      };
+      smooth.scrollTo(closed, false, {
+        duration: glide(closed, 2.4),
+        easing: gsap.parseEase('sine.inOut'),
+        done: arrive,
+      });
+    } else {
+      open();
+    }
   }
 
   // ---------------------------------------------------------------- Splash
@@ -934,6 +1000,19 @@ function initHome(root: HTMLElement) {
     );
   }
 
+  /** La página terminó de medirse (carga, fuentes, escenas fijas), con un tope de 2.5 s por si algo no llega. */
+  function laidOut(): Promise<unknown> {
+    const loaded = new Promise<void>((r) =>
+      document.readyState === 'complete' ? r() : window.addEventListener('load', () => r(), { once: true }),
+    );
+    return Promise.race([
+      Promise.all([loaded, document.fonts?.ready]).then(
+        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+      ),
+      new Promise((r) => window.setTimeout(r, 2500)),
+    ]);
+  }
+
   /** Llega de Mi rincón sin bfcache: la capa ya cubre (is-uncorner); se baja al footer y la hoja se acuesta. */
   function arriveFromCorner() {
     const back = handoff.takeBack();
@@ -942,22 +1021,41 @@ function initHome(root: HTMLElement) {
       root.classList.remove('is-uncorner');
       return;
     }
-    // La capa ya cubre. Se espera a que la página termine de medirse (carga, fuentes, escenas fijas) y entonces se baja
-    // al fondo: la esquina de la hoja tiene que quedar en la esquina de la pantalla.
-    const loaded = new Promise<void>((r) =>
-      document.readyState === 'complete' ? r() : window.addEventListener('load', () => r(), { once: true }),
-    );
-    const ready = Promise.race([
-      Promise.all([loaded, document.fonts?.ready]).then(
-        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-      ),
-      new Promise((r) => window.setTimeout(r, 2500)),
-    ]);
-    void ready.then(() => {
+    // La capa ya cubre. Cuando la página termina de medirse se baja al fondo: la esquina de la hoja tiene que quedar
+    // en la esquina de la pantalla.
+    void laidOut().then(() => {
       ScrollTrigger.refresh();
       // Nativo: Lenis se entera por el evento de scroll (su límite puede estar desactualizado).
       window.scrollTo(0, document.documentElement.scrollHeight);
       return peel.lay();
+    });
+  }
+
+  // Ida y vuelta a Privacidad: «Volver» regresa al mismo punto del footer (lib/privacy-return.ts).
+  const PRIVACY_PATH = /\/(privacidad|privacy)\/?$/;
+  const privacyLinks = $$<HTMLAnchorElement>('a[href]').filter(
+    (a) => a.origin === location.origin && PRIVACY_PATH.test(a.pathname),
+  );
+  privacyLinks.forEach((a) => a.addEventListener('click', (e) => privacyReturn.leave(a, e)));
+
+  /** Llega con «Volver» de Privacidad: el enlace queda a la misma altura de la pantalla que tenía al salir. */
+  function arriveFromPrivacy() {
+    const top = privacyReturn.take();
+    const link = privacyLinks.find((a) => a.getClientRects().length > 0);
+    if (top == null || !link) return;
+    // Nativo, como arriba: Lenis se entera por el evento de scroll.
+    const align = () => window.scrollTo(0, link.getBoundingClientRect().top + window.scrollY - top);
+    align();
+    // Las escenas fijas y las fuentes cambian el alto al terminar de cargar: se alinea otra vez entonces, salvo que la
+    // persona ya se haya movido (rueda, dedo o teclado): su scroll manda.
+    let moved = false;
+    const stop = () => (moved = true);
+    const kinds = ['wheel', 'touchstart', 'keydown'] as const;
+    kinds.forEach((k) => window.addEventListener(k, stop, { once: true, passive: true }));
+    void laidOut().then(() => {
+      kinds.forEach((k) => window.removeEventListener(k, stop));
+      ScrollTrigger.refresh();
+      if (!moved) align();
     });
   }
 
@@ -1070,6 +1168,8 @@ function initHome(root: HTMLElement) {
   const stkRunning = new WeakSet<HTMLElement>();
   /** Sección de cada sticker (de la que no puede salir al arrastrarlo). */
   const STK_HOME = '.moment-sticky, .w-intro, .hero, .about, .faq, .foot';
+  /** Stickers que vuelven solos a su lugar al soltarlos (ver createHoming). */
+  const RETURNS_HOME = new Set(['ab-mano']);
   const stkDrags = new WeakMap<HTMLElement, { wasDrag: () => boolean }>();
   function stickerPlay(el: HTMLElement) {
     if (stkRunning.has(el) || !moves(state.prefs) || el.classList.contains('is-lifted') || stkDrags.get(el)?.wasDrag())
@@ -1083,14 +1183,16 @@ function initHome(root: HTMLElement) {
   /** Textos que borra la goma de cada sección (ver «Goma que borra», abajo). */
   const ERASE_TARGETS: Record<string, string> = {
     hero: '.phrase .txt',
-    faq: '.faq-head h2, .q-btn > span:first-child',
+    faq: '.faq-head h2, .faq-doodle .qm-g, .q-btn > span:first-child',
   };
   let erasedOnce = load<boolean>('erased', false);
   if (erasedOnce) $$('[data-er-note]').forEach((n) => (n.hidden = true));
 
   $$('.stk[data-stk]').forEach((el) => {
     const id = el.dataset.stk!;
-    if (state.offsets[id]) setOffset(el, state.offsets[id]);
+    // Los que vuelven a su lugar (la mano) ignoran una posición vieja guardada.
+    const homing = RETURNS_HOME.has(id) ? createHoming(el, id) : null;
+    if (!homing && state.offsets[id]) setOffset(el, state.offsets[id]);
     el.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse') stickerPlay(el);
     });
@@ -1111,14 +1213,105 @@ function initHome(root: HTMLElement) {
         longPressTouch: true,
         liftClass: 'is-lifted',
         stuckClass: 'is-stuck',
-        current: () => state.offsets[id] ?? [0, 0],
+        current: () => homing?.live() ?? state.offsets[id] ?? [0, 0],
         contain: () => section,
-        onHit: (offset, hit) => bounceBack(el, offset, hit, commit),
-        commit,
+        onHit: (offset, hit) => (homing ? homing.hit(offset, hit) : bounceBack(el, offset, hit, commit)),
+        commit: homing ? homing.send : commit,
+        onGrab: homing?.grab,
         ...rub,
       }),
     );
   });
+
+  /**
+   * Stickers que siempre vuelven a su lugar al soltarlos: la mano de «Quién soy» sostiene la foto. Regresa todavía
+   * levantada (sombra grande), con un resorte corto y un giro que se endereza, y al llegar se «pega» (is-stuck).
+   * Con flechas, regresa un momento después de la última; re-agarrarla a medio camino la detiene donde va.
+   */
+  function createHoming(el: HTMLElement, id: string) {
+    const HOME_DELAY_KEYS = 1.1;
+    const art = $('.stk-art', el);
+    let tl: gsap.core.Timeline | null = null;
+    let live: Offset | null = null;
+    let viaKeys = false;
+    // Una posición vieja guardada de antes de esta regla se descarta.
+    if (state.offsets[id]) {
+      const { [id]: _old, ...rest } = state.offsets;
+      state.offsets = rest;
+      save('stk3', rest);
+    }
+    /** Endereza el dibujo: el giro dura más que el viaje, y un tl.kill() a medias lo dejaría torcido. */
+    const straighten = () => {
+      if (!art) return;
+      gsap.killTweensOf(art);
+      gsap.set(art, { clearProps: 'transform' });
+    };
+    const stop = () => {
+      tl?.kill();
+      tl = null;
+      straighten();
+      el.classList.remove('is-lifted');
+    };
+    const settle = () => {
+      tl = null;
+      live = null;
+      straighten();
+      setOffset(el, [0, 0]);
+      el.classList.remove('is-lifted');
+      el.classList.add('is-stuck');
+      window.setTimeout(() => el.classList.remove('is-stuck'), 240);
+    };
+    const send = (from: Offset) => {
+      stop();
+      el.classList.remove('is-stuck');
+      live = from;
+      setOffset(el, from);
+      if (Math.hypot(from[0], from[1]) < 1) return settle();
+      const calm = !moves(state.prefs);
+      const pos = { x: from[0], y: from[1] };
+      tl = gsap.timeline({ delay: viaKeys ? HOME_DELAY_KEYS : 0, onComplete: settle });
+      viaKeys = false;
+      if (!calm) tl.call(() => el.classList.add('is-lifted'));
+      tl.to(pos, {
+        x: 0,
+        y: 0,
+        duration: calm ? 0.2 : 0.62,
+        ease: calm ? 'power2.out' : 'back.out(1.5)',
+        onUpdate: () => {
+          live = [pos.x, pos.y];
+          setOffset(el, live);
+        },
+      });
+      if (!calm && art) {
+        tl.fromTo(
+          art,
+          { rotation: gsap.utils.clamp(-10, 10, from[0] * -0.04) },
+          { rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' },
+          '<',
+        );
+      }
+    };
+    // Las flechas llaman a `send` en el mismo keydown: se marca antes para que espere a la última.
+    el.addEventListener('keydown', (e) => (viaKeys = arrowStep(e) !== null), { capture: true });
+    // Un toque o clic a medio regreso (sin arrastrar) no la deja a medias.
+    const resume = () => {
+      if (!tl && live) send(live);
+    };
+    el.addEventListener('pointerup', resume);
+    el.addEventListener('pointercancel', resume);
+    return {
+      live: () => live,
+      grab: () => {
+        viaKeys = false;
+        stop();
+      },
+      send,
+      hit: (offset: Offset, hit: Hit) => {
+        if (moves(state.prefs)) impact(hit.at[0], hit.at[1], hit.side);
+        send(offset);
+      },
+    };
+  }
 
   // ---------------------------------------------------------------- Goma que borra
   // La goma del hero y la de Preguntas borran letras de su sección al arrastrarlas (lib/eraser.ts).
@@ -1138,15 +1331,25 @@ function initHome(root: HTMLElement) {
     const key = section.classList.contains('hero') ? 'hero' : section.classList.contains('faq') ? 'faq' : '';
     const targets = key ? $$(ERASE_TARGETS[key], section) : [];
     if (!targets.length) return null;
-    let grab: [number, number] = [0, 0];
+    /** Del puntero al centro de la goma; se mide en el primer movimiento, ya con la goma bajo el puntero. */
+    let grab: [number, number] | null = null;
     let on = false;
     // Lo que borra la demostración no cuenta como «ya sabe usarla»: solo lo que borra la persona.
     const er = createEraser({ stk, targets, onErased: () => on && markErased() });
+    const sc = key === 'faq' ? scratchFor(stk, section, () => stopDemo()) : null;
     let demo: gsap.core.Timeline | null = null;
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(er.cache);
+      raf = requestAnimationFrame(() => {
+        er.cache();
+        sc?.get()?.cache();
+      });
+    };
+    /** Talla letras y grafito con la goma centrada en (x, y). */
+    const rub = (x: number, y: number) => {
+      er.rubAt(x, y);
+      if (sc?.get()?.rubAt(x, y) && on) markErased();
     };
     const center = () => {
       const r = stk.getBoundingClientRect();
@@ -1213,25 +1416,103 @@ function initHome(root: HTMLElement) {
     ScrollTrigger.create({ trigger: section, start: 'top 60%', end: 'bottom 40%', once: true, onEnter: playDemo });
 
     return {
-      onStart: (e: PointerEvent) => {
+      onStart: () => {
         on = moves(state.prefs);
         if (!on) return;
         er.cache();
-        const [cx, cy] = center();
-        grab = [cx - e.clientX, cy - e.clientY];
-        er.rubAt(cx, cy);
+        sc?.get()?.cache();
+        grab = null;
         window.addEventListener('scroll', onScroll, { passive: true });
       },
+      // drag.ts llama a onStart con la goma aún en su lugar y luego la coloca y llama a onMove: medir el agarre en
+      // onStart lo desviaría tanto como el primer salto del puntero (y la goma tallaría fuera de donde se ve).
       onMove: (e: PointerEvent) => {
-        if (on) er.rubAt(e.clientX + grab[0], e.clientY + grab[1]);
+        if (!on) return;
+        if (!grab) {
+          const [cx, cy] = center();
+          grab = [cx - e.clientX, cy - e.clientY];
+        }
+        rub(e.clientX + grab[0], e.clientY + grab[1]);
       },
       onEnd: () => {
         if (!on) return;
         on = false;
         window.removeEventListener('scroll', onScroll);
         er.endRub();
+        sc?.get()?.endRub();
       },
     };
+  }
+
+  /**
+   * Rasca y borra de Preguntas (lib/scratch.ts): la capa de grafito se pinta cuando cargan las fuentes (para medir la
+   * tarjeta ya con su tamaño final). El aviso «bórralo con la goma» es un botón: la goma hace una pasada en zigzag
+   * sobre la tarjeta (sirve con teclado); con movimiento reducido o pausado la destapa con un fundido.
+   */
+  function scratchFor(stk: HTMLElement, section: HTMLElement, stopDemo: () => void) {
+    const card = $<HTMLElement>('.rb-card', section);
+    const hint = $<HTMLButtonElement>('.rb-hint', section);
+    if (!card) return null;
+    let sc: Scratch | null = null;
+    const dust = () => getComputedStyle(card).getPropertyValue('--rb-dust').trim() || '#3a3a40';
+    let pass: gsap.core.Timeline | null = null;
+    let pending = false;
+    document.fonts.ready.then(() => {
+      sc = createScratch({
+        card,
+        tip: () => stk.offsetWidth * 0.6,
+        onCrumb: (x, y) => moves(state.prefs) && crumb(x + gsap.utils.random(-12, 12), y, dust()),
+      });
+      // Sin canvas (o sin tamaño) no hay grafito que borrar: la nota queda a la vista, no tapada por el gris de CSS.
+      if (!sc) card.classList.add('is-revealed');
+      else if (pending) runPass();
+    });
+    hint?.addEventListener('click', () => {
+      if (!sc) {
+        pending = true;
+        return;
+      }
+      runPass();
+    });
+    function runPass() {
+      pending = false;
+      if (!sc || pass) return;
+      stopDemo();
+      if (!moves(state.prefs)) {
+        sc.reveal();
+        markErased();
+        return;
+      }
+      const s = sc;
+      const id = stk.dataset.stk!;
+      const base = state.offsets[id] ?? [0, 0];
+      const r0 = stk.getBoundingClientRect();
+      const c0 = [r0.left + r0.width / 2, r0.top + r0.height / 2];
+      const pos = { x: base[0], y: base[1] };
+      const step = () => {
+        setOffset(stk, [pos.x, pos.y]);
+        s.rubAt(c0[0] + pos.x - base[0], c0[1] + pos.y - base[1]);
+      };
+      const pts = s.path();
+      stk.classList.add('is-lifted');
+      pass = gsap.timeline({
+        onComplete: () => {
+          stk.classList.remove('is-lifted');
+          setOffset(stk, base);
+          s.endRub();
+          markErased();
+          pass = null;
+        },
+      });
+      pts.forEach(([x, y], i) => {
+        const to = { x: base[0] + x - c0[0], y: base[1] + y - c0[1] };
+        pass!.to(pos, { ...to, duration: i ? 0.42 : 0.5, ease: i ? 'sine.inOut' : 'power2.inOut', onUpdate: i ? step : () => setOffset(stk, [pos.x, pos.y]) });
+        if (!i) pass!.add(() => s.endRub());
+      });
+      pass.add(() => s.endRub()).to(pos, { x: base[0], y: base[1], duration: 0.5, ease: 'power2.inOut', onUpdate: () => setOffset(stk, [pos.x, pos.y]) }, '+=0.1');
+    }
+    stk.addEventListener('pointerdown', () => pass?.progress(1));
+    return { get: () => sc };
   }
 
   /**
@@ -1885,26 +2166,42 @@ function initHome(root: HTMLElement) {
     pts = [];
     ctx?.clearRect(0, 0, trail.width, trail.height);
   }
+  /**
+   * Vida de cada punto de la estela (ms), espacio mínimo entre muestras (px), tope de puntos por rendimiento y cuántos
+   * de los más viejos se desvanecen cuando se llega al tope (movimientos muy rápidos), para que la cola no se corte seca.
+   */
+  const TRAIL_LIFE = 620;
+  const TRAIL_STEP = 4;
+  const TRAIL_MAX = 280;
+  const TRAIL_FADE = 90;
   function drawTrail() {
     if (!ctx) return;
     const now = performance.now();
-    const life = 620;
     const d = dpr();
-    pts = pts.filter((p) => now - p.t < life);
+    pts = pts.filter((p) => now - p.t < TRAIL_LIFE);
     ctx.clearRect(0, 0, trail.width, trail.height);
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     const soul = state.theme === 'soul';
+    const mid = (p: { x: number; y: number }, q: { x: number; y: number }) => [(p.x + q.x) / 2, (p.y + q.y) / 2];
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1];
       const b = pts[i];
       if (b.brk) continue;
-      const k = Math.max(0, 1 - (now - b.t) / life);
+      // Se apaga con la edad y, cerca del tope de puntos, también por posición (la cola se desvanece, no se corta).
+      const tail = (i + TRAIL_MAX - pts.length) / TRAIL_FADE;
+      const k = Math.max(0, Math.min(1 - (now - b.t) / TRAIL_LIFE, tail));
       ctx.strokeStyle = soul ? `rgba(237,230,211,${(k * 0.7).toFixed(3)})` : `rgba(27,26,24,${(k * 0.62).toFixed(3)})`;
       ctx.lineWidth = (1.1 + 1.7 * k) * d;
+      // Curva por los puntos medios con la muestra como control: aunque haya pocas muestras (movimiento brusco),
+      // el trazo sale redondo y cada tramo empieza justo donde acabó el anterior, sin huecos.
+      const prev = pts[i - 2];
+      const [sx, sy] = !a.brk && prev ? mid(prev, a) : [a.x, a.y];
+      const next = pts[i + 1];
+      const [ex, ey] = !next || next.brk ? [b.x, b.y] : mid(a, b);
       ctx.beginPath();
-      ctx.moveTo(a.x * d, a.y * d);
-      ctx.lineTo(b.x * d, b.y * d);
+      ctx.moveTo(sx * d, sy * d);
+      ctx.quadraticCurveTo(a.x * d, a.y * d, ex * d, ey * d);
       ctx.stroke();
     }
     if (!pts.length) {
@@ -1912,17 +2209,29 @@ function initHome(root: HTMLElement) {
       drawing = false;
     }
   }
+  // El puntero salió de la ventana: al volver, la estela empieza otro trazo en vez de unir la salida con la entrada.
+  let trailLeft = false;
+  window.addEventListener('pointerout', (e) => {
+    if (!e.relatedTarget) trailLeft = true;
+  });
   window.addEventListener(
     'pointermove',
     (e) => {
       if (e.pointerType !== 'mouse' || !trailOn()) return;
-      const now = performance.now();
-      const last = pts[pts.length - 1];
-      // Un salto (el puntero entró desde fuera de la ventana, o pasó tiempo sin moverse) empieza otro trazo:
-      // si no, la estela unía el punto viejo con el nuevo con una raya larga que cruzaba la página.
-      const brk = !last || Math.hypot(e.clientX - last.x, e.clientY - last.y) > 140 || now - last.t > 120;
-      pts.push({ x: e.clientX, y: e.clientY, t: now, brk });
-      if (pts.length > 80) pts.shift();
+      // Con movimientos bruscos el navegador junta varias posiciones en un solo evento: se usan todas.
+      const samples = e.getCoalescedEvents?.() ?? [];
+      for (const s of samples.length ? samples : [e]) {
+        const now = performance.now();
+        const last = pts[pts.length - 1];
+        const dist = last ? Math.hypot(s.clientX - last.x, s.clientY - last.y) : 0;
+        // Otro trazo solo si de verdad hubo un salto: entró desde fuera de la ventana, o tras una pausa apareció lejos
+        // (una reentrada que no avisó). La velocidad sola ya no corta: un mouse no se teletransporta.
+        const brk = !last || trailLeft || (now - last.t > 120 && dist > 140);
+        trailLeft = false;
+        if (!brk && dist < TRAIL_STEP) continue;
+        pts.push({ x: s.clientX, y: s.clientY, t: now, brk });
+      }
+      if (pts.length > TRAIL_MAX) pts = pts.slice(-TRAIL_MAX);
       if (!drawing) {
         drawing = true;
         gsap.ticker.add(drawTrail);
@@ -1962,4 +2271,5 @@ function initHome(root: HTMLElement) {
   if (state.phase === 'splash') startLoader();
   else heroShown(false);
   arriveFromCorner();
+  arriveFromPrivacy();
 }

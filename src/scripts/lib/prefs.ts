@@ -46,8 +46,24 @@ export function loadPrefs(): Prefs {
 
 export const savePrefs = (prefs: Prefs) => save('prefs', prefs);
 
+/** El tema guardado; si no hay, el del sistema (oscuro → ALMA). Misma regla que el script en línea de Layout.astro. */
 export function loadTheme(): Theme {
-  return load<Theme | null>('theme', null) === 'soul' ? 'soul' : 'mind';
+  const saved = load<Theme | null>('theme', null);
+  if (saved === 'soul' || saved === 'mind') return saved;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'soul' : 'mind';
+}
+
+const THEME_COLOR: Record<Theme, string> = { mind: '#E9E3D3', soul: '#1A1614' };
+
+/**
+ * Lleva el tema a la raíz del documento: <html data-theme> y meta color-scheme y theme-color (barra del navegador y
+ * controles nativos). Dark Reader queda fuera siempre por el darkreader-lock fijo de Layout.astro.
+ */
+function syncDocTheme(theme: Theme): void {
+  const soul = theme === 'soul';
+  document.documentElement.setAttribute('data-theme', soul ? 'dark' : 'light');
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', soul ? 'dark' : 'light');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
 }
 
 export const saveTheme = (theme: Theme) => save('theme', theme);
@@ -73,6 +89,7 @@ export function applyPrefClasses(root: HTMLElement, prefs: Prefs): void {
 export function applyTheme(root: HTMLElement, theme: Theme): void {
   root.classList.toggle('t-soul', theme === 'soul');
   root.classList.toggle('t-mind', theme === 'mind');
+  syncDocTheme(theme);
   // El favicon sigue al tema (Layout.astro: link[data-fav]).
   document.querySelectorAll<HTMLLinkElement>('link[data-fav]').forEach((l) => {
     l.setAttribute('href', (l.getAttribute('href') ?? '').replace(/favicon-(mind|soul)/, `favicon-${theme}`));
