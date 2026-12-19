@@ -4129,18 +4129,40 @@ p {
   gap: 10px;
 }
 .rb-card {
+  /* Ficha de fichero: renglones azules, margen rojo y una raya roja bajo el título. --rb-ink es el texto a mano
+     (azul tinta: 5.6:1 sobre el papel de MENTE; en ALMA el papel es más oscuro y baja a un azul más hondo). */
+  --rb-ink: var(--cob);
+  --rb-rule: rgba(47, 93, 168, 0.2);
+  --rb-red: #c8283f;
+  --rb-hl: rgba(255, 220, 64, 0.85);
   position: relative;
   /* Deja aire para la estrella, que se asoma 14 px por la derecha. */
   width: min(100% - 16px, 440px);
-  padding: 24px 24px 18px;
+  padding: 26px 24px 16px 38px;
   background: var(--sheet) var(--grain);
   color: var(--ink);
   rotate: 1.4deg;
   box-shadow:
     0 1px 0 rgba(27, 26, 24, 0.1),
-    0 16px 26px -16px rgba(27, 26, 24, 0.5);
+    0 2px 0 -1px var(--sheet),
+    0 3px 2px -1px rgba(27, 26, 24, 0.14),
+    0 18px 28px -16px rgba(27, 26, 24, 0.55);
+}
+/* Margen rojo de la ficha (dos rayas finas, como las de un cuaderno). */
+.rb-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 24px;
+  width: 4px;
+  border-left: 1.5px solid rgba(200, 40, 63, 0.45);
+  border-right: 1px solid rgba(200, 40, 63, 0.3);
+  pointer-events: none;
 }
 .t-soul .rb-card {
+  --rb-ink: #24498a;
+  --rb-rule: rgba(36, 73, 138, 0.22);
   background-color: var(--paperDim);
 }
 .rb-tape {
@@ -4170,29 +4192,88 @@ p {
   stroke-linejoin: round;
 }
 .rb-title {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(200, 40, 63, 0.5);
   font-family: var(--ff-d);
   font-weight: 800;
-  font-size: max(clamp(1.15rem, 1rem + 0.45cqi, 1.4rem), var(--kb));
-  line-height: 1.08;
+  font-size: max(clamp(1.2rem, 1.02rem + 0.5cqi, 1.5rem), var(--kb));
+  line-height: 1.1;
   letter-spacing: -0.01em;
+}
+/* Marcatextos: una pasada inclinada, más angosta que la línea y con las puntas gastadas. */
+.rb-hl {
+  padding: 0 0.12em;
+  margin: 0 -0.06em;
+  background:
+    linear-gradient(100deg, transparent 0.2em, var(--rb-hl) 0.35em, var(--rb-hl) calc(100% - 0.4em), transparent calc(100% - 0.15em))
+    0 62% / 100% 62% no-repeat;
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .rb-body {
   margin: 0;
   font-family: var(--ff-h);
-  font-size: max(clamp(1rem, 0.94rem + 0.2cqi, 1.1rem), var(--kb));
-  line-height: 1.38;
-  color: var(--cob);
+  font-size: max(clamp(1.05rem, 0.98rem + 0.22cqi, 1.18rem), var(--kb));
+  line-height: 1.55;
+  color: var(--rb-ink);
+  /* Renglones: uno por línea de texto (lh), así siguen al texto aunque crezca al 125 / 150 %. */
+  background: repeating-linear-gradient(transparent 0 calc(1lh - 1.5px), var(--rb-rule) calc(1lh - 1.5px) 1lh);
+}
+.rb-ul {
+  font-style: normal;
+  font-weight: 600;
+  text-decoration: underline wavy var(--rb-red) 1.6px;
+  text-underline-offset: 0.22em;
+  text-decoration-skip-ink: none;
+}
+.rb-body strong {
+  font-weight: 700;
+}
+/* Encerrado en un círculo a lápiz rojo (no se parte en dos renglones: el círculo no podría seguirlo). */
+.rb-ci {
+  position: relative;
+  display: inline-block;
+  margin: 0 0.18em 0 0.28em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.rb-ci::after {
+  content: '';
+  position: absolute;
+  inset: -0.12em -0.3em -0.08em;
+  border: 2px solid var(--rb-red);
+  border-radius: 50% 46% 52% 44% / 55% 50% 48% 52%;
+  rotate: -3deg;
+  pointer-events: none;
 }
 .rb-sign {
-  margin: 6px 0 0;
+  margin: 10px 0 0;
   font-family: var(--ff-h);
   font-weight: 600;
-  font-size: max(1.3rem, var(--kb));
+  font-size: max(1.45rem, var(--kb));
   line-height: 1;
   text-align: right;
-  color: var(--cob);
+  color: var(--rb-ink);
   rotate: -3deg;
+}
+/* Alto contraste: papel blanco con borde, texto negro; sin grano, renglones ni margen que distraigan. */
+.hc .rb-card {
+  --rb-ink: #000;
+  --rb-red: #a3001b;
+  --rb-hl: #ffe600;
+  background: #fff;
+  border: 2px solid #000;
+}
+.hc .rb-body {
+  background: none;
+}
+.hc .rb-card::before {
+  display: none;
+}
+.hc .rb-hl {
+  background: var(--rb-hl);
 }
 /* Hasta que el canvas se pinta, un gris liso tapa la nota (que no se asome al cargar). */
 .rb-coat {
@@ -4270,6 +4351,34 @@ p {
   }
   .macb:not(.k125, .k150) .rb-card {
     width: 100%;
+  }
+}
+/* Celular y tableta: primero las preguntas y después la nota. El encabezado deja de ser caja (sus hijos pasan a la
+   fila de .faq-wrap, con el mismo acomodo) y la nota se ordena detrás del tablero, antes del contacto. */
+@container macb (max-width: 1100px) {
+  .faq-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: clamp(24px, 6cqi, 120px);
+  }
+  .faq-head {
+    display: contents;
+  }
+  .faq-wrap > .faq-board {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 1;
+    margin-top: 56px;
+  }
+  .faq-wrap .rb-wrap {
+    order: 2;
+    margin-top: clamp(56px, 9cqi, 84px);
+  }
+  .faq-wrap > .contact {
+    flex: 1 1 100%;
+    min-width: 0;
+    order: 3;
   }
 }
 .faq-grid {

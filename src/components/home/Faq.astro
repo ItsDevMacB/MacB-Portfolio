@@ -13,6 +13,18 @@ const { v } = Astro.props;
 /** Cada pregunta es un papel distinto del tablero, con su propia forma de sujetarse (estilos en macb.css). */
 const KINDS = ['index', 'sticky', 'notebook', 'tag', 'ticket', 'grid', 'kraft'] as const;
 const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
+
+type MarkKind = '' | 'hl' | 'ul' | 'ci';
+/** Palabras clave de la nota rascable: ==resaltado== (marcatextos), __subrayado__ (crayón) y **encerrado** (círculo). */
+function marks(text: string): { k: MarkKind; t: string }[] {
+  return text
+    .split(/(==[^=]+==|__[^_]+__|\*\*[^*]+\*\*)/)
+    .filter(Boolean)
+    .map((t) => {
+      const k: MarkKind = t.startsWith('==') ? 'hl' : t.startsWith('__') ? 'ul' : t.startsWith('**') ? 'ci' : '';
+      return { k, t: k ? t.slice(2, -2) : t };
+    });
+}
 ---
 
 <section class="faq" id={v.ids.faq} aria-labelledby={v.ids.faqTitle}>
@@ -59,8 +71,28 @@ const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
           <svg class="rb-star" viewBox="0 0 40 40" aria-hidden="true">
             <path d="M20 3l4.6 10.6 11.4 1-8.7 7.6 2.6 11.3L20 27.5 10.1 33.5l2.6-11.3L4 14.6l11.4-1z"></path>
           </svg>
-          <p class="rb-title">{v.t.faq.sc.title}</p>
-          <p class="rb-body">{v.t.faq.sc.body}</p>
+          <p class="rb-title">
+            {
+              marks(v.t.faq.sc.title).map((m) =>
+                m.k === 'hl' ? <mark class="rb-hl">{m.t}</mark> : m.t,
+              )
+            }
+          </p>
+          <p class="rb-body">
+            {
+              marks(v.t.faq.sc.body).map((m) =>
+                m.k === 'hl' ? (
+                  <mark class="rb-hl">{m.t}</mark>
+                ) : m.k === 'ul' ? (
+                  <em class="rb-ul">{m.t}</em>
+                ) : m.k === 'ci' ? (
+                  <strong class="rb-ci">{m.t}</strong>
+                ) : (
+                  m.t
+                ),
+              )
+            }
+          </p>
           <p class="rb-sign">— {v.t.faq.sc.sign}</p>
           <canvas class="rb-coat" aria-hidden="true"></canvas>
         </div>
