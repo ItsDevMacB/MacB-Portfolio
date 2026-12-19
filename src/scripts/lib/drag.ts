@@ -94,6 +94,11 @@ function anchorOf(el: HTMLElement): [number, number] {
   return [r.left, r.top];
 }
 
+/** Franja del borde de la pantalla (px) que hace avanzar la página al arrastrar con el dedo. */
+const EDGE = 72;
+/** Lo más que avanza por cuadro (px), con el dedo pegado al borde. */
+const EDGE_SPEED = 14;
+
 /** Hace arrastrable un sticker. Devuelve si el último clic fue en realidad un arrastre. */
 export function draggable(el: HTMLElement, opts: DragOptions) {
   let drag: {
@@ -161,6 +166,23 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
   };
   const stopFollowingScroll = () => document.removeEventListener('scroll', onScroll, { capture: true });
 
+  // Con el dedo la página no hace scroll mientras se arrastra: si el sticker llega al borde de la pantalla, la
+  // página avanza sola (más rápido cuanto más al borde). onScroll lo vuelve a poner bajo el dedo.
+  let edgeRaf = 0;
+  const edgeTick = () => {
+    edgeRaf = 0;
+    const e = drag?.moved ? drag.last : null;
+    if (!e || e.pointerType === 'mouse') return;
+    const h = window.innerHeight;
+    const depth = e.clientY < EDGE ? e.clientY - EDGE : e.clientY > h - EDGE ? e.clientY - (h - EDGE) : 0;
+    if (!depth) return;
+    window.scrollBy(0, Math.max(-1, Math.min(1, depth / EDGE)) * EDGE_SPEED);
+    edgeRaf = requestAnimationFrame(edgeTick);
+  };
+  const followEdge = () => {
+    if (!edgeRaf) edgeRaf = requestAnimationFrame(edgeTick);
+  };
+
   /** Pone el sticker bajo el puntero y comprueba si chocó con el borde de su sección. */
   function place(d: NonNullable<typeof drag>, e: PointerEvent) {
     const offset = offsetAt(d, e);
@@ -205,6 +227,7 @@ export function draggable(el: HTMLElement, opts: DragOptions) {
     }
     d.last = e;
     place(d, e);
+    followEdge();
   });
 
   const end = (e: PointerEvent, cancelled: boolean) => {

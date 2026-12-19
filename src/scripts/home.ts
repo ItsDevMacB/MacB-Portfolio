@@ -1428,9 +1428,11 @@ function initHome(root: HTMLElement) {
       // onStart lo desviaría tanto como el primer salto del puntero (y la goma tallaría fuera de donde se ve).
       onMove: (e: PointerEvent) => {
         if (!on) return;
+        // Con el dedo se talla justo bajo el dedo: tapa la goma, así que lo que se espera es que borre ahí (con el
+        // agarre a la orilla de la goma borraba a media goma de distancia). Con mouse o lápiz, bajo el centro de la goma.
         if (!grab) {
           const [cx, cy] = center();
-          grab = [cx - e.clientX, cy - e.clientY];
+          grab = e.pointerType === 'touch' ? [0, 0] : [cx - e.clientX, cy - e.clientY];
         }
         rub(e.clientX + grab[0], e.clientY + grab[1]);
       },
@@ -1494,11 +1496,24 @@ function initHome(root: HTMLElement) {
         s.rubAt(c0[0] + pos.x - base[0], c0[1] + pos.y - base[1]);
       };
       const pts = s.path();
+      // Celular y tableta: la nota está lejos del lugar de la goma (después de las preguntas); al terminar se queda
+      // junto a la nota, abajo a la derecha, bajo el aviso (sin tapar la firma ni el texto), y se guarda ahí en vez de volver hasta arriba.
+      const rest: Offset = (() => {
+        if (window.innerWidth > 1100 || !card) return base;
+        const cr = card.getBoundingClientRect();
+        const x = cr.right - r0.width / 2 - 4;
+        const y = (hint?.getBoundingClientRect().bottom ?? cr.bottom) + r0.height / 2 + 4;
+        return [Math.round(base[0] + x - c0[0]), Math.round(base[1] + y - c0[1])];
+      })();
       stk.classList.add('is-lifted');
       pass = gsap.timeline({
         onComplete: () => {
           stk.classList.remove('is-lifted');
-          setOffset(stk, base);
+          setOffset(stk, rest);
+          if (rest !== base) {
+            state.offsets = { ...state.offsets, [id]: rest };
+            save('stk3', state.offsets);
+          }
           s.endRub();
           markErased();
           pass = null;
@@ -1506,10 +1521,27 @@ function initHome(root: HTMLElement) {
       });
       pts.forEach(([x, y], i) => {
         const to = { x: base[0] + x - c0[0], y: base[1] + y - c0[1] };
-        pass!.to(pos, { ...to, duration: i ? 0.42 : 0.5, ease: i ? 'sine.inOut' : 'power2.inOut', onUpdate: i ? step : () => setOffset(stk, [pos.x, pos.y]) });
+        pass!.to(pos, {
+          ...to,
+          duration: i ? 0.42 : 0.5,
+          ease: i ? 'sine.inOut' : 'power2.inOut',
+          onUpdate: i ? step : () => setOffset(stk, [pos.x, pos.y]),
+        });
         if (!i) pass!.add(() => s.endRub());
       });
-      pass.add(() => s.endRub()).to(pos, { x: base[0], y: base[1], duration: 0.5, ease: 'power2.inOut', onUpdate: () => setOffset(stk, [pos.x, pos.y]) }, '+=0.1');
+      pass
+        .add(() => s.endRub())
+        .to(
+          pos,
+          {
+            x: rest[0],
+            y: rest[1],
+            duration: 0.5,
+            ease: 'power2.inOut',
+            onUpdate: () => setOffset(stk, [pos.x, pos.y]),
+          },
+          '+=0.1',
+        );
     }
     stk.addEventListener('pointerdown', () => pass?.progress(1));
     return { get: () => sc };
