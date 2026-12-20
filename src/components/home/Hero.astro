@@ -20,6 +20,9 @@ const doodles = {
 };
 const rings = [180, 150, 120, 90, 60, 32];
 
+/** Rayitas a mano entre los roles del pie (mismo trazo que .er-strike); cada una distinta para que no parezca un glifo. */
+const WHO_STROKES = ['M8.6 2.4C7.4 7.6 5.6 12.8 3.2 17.8', 'M9.2 3.1C7.9 8.2 6.3 12.6 3.6 17.2'];
+
 /**
  * Lámpara: la pantalla apunta hacia abajo a la izquierda (134,5° en sentido horario desde la derecha) y la luz
  * nace en el foco y abre entre 111° (casi hacia abajo) y 158° (hacia el café). Con el arte de 220 × 260 el foco
@@ -145,7 +148,21 @@ const ARM = 'M232 10L164 72 112 36 101 86';
   </p>
   <div class="rail">
     <div class="rail-who">
-      <p class="who">{v.t.heroWho}</p>
+      <p class="who">
+        {v.t.heroWho.map((role, i) => (
+          <>
+            {i > 0 && (
+              <span class="who-sep">
+                <span class="sr-only">, </span>
+                <svg viewBox="0 0 12 20" aria-hidden="true">
+                  <path d={WHO_STROKES[(i - 1) % WHO_STROKES.length]} />
+                </svg>
+              </span>
+            )}
+            <span class="who-role">{role}</span>
+          </>
+        ))}
+      </p>
       <p class="avail">
         <span class="dot" aria-hidden="true"></span>
         {v.t.available}

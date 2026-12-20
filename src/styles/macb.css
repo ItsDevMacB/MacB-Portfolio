@@ -1411,6 +1411,16 @@ p {
   align-items: end;
   gap: 12px;
 }
+/* La barra cruza todo el ancho por encima de los stickers: su hueco (y el de sus columnas) deja pasar el puntero para
+   que se puedan agarrar los stickers que quedan detrás; solo sus textos y controles lo reciben. */
+.rail,
+.rail-who,
+.rail-r {
+  pointer-events: none;
+}
+.rail :is(.who, .avail, .scroll-cue, .rail-chip) {
+  pointer-events: auto;
+}
 .avail {
   margin: 0;
   justify-self: start;
@@ -6371,7 +6381,8 @@ p {
   --w: calc(120px * var(--ks));
 }
 .hero .stk--lapiz {
-  --x: 36%;
+  /* Nunca antes de ~548 px: queda en el hueco entre los roles de la barra (.who, ≈ 435 px desde el margen) y «baja». */
+  --x: max(36%, 548px);
   --y: 87%;
   --w: calc(112px * var(--ks));
 }
@@ -6419,6 +6430,30 @@ p {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text2);
+}
+/* Roles separados por una rayita a mano (mismo trazo que .er-strike), no por un carácter. */
+.who-role {
+  white-space: nowrap;
+}
+.who-sep {
+  display: inline-block;
+  width: 0.5em;
+  height: 1.05em;
+  margin: 0 0.26em;
+  vertical-align: -0.2em;
+}
+.who-sep svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.who-sep path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  opacity: 0.55;
 }
 .hero .avail {
   padding: 8px 16px 8px 12px;
@@ -6474,6 +6509,12 @@ p {
 }
 .hc .rail-chip {
   border-width: 3px;
+}
+/* Entre 1101 y 1265 px no cabe el lápiz entre los roles de la barra y «baja» (hueco < 112 px): se guarda. */
+@container macb (max-width: 1265px) {
+  .hero .stk--lapiz {
+    display: none;
+  }
 }
 @container macb (max-width: 1100px) {
   .hero {
@@ -7541,12 +7582,22 @@ p {
     display: none;
   }
 }
-/* Con «Texto más grande» los textos pequeños del pie del hero se alargan: el nombre se parte en dos renglones para no
+/* Con «Texto más grande» los textos pequeños del pie del hero se alargan: los roles se apilan (uno por renglón) para no
    llegar al lápiz, la nota de la goma se angosta (sigue ocupando lo mismo, en más renglones) y en celular a 150 %
    —donde entre la frase y la píldora ya no queda alto libre— se omite. La goma sigue funcionando. */
 .k125 .who,
 .k150 .who {
   max-width: 22ch;
+}
+/* Con texto grande cada rol va en su renglón y las rayitas sobran (no quedan colgando al final de una línea). */
+:is(.k125, .k150) .who-role {
+  display: block;
+}
+:is(.k125, .k150) .who-sep svg {
+  display: none;
+}
+:is(.k125, .k150) .who-sep {
+  display: contents;
 }
 .k125 .hero .stk--cafe,
 .k150 .hero .stk--cafe,

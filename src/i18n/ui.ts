@@ -46,7 +46,8 @@ const es = {
   pause: 'pausar movimiento',
   resume: 'reanudar',
   available: 'Disponible para un puesto de tiempo completo',
-  heroWho: 'Brandon Martinez · Front-end · UI/UX',
+  /** Roles del pie del hero: iguales en ES y EN (títulos de puesto); Hero.astro los separa con rayitas a mano. */
+  heroWho: ['Front-end', 'UX/UI Jr. Designer', 'Researcher'],
   lamp: 'Lámpara del escritorio',
   replay: 'ver el splash otra vez',
   stkLabel: 'Sticker de {n}. Arrástralo o muévelo con las flechas.',
@@ -230,7 +231,6 @@ const es = {
     stamp: 'COMITÉ DE TUTORÍAS · UTP · ',
     cover: {
       title: 'Agenda de proyectos',
-      by: 'Brandon Martinez · MacB',
       open: 'baja para abrirla',
     },
   },
@@ -560,7 +560,8 @@ const en: UI = {
   pause: 'pause motion',
   resume: 'resume',
   available: 'Open to full-time roles',
-  heroWho: 'Brandon Martinez · Front-end · UI/UX',
+  /** Roles del pie del hero: iguales en ES y EN (títulos de puesto); Hero.astro los separa con rayitas a mano. */
+  heroWho: ['Front-end', 'UX/UI Jr. Designer', 'Researcher'],
   lamp: 'Desk lamp',
   replay: 'see the splash again',
   stkLabel: '{n} sticker. Drag it or move it with the arrow keys.',
@@ -744,7 +745,6 @@ const en: UI = {
     stamp: 'TUTORING COMMITTEE · UTP · ',
     cover: {
       title: 'Project planner',
-      by: 'Brandon Martinez · MacB',
       open: 'scroll to open it',
     },
   },

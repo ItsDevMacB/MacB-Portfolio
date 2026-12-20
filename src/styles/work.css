@@ -1217,7 +1217,7 @@ span.wd-peel.is-star {
   width: min(58%, 560px);
   display: grid;
   gap: 12px;
-  padding: 30px 32px 26px;
+  padding: 28px 32px;
   border-radius: 12px;
   background:
     linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%),
@@ -1241,15 +1241,6 @@ span.wd-peel.is-star {
   line-height: 0.92;
   letter-spacing: -0.02em;
   text-wrap: balance;
-}
-.cv-by {
-  font-family: var(--ff-t);
-  font-variation-settings: 'MONO' 1;
-  font-weight: 600;
-  font-size: calc(var(--k) * 16px);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #4a4540;
 }
 .cv-stk {
   position: absolute;
