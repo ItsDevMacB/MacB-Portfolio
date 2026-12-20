@@ -1,0 +1,25 @@
+---
+// Texto de ui.ts con palabras clave marcadas (lib/marks.ts): ==marcatextos==, __subrayado a mano__ y **encerrado**.
+// Solo pone la semántica (<mark>, <em>, <strong>) y las clases .mk-*; cada lugar les da su piel con variables
+// (--mk-hl, --mk-pen, --mk-ul) en macb.css / work.css: plumón menta en Sociograma, crayón violeta en NoteTify,
+// bloque lima en 3K, anotaciones de estudiante en el FAQ. Todo es texto plano: Astro lo escapa.
+import { marks } from '../../lib/marks';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+---
+
+{marks(text).map((m) =>
+  m.k === 'hl' ? (
+    <mark class="mk mk-hl">{m.t}</mark>
+  ) : m.k === 'ul' ? (
+    <em class="mk mk-ul">{m.t}</em>
+  ) : m.k === 'ci' ? (
+    <strong class="mk mk-ci">{m.t}</strong>
+  ) : (
+    m.t
+  ),
+)}

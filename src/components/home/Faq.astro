@@ -1,6 +1,7 @@
 ---
 // Preguntas frecuentes y tarjeta de contacto.
 import type { HomeView } from '../../lib/home-view';
+import { marks } from '../../lib/marks';
 import SocialIcon from '../macb/SocialIcon.astro';
 import StickerGroup from './StickerGroup.astro';
 
@@ -13,18 +14,7 @@ const { v } = Astro.props;
 /** Cada pregunta es un papel distinto del tablero, con su propia forma de sujetarse (estilos en macb.css). */
 const KINDS = ['index', 'sticky', 'notebook', 'tag', 'ticket', 'grid', 'kraft'] as const;
 const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
-
-type MarkKind = '' | 'hl' | 'ul' | 'ci';
-/** Palabras clave de la nota rascable: ==resaltado== (marcatextos), __subrayado__ (crayón) y **encerrado** (círculo). */
-function marks(text: string): { k: MarkKind; t: string }[] {
-  return text
-    .split(/(==[^=]+==|__[^_]+__|\*\*[^*]+\*\*)/)
-    .filter(Boolean)
-    .map((t) => {
-      const k: MarkKind = t.startsWith('==') ? 'hl' : t.startsWith('__') ? 'ul' : t.startsWith('**') ? 'ci' : '';
-      return { k, t: k ? t.slice(2, -2) : t };
-    });
-}
+// Nota rascable: ==resaltado== (marcatextos), __subrayado__ (crayón) y **encerrado** (círculo).
 ---
 
 <section class="faq" id={v.ids.faq} aria-labelledby={v.ids.faqTitle}>

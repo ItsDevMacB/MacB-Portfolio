@@ -3381,6 +3381,13 @@ p {
 .ab-note.n1 {
   rotate: -1deg;
 }
+/* Palabras clave (ui.ts, **…**): mismo color que el texto; solo cambia el peso, así que el significado no depende de ella. */
+.ab-lead strong {
+  font-weight: 700;
+}
+.ab-note strong {
+  font-weight: 750;
+}
 .t-soul .ab-note {
   background:
     var(--grain) 0 0 / 220px 220px,

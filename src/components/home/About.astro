@@ -1,6 +1,7 @@
 ---
 // Quién soy: foto, frases que rotan, post-its y certificaciones.
 import type { HomeView } from '../../lib/home-view';
+import Marked from '../macb/Marked.astro';
 import Sticker from '../macb/Sticker.astro';
 import StickerGroup from './StickerGroup.astro';
 
@@ -183,10 +184,16 @@ const SCRIB = (() => {
             </span>
           </span>
         </p>
-        <p class="ab-lead">{v.t.ab.p1}</p>
+        <p class="ab-lead">
+          <Marked text={v.t.ab.p1} />
+        </p>
         <div class="ab-notes">
-          <p class="ab-note n1">{v.t.ab.p2}</p>
-          <p class="ab-note n2">{v.t.ab.p3}</p>
+          <p class="ab-note n1">
+            <Marked text={v.t.ab.p2} />
+          </p>
+          <p class="ab-note n2">
+            <Marked text={v.t.ab.p3} />
+          </p>
         </div>
       </div>
     </div>
