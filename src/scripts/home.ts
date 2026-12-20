@@ -504,7 +504,9 @@ function initHome(root: HTMLElement) {
             clearProps: 'transform,opacity,visibility',
           },
           0,
-        );
+        )
+        // Los testimonios tienen su remate al caer (testimonials.css): globo, impresión y sello, zetas.
+        .call(() => el.classList.add('is-in'), [], 0);
     });
     pending('.about .stk-drop, .w-intro .stk-drop, .faq .stk-drop').forEach((drop, i) => {
       const d = 22 + (i % 3) * 12;

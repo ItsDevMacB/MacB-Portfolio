@@ -47,6 +47,31 @@ const SCRIB = (() => {
   }
   return d;
 })();
+
+/**
+ * Testimonio de Carlos: el dinosaurio de la página «sin conexión», dormido. Mapa de 18 × 16 píxeles: `#` es tinta y
+ * `-` el ojo cerrado (una raya de papel). Se dibuja con rectángulos nítidos (shape-rendering: crispEdges).
+ */
+const REX = [
+  '..........#######.',
+  '.........##-######',
+  '.........#########',
+  '.........#########',
+  '.........#####....',
+  '.........#######..',
+  '#.......######....',
+  '#......########...',
+  '##....#######.#...',
+  '###..########.....',
+  '.############.....',
+  '..##########......',
+  '...########.......',
+  '....###..##.......',
+  '....##....#.......',
+  '....#.....##......',
+];
+const REX_INK = REX.flatMap((row, y) => [...row].flatMap((c, x) => (c === '#' ? [{ x, y }] : [])));
+const REX_EYE = REX.flatMap((row, y) => [...row].flatMap((c, x) => (c === '-' ? [{ x, y }] : [])));
 ---
 
 <section class="about" id={v.ids.about} aria-labelledby={v.ids.aboutTitle}>
@@ -136,9 +161,18 @@ const SCRIB = (() => {
             <StickerGroup list={v.stPhoto} />
           </div>
           <div class="ab-post1">
-            <figure class="pi">
-              <blockquote>
-                <p>“{v.t.ab.q1}”</p>
+            {/* Omar: viñeta de manga (líneas de acción, globo de diálogo y una mancuerna). */}
+            <figure class="pi pi--manga">
+              <span class="mg-fx" aria-hidden="true"></span>
+              <svg class="mg-db" viewBox="0 0 64 28" aria-hidden="true">
+                <path d="M14 14h36"></path>
+                <rect x="6" y="4" width="8" height="20" rx="2"></rect>
+                <rect x="1" y="8" width="5" height="12" rx="1.5"></rect>
+                <rect x="50" y="4" width="8" height="20" rx="2"></rect>
+                <rect x="58" y="8" width="5" height="12" rx="1.5"></rect>
+              </svg>
+              <blockquote class="mg-bubble">
+                <p>“<Marked text={v.t.ab.q1} />”</p>
               </blockquote>
               <figcaption>
                 Omar A.<span class="pi-org">{v.t.w.k3.name}</span>
@@ -237,10 +271,18 @@ const SCRIB = (() => {
       </div>
       <div class="ab-posts">
         <div class="ab-post2">
-          <figure class="pi">
+          {/* Mauricio: tira impresa de una revisión, sujeta con la lengüeta de una lata y con su sello verde. */}
+          <svg class="lg-tab" viewBox="0 0 40 52" aria-hidden="true">
+            <path
+              d="M20 2C9 2 4 8 4 17v18c0 9 6 15 16 15s16-6 16-15V17C36 8 31 2 20 2Zm0 7c5 0 8 3 8 7s-3 6-8 6-8-2-8-6 3-7 8-7Zm-6 22h12c2 0 3 1 3 3v3c0 4-4 7-9 7s-9-3-9-7v-3c0-2 1-3 3-3Z"
+              fill-rule="evenodd"></path>
+          </svg>
+          <figure class="pi pi--log">
+            <span class="lg-cmd" aria-hidden="true">{v.t.ab.q2cmd}</span>
             <blockquote>
-              <p>“{v.t.ab.q2}”</p>
+              <p>“<Marked text={v.t.ab.q2} />”</p>
             </blockquote>
+            <span class="lg-ok" aria-hidden="true">{v.t.ab.q2ok}</span>
             <figcaption>
               Mauricio P.<span class="pi-org">{v.t.w.k3.name}</span>
             </figcaption>
@@ -248,13 +290,28 @@ const SCRIB = (() => {
         </div>
         <div class="ab-post3">
           <span class="tape" aria-hidden="true"></span>
-          <figure class="pi">
+          {/* Carlos: la página «sin conexión» con el dinosaurio dormido. */}
+          <figure class="pi pi--dino">
+            <span class="dn-scene" aria-hidden="true">
+              <svg class="dn-rex" viewBox="0 0 18 16" shape-rendering="crispEdges">
+                {REX_INK.map((p) => (
+                  <rect x={p.x} y={p.y} width="1" height="1"></rect>
+                ))}
+                {REX_EYE.map((p) => (
+                  <rect class="dn-eye" x={p.x} y={p.y + 0.4} width="1" height="0.3"></rect>
+                ))}
+              </svg>
+              <span class="dn-z">
+                <i>z</i><i>z</i><i>Z</i>
+              </span>
+            </span>
             <blockquote>
-              <p>“{v.t.ab.q3}”</p>
+              <p>“<Marked text={v.t.ab.q3} />”</p>
             </blockquote>
             <figcaption>
               Carlos J.<span class="pi-org">T-Systems</span>
             </figcaption>
+            <span class="dn-err" aria-hidden="true">{v.t.ab.q3err}</span>
           </figure>
         </div>
       </div>
