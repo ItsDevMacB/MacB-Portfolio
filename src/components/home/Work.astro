@@ -8,6 +8,7 @@
 // Con movimiento reducido, texto grande o una pantalla donde la hoja no cabe, las hojas quedan arrancadas y
 // apiladas sobre el tablero, completas y quietas (styles/work.css).
 import type { HomeView } from '../../lib/home-view';
+import Marked from '../macb/Marked.astro';
 import Sticker from '../macb/Sticker.astro';
 import ProjectButton from './ProjectButton.astro';
 import StickerGroup from './StickerGroup.astro';
@@ -641,7 +642,9 @@ const titleSocio = w.socio.name.split(' ');
                       </Fragment>
                     ))}
                   </h3>
-                  <p class="pg-desc">{w.socio.desc}</p>
+                  <p class="pg-desc">
+                    <Marked text={w.socio.desc} />
+                  </p>
                   <p class="pg-role">
                     <b>{w.role}</b> {w.socio.role}
                   </p>
@@ -902,7 +905,9 @@ const titleSocio = w.socio.name.split(' ');
                     <span class="ct ct-violet">Tify</span>
                   </h3>
                   <p class="sr-only">{w.note.sr}</p>
-                  <p class="pg-desc">{w.note.desc}</p>
+                  <p class="pg-desc">
+                    <Marked text={w.note.desc} />
+                  </p>
                   <p class="pg-role">
                     <b>{w.role}</b> {w.note.role}
                   </p>
@@ -944,7 +949,9 @@ const titleSocio = w.socio.name.split(' ');
                   <h3 class="pg-title" id={v.ids.t3}>
                     <span class="ct ct-ink">3K</span> <span class="ct ct-lime">{w.k3.word}</span>
                   </h3>
-                  <p class="pg-desc">{w.k3.desc}</p>
+                  <p class="pg-desc">
+                    <Marked text={w.k3.desc} />
+                  </p>
                   <p class="pg-role">
                     <b>{w.role}</b> {w.k3.role}
                   </p>

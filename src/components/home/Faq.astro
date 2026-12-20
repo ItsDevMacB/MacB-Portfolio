@@ -2,6 +2,7 @@
 // Preguntas frecuentes y tarjeta de contacto.
 import type { HomeView } from '../../lib/home-view';
 import { marks } from '../../lib/marks';
+import Marked from '../macb/Marked.astro';
 import SocialIcon from '../macb/SocialIcon.astro';
 import StickerGroup from './StickerGroup.astro';
 
@@ -125,7 +126,9 @@ const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
                   </button>
                 </h3>
                 <div class="q-a" id={q.aid} role="region" aria-labelledby={q.bid} hidden={q.hidden}>
-                  <p>{q.a}</p>
+                  <p>
+                    <Marked text={q.a} />
+                  </p>
                 </div>
               </div>
             </div>

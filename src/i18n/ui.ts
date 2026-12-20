@@ -174,7 +174,8 @@ const es = {
     socio: {
       name: 'Sociograma UTP',
       short: 'Sociograma',
-      desc: 'Plataforma para analizar las relaciones sociales de grupos universitarios.',
+      // Marcas (Marked.astro): Sociograma ==plumón menta==, NoteTify __crayón violeta__, 3K **bloque lima**.
+      desc: 'Plataforma para analizar ==las relaciones sociales== de grupos universitarios.',
       role: 'Diseño UI/UX y front-end, en un equipo de 3',
       art: 'Ilustración de ejemplo: una red de estudiantes unidos por sus elecciones, un progreso del 19 % y una papeleta que pregunta con quién harías un proyecto.',
     },
@@ -197,7 +198,7 @@ const es = {
       w5: 'V',
     },
     note: {
-      desc: 'App de tareas y notas con asistente de IA.',
+      desc: 'App de tareas y notas con __asistente de IA__.',
       role: 'Concepto de diseño y front-end',
       tag: 'App móvil',
       tag2: 'IA',
@@ -210,7 +211,7 @@ const es = {
     k3: {
       name: '3K Estudio',
       word: 'Estudio',
-      desc: 'Estudio digital que estamos arrancando entre amigos, en nuestro tiempo libre. Sitios y sistemas a la medida.',
+      desc: 'Estudio digital que estamos arrancando **entre amigos**, en nuestro tiempo libre. Sitios y sistemas **a la medida**.',
       role: 'Cofundador y líder de diseño',
       tag: 'Proyecto paralelo',
       kicker: '[ PROYECTO PARALELO ]',
@@ -252,31 +253,31 @@ const es = {
     items: [
       [
         '¿Qué es lo que mejor haces?',
-        'Llevar un diseño de Figma a código sin perder ni un pixel. Diseño la interfaz y la construyo yo, así nada se pierde en el camino.',
+        'Llevar un diseño de Figma a código ==sin perder ni un píxel==. Diseño la interfaz y la construyo yo, así __nada se pierde en el camino__.',
       ],
       [
         '¿Cómo trabajas?',
-        'Primero planeo y bocetos, luego diseño en Figma y después programo. Pulo cada detalle hasta que queda como se pidió.',
+        'Primero planeo y bocetos, luego diseño en Figma y después programo. __Pulo cada detalle__ hasta que queda como se pidió.',
       ],
       [
         'Tienes un estudio. ¿Sigues disponible?',
-        'Sí. 3K Estudio es un proyecto de tiempo libre con amigos. Lo que busco es sumarme a un equipo de tiempo completo.',
+        'Sí. 3K Estudio es un proyecto de tiempo libre con amigos. Lo que busco es sumarme a un equipo de **tiempo completo**.',
       ],
       [
         '¿Con qué herramientas trabajas?',
-        'Figma para diseñar; HTML, CSS, JavaScript, Tailwind y Astro para construir; GSAP para animar; Git y GitHub para todo lo demás.',
+        '**Figma** para diseñar; HTML, CSS, JavaScript, Tailwind y **Astro** para construir; GSAP para animar; Git y GitHub para todo lo demás.',
       ],
       [
         '¿Dónde estás? ¿Trabajas a distancia?',
-        'En Puebla, México (hora del centro, UTC−6). Puedo trabajar remoto, híbrido o presencial en Puebla.',
+        'En Puebla, México (hora del centro, UTC−6). Puedo trabajar ==remoto, híbrido o presencial== en Puebla.',
       ],
       [
         '¿En qué idioma trabajas?',
-        'Español nativo. Mi inglés va en progreso: lo estudio y lo uso todos los días en documentación y código.',
+        '**Español nativo**. Mi inglés va en progreso: lo estudio y lo uso __todos los días__ en documentación y código.',
       ],
       [
         '¿Por qué tu portafolio parece un cuaderno?',
-        'Porque así se ve mi cabeza: muchas ideas pegadas con cinta. Mi trabajo es ordenarlas hasta que funcionen.',
+        'Porque así se ve mi cabeza: ==muchas ideas pegadas con cinta==. Mi trabajo es __ordenarlas hasta que funcionen__.',
       ],
     ],
   },
@@ -693,7 +694,7 @@ const en: UI = {
     socio: {
       name: 'Sociogram UTP',
       short: 'Sociogram',
-      desc: 'A platform to analyze social relationships in university groups.',
+      desc: 'A platform to analyze ==social relationships== in university groups.',
       role: 'UI/UX design and front-end, on a team of 3',
       art: 'Sample illustration: a network of students linked by their choices, 19% progress and a ballot asking who you would do a project with.',
     },
@@ -716,7 +717,7 @@ const en: UI = {
       w5: 'F',
     },
     note: {
-      desc: 'A to-do and notes app with an AI assistant.',
+      desc: 'A to-do and notes app with an __AI assistant__.',
       role: 'Design concept and front-end',
       tag: 'Mobile app',
       tag2: 'AI',
@@ -729,7 +730,7 @@ const en: UI = {
     k3: {
       name: '3K Studio',
       word: 'Studio',
-      desc: 'A digital studio we’re starting as friends, in our free time. Custom websites and systems.',
+      desc: 'A digital studio we’re starting **as friends**, in our free time. **Custom** websites and systems.',
       role: 'Co-founder and design lead',
       tag: 'Side project',
       kicker: '[ SIDE PROJECT ]',
@@ -769,31 +770,31 @@ const en: UI = {
     items: [
       [
         'What do you do best?',
-        'Taking a Figma design to code without losing a single pixel. I design the interface and build it myself, so nothing gets lost along the way.',
+        'Taking a Figma design to code ==without losing a single pixel==. I design the interface and build it myself, so __nothing gets lost along the way__.',
       ],
       [
         'How do you work?',
-        'First I plan and sketch, then I design in Figma, then I code. I polish every detail until it matches what was asked.',
+        'First I plan and sketch, then I design in Figma, then I code. __I polish every detail__ until it matches what was asked.',
       ],
       [
         'You have a studio. Are you still available?',
-        'Yes. 3K Studio is a free-time project with friends. What I’m looking for is a full-time role on a team.',
+        'Yes. 3K Studio is a free-time project with friends. What I’m looking for is a **full-time** role on a team.',
       ],
       [
         'What tools do you use?',
-        'Figma to design; HTML, CSS, JavaScript, Tailwind and Astro to build; GSAP to animate; Git and GitHub for everything else.',
+        '**Figma** to design; HTML, CSS, JavaScript, Tailwind and **Astro** to build; GSAP to animate; Git and GitHub for everything else.',
       ],
       [
         'Where are you based? Do you work remotely?',
-        'Puebla, Mexico (Central Time, UTC−6). I can work remote, hybrid, or on-site in Puebla.',
+        'Puebla, Mexico (Central Time, UTC−6). I can work ==remote, hybrid, or on-site== in Puebla.',
       ],
       [
         'What language do you work in?',
-        'Native Spanish. My English is a work in progress: I study it and use it every day in docs and code.',
+        '**Native Spanish**. My English is a work in progress: I study it and use it __every day__ in docs and code.',
       ],
       [
         'Why does your portfolio look like a sketchbook?',
-        'Because that’s what my head looks like: lots of ideas taped together. My job is to sort them out until they work.',
+        'Because that’s what my head looks like: ==lots of ideas taped together==. My job is __to sort them out until they work__.',
       ],
     ],
   },

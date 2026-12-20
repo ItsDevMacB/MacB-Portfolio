@@ -3476,6 +3476,43 @@ p {
 .ab-note strong {
   font-weight: 750;
 }
+/* Marcas de énfasis (Marked.astro, ui.ts). Por omisión solo pesan más; cada lugar les pone su piel con variables:
+   --mk-hl (color del plumón), --mk-ul (trazo a mano del subrayado, SVG) y --mk-pen (pluma del círculo). */
+.mk {
+  color: inherit;
+  font-style: normal;
+}
+/* Plumón: una pasada inclinada, más angosta que el renglón y con las puntas gastadas (como la nota rascable). */
+.mk-hl {
+  padding: 0 0.12em;
+  margin: 0 -0.06em;
+  background:
+    linear-gradient(
+        100deg,
+        transparent 0.2em,
+        var(--mk-hl, #f6e27a) 0.35em,
+        var(--mk-hl, #f6e27a) calc(100% - 0.4em),
+        transparent calc(100% - 0.15em)
+      )
+      0 62% / 100% 62% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* Subrayado a mano: un trazo SVG por renglón (clone), no la raya recta de la tipografía. */
+.mk-ul {
+  padding-bottom: 0.12em;
+  background: var(--mk-ul, none) 0 100% / 100% 0.42em no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.hc .mk.mk-hl {
+  --mk-hl: #ffe600;
+}
+.hc .mk.mk-ul {
+  background: none;
+  text-decoration: underline 2px;
+  text-underline-offset: 0.18em;
+}
 .t-soul .ab-note {
   background:
     var(--grain) 0 0 / 220px 220px,
@@ -8282,6 +8319,36 @@ p {
   font-size: max(21px, var(--kb));
   line-height: 1.45;
   color: #22407a;
+}
+/* FAQ: anotaciones de estudiante sobre la ficha. Plumón amarillo (rosa en el post-it amarillo, donde el amarillo no
+   se vería), pluma roja que subraya a mano y círculo rojo alrededor de lo corto. */
+.q-a {
+  --mk-hl: rgba(255, 222, 84, 0.85);
+  --mk-pen: #c8283f;
+  --mk-ul: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5C24 3.6 46 7.8 70 5.2S108 4.6 118 6' fill='none' stroke='%23c8283f' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+.qk--sticky .q-a {
+  --mk-hl: rgba(247, 152, 178, 0.8);
+}
+.q-a .mk-ci {
+  position: relative;
+  display: inline-block;
+  /* Si no cabe en el renglón (320 px con texto grande) se parte dentro del círculo: queda un óvalo de dos renglones. */
+  max-width: calc(100% - 0.6em);
+  margin: 0 0.22em 0 0.3em;
+  font-weight: 600;
+}
+.q-a .mk-ci::after {
+  content: '';
+  position: absolute;
+  inset: -0.1em -0.3em -0.06em;
+  border: 2px solid var(--mk-pen);
+  border-radius: 50% 46% 52% 44% / 55% 50% 48% 52%;
+  rotate: -3deg;
+  pointer-events: none;
+}
+.hc .q-a .mk-ci::after {
+  border-color: #000;
 }
 .q-a:not([hidden]) {
   animation: qFold 0.5s cubic-bezier(0.23, 1, 0.32, 1);
