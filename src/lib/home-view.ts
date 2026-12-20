@@ -124,8 +124,9 @@ export function buildHomeView(lang: Lang) {
     by: c.by[lang],
     year: c.year ?? '',
     kind: c.kind ?? 'course',
-    meta: `${c.kind === 'diploma' ? t.ab.certDiploma : t.ab.certCourse}${c.year ? ` · ${c.year}` : ''}`,
-    stamp: c.kind === 'diploma' && c.year ? `${c.by[lang]} · ${c.year}` : '',
+    // Tipo y año van en campos aparte del boleto (About.astro: .hl-meta / .hl-year); el sello, en dos renglones.
+    meta: c.kind === 'diploma' ? t.ab.certDiploma : t.ab.certCourse,
+    stamp: c.kind === 'diploma' && c.year ? [c.by[lang], c.year] : null,
     no: fmtNo(i + 1),
     cls: `hl ${hlPapers[c.paper]}${i === 0 ? ' hl--big' : ''}`,
     rot: `${hlTilts[i % hlTilts.length]}deg`,
@@ -148,12 +149,13 @@ export function buildHomeView(lang: Lang) {
       return {
         no: String(num).padStart(2, '0'),
         n: c.name[lang],
-        meta: `${c.by[lang]}${c.year ? ` · ${c.year}` : ''}`,
+        meta: `${c.by[lang]}${c.year ? `, ${c.year}` : ''}`,
       };
     }),
   }));
   const certsStartNo = fmtNo(CERTS_TOP.length + 1);
-  const awardStrap = Array(4).fill(t.ab.awardStrap).join(' · ');
+  // Cinta impresa del gafete: el texto se repite con aire (espacios em, que no se colapsan), sin separador.
+  const awardStrap = Array(4).fill(t.ab.awardStrap).join('\u2003\u2003');
   const moreLabel = t.ab.more.replace('{n}', String(stub));
 
   const faqCls = ['qc-p', 'qc-m fold', 'qc-b', 'qc-p', 'qc-g fold', 'qc-s', 'qc-p'];

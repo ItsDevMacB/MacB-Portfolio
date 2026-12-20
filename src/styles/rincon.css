@@ -1743,6 +1743,12 @@ html[lang='en'] .rn-title {
 .hc .rn-lines li::before {
   color: #fff;
 }
+/* Datos de la barra de estado como en un editor real: elementos aparte, separados por aire. */
+.rn-win-st {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
 .hc .rn-win-bar {
   background: #000;
   border-top: 2px solid #fff;

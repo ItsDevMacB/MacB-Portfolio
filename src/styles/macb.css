@@ -3216,6 +3216,13 @@ p {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* Quién lo dice arriba; dónde trabaja abajo, más ligero (sin separador). */
+.pi-org {
+  display: block;
+  margin-top: 2px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
 .t-soul .ab-post1 .pi {
   --pic: #cfc36e;
 }
@@ -3240,6 +3247,15 @@ p {
   line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+/* Segunda fila del sello: bajo una raya, la escuela a la izquierda y el año a la derecha. */
+.ab-stamp-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 2px solid currentColor;
 }
 .t-soul .ab-stamp p {
   border-color: var(--cobN);

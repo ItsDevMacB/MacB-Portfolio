@@ -65,7 +65,7 @@ const files = STACK[lang];
     }
     <div class="rn-win-bar">
       <span class="rn-win-lang">{files[0].lang}</span>
-      <span>{t.status}</span>
+      <span class="rn-win-st">{t.status.map((x) => <span>{x}</span>)}</span>
     </div>
   </div>
 </section>

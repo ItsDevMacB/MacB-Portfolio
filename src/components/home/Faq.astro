@@ -187,7 +187,7 @@ const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
           <article class="letter">
             <p class="lt-stamp">{v.t.available}</p>
             <p class="lt-date note">
-              {v.t.c.local} · <span data-time>{v.time}</span>
+              {v.t.c.local} <span data-time>{v.time}</span> {v.t.c.localUnit}
             </p>
             <h3 class="cc-h">
               <span class="lt-q">
@@ -262,7 +262,11 @@ const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
               <svg class="env-folds" viewBox="0 0 1000 400" preserveAspectRatio="none">
                 <path d="M0 400L430 170Q500 140 570 170L1000 400" vector-effect="non-scaling-stroke"></path>
               </svg>
-              <p class="env-from note">{v.t.c.from}</p>
+              <p class="env-from note">
+                {v.t.c.from}
+                <br />
+                {v.t.c.fromPlace}
+              </p>
             </div>
             <span class="env-seal">
               <svg viewBox="0 0 80 80">

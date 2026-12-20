@@ -233,6 +233,17 @@
   text-transform: uppercase;
   font-variation-settings: 'MONO' 1;
 }
+/* El año es otro campo del boleto: raya punteada vertical, como las divisiones impresas de un boleto. */
+.hl-year {
+  margin-left: 0.7em;
+  padding-left: 0.7em;
+  border-left: 1.5px dashed currentColor;
+  font-weight: 700;
+}
+/* Sello del diploma: emisor y año en el mismo renglón, con aire (si creciera taparía el título). */
+.hl-stamp-l + .hl-stamp-l {
+  margin-left: 0.7em;
+}
 .hl-stub {
   display: flex;
   flex-direction: column;

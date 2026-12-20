@@ -140,12 +140,21 @@ const SCRIB = (() => {
               <blockquote>
                 <p>“{v.t.ab.q1}”</p>
               </blockquote>
-              <figcaption>Omar A. · {v.t.w.k3.name}</figcaption>
+              <figcaption>
+                Omar A.<span class="pi-org">{v.t.w.k3.name}</span>
+              </figcaption>
             </figure>
           </div>
         </div>
         <div class="ab-stamp">
-          <p>{v.t.ab.stamp}</p>
+          <p>
+            {v.t.ab.stamp}
+            <span class="ab-stamp-foot">
+              {v.t.ab.stampFoot.map((x) => (
+                <span>{x}</span>
+              ))}
+            </span>
+          </p>
           <svg class="ab-burst" viewBox="0 0 120 120" aria-hidden="true">
             <path
               d="M56.6 7.2 L69.7 38.2 L97.8 31.7 L83.6 51.6 L108.6 68.1 L76.2 76.5 L78.7 108.6 L59.3 81.4 L33.7 110.3 L40.7 75.2 L13.6 68.6 L37.2 53.3 L22 32.6 L51.9 38.3 Z"
@@ -232,7 +241,9 @@ const SCRIB = (() => {
             <blockquote>
               <p>“{v.t.ab.q2}”</p>
             </blockquote>
-            <figcaption>Mauricio P. · {v.t.w.k3.name}</figcaption>
+            <figcaption>
+              Mauricio P.<span class="pi-org">{v.t.w.k3.name}</span>
+            </figcaption>
           </figure>
         </div>
         <div class="ab-post3">
@@ -241,7 +252,9 @@ const SCRIB = (() => {
             <blockquote>
               <p>“{v.t.ab.q3}”</p>
             </blockquote>
-            <figcaption>Carlos J. · T-Systems</figcaption>
+            <figcaption>
+              Carlos J.<span class="pi-org">T-Systems</span>
+            </figcaption>
           </figure>
         </div>
       </div>
@@ -306,7 +319,10 @@ const SCRIB = (() => {
                 <span class="hl-by">{c.by}</span>
                 <span class="hl-info">
                   <span class="hl-title">{c.n}</span>
-                  <span class="hl-meta">{c.meta}</span>
+                  <span class="hl-meta">
+                    {c.meta}
+                    {c.year && <span class="hl-year">{c.year}</span>}
+                  </span>
                 </span>
               </div>
               <span class="hl-stub" aria-hidden="true">
@@ -316,7 +332,9 @@ const SCRIB = (() => {
             </div>
             {c.stamp && (
               <span class="stamp hl-stamp" aria-hidden="true">
-                {c.stamp}
+                {c.stamp.map((x) => (
+                  <span class="hl-stamp-l">{x}</span>
+                ))}
               </span>
             )}
           </li>
