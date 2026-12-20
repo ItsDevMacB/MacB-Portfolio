@@ -6,7 +6,7 @@ import photoColorImg from '../assets/macb/about-color.webp';
 import photoEdgeImg from '../assets/macb/about-edge.webp';
 import photoMonoImg from '../assets/macb/about-mono.webp';
 import { CERTS_MORE, CERTS_TOP, STICKERS, WORDS, type Cert, type StickerSection } from '../data/home';
-import { LIVE } from '../data/features';
+import { LIVE, PROJECT_LINKS } from '../data/features';
 import { sceneMaskUrl } from '../data/logo';
 import { bodyPath, creaseOpacity, creasePath, shineOpacity, shineTransform } from '../scripts/lib/balloon';
 import { handAt, liftTransform, stringPath, tautString, tieAt } from '../scripts/lib/scene';
@@ -233,7 +233,7 @@ export function buildHomeView(lang: Lang) {
     soundLabel: LIVE.sound ? t.sound : t.soundSoon,
     cornerLive: LIVE.corner,
     creditsLive: LIVE.credits,
-    projectsLive: LIVE.projects,
+    projects: PROJECT_LINKS,
     menuExpanded: false,
     pausedPressed: false,
     pauseText: t.pause,

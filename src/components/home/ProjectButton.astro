@@ -1,30 +1,32 @@
 ---
-// Botón de una hoja de la agenda (Ver proyecto, Código, APK, Ver sitio). Mientras el proyecto no tenga URL
-// (LIVE.projects en data/features.ts) se ve apagado, con un «pronto» escrito a lápiz encima: no es enlace ni
-// se enfoca, y un lector de pantalla lee «Ver proyecto, pronto».
+// Botón de una hoja de la agenda (Ver proyecto, Código, APK, Ver sitio). Con URL (PROJECT_LINKS en
+// data/features.ts) es un enlace que abre otra pestaña y lo avisa al lector de pantalla. Sin URL se ve apagado, con su
+// aviso escrito a lápiz encima («pronto», «en rework»): no es enlace ni se enfoca, y el lector lee «Código, en rework».
 interface Props {
   /** Clases extra del botón (is-ghost, is-3k). */
   class?: string;
+  /** URL del proyecto; vacía = todavía no hay. */
   href?: string;
-  live: boolean;
+  /** Aviso a mano cuando no hay URL. */
   soon: string;
+  /** Aviso solo para lector de pantalla: «se abre en otra pestaña». */
+  newTab: string;
 }
 
-const { class: cls, href = '#', live, soon } = Astro.props;
+const { class: cls, href = '', soon, newTab } = Astro.props;
 ---
 
-{
-  live ? (
-    <a class:list={['pg-btn', cls]} href={href}>
-      <slot />
-    </a>
-  ) : (
-    <span class:list={['pg-btn', 'is-soon', cls]}>
-      <slot />
-      <span class="pg-btn-soon">
-        <span class="sr-only">, </span>
-        {soon}
-      </span>
+{href ? (
+  <a class:list={['pg-btn', cls]} href={href} target="_blank" rel="noopener noreferrer">
+    <slot />
+    <span class="sr-only">, {newTab}</span>
+  </a>
+) : (
+  <span class:list={['pg-btn', 'is-soon', cls]}>
+    <slot />
+    <span class="pg-btn-soon">
+      <span class="sr-only">, </span>
+      {soon}
     </span>
-  )
-}
+  </span>
+)}

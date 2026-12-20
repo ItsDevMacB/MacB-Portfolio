@@ -169,6 +169,10 @@ const es = {
     role: 'Mi rol:',
     view: 'Ver proyecto',
     code: 'Código',
+    /** Aviso para lector de pantalla en los botones que abren otra pestaña (ProjectButton.astro). */
+    newTab: 'se abre en otra pestaña',
+    /** Aviso a mano de NoteTify (sin enlaces mientras se rehace). */
+    rework: 'en rework',
     apk: 'Descargar APK',
     site: 'Ver sitio',
     socio: {
@@ -689,6 +693,8 @@ const en: UI = {
     role: 'My role:',
     view: 'View project',
     code: 'Code',
+    newTab: 'opens in a new tab',
+    rework: 'being reworked',
     apk: 'Download APK',
     site: 'Visit site',
     socio: {

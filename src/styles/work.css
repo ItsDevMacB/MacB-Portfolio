@@ -1516,6 +1516,10 @@ span.wd-peel.is-star {
   translate: 2px 2px;
   box-shadow: 2px 2px 0 #1b1a18;
 }
+/* «Código» de 3K: mismo bloque con sombra dura, en lima (el segundo color de su mundo). */
+.pg-btn.is-3k.is-ghost {
+  background: var(--k-lime);
+}
 /* «Pronto» (LIVE.projects, ProjectButton.astro): el botón queda como boceto a lápiz, igual que la capa 1 de la hoja
    (contorno punteado, sin relleno ni sombra) y no reacciona; encima, «pronto» escrito a mano. */
 .pg-btn.is-soon {

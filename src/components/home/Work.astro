@@ -653,10 +653,10 @@ const titleSocio = w.socio.name.split(' ');
                     <li>Universidad Tecnológica de Puebla</li>
                   </ul>
                   <div class="pg-btns">
-                    <ProjectButton live={v.projectsLive} soon={v.t.p.soon}>
+                    <ProjectButton href={v.projects.socio.view} soon={v.t.p.soon} newTab={w.newTab}>
                       {w.view}
                     </ProjectButton>
-                    <ProjectButton class="is-ghost" live={v.projectsLive} soon={v.t.p.soon}>
+                    <ProjectButton class="is-ghost" href={v.projects.socio.code} soon={v.t.p.soon} newTab={w.newTab}>
                       {w.code}
                     </ProjectButton>
                   </div>
@@ -916,10 +916,10 @@ const titleSocio = w.socio.name.split(' ');
                     <li>{w.note.tag2}</li>
                   </ul>
                   <div class="pg-btns">
-                    <ProjectButton live={v.projectsLive} soon={v.t.p.soon}>
+                    <ProjectButton href={v.projects.note.apk} soon={w.rework} newTab={w.newTab}>
                       {w.apk}
                     </ProjectButton>
-                    <ProjectButton class="is-ghost" live={v.projectsLive} soon={v.t.p.soon}>
+                    <ProjectButton class="is-ghost" href={v.projects.note.code} soon={w.rework} newTab={w.newTab}>
                       {w.code}
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M14 5h5v5M19 5l-8 8M18 14v5H5V6h5"></path>
@@ -959,8 +959,11 @@ const titleSocio = w.socio.name.split(' ');
                     <li>{w.k3.tag}</li>
                   </ul>
                   <div class="pg-btns">
-                    <ProjectButton class="is-3k" live={v.projectsLive} soon={v.t.p.soon}>
+                    <ProjectButton class="is-3k" href={v.projects.k3.site} soon={v.t.p.soon} newTab={w.newTab}>
                       {w.site}
+                    </ProjectButton>
+                    <ProjectButton class="is-3k is-ghost" href={v.projects.k3.code} soon={v.t.p.soon} newTab={w.newTab}>
+                      {w.code}
                     </ProjectButton>
                   </div>
                 </div>
