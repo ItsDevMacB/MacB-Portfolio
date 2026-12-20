@@ -805,6 +805,12 @@ span.wd-peel.is-star {
 .pg {
   position: absolute;
   inset: 0;
+  /* La caja de la hoja no recibe clics, solo sus caras: una hoja ya volteada (su cara recortada a nada) dejaba su caja
+     encima de la siguiente y se tragaba los clics de sus botones (3K). */
+  pointer-events: none;
+}
+.pg-face {
+  pointer-events: auto;
 }
 .pg-cover {
   z-index: 4;
