@@ -589,29 +589,80 @@ p {
 .icon-btn:disabled:hover::before {
   display: none;
 }
+/* «Conectemos» (V1-14): la única pieza recortada de una barra de controles impresos. Papel cobalto (el acento del sitio,
+   distinto del mostaza del tema) rasgado, con el borde de recorte de los stickers, un trozo de cinta y sombra de papel;
+   al pasar el puntero se despega: se endereza, sube y la sombra crece. El papel va en ::before (si el clip-path fuera del
+   propio enlace recortaría la cinta y la sombra). Contraste: MENTE 5.6:1, ALMA 6.1:1. */
 .cta {
+  --cta-bg: var(--acc);
+  --cta-fg: var(--sheet);
+  --cta-edge: #fff;
+  --cta-sh: drop-shadow(0 1px 1px rgba(27, 26, 24, 0.3)) drop-shadow(0 4px 5px rgba(27, 26, 24, 0.22));
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-height: 46px;
   padding: 0 20px 0 16px;
-  background: var(--text);
-  color: var(--surface);
+  color: var(--cta-fg);
   font-weight: 700;
   font-size: calc(var(--k) * 17px);
   text-decoration: none;
-  rotate: -1.5deg;
-  clip-path: polygon(1% 4%, 30% 0, 62% 3%, 99% 0, 100% 52%, 98% 100%, 60% 97%, 28% 100%, 0 96%, 2% 50%);
+  rotate: -2.5deg;
+  filter: var(--cta-sh);
   transition:
-    rotate 0.2s var(--ease-out),
-    translate 0.2s var(--ease-out);
+    rotate 0.22s var(--ease-out),
+    translate 0.22s var(--ease-out),
+    filter 0.22s var(--ease-out);
+}
+.cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--cta-bg);
+  border: 3px solid var(--cta-edge);
+  clip-path: polygon(1% 3%, 30% 0, 62% 2%, 99% 0, 100% 52%, 98.5% 100%, 60% 97.5%, 28% 100%, 0 97%, 1.5% 50%);
+}
+.cta::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 12px;
+  width: 40px;
+  height: 15px;
+  rotate: -9deg;
+  background: rgba(244, 239, 226, 0.72);
+  border-left: 2px dashed rgba(27, 26, 24, 0.1);
+  border-right: 2px dashed rgba(27, 26, 24, 0.1);
+  pointer-events: none;
+}
+.t-soul .cta {
+  --cta-fg: var(--ink);
+  --cta-edge: #e9e3d3;
+  --cta-sh: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
 }
 .cta:hover {
-  rotate: 0deg;
+  rotate: -0.6deg;
   translate: 0 -2px;
+  filter: drop-shadow(0 2px 2px rgba(27, 26, 24, 0.22)) drop-shadow(0 9px 10px rgba(27, 26, 24, 0.26));
+}
+.t-soul .cta:hover {
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)) drop-shadow(0 9px 12px rgba(0, 0, 0, 0.5));
 }
 .cta:active {
+  rotate: -1.6deg;
   translate: 0 1px;
+  filter: drop-shadow(0 1px 1px rgba(27, 26, 24, 0.3));
+}
+/* El punto de «disponible» se perdía sobre el cobalto: aro del color del texto del papel. */
+.cta .dot {
+  box-shadow: 0 0 0 2.5px var(--cta-fg);
+}
+/* El anillo de foco va en el color del texto del papel: sobre el cobalto, la tinta no llega a 3:1. */
+.cta:focus-visible {
+  outline-color: var(--cta-fg);
 }
 .dot {
   width: 10px;
@@ -1908,8 +1959,23 @@ p {
 .hc .note-card,
 .hc .panel,
 .hc .tpick,
-.hc .cta {
+.hc .cta::before {
   clip-path: none;
+}
+/* Alto contraste: rectángulo liso de tinta, sin cinta ni sombra. */
+.hc .cta {
+  --cta-bg: var(--text);
+  --cta-fg: var(--surface);
+  --cta-edge: var(--text);
+  filter: none;
+  rotate: 0deg;
+}
+.hc .cta::after {
+  display: none;
+}
+.hc .cta:is(:hover, :active) {
+  filter: none;
+  rotate: 0deg;
 }
 .hc .avail,
 .hc .note-card {
@@ -2022,6 +2088,12 @@ p {
     padding: 0 14px 0 12px;
     font-size: calc(var(--k) * 15px);
     gap: 8px;
+  }
+  .cta::after {
+    top: -7px;
+    left: 9px;
+    width: 32px;
+    height: 13px;
   }
   .nav-in {
     gap: 10px;
