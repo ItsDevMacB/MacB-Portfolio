@@ -1,12 +1,14 @@
 /* ==========================================================================
-   Quién soy (About) v7 · retícula ancha y foto con el tratamiento de Figma Make.
-   Carga después de macb.css: aquí van las sobrescrituras de .about / .ab-*.
+   Quién soy · sobre el tapete de corte (About.astro)
+   Las tijeras cortaron la hoja del hero y quedó a la vista la mesa: aquí se arma el retrato (portrait.css), se presentan
+   las notas y se juntan los testimonios (testimonials.css). Carga después de macb.css.
    ========================================================================== */
 
-/* ---------- Un solo ancho de contenido (Quién soy, Preguntas + contacto y footer) ----------
+/* ---------- Un solo ancho de contenido (Quién soy, certificados, Preguntas + contacto y footer) ----------
    Retícula de Figma Make: .wrap = min(100% − 2 × margen, 1344px).
    Margen y medianil: 48/24 en escritorio, 32/20 hasta 1024 y 20/16 hasta 480. */
 .about,
+.cr,
 .faq,
 .foot {
   --mg: 48px;
@@ -15,6 +17,7 @@
 }
 @container macb (max-width: 1024px) {
   .about,
+  .cr,
   .faq,
   .foot {
     --mg: 32px;
@@ -23,6 +26,7 @@
 }
 @container macb (max-width: 480px) {
   .about,
+  .cr,
   .faq,
   .foot {
     --mg: 20px;
@@ -31,12 +35,14 @@
 }
 
 .about,
+.cr,
 .faq,
 .foot-sheet {
   padding-left: 0;
   padding-right: 0;
 }
 .ab-wrap,
+.creds,
 .faq-wrap,
 .foot-grid,
 .foot-bottom {
@@ -51,529 +57,659 @@
   padding: 0;
 }
 
-/* ---------- Quién soy: 12 columnas, foto en 1–5 y texto en 7–12 ---------- */
-.ab-top {
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gut);
-  row-gap: 48px;
-}
-.ab-left {
-  grid-column: 1 / span 5;
-  min-height: 0;
-}
-.ab-right {
-  grid-column: 7 / span 6;
-  padding-top: 24px;
-}
-
-/* Foto + mano + post-it. El post-it va EN EL FLUJO, debajo de la foto, y la pisa solo un tramo fijo (--ab-lap: 25,6 % del ancho =
-   23 % del alto de la foto, lo que ya se veía en escritorio). Antes iba absoluto y anclado abajo: al crecer su texto (tableta,
-   «Texto más grande») subía sobre la foto y tapaba la cara. */
-.ab-ph {
-  position: relative;
-  padding-bottom: 0;
-  --ab-lap: 25.6%;
-}
-.ab-photo {
-  position: relative;
-  left: auto;
-  top: auto;
-  z-index: 1;
-  width: 100%;
-  margin: 0;
-  rotate: -2deg;
-}
-
-/* Pila: troquel (silueta crema), duotono tinta/crema y la foto a color que revela home.ts. */
+/* ---------- La mesa ----------
+   El tapete empieza donde cayó la tira (bench.css: --cut-d) y sigue hasta la hoja de los certificados. */
 .about {
-  --ph-shadow: drop-shadow(0 1px 1px rgba(27, 26, 24, 0.18));
-  --ph-lift: drop-shadow(0 1px 1px rgba(27, 26, 24, 0.18)) drop-shadow(0 6px 10px rgba(27, 26, 24, 0.12));
+  --text: var(--cream);
+  --text2: color-mix(in srgb, var(--cream) 82%, transparent);
+  --line: var(--cream);
+  --focus: var(--mus);
+  --cast: drop-shadow(-1px 2px 1px rgba(8, 10, 20, 0.34)) drop-shadow(-9px 14px 12px rgba(8, 10, 20, 0.3));
+  --card: -1px 1px 0 #a39a83, -4px 5px 5px rgba(8, 10, 20, 0.42);
+  position: relative;
+  padding-top: clamp(104px, 13cqh, 150px);
+  padding-bottom: 190px;
+  color: var(--text);
 }
 .t-soul .about {
-  --ph-shadow: brightness(0.92) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.55)) drop-shadow(0 14px 24px rgba(0, 0, 0, 0.45));
-  --ph-lift: brightness(0.92) drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55)) drop-shadow(0 22px 30px rgba(0, 0, 0, 0.5));
+  --focus: var(--musN);
+  --cast: drop-shadow(-1px 2px 1px rgba(0, 0, 0, 0.5)) drop-shadow(-9px 14px 14px rgba(0, 0, 0, 0.42));
 }
-.ab-photo .ph-stack {
-  position: relative;
-  display: block;
-  aspect-ratio: 735 / 818;
-  filter: var(--ph-shadow);
-  transition:
-    transform 0.36s var(--ease-out),
-    filter 0.36s var(--ease-out);
-}
-.ab-photo .ph-stack > * {
+.ab-mat {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.ph-edge {
-  display: block;
-  background: var(--cut);
-  -webkit-mask-size: 100% 100%;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-}
-.macb .ab-photo .ph-stack > img {
-  display: block;
-  height: 100%;
-  filter: none;
-  transition: none;
-}
-/* Trama de papel encima de las dos fotos, recortada a la silueta. */
-.ab-photo .ph-stack::after {
-  opacity: 0.35;
-  -webkit-mask: url(../assets/macb/about-color.webp) 0 0 / 100% 100% no-repeat;
-  mask: url(../assets/macb/about-color.webp) 0 0 / 100% 100% no-repeat;
-}
-@media (hover: hover) {
-  .ab-photo:hover .ph-stack {
-    transform: translateY(-6px) rotate(-0.6deg);
-    filter: var(--ph-lift);
-  }
-}
-.ab-photo.is-color .ph-stack {
-  transform: translateY(-6px) rotate(-0.6deg);
-  filter: var(--ph-lift);
-}
-
-/* ---------- Frases que rotan («Soy …», «Dicen que soy …», «… lover») ----------
-   Todas las variantes comparten una celda de la cuadrícula: la caja mide lo de la más grande y la página no se mueve al
-   rotar. Cada etiqueta conserva su ancho natural (justify-items:start). Solo la activa se ve. Con movimiento reducido
-   (.is-all) se ven todas, quietas, una junto a otra. */
-.rot-set {
-  display: inline-grid;
-  justify-items: start;
-  vertical-align: top;
-}
-.rot-set > .rot {
-  grid-area: 1 / 1;
-  visibility: hidden;
-}
-.rot-set > .rot.is-on {
-  visibility: visible;
-}
-.rot-set.is-all {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 0.2em 0.35em;
-}
-/* Comidas: van seguidas de «lover», así que la caja sigue el ancho de la activa (no hay hueco). Son de una sola línea, la altura no cambia. */
-.rot-set[data-fit]:not(.is-all) > .rot:not(.is-on) {
-  display: none;
-}
-/* En pantallas muy angostas «lover» se baja de línea según la comida: ahí sí se reserva el ancho de todas para que no cambie la altura. */
-@container macb (max-width: 400px) {
-  .rot-set[data-fit]:not(.is-all) > .rot:not(.is-on) {
-    display: inline-block;
-  }
-}
-/* Con «Texto más grande» en pantallas angostas la etiqueta más larga (p. ej. «perfeccionista») no debe ensanchar la columna:
-   la caja nunca pasa del ancho disponible y la palabra se parte antes que salirse. */
-.rot-set {
-  max-width: 100%;
-}
-.rot-set > .rot {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.ab-say,
-.ab-mid > * {
-  min-width: 0;
-}
-@container macb (max-width: 1100px) {
-  .ab-mid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-@container macb (max-width: 700px) {
-  .ab-mid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-.rot-set.is-all > .rot {
-  visibility: visible;
-}
-
-/* ---------- «también me dicen MacB»: la flecha sale de la nota y apunta al nombre ----------
-   La flecha cuelga debajo de «Martinez», a una distancia fija (en em del tamaño del nombre) de su
-   borde izquierdo, con la punta arriba. La nota la sigue a la derecha. Así la punta cae siempre
-   bajo el nombre, sin importar el ancho de pantalla, el idioma ni el tamaño de texto. */
-/* Tamaño del nombre: el del diseño, pero nunca tan grande que «Martinez» (≈ 5,2 em) no quepa en su
-   columna. Pasa con «Texto más grande» (125–150 %) en pantallas angostas. Ancho de columna: la mitad del
-   contenido en escritorio y tableta (6 de 12 y 4 de 8 columnas), todo el contenido en celular. */
-.ab-right {
-  --abcol: calc(min(100cqi - 2 * var(--mg), 1344px) / 2 - var(--gut) / 2);
-  --hello: min(clamp(3rem, 1.5rem + 4.8cqi, 6.2rem), calc(var(--abcol) / 5.4));
-}
-@container macb (max-width: 700px) {
-  .ab-right {
-    --abcol: min(100cqi - 2 * var(--mg), 1344px);
-  }
-}
-.ab-hello {
-  font-size: var(--hello);
-}
-/* --akw/--akh: tamaño de la flecha · --akx: su distancia al borde izquierdo del nombre.
-   El giro de −3° se hace sobre la punta de la flecha, así la punta no se mueve al cambiar el ancho. */
-.ab-aka {
-  --akw: 68px;
-  --akh: calc(var(--akw) * 0.794);
-  --akx: calc(var(--hello) * 0.9);
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 6px;
-  margin: 4px 0 0;
-  padding: 0 0 0 var(--akx);
-  transform-origin: calc(var(--akx) + var(--akw) * 0.17) calc(var(--akh) * 0.13);
-}
-.ab-aka svg {
-  width: var(--akw);
-  height: var(--akh);
-  translate: none;
-}
-.ab-aka span {
-  min-width: 0;
-  margin-top: calc(var(--akh) * 0.52);
-}
-@container macb (max-width: 700px) {
-  .ab-aka {
-    --akw: 56px;
-    --akx: calc(var(--hello) * 0.55);
-  }
-}
-
-/* Botón «ver a color»: tira de papel rasgada. El recorte va en ::before para no cortar el foco. */
-.photo-btn {
-  right: 6%;
-  bottom: 4%;
-  z-index: 3;
-  isolation: isolate;
-  padding: 0 16px;
-  background: none;
-  box-shadow: none;
-  rotate: 3deg;
-}
-/* «Ver a color» queda por encima del tramo que tapa el post-it donde pueden coincidir: tableta, celular y texto grande. */
-@container macb (max-width: 1100px) {
-  .photo-btn {
-    bottom: calc(23% + 14px);
-  }
-}
-.k125 .photo-btn,
-.k150 .photo-btn {
-  bottom: calc(23% + 14px);
-}
-.photo-btn::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #f4efe2;
-  clip-path: polygon(0 6%, 4% 0, 96% 4%, 100% 0, 99% 94%, 95% 100%, 3% 96%, 0 100%);
-}
-.ab-photo.is-color .photo-btn::before {
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #f0c32e;
-}
-
-/* Mano que saluda, al borde derecho de la foto; post-it y sello debajo. */
-.stk--ab-mano {
-  left: 86%;
-  top: 0;
-  margin-top: 36%;
-  width: clamp(84px, 8cqi, 118px);
-}
-/* La estrella de arriba no baja con la altura de la sección (en celular y con texto grande caía sobre la cara y el título). */
-.stk--ab-estrella {
-  top: min(3%, 52px);
-}
-.ab-post1 {
-  position: relative;
-  left: -3%;
-  top: auto;
-  bottom: auto;
-  width: min(330px, 66%);
-  margin-top: calc(var(--ab-lap) * -1);
-}
-/* Con «Texto más grande» el post-it gana ancho (en tableta su columna es angosta y partía «profesionalidad»); y, pase lo que pase,
-   una palabra larga se parte en vez de salirse del papel y quedar recortada. */
-@container macb (min-width: 701px) {
-  .k125 .ab-post1,
-  .k150 .ab-post1 {
-    width: min(330px, 92%);
-  }
-}
-.pi p {
-  overflow-wrap: anywhere;
-}
-.ab-stamp {
-  position: relative;
-  left: auto;
-  top: auto;
-  bottom: auto;
-  width: max-content;
-  max-width: 100%;
-  margin: 64px 0 0 12px;
-}
-
-/* Movimiento reducido, sin texturas y alto contraste */
-.m-reduced .ab-photo .ph-stack {
-  transition: none;
-}
-.m-reduced .ab-photo .ph-stack {
-  transform: none;
-}
-.no-tex .ab-photo .ph-stack::after,
-.hc .ab-photo .ph-stack::after {
-  display: none;
-}
-.no-tex .photo-btn::before {
-  background: #f4efe2;
-}
-.no-tex .ab-photo.is-color .photo-btn::before {
-  background: #f0c32e;
-}
-.hc .ph-edge {
-  background: #ffffff;
-}
-.hc .photo-btn::before {
-  clip-path: none;
-  background: #ffffff;
-  border: 2px solid #000;
-}
-.hc .ab-photo.is-color .photo-btn::before {
-  background: #f0c32e;
-}
-
-/* ---------- Tableta: 8 columnas ---------- */
-@container macb (max-width: 1024px) {
-  .ab-top {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-  }
-  .ab-left {
-    grid-column: 1 / span 4;
-  }
-  .ab-right {
-    grid-column: 5 / span 4;
-    padding-top: 0;
-  }
-  .stk--ab-estrella {
-    top: min(3%, 22px);
-  }
-}
-
-/* ---------- Celular: una columna ---------- */
-@container macb (max-width: 700px) {
-  .ab-top {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 40px;
-  }
-  .ab-left,
-  .ab-right {
-    grid-column: 1 / -1;
-  }
-  .ab-ph {
-    width: 82%;
-    padding-bottom: 0;
-  }
-  .stk--ab-mano {
-    left: 84%;
-    top: 0;
-    margin-top: 32%;
-    width: 72px;
-  }
-  .photo-btn {
-    bottom: 58px;
-  }
-  /* Con texto grande el botón crece hacia arriba: la mano sube junto a la frente para no cruzarse con él. */
-  .k125 .stk--ab-mano,
-  .k150 .stk--ab-mano {
-    margin-top: 16%;
-  }
-  .ab-post1 {
-    position: relative;
-    left: -2%;
-    bottom: auto;
-    width: min(300px, 104%);
-    margin-top: -28px;
-  }
-  .ab-stamp {
-    margin: 44px 0 0 6px;
-  }
-}
-
-/* ---------- Foto a color: se colorea a crayón (home.ts traza el garabato de la máscara) ---------- */
-.ab-photo .ph-color {
-  display: block;
-  overflow: visible;
-  pointer-events: none;
-}
-.ph-scrib path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 130px;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1 1;
-  stroke-dashoffset: 1;
-  filter: url(#crayon);
-}
-.no-tex .ph-scrib path,
-.hc .ph-scrib path {
-  filter: none;
-}
-
-/* ---------- «Dicen que soy» + lo que dicen de mí ----------
-   Las dos notas (Mauricio P. y Carlos J.) van juntas a la derecha, encimadas como collage; a la izquierda, las
-   frases que rotan y la comida. Antes la de Carlos alargaba la columna derecha y dejaba un hueco grande a la
-   izquierda, bajo el sello. */
-.ab-mid {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  grid-template-areas: 'say posts' 'food posts';
-  align-items: start;
-  column-gap: clamp(28px, 4cqi, 64px);
-  row-gap: 12px;
-  margin-top: 96px;
-}
-.ab-say {
-  grid-area: say;
-  align-self: end;
-  padding-top: 40px;
-}
-.ab-food {
-  grid-area: food;
-  order: 0;
-  height: 170px;
-}
-.ab-posts {
-  grid-area: posts;
-  position: relative;
-  display: grid;
-}
-.ab-post2 {
-  justify-self: end;
-  width: min(470px, 94%);
-}
-.ab-post3 {
-  position: relative;
-  z-index: 2;
-  justify-self: start;
-  width: min(430px, 86%);
-  margin: -4px 0 0 2%;
-  rotate: -2.5deg;
-  filter: drop-shadow(0 12px 12px rgba(27, 26, 24, 0.2));
-}
-.ab-post3 .pi {
-  --pic: #e9a88a;
-  --picF: #f6d3bf;
-}
-.t-soul .ab-post3 .pi {
-  --pic: #c98f74;
-  --picF: #e0b6a2;
-}
-.ab-post3 .tape {
-  top: -14px;
-  left: 50%;
-  translate: -50% 0;
-  rotate: -4deg;
-  z-index: 3;
-}
-@container macb (max-width: 700px) {
-  .ab-mid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'say' 'food' 'posts';
-    margin-top: 72px;
-  }
-  .ab-say {
-    padding-top: 0;
-  }
-  .ab-food {
-    height: 130px;
-  }
-  .ab-post2 {
-    width: 100%;
-  }
-  .ab-post3 {
-    width: min(340px, 96%);
-    margin: 6px 0 0 0;
-  }
-}
-
-/* ---------- Motivos a los costados (los mismos del hero): rellenan el tablero y giran con el scroll ---------- */
-.about {
-  position: relative;
-}
-.ab-deco {
-  position: absolute;
-  inset: 0;
   z-index: 0;
-  pointer-events: none;
+  inset: calc(24px - var(--cut-d)) 0 0;
 }
 .ab-wrap {
   position: relative;
   z-index: 1;
 }
-.ab-rings {
-  left: 1%;
-  right: auto;
-  top: 46%;
-  bottom: auto;
-  width: clamp(300px, 30cqi, 460px);
-  opacity: 0.2;
+
+/* ---------- Retrato en 1–6 y textos en 7–12 ---------- */
+.ab-desk {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  column-gap: var(--gut);
 }
-.ab-arc {
-  right: 1%;
+.about .pt {
+  grid-area: 1 / 1 / 3 / span 6;
+}
+/* Encima del lienzo del retrato: una pieza suelta puede asomarse por debajo, nunca tapar el texto. */
+.ab-head,
+.ab-text {
+  position: relative;
+  z-index: 1;
+}
+.ab-head {
+  grid-area: 1 / 7 / 2 / span 6;
+}
+.ab-text {
+  grid-area: 2 / 7 / 3 / span 6;
+  margin-top: 74px;
+}
+
+/* ---------- Nombre ----------
+   «Martinez» mide ≈ 5,2 em: el tamaño sale del ancho de la columna (6 de 12, 4 de 8 o todo el contenido en celular). */
+.ab-head {
+  --abcol: calc(min(100cqi - 2 * var(--mg), 1344px) / 2 - var(--gut) / 2);
+  --hello: min(8.2rem, calc(var(--abcol) / 5.35));
+}
+.ab-hello {
+  margin: 0;
+  font-family: var(--ff-d);
+  font-weight: 900;
+  font-size: var(--hello);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  /* Letras recortadas en cartulina: canto y sombra hacia la izquierda, como todo en la mesa. */
+  text-shadow:
+    -1px 1px 0 #b3aa93,
+    -2px 2px 0 #a39a83,
+    -7px 9px 8px rgba(8, 10, 20, 0.42);
+}
+.ab-hello .ln {
+  display: block;
+}
+.ab-hello .ab-hi {
+  margin-bottom: 0.3em;
+  font-size: max(0.44em, 1.75rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.ab-hello .hl {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+}
+/* Tira de cinta bajo cada nombre, cortada con tijeras de zigzag; home.ts la extiende al llegar (--pen de 0 a 1). */
+.ab-hello .hl::after {
+  --z: 0.045em;
+  content: '';
+  position: absolute;
+  left: -0.07em;
+  right: -0.1em;
+  bottom: -0.06em;
+  z-index: -1;
+  height: 0.23em;
+  background:
+    linear-gradient(rgba(255, 250, 225, 0.16), transparent 30%, rgba(60, 40, 0, 0.14)),
+    var(--grain) 0 0 / 220px 220px,
+    #d9a21a;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--z)) 12.5%,
+    100% 25%,
+    calc(100% - var(--z)) 37.5%,
+    100% 50%,
+    calc(100% - var(--z)) 62.5%,
+    100% 75%,
+    calc(100% - var(--z)) 87.5%,
+    100% 100%,
+    0 100%,
+    var(--z) 87.5%,
+    0 75%,
+    var(--z) 62.5%,
+    0 50%,
+    var(--z) 37.5%,
+    0 25%,
+    var(--z) 12.5%
+  );
+  transform: rotate(-0.5deg) scaleX(var(--pen, 1));
+  transform-origin: 0 50%;
+}
+.ab-hello .ln:last-child .hl::after {
+  transform: rotate(0.4deg) scaleX(var(--pen, 1));
+}
+/* Los stickers se cuelgan de lo que acompañan, no de la sección entera: así no caen sobre un texto al cambiar el ancho. */
+.ab-stk {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.stk--ab-mano {
   left: auto;
-  top: 56%;
-  bottom: auto;
-  width: clamp(260px, 26cqi, 420px);
-  opacity: 0.24;
+  right: 6%;
+  top: calc(var(--hello) * -0.22);
+  width: clamp(76px, 8cqi, 112px);
 }
-.ab-spiral {
-  left: 2%;
-  top: 64%;
-  width: clamp(60px, 6cqi, 96px);
+.stk--ab-mano .stk-boil {
+  animation: wave 2.8s ease-in-out infinite;
+  transform-origin: 45% 88%;
 }
-.ab-spiral path {
-  animation-duration: 9s;
-  animation-delay: -2s;
+@keyframes wave {
+  0%,
+  56%,
+  100% {
+    rotate: 0deg;
+  }
+  8% {
+    rotate: 16deg;
+  }
+  16% {
+    rotate: -8deg;
+  }
+  24% {
+    rotate: 14deg;
+  }
+  32% {
+    rotate: -5deg;
+  }
+  40% {
+    rotate: 10deg;
+  }
 }
-.ab-zig {
-  right: 3%;
-  top: 78%;
-  width: clamp(80px, 8cqi, 130px);
+.m-reduced .stk--ab-mano .stk-boil,
+.m-paused .stk--ab-mano .stk-boil,
+.is-frozen .stk--ab-mano .stk-boil {
+  animation: none;
 }
-.ab-zig path {
-  animation-duration: 10s;
-  animation-delay: -6s;
+
+/* «también me dicen MacB»: la flecha cuelga debajo de «Martinez», a una distancia fija (en em del nombre) de su orilla, con la
+   punta arriba; la nota la sigue. Así apunta al nombre en cualquier ancho, idioma y tamaño de texto.
+   --akw/--akh: tamaño de la flecha · --akx: su distancia. El giro se hace sobre la punta para que no se mueva. */
+.ab-aka {
+  --akw: 68px;
+  --akh: calc(var(--akw) * 0.794);
+  --akx: calc(var(--hello) * 0.9);
+  display: flex;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-left: var(--akx);
+  color: var(--mus);
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: max(clamp(1.3rem, 1rem + 0.7cqi, 1.75rem), var(--kb));
+  rotate: -3deg;
+  transform-origin: calc(var(--akx) + var(--akw) * 0.17) calc(var(--akh) * 0.13);
 }
-.t-soul .ab-rings,
-.t-soul .ab-arc {
-  opacity: 0.14;
+.t-soul .ab-aka {
+  color: var(--musN);
 }
-.t-soul .ab-deco .doodle path {
-  filter: url(#chalk);
+.ab-aka svg {
+  flex: none;
+  width: var(--akw);
+  height: var(--akh);
+  overflow: visible;
 }
+.ab-aka path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ab-aka span {
+  min-width: 0;
+  margin-top: calc(var(--akh) * 0.52);
+}
+.ab-role {
+  margin: 30px 0 0;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  /* «Soy» y la libretita más larga caben juntas en su columna. */
+  font-size: clamp(1.6rem, 2.8cqi, 2.6rem);
+  line-height: 1.15;
+  text-shadow: var(--card);
+}
+
+/* ---------- La hoja con el sello ---------- */
+.ab-sheet,
+.ab-note {
+  --text: var(--ink);
+  --text2: var(--ink2);
+  --focus: var(--ink);
+  position: relative;
+  color: var(--ink);
+}
+.ab-sheet {
+  --tone: var(--sheet);
+  padding: 44px 44px 18px;
+  rotate: 0.6deg;
+  filter: var(--cast);
+}
+.t-soul .ab-sheet {
+  --tone: var(--paperDim);
+}
+.ab-lead {
+  margin: 0;
+  font-size: max(clamp(1.2rem, 0.62rem + 1.55cqi, 2rem), var(--kb));
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.ab-lead strong {
+  font-weight: 700;
+}
+/* Encima del rasgado de la hoja: la sombra del sello también cae sobre él y sobre la mesa. */
+.ab-seal {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-height: 200px;
+  /* La perilla queda abajo de la frase cuando estampa. */
+  margin-top: 74px;
+}
+/* Lo que dejó el sello: el título arriba y, bajo una raya, la escuela y el año. */
+.ab-mark {
+  width: 262px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 11px 15px 10px;
+  border: 3px solid currentColor;
+  color: #24509f;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: calc(var(--k) * 15px);
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  rotate: -3deg;
+}
+.t-soul .ab-mark {
+  color: #1f4487;
+}
+.ab-mark-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 2px solid currentColor;
+}
+/* El sello de madera se queda parado junto a su marca (--stay, lo lee stamp.ts); donde no cabe, estampa y se va. */
+.ab-seal .ab-stamp {
+  --stay: 1;
+  --w: 344px;
+  position: absolute;
+  right: -56px;
+  bottom: -40px;
+}
+
+/* ---------- Notas ---------- */
+.ab-notes {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 28px;
+  margin-top: 104px;
+}
+.ab-note {
+  z-index: 0;
+  font-family: var(--ff-h);
+  font-size: max(clamp(19px, 12.6px + 0.6cqi, 22px), var(--kb));
+  line-height: 1.5;
+}
+.ab-note p {
+  position: relative;
+  margin: 0;
+}
+.ab-note strong {
+  font-weight: 750;
+}
+/* Post-it: pegado arriba; abajo a la izquierda ya se levantó y la lámpara le saca sombra por ahí. */
+.ab-note.n1 {
+  rotate: -2deg;
+}
+.ab-note.n1 p {
+  padding: 34px 26px 36px;
+  background:
+    linear-gradient(200deg, transparent 72%, rgba(255, 252, 226, 0.5) 92%),
+    linear-gradient(rgba(84, 70, 10, 0.12), transparent 20%),
+    var(--grain) 0 0 / 220px 220px,
+    var(--but);
+  border-bottom-left-radius: 90px 12px;
+}
+.ab-note.n1::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 40% 30% 14px 12px;
+  box-shadow: -10px 16px 14px rgba(8, 10, 20, 0.55);
+  transform: skewX(6deg) rotate(-3deg);
+}
+.ab-note.n1::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 2px 10px;
+  box-shadow: 0 2px 5px rgba(8, 10, 20, 0.4);
+}
+.t-soul .ab-note.n1 p {
+  background-color: #cbbf6c;
+}
+.ab-note.n2 {
+  margin-top: 26px;
+  rotate: 1.6deg;
+  filter: var(--cast);
+}
+.ab-slip {
+  --tone: #fbf8f1;
+  position: relative;
+  padding: 38px 26px 2px;
+}
+.t-soul .ab-slip {
+  --tone: var(--paperDim);
+}
+.ab-note .tape {
+  z-index: 1;
+  top: -13px;
+  left: 50%;
+  translate: -50% 0;
+  rotate: -3deg;
+}
+.ab-text .bn-tear {
+  --tear: 56px;
+}
+
+/* ---------- «Soy ramen lover» ---------- */
+.ab-fan {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 96px;
+}
+.ab-lover,
+.ab-say {
+  margin: 0;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--text);
+  text-shadow: var(--card);
+}
+.ab-lover {
+  font-size: min(clamp(1.6rem, 1.05rem + 1.2cqi, 2.2rem), 2.28cqi);
+  white-space: nowrap;
+}
+.ab-food {
+  position: relative;
+  flex: none;
+  width: 160px;
+  height: 116px;
+}
+.stk--ab-ramen {
+  left: 0;
+  top: 0;
+  width: 104px;
+}
+.stk--ab-sushi {
+  left: 50%;
+  top: 24%;
+  width: 96px;
+}
+
+/* ---------- «Dicen que soy…» y quién lo dice ---------- */
+.ab-board {
+  position: relative;
+  margin-top: 132px;
+}
+.ab-say {
+  font-size: min(clamp(2rem, 1.3rem + 2.4cqi, 3.5rem), 8.8cqi);
+}
+.ab-said {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 36px;
+  margin-top: 58px;
+}
+.sd {
+  position: relative;
+  min-width: 0;
+}
+.sd--omar {
+  rotate: -2deg;
+}
+.sd--mau {
+  margin-top: 52px;
+  rotate: 1.8deg;
+}
+.sd--carlos {
+  margin-top: 14px;
+  rotate: -1.4deg;
+}
+.ab-said .tape {
+  z-index: 3;
+  top: -14px;
+  left: 50%;
+  translate: -50% 0;
+  rotate: -4deg;
+}
+.sd--omar .tape {
+  left: 22%;
+  rotate: 5deg;
+}
+
+/* ---------- Stickers sueltos ---------- */
+/* El foco, en el hueco que queda entre la hoja y las notas. */
+.stk--ab-foco {
+  left: auto;
+  right: -4px;
+  top: -84px;
+  width: 72px;
+}
+/* La gorra, junto al título; el lápiz y la estrella, al pie de los testimonios. */
+.stk--ab-gorra {
+  left: auto;
+  right: 2%;
+  top: -36px;
+  width: 148px;
+}
+.stk--ab-estrella {
+  left: 30%;
+  top: auto;
+  bottom: 8px;
+  width: 66px;
+}
+.stk--ab-lapiz {
+  left: 12%;
+  top: auto;
+  bottom: -84px;
+  width: 128px;
+}
+
+/* Aquí el sello ya no cabe parado junto a su marca sin taparla: estampa y se va. Quieto, solo queda la marca. */
+@container macb (max-width: 1380px) {
+  .ab-seal .ab-stamp {
+    --stay: 0;
+    visibility: hidden;
+  }
+}
+
+/* Quietas, las seis comidas van a la vista y piden más de un renglón. */
+.m-reduced .ab-lover {
+  white-space: normal;
+}
+/* «Soy mole de olla lover» entero en su renglón y la comida debajo. */
+@container macb (max-width: 1240px) {
+  .ab-fan {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    margin-top: 80px;
+  }
+  .ab-lover {
+    font-size: min(clamp(1.6rem, 1.05rem + 1.2cqi, 2.2rem), 3.35cqi);
+  }
+}
+
+/* ---------- Tableta: 8 columnas ---------- */
+@container macb (max-width: 1100px) {
+  .stk--ab-gorra {
+    width: 122px;
+  }
+  .ab-notes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+  .ab-note.n2 {
+    margin-top: 0;
+  }
+}
+@container macb (max-width: 1024px) {
+  .ab-desk {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .about .pt {
+    grid-area: 1 / 1 / 3 / span 4;
+  }
+  .ab-head {
+    grid-area: 1 / 5 / 2 / span 4;
+  }
+  .ab-text {
+    grid-area: 2 / 5 / 3 / span 4;
+  }
+  .ab-sheet {
+    padding: 32px 28px 10px;
+  }
+}
+@container macb (max-width: 900px) {
+  .ab-said {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sd--carlos {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(430px, 100%);
+  }
+  /* A los lados del testimonio de en medio. */
+  .stk--ab-gorra {
+    right: 0;
+    top: auto;
+    bottom: 24px;
+    width: 124px;
+  }
+  .stk--ab-estrella {
+    left: 15%;
+    bottom: 96px;
+    width: 54px;
+  }
+  .stk--ab-lapiz {
+    left: 1%;
+    bottom: -12px;
+    width: 112px;
+  }
+}
+
+/* ---------- Celular: el nombre, el retrato y luego lo demás ---------- */
 @container macb (max-width: 700px) {
-  /* En celular los motivos quedan completos dentro del tablero (antes asomaban a medias por el borde). */
-  .ab-rings {
-    left: 8px;
-    top: 58%;
-    width: 210px;
+  .about {
+    padding-top: 92px;
+    padding-bottom: 214px;
   }
-  .ab-arc {
-    right: 8px;
-    top: 50%;
-    width: 190px;
+  .ab-desk {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
   }
-  .ab-spiral,
-  .ab-zig {
-    display: none;
+  .about .pt,
+  .ab-head,
+  .ab-text {
+    grid-area: auto;
   }
+  .ab-head {
+    --abcol: min(100cqi - 2 * var(--mg), 1344px);
+  }
+  .ab-aka {
+    --akw: 56px;
+    --akx: calc(var(--hello) * 0.55);
+  }
+  .ab-text {
+    margin-top: 0;
+  }
+  .ab-sheet {
+    padding: 28px 22px 8px;
+  }
+  .ab-role {
+    font-size: min(1.75rem, 6.7cqi);
+  }
+  .ab-lover {
+    font-size: min(1.75rem, 6.5cqi);
+  }
+  .ab-board {
+    margin-top: 92px;
+  }
+  .ab-said {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    margin-top: 44px;
+  }
+  .sd--omar,
+  .sd--mau,
+  .sd--carlos {
+    justify-self: center;
+    width: min(400px, 100%);
+    margin-top: 0;
+  }
+  /* En fila, debajo del último. */
+  .stk--ab-gorra {
+    right: 2%;
+    bottom: -132px;
+    width: 112px;
+  }
+  .stk--ab-estrella {
+    left: 45%;
+    bottom: -84px;
+    width: 48px;
+  }
+  .stk--ab-lapiz {
+    left: 5%;
+    bottom: -128px;
+    width: 104px;
+  }
+}
+
+/* ---------- Sin texturas y alto contraste ---------- */
+.no-tex .ab-note.n1 p {
+  background: var(--but);
+}
+.hc .about {
+  --text: #fff;
+  --text2: #fff;
+  --focus: #ffe600;
+}
+/* Tapete liso: sin cuadrícula ni guías detrás del texto. */
+.hc .ab-mat {
+  background: #0a1c3f;
+}
+.hc .ab-mat .bn-rule {
+  display: none;
+}
+.hc .ab-aka {
+  color: #ffe600;
+}
+.hc .ab-mark {
+  color: #000;
+}
+.hc :is(.ab-sheet, .ab-slip) {
+  --tone: #fff;
+}
+.hc .ab-note.n1 p {
+  background: #fff;
 }
