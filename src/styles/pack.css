@@ -1,0 +1,381 @@
+/* ==========================================================================
+   La bolsita de stickers (bag-) y los otros cursos, ya pegados (ck-). El cartón engrapado es el botón; el vuelo de los stickers
+   está en src/scripts/lib/creds/pack.ts. Los colores vienen de .creds (creds.css) y de src/data/cert-logos.ts.
+   ========================================================================== */
+.creds-pack {
+  --rim: #fbf8f0;
+  --ease-back: cubic-bezier(0.34, 1.5, 0.5, 1);
+  grid-area: 3 / 1 / 4 / span 8;
+  position: relative;
+  margin-top: 10px;
+}
+.t-soul .creds-pack {
+  --rim: #ece6d8;
+}
+/* Al brincar pasan por encima de los boletos y del gafete. */
+.creds-pack.is-flying {
+  z-index: 8;
+}
+.ck-sheet {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.ck-rim {
+  fill: var(--rim);
+  stroke: var(--rim);
+  stroke-width: 11;
+  stroke-linejoin: round;
+}
+
+/* ---------- La bolsita ---------- */
+.bag {
+  --size: 82px;
+  position: relative;
+  display: block;
+  width: min(100%, 560px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out);
+}
+.bag:focus-visible {
+  outline-offset: 10px;
+}
+.bag-card,
+.bag-face,
+.bag-body {
+  display: block;
+}
+/* El cartón va doblado sobre la boca de la bolsa, sujeto con dos grapas. Abierta, se queda colgando de la izquierda. */
+.bag-card {
+  position: relative;
+  z-index: 2;
+  border-radius: 5px 5px 2px 2px;
+  box-shadow:
+    -3px 6px 9px rgb(var(--shade) / var(--near)),
+    -1px 1px 1px rgb(var(--shade) / 0.28);
+  transform-origin: 7% 18px;
+  transition: transform 340ms var(--ease-back);
+}
+.bag[aria-expanded='true'] .bag-card {
+  transform: rotate(-3deg);
+}
+.creds .bag-face {
+  --tone: var(--gold);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 84px;
+  padding: 26px 20px 11px 26px;
+  border-radius: inherit;
+  /* El doblez de arriba, el hueco para colgarla y la orilla de abajo. */
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.42),
+    inset 0 5px 5px -3px rgb(20 16 12 / 0.26),
+    inset 0 -1px 0 rgb(20 16 12 / 0.24);
+  -webkit-mask:
+    var(--slot) 50% 8px / 58px 15px no-repeat exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    var(--slot) 50% 8px / 58px 15px no-repeat exclude,
+    linear-gradient(#000 0 0);
+  --slot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 58 15'%3E%3Cpath d='M4 6h15a10 6 0 0 1 20 0h15a4 4 0 0 1 0 8H4a4 4 0 0 1 0-8z'/%3E%3C/svg%3E");
+}
+.bag-name {
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-stretch: 104%;
+  font-size: calc(var(--k) * clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem));
+  line-height: 1.05;
+}
+/* El precio de la tienda, pero dice qué hace el botón. Se voltea al abrir y al cerrar. */
+.bag-verb {
+  position: relative;
+  display: grid;
+  perspective: 500px;
+  rotate: -4deg;
+}
+.bag-side {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  padding: 5px 16px 7px;
+  border-radius: 999px;
+  background: linear-gradient(200deg, #fff 8%, var(--rim) 46%, #e4dccb);
+  color: #1b1a18;
+  box-shadow: -2px 3px 4px rgb(var(--shade) / 0.34);
+  font-family: var(--ff-h);
+  font-weight: 650;
+  font-size: calc(var(--k) * 1.25rem);
+  line-height: 1.15;
+  backface-visibility: hidden;
+  transition:
+    transform 380ms var(--ease-back),
+    visibility 0s 140ms;
+}
+.bag-side.is-back,
+.bag[aria-expanded='true'] .bag-side:not(.is-back) {
+  visibility: hidden;
+  transform: rotateX(-180deg);
+}
+.bag[aria-expanded='true'] .bag-side:not(.is-back) {
+  transform: rotateX(180deg);
+}
+.bag[aria-expanded='true'] .bag-side.is-back {
+  visibility: visible;
+  transform: none;
+}
+.bag-staple {
+  position: absolute;
+  top: 13px;
+  left: 6%;
+  width: 25px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(#fdfdfd, #b9bcc2 45%, #6d7078);
+  box-shadow:
+    -1px 2px 1px rgb(20 16 12 / 0.42),
+    inset 2px 0 1px -1px rgb(20 16 12 / 0.5),
+    inset -2px 0 1px -1px rgb(20 16 12 / 0.5);
+  rotate: -5deg;
+}
+.bag-staple + .bag-staple {
+  right: 6%;
+  left: auto;
+  rotate: 4deg;
+}
+
+.bag-body {
+  position: relative;
+  height: calc(var(--size) * 1.84);
+  margin: -8px 3px 0;
+  border-radius: 2px 2px 5px 5px;
+  background: rgb(255 255 255 / 0.24);
+  box-shadow:
+    -5px 9px 13px rgb(var(--shade) / 0.24),
+    -1px 1px 2px rgb(var(--shade) / 0.24);
+  transform-origin: 50% 0;
+}
+.t-soul .bag-body {
+  background: rgb(255 255 255 / 0.05);
+}
+.bag-item {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  transform: translate(-50%, -50%) rotate(calc(var(--r) * 1deg));
+}
+.bag-item:nth-child(-n + 5) {
+  z-index: 1;
+}
+.bag-item svg,
+.ck-badge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(-2px 3px 2px rgb(var(--shade) / 0.4));
+}
+.bag-item svg {
+  transition: transform 420ms var(--ease-back);
+}
+/* Ya vacía, la bolsa se desinfla. Va con la lista y no con el botón: mientras carga el vuelo, los stickers siguen adentro. */
+.creds-pack:has(> .ck-list:not([hidden])) .bag-item {
+  visibility: hidden;
+}
+.creds-pack:has(> .ck-list:not([hidden])) .bag-body {
+  height: calc(var(--size) * 0.98);
+}
+.creds .bag-film {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: inherit;
+  object-fit: fill;
+}
+
+.bag:active {
+  transform: scale(0.985);
+}
+/* Al acercarse, los de adentro se mueven como si la agitaras. */
+@media (hover: hover) and (pointer: fine) {
+  .m-full .bag:hover .bag-item:nth-child(3n + 1) svg {
+    transform: translate(3px, -7px) rotate(7deg);
+  }
+  .m-full .bag:hover .bag-item:nth-child(3n + 2) svg {
+    transform: translate(-4px, -3px) rotate(-9deg);
+    transition-delay: 40ms;
+  }
+  .m-full .bag:hover .bag-item:nth-child(3n) svg {
+    transform: translate(2px, -9px) rotate(5deg);
+    transition-delay: 80ms;
+  }
+  .m-full .bag[aria-expanded='false']:hover .bag-card {
+    transform: rotate(-0.9deg);
+  }
+}
+:is(.m-reduced, .is-frozen) :is(.bag, .bag-card, .bag-side, .bag-item svg) {
+  transition: none;
+}
+
+/* ---------- Los stickers ya pegados ---------- */
+.ck-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 28px;
+  align-items: start;
+  padding-top: 34px;
+}
+.ck-group ol {
+  display: grid;
+  gap: 17px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ck-group:nth-child(even) {
+  margin-top: 26px;
+}
+/* Cinta de papel con el nombre del grupo. */
+.ck-head {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 18px 10px;
+  color: var(--ink);
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: calc(var(--k) * 1.1875rem);
+  line-height: 1.2;
+  rotate: -1.4deg;
+}
+.creds .ck-tape {
+  --tone: var(--butter);
+  display: block;
+  padding: 5px 22px 7px;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - 5px) 17%,
+    100% 34%,
+    calc(100% - 5px) 50%,
+    100% 67%,
+    calc(100% - 5px) 84%,
+    100% 100%,
+    0 100%,
+    5px 84%,
+    0 67%,
+    5px 50%,
+    0 34%,
+    5px 17%
+  );
+}
+.ck {
+  --badge: 92px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--badge);
+  padding-left: calc(var(--badge) - 30px);
+  transform: rotate(calc(var(--r) * 1deg));
+}
+.ck:nth-child(even) {
+  margin-left: 14px;
+}
+.ck-badge {
+  position: absolute;
+  top: calc(50% - var(--badge) / 2);
+  left: 0;
+  width: var(--badge);
+  height: var(--badge);
+}
+.ck-label {
+  display: grid;
+  gap: 3px;
+  min-height: 58px;
+  align-content: center;
+  padding: 9px 18px 11px 42px;
+  border-radius: 5px 13px 13px 5px;
+  background:
+    linear-gradient(112deg, transparent 68%, rgb(255 255 255 / 0.2) 68.4% 81%, transparent 81.4%),
+    linear-gradient(rgb(255 255 255 / 0.14), transparent 40%, rgb(0 0 0 / 0.07)), var(--paper);
+  color: var(--on);
+  box-shadow:
+    0 0 0 5px var(--rim),
+    -4px 8px 7px 3px rgb(var(--shade) / 0.3);
+}
+.ck-name {
+  font-family: var(--ff-d);
+  font-weight: 700;
+  font-stretch: 94%;
+  font-size: calc(var(--k) * 1.125rem);
+  line-height: 1.17;
+  text-wrap: balance;
+}
+.ck-by {
+  font-family: var(--ff-t);
+  font-weight: 500;
+  font-size: calc(var(--k) * 1rem);
+  line-height: 1.25;
+}
+.is-flying :is(.ck-badge, .bag-item) {
+  will-change: transform;
+}
+
+/* ---------- Alto contraste ---------- */
+.hc .creds :is(.bag-face, .ck-tape) {
+  -webkit-mask: none;
+  mask: none;
+  clip-path: none;
+  outline: 2px solid var(--line);
+}
+.hc .bag-side,
+.hc .ck-label {
+  outline: 2px solid var(--line);
+}
+.hc .bag-film {
+  opacity: 0.35;
+}
+
+/* ---------- Pantallas angostas ---------- */
+/* Aquí los confetis de la perforadora caen más cerca: la bolsita les deja su lugar. */
+@container macb (min-width: 1024px) and (max-width: 1160px) {
+  .bag {
+    width: min(100%, 440px);
+  }
+}
+@container macb (max-width: 1023px) {
+  .creds-pack {
+    order: 3;
+  }
+}
+@container macb (max-width: 640px) {
+  .bag {
+    --size: 70px;
+  }
+  .creds .bag-face {
+    padding-inline: 18px 14px;
+  }
+  .ck-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ck-group:nth-child(even) {
+    margin-top: 0;
+  }
+  .ck {
+    --badge: 84px;
+  }
+  .ck:nth-child(even) {
+    margin-left: 6px;
+  }
+}

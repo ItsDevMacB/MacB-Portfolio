@@ -1,5 +1,6 @@
 // Datos de la página principal: frase del hero, certificaciones y stickers.
 import type { Lang } from '../i18n/ui';
+import type { CertLogo } from './cert-logos';
 import type { StickerKind } from './stickers';
 
 /** Palabra del hero. c: color del papel, sc: forma del recorte, st: font-stretch %, wt: peso,
@@ -68,6 +69,10 @@ export interface Cert {
   /** Nota a mano sobre el boleto: solo datos verificables del propio sitio. */
   note?: L10n;
 }
+/** Curso de la bolsita de stickers: lleva su logo. */
+export interface PackCert extends Cert {
+  logo: CertLogo;
+}
 
 /**
  * Cursos y certificaciones.
@@ -90,20 +95,21 @@ export const CERTS_TOP: Cert[] = [
   { name: l('CCNAv7'), by: l('Cisco'), year: '2023', kind: 'course', topic: 'net', paper: 'b' },
 ];
 
-export const CERTS_MORE: { group: L10n; topic: CertTopic; items: Cert[] }[] = [
+export const CERTS_MORE: { group: L10n; topic: CertTopic; items: PackCert[] }[] = [
   {
     group: l('Código y herramientas', 'Code and tools'),
     topic: 'code',
     items: [
-      { name: l('Intro to Astro'), by: l('Scrimba'), topic: 'code', paper: 'p' },
-      { name: l('Introduction to Clean Code'), by: l('Scrimba'), topic: 'code', paper: 'p' },
-      { name: l('Learn Git and GitHub'), by: l('Scrimba'), topic: 'code', paper: 'p' },
+      { name: l('Intro to Astro'), by: l('Scrimba'), topic: 'code', paper: 'p', logo: 'astro' },
+      { name: l('Introduction to Clean Code'), by: l('Scrimba'), topic: 'code', paper: 'p', logo: 'clean' },
+      { name: l('Learn Git and GitHub'), by: l('Scrimba'), topic: 'code', paper: 'p', logo: 'github' },
       {
         name: l('Funciones avanzadas de Laravel', 'Advanced Laravel Features'),
         by: l('UTP'),
         year: '2023',
         topic: 'code',
         paper: 'p',
+        logo: 'laravel',
       },
       {
         name: l('Git e Introducción a Laravel', 'Git and Introduction to Laravel'),
@@ -111,6 +117,7 @@ export const CERTS_MORE: { group: L10n; topic: CertTopic; items: Cert[] }[] = [
         year: '2023',
         topic: 'code',
         paper: 'p',
+        logo: 'git',
       },
     ],
   },
@@ -126,6 +133,7 @@ export const CERTS_MORE: { group: L10n; topic: CertTopic; items: Cert[] }[] = [
         by: l('Seminario TIC, UNAM', 'UNAM ICT Seminar'),
         topic: 'mgmt',
         paper: 'p',
+        logo: 'agile',
       },
       {
         name: l(
@@ -135,6 +143,7 @@ export const CERTS_MORE: { group: L10n; topic: CertTopic; items: Cert[] }[] = [
         by: l('Seminario TIC, UNAM', 'UNAM ICT Seminar'),
         topic: 'mgmt',
         paper: 'p',
+        logo: 'pmbok',
       },
       {
         name: l(
@@ -144,18 +153,20 @@ export const CERTS_MORE: { group: L10n; topic: CertTopic; items: Cert[] }[] = [
         by: l('Seminario TIC, UNAM', 'UNAM ICT Seminar'),
         topic: 'mgmt',
         paper: 'p',
+        logo: 'data',
       },
       {
         name: l('Integrando seguridad en tu desarrollo web', 'Building Security into Your Web Development'),
         by: l('Seminario TIC, UNAM', 'UNAM ICT Seminar'),
         topic: 'mgmt',
         paper: 'p',
+        logo: 'secure',
       },
     ],
   },
 ];
 
-export type StickerSection = 'hero' | 'about' | 'photo' | 'food' | 'moment' | 'intro' | 'faq' | 'foot';
+export type StickerSection = 'hero' | 'notes' | 'said' | 'photo' | 'food' | 'moment' | 'intro' | 'faq' | 'foot';
 
 /** Stickers arrastrables: [sección, id, tipo, rotación en grados]. */
 export const STICKERS: [section: StickerSection, id: string, kind: StickerKind, rotation: number][] = [
@@ -172,10 +183,10 @@ export const STICKERS: [section: StickerSection, id: string, kind: StickerKind, 
   ['hero', 'globo', 'globo', -6],
   ['hero', 'paraguas', 'paraguas', 8],
   ['hero', 'goma', 'goma', -12],
-  ['about', 'ab-estrella', 'estrellita', 8],
-  ['about', 'ab-foco', 'foco', -10],
-  ['about', 'ab-lapiz', 'lapiz', -12],
-  ['about', 'ab-gorra', 'gorra', -6],
+  ['notes', 'ab-foco', 'foco', -10],
+  ['said', 'ab-estrella', 'estrellita', 8],
+  ['said', 'ab-lapiz', 'lapiz', -12],
+  ['said', 'ab-gorra', 'gorra', -6],
   ['photo', 'ab-mano', 'mano', 6],
   ['food', 'ab-ramen', 'ramen', -6],
   ['food', 'ab-sushi', 'sushi', 8],
