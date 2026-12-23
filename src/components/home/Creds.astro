@@ -1,0 +1,112 @@
+---
+// Certificados: el mazo de boletos que la perforadora pica y tu scroll reparte, el gafete del primer lugar y la bolsita con
+// los demás. Van en otra hoja de la página, encimada en el tapete de «Quién soy» (creds.css). Aquí ya están repartidos y picados:
+// el movimiento lo pone lib/creds.
+import type { HomeView } from '../../lib/home-view';
+import Prop from '../bench/Prop.astro';
+import Sticker from '../macb/Sticker.astro';
+import CertPack from './CertPack.astro';
+import '../../styles/bench.css';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+/** Ancho de la perforadora en pantalla (creds.css: --punch-w). */
+const PUNCH = '(max-width: 640px) 260px, 330px';
+---
+
+<section class="cr" id={v.ids.creds} aria-labelledby={v.ids.credsTitle}>
+  <i class="bn-tear cr-tear" aria-hidden="true"></i>
+  <div class="creds">
+    <header class="creds-head">
+      <h2 class="creds-title" id={v.ids.credsTitle}>
+        {v.t.ab.certsTitle}
+      </h2>
+      <p class="creds-note note">
+        {v.t.ab.certsAside}
+        <svg viewBox="0 0 90 60" class="creds-arrow" aria-hidden="true">
+          <path d="M6 10C30 4 58 12 70 40M58 36c4 3 8 5 13 6 2-5 3-9 3-14" />
+        </svg>
+      </p>
+    </header>
+
+    <div class="pass" role="group" aria-label={v.t.ab.awardSr}>
+      <span class="tape pass-tape" style="--tw: 128px; --th: 36px; --tr: -5deg" aria-hidden="true"></span>
+      <div class="pass-swing">
+        <span class="pass-strap" aria-hidden="true">
+          <span>{v.awardStrap}</span>
+        </span>
+        <div class="pass-hang">
+          <span class="pass-clip" aria-hidden="true"></span>
+          <div class="pass-card">
+            <span class="pass-slot" aria-hidden="true"></span>
+            <div class="pass-face" aria-hidden="true">
+              <span class="pass-kicker">{v.t.ab.awardKicker}</span>
+              <span class="pass-place">
+                <b>{v.t.ab.awardPlace1}</b>
+                <span>{v.t.ab.awardPlace2}</span>
+              </span>
+              <span class="pass-rule"></span>
+              <span class="pass-what">{v.t.ab.awardWhat}</span>
+              <span class="pass-project">{v.t.ab.awardProject}</span>
+              <span class="pass-bars"></span>
+            </div>
+            <a href={`#${v.ids.w2}`} class="pass-cta" data-act={v.goW2} draggable="false">
+              <span>{v.t.ab.awardGo}</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <span class="pass-gloss" aria-hidden="true">
+              <i></i>
+            </span>
+          </div>
+          <span class="pass-star" aria-hidden="true">
+            <Sticker kind="estrella" />
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <ul class="creds-stubs" aria-label={v.t.ab.certsListLabel}>
+      {v.certsTop.map((c) => (
+        <li class={c.cls} style={`--r: ${c.rot}`}>
+          <i class="hl-cast" aria-hidden="true"></i>
+          <div class="hl-ticket">
+            <div class="hl-main bn-sheet">
+              <span class="hl-by">{c.by}</span>
+              <span class="hl-info">
+                <span class="hl-title">{c.n}</span>
+                <span class="hl-meta">
+                  <span>{c.meta}</span>
+                  {c.year && <span class="hl-year">{c.year}</span>}
+                </span>
+              </span>
+            </div>
+            <span class="hl-stub bn-sheet" aria-hidden="true">
+              <span class="hl-no">{c.no}</span>
+              <span class="hl-bars"></span>
+            </span>
+          </div>
+          {c.tape && (
+            <span
+              class={`tape ${c.tape.cls}`}
+              style={`--tw: ${c.tape.w}px; --th: ${c.tape.h}px; --tr: ${c.tape.r}deg`}
+              aria-hidden="true"
+            ></span>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <Prop piece="punch-lo" class="cr-punch" sizes={PUNCH} lazy />
+    {v.certsTop.map((c) => (
+      <i class={`cr-chad ${c.paper}`} aria-hidden="true"></i>
+    ))}
+    <Prop piece="punch-up" class="cr-punch" sizes={PUNCH} lazy />
+
+    <CertPack v={v} />
+  </div>
+</section>
