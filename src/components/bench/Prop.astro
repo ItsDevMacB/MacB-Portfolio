@@ -1,0 +1,46 @@
+---
+// Pieza de utilería de «La mesa de trabajo»: render con su sombra aparte, para poder separarlas cuando la pieza se levanta.
+// Los renders salen de docs/tools/bench (bench.py y export.py). Decorativa: siempre aria-hidden.
+import type { ImageMetadata } from 'astro';
+
+/** Ancho y alto del cuadro de cada render, en cm. En las tijeras el pivote es el centro. */
+const FRAMES = {
+  'scissors-a': [23.6, 11],
+  'scissors-b': [23.6, 11],
+  'punch-up': [16.2, 7.6],
+  'punch-lo': [16.2, 7.6],
+  stamp: [8.4, 7.6],
+  spool: [4.9, 3.7],
+  needle: [7.8, 0.8],
+  crayon: [9, 8.2],
+} as const;
+
+interface Props {
+  piece: keyof typeof FRAMES;
+  class?: string;
+  /** Ancho en pantalla, para elegir entre 1x y 2x. */
+  sizes?: string;
+  /** Baja las imágenes hasta que se acercan: para piezas de más abajo. */
+  lazy?: boolean;
+}
+
+const { piece, class: cls, sizes = '40vw', lazy = false } = Astro.props;
+const loading = lazy ? 'lazy' : undefined;
+const files = import.meta.glob<ImageMetadata>('../../assets/macb/bench/*.webp', { eager: true, import: 'default' });
+const file = (suffix: string) => files[`../../assets/macb/bench/${piece}${suffix}.webp`];
+const [w, h] = FRAMES[piece];
+const [base, dense, shadow] = [file(''), file('@2x'), file('-shadow')];
+---
+
+<span class:list={['bn-prop', cls]} data-piece={piece} style={`--fw:${w};--fh:${h}`} aria-hidden="true">
+  <img class="bn-shadow" src={shadow.src} alt="" decoding="sync" loading={loading} />
+  <img
+    class="bn-body"
+    src={base.src}
+    srcset={`${base.src} ${base.width}w, ${dense.src} ${dense.width}w`}
+    sizes={sizes}
+    alt=""
+    decoding="sync"
+    loading={loading}
+  />
+</span>

@@ -1,0 +1,320 @@
+/* ==========================================================================
+   La mesa de trabajo · utilería (bn-) y corte de tijeras entre Hero y Quién soy (cut-).
+   La página es la hoja que está sobre la mesa: las tijeras le cortan la tira de abajo y aparece el tapete.
+   ========================================================================== */
+
+/* ---------- Piezas ----------
+   Cada una es su render y su sombra por separado. --w: ancho en pantalla; --fw y --fh: medidas del cuadro en cm. */
+.bn-prop {
+  position: relative;
+  display: block;
+  width: var(--w, 100%);
+  aspect-ratio: var(--fw) / var(--fh);
+  pointer-events: none;
+}
+.bn-prop > img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+.bn-body {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* El render de la sombra lleva 2.4 cm de margen por lado (bench.py --pad) y cae abajo a la izquierda: la lámpara está
+   arriba a la derecha. */
+.bn-shadow {
+  left: calc(-100% * 2.4 / var(--fw));
+  top: calc(-100% * 2.4 / var(--fh));
+  width: calc(100% * (var(--fw) + 4.8) / var(--fw));
+  height: calc(100% * (var(--fh) + 4.8) / var(--fh));
+  opacity: 0.8;
+}
+.t-soul .bn-body {
+  filter: brightness(0.88);
+}
+
+/* ---------- Hojas con textura HD y orilla rasgada ---------- */
+.bn-sheet {
+  --tone: var(--surface);
+  --tex: image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x);
+  --tile: 384px;
+}
+.bn-sheet.is-kraft {
+  --tone: #c29a6b;
+  --tex: image-set(url(../assets/macb/bench/kraft-hd.webp) 1x, url(../assets/macb/bench/kraft-hd@2x.webp) 2x);
+  --tile: 512px;
+}
+.t-soul .bn-sheet.is-kraft {
+  --tone: #7a5937;
+}
+.bn-sheet,
+.bn-tear::before {
+  background:
+    var(--tex) 0 0 / var(--tile) var(--tile),
+    var(--tone);
+  background-blend-mode: soft-light;
+}
+.no-tex .bn-sheet {
+  --tex: none;
+}
+/* Va pegada a la orilla de abajo de .bn-sheet: la hoja sigue un poco más y se rompe; debajo asoma el alma con pelusa.
+   --tear: alto del rasgado (el mosaico mide 1024 × 88). */
+.bn-tear {
+  --torn-at: 0 0 / calc(var(--tear, 88px) * 1024 / 88) var(--tear, 88px) repeat-x;
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: var(--tear, 88px);
+  pointer-events: none;
+}
+.bn-tear::before,
+.bn-tear::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.bn-tear::before {
+  -webkit-mask: url(../assets/macb/bench/tear-mask@2x.webp) var(--torn-at);
+  mask: url(../assets/macb/bench/tear-mask@2x.webp) var(--torn-at);
+}
+.bn-tear::after {
+  background: image-set(url(../assets/macb/bench/tear-lip.webp) 1x, url(../assets/macb/bench/tear-lip@2x.webp) 2x)
+    var(--torn-at);
+}
+
+/* Tinta de sello de goma: el color lo pone el texto; la máscara le quita la que no agarró el papel. */
+.bn-ink {
+  -webkit-mask: url(../assets/macb/bench/ink-mask.webp) 0 0 / 256px;
+  mask: url(../assets/macb/bench/ink-mask.webp) 0 0 / 256px;
+}
+
+/* ---------- Tapete de corte ---------- */
+.bn-mat {
+  --mat: #28467c;
+  --fine: color-mix(in srgb, var(--cream) 13%, transparent);
+  --bold: color-mix(in srgb, var(--cream) 34%, transparent);
+  --u: 22px;
+  background:
+    linear-gradient(var(--bold) 1.5px, transparent 1.5px) 0 0 / 100% calc(var(--u) * 5),
+    linear-gradient(90deg, var(--bold) 1.5px, transparent 1.5px) 0 0 / calc(var(--u) * 5) 100%,
+    linear-gradient(var(--fine) 1px, transparent 1px) 0 0 / 100% var(--u),
+    linear-gradient(90deg, var(--fine) 1px, transparent 1px) 0 0 / var(--u) 100%,
+    var(--mat);
+}
+.t-soul .bn-mat {
+  --mat: #1c2b48;
+  --fine: color-mix(in srgb, var(--cream) 8%, transparent);
+  --bold: color-mix(in srgb, var(--cream) 20%, transparent);
+}
+.bn-rule {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--cream);
+  opacity: 0.5;
+  font: 500 13px / 1 var(--ff-t);
+}
+.bn-rule text {
+  fill: currentColor;
+}
+.bn-rule path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.t-soul .bn-rule {
+  opacity: 0.32;
+}
+
+/* ---------- Escena ----------
+   --cut-h: alto de la tira. --cut-d: lo que se scrollea mientras se corta. La hoja del hero queda fija esa distancia. */
+.macb {
+  --cut-h: 36svh;
+  --cut-d: 76svh;
+  --cut-tool: clamp(300px, 42cqi, 760px);
+}
+@media (max-width: 700px) {
+  .macb {
+    --cut-h: 30svh;
+    --cut-d: 70svh;
+  }
+}
+.cut-track {
+  position: relative;
+  height: calc(100svh + var(--cut-h) + var(--cut-d));
+}
+.cut-stage {
+  position: sticky;
+  top: calc(-1 * var(--cut-h));
+  z-index: 2;
+  height: calc(100svh + var(--cut-h));
+  pointer-events: none;
+}
+.cut-sheet {
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+}
+.cut-sheet > .hero {
+  pointer-events: auto;
+}
+/* Detrás y delante de la hoja. El origen de las dos capas es el inicio de la línea de corte. */
+.cut-under,
+.cut-over {
+  position: absolute;
+  top: 100svh;
+  left: 0;
+  width: 100%;
+  height: var(--cut-h);
+}
+.cut-under {
+  z-index: 1;
+}
+/* Mientras carga la escena la tira es la misma hoja, sin cortar. */
+.cut-under:not(.is-live) {
+  background: var(--bg);
+}
+.cut-under:not(.is-live) > *,
+.cut-under:not(.is-live) ~ .cut-over {
+  visibility: hidden;
+}
+.cut-over {
+  z-index: 3;
+}
+.cut-gl,
+.cut-css {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cut-css {
+  overflow: hidden;
+}
+/* Grosor de la hoja ya cortada: orilla clara y su sombra sobre la mesa. */
+.cut-lip {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46px;
+  transform-origin: 0 0;
+  background: linear-gradient(rgba(8, 8, 14, 0.6), rgba(8, 8, 14, 0.26) 30%, rgba(8, 8, 14, 0.07) 66%, transparent);
+}
+.cut-core {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5px;
+  transform-origin: 0 0;
+  background: var(--fiber);
+}
+.t-soul .cut-core {
+  background: color-mix(in srgb, var(--fiber) 38%, var(--bg));
+}
+/* La otra mitad del grosor de la línea punteada (la primera la imprime paper-print.ts, con la misma medida). */
+.cut-dash {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1.5px;
+  background: repeating-linear-gradient(90deg, var(--text) 0 14px, transparent 14px 24px);
+  opacity: 0.85;
+}
+/* Cada mitad gira sobre el pivote, que es el centro de su cuadro. */
+.cut-blade {
+  --w: var(--cut-tool);
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: calc(var(--w) * -11 / 23.6 / 2);
+  will-change: transform;
+}
+.cut-blade .bn-shadow {
+  translate: -5px 9px;
+}
+/* La sección que sigue sube por debajo de la hoja y llega a la línea cuando termina el corte; su tapete empieza antes, donde
+   cae la tira (about.css: .ab-mat). */
+.cut-track + .about {
+  z-index: 1;
+  margin-top: calc(-1 * (var(--cut-h) + 24px));
+}
+
+/* ---------- La tira en CSS ---------- */
+.bn-face {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  backface-visibility: visible;
+}
+.bn-face > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bn-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4000px;
+  height: 100px;
+  transform-origin: 0 0;
+}
+/* Del canto del rollo (0) a donde el papel ya va plano (100 px). */
+.bn-shade {
+  background: linear-gradient(
+    rgba(14, 10, 8, 0.62),
+    rgba(14, 10, 8, 0.36) 22%,
+    rgba(14, 10, 8, 0.12) 52%,
+    rgba(255, 253, 246, 0.16) 80%,
+    rgba(255, 253, 246, 0.1)
+  );
+}
+/* La cara que sube: se va apagando hasta el canto. */
+.bn-dim {
+  background: linear-gradient(rgba(14, 10, 8, 0.02), rgba(14, 10, 8, 0.42));
+}
+.bn-glow {
+  background: linear-gradient(rgba(255, 253, 246, 0.1), transparent);
+}
+.bn-cast {
+  background: linear-gradient(rgba(10, 8, 6, 0.5), rgba(10, 8, 6, 0.2) 45%, transparent);
+}
+
+/* ---------- Sin escena: el hero de siempre ----------
+   Sin movimiento, con texto grande, si la escena no cargó (.no-cut) o si la pantalla es más baja que el hero (su mínimo
+   es 560 px: celular horizontal). */
+:is(.m-reduced, .k125, .k150, .no-cut) .cut-track {
+  height: auto;
+}
+:is(.m-reduced, .k125, .k150, .no-cut) .cut-stage {
+  position: static;
+  height: auto;
+}
+:is(.m-reduced, .k125, .k150, .no-cut) :is(.cut-under, .cut-over, .cut-core, .cut-dash) {
+  display: none;
+}
+:is(.m-reduced, .k125, .k150, .no-cut) .cut-track + .about {
+  margin-top: 0;
+}
+:is(.m-reduced, .k125, .k150, .no-cut) .about > .ab-mat {
+  top: 0;
+}
+@media (max-height: 559px) {
+  .cut-track {
+    height: auto;
+  }
+  .cut-stage {
+    position: static;
+    height: auto;
+  }
+  :is(.cut-under, .cut-over, .cut-core, .cut-dash) {
+    display: none;
+  }
+  .cut-track + .about {
+    margin-top: 0;
+  }
+  .macb .about > .ab-mat {
+    top: 0;
+  }
+}
