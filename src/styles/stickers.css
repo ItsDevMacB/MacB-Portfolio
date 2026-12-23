@@ -65,28 +65,6 @@
 .hc .sk-art .i {
   filter: none;
 }
-
-/* ---------- Tamaños fuera del hero ----------
-   Las artes nuevas miden 100 × 100 (las anteriores tenían otras proporciones; el lápiz era
-   164 × 44). Anchos recalculados para que lo visible (dibujo + troquel) pese lo mismo que antes. */
-.stk--ab-estrella {
-  width: 68px;
-}
-.stk--ab-foco {
-  width: 68px;
-}
-.stk--ab-lapiz {
-  width: 140px;
-}
-.stk--ab-mano {
-  width: 108px;
-}
-.stk--ab-ramen {
-  width: 100px;
-}
-.stk--ab-sushi {
-  width: 94px;
-}
 .stk--wk-estrella {
   width: 70px;
 }
@@ -128,12 +106,6 @@
 }
 /* En macb.css, las últimas reglas por sección (fuera de la consulta) anulan varias móviles; aquí, al final, vuelven a valer. */
 @container macb (max-width: 700px) {
-  .stk--ab-estrella {
-    width: 52px;
-  }
-  .stk--ab-mano {
-    width: 80px;
-  }
   .stk--wk-estrella {
     left: 10%;
     top: 22%;
@@ -222,13 +194,8 @@
 }
 
 /* ---------- Stickers inspirados en Mac Miller en la home (data/home.ts) ----------
-   Quién soy: en el hueco entre el sello y las notas. Trabajos: abajo a la izquierda, lejos del título.
-   Preguntas: junto a la hora y los idiomas de la tarjeta de contacto, bajo el sobre. */
-.stk--ab-gorra {
-  left: 31%;
-  top: 41.5%;
-  width: 136px;
-}
+   Trabajos: abajo a la izquierda, lejos del título. Preguntas: junto a la hora y los idiomas de la tarjeta de contacto, bajo
+   el sobre. La gorra de Quién soy está en about.css. */
 .stk--wk-vinil {
   left: 24%;
   top: 63%;
@@ -242,12 +209,6 @@
 }
 .stk--ft-labios {
   left: min(88%, calc(100% - 128px));
-}
-/* Con ventanas medianas Quién soy reacomoda sus columnas y no queda un hueco seguro para la gorra. */
-@container macb (max-width: 1100px) {
-  .stk--ab-gorra {
-    display: none;
-  }
 }
 /* Texto más grande: la nota de Trabajos crece hasta donde va el vinil. */
 .k125 .stk--wk-vinil,

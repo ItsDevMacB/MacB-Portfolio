@@ -1,11 +1,7 @@
 // Valores con los que se renderiza la página principal en el servidor.
 // Es el estado inicial del sitio (MENTE, splash, movimiento completo); el script
 // de la página (scripts/home.ts) aplica después las preferencias guardadas.
-// Foto de Quién soy (tratamiento de Figma Make): duotono tinta/crema, a color y la silueta del troquel.
-import photoColorImg from '../assets/macb/about-color.webp';
-import photoEdgeImg from '../assets/macb/about-edge.webp';
-import photoMonoImg from '../assets/macb/about-mono.webp';
-import { CERTS_MORE, CERTS_TOP, STICKERS, WORDS, type Cert, type StickerSection } from '../data/home';
+import { CERTS_MORE, CERTS_TOP, STICKERS, WORDS, type StickerSection } from '../data/home';
 import { LIVE, PROJECT_LINKS } from '../data/features';
 import { sceneMaskUrl } from '../data/logo';
 import { bodyPath, creaseOpacity, creasePath, shineOpacity, shineTransform } from '../scripts/lib/balloon';
@@ -23,11 +19,13 @@ const ids = {
   archMask: 'arch-mask',
   about: 'about',
   aboutTitle: 'about-title',
+  portrait: 'portrait',
+  said: 'about-said',
+  creds: 'creds',
+  credsTitle: 'creds-title',
   certs: 'certs-more',
   award: 'award-title',
   moment: 'moment',
-  strip: 'moment-strip',
-  grow: 'moment-grow',
   work: 'work',
   workTitle: 'work-title',
   workSticky: 'work-sticky',
@@ -82,7 +80,7 @@ const actions = {
   onContinue: 'continue',
   tidy: 'tidy',
   togglePause: 'togglePause',
-  togglePhoto: 'togglePhoto',
+  inkPortrait: 'inkPortrait',
   toggleCerts: 'toggleCerts',
   goW1: 'work:1',
   goW2: 'work:2',
@@ -120,14 +118,16 @@ export function buildHomeView(lang: Lang) {
   const hlPapers = { c: 'hl--cobalt', m: 'hl--butter', p: 'hl--white', t: 'hl--terra', b: 'hl--blue' } as const;
   const fmtNo = (n: number) => `Nº ${String(n).padStart(2, '0')}`;
   const certsTop = CERTS_TOP.map((c, i) => ({
-    n: c.name[lang],
+    // Sin corte después del guion: «Front-End» no se parte en dos renglones.
+    n: c.name[lang].replace(/-/g, '-\u2060'),
     by: c.by[lang],
     year: c.year ?? '',
     kind: c.kind ?? 'course',
-    // Tipo y año van en campos aparte del boleto (About.astro: .hl-meta / .hl-year); el sello, en dos renglones.
+    // Tipo y año van en campos aparte del boleto (Creds.astro: .hl-meta / .hl-year).
     meta: c.kind === 'diploma' ? t.ab.certDiploma : t.ab.certCourse,
-    stamp: c.kind === 'diploma' && c.year ? [c.by[lang], c.year] : null,
     no: fmtNo(i + 1),
+    /** Color del papel: lo comparten el boleto y su confeti. */
+    paper: hlPapers[c.paper],
     cls: `hl ${hlPapers[c.paper]}${i === 0 ? ' hl--big' : ''}`,
     rot: `${hlTilts[i % hlTilts.length]}deg`,
     tape:
@@ -140,23 +140,18 @@ export function buildHomeView(lang: Lang) {
 
   let stub = 0;
   const certsMore = CERTS_MORE.map((g, gi) => ({
-    id: `strip-${gi}`,
-    idx: gi,
+    id: `pack-${gi}`,
     group: g.group[lang],
-    count: g.items.length,
-    items: g.items.map((c: Cert) => {
-      const num = CERTS_TOP.length + ++stub;
-      return {
-        no: String(num).padStart(2, '0'),
-        n: c.name[lang],
-        meta: `${c.by[lang]}${c.year ? `, ${c.year}` : ''}`,
-      };
-    }),
+    items: g.items.map((c) => ({
+      i: stub++,
+      logo: c.logo,
+      n: c.name[lang],
+      meta: `${c.by[lang]}${c.year ? `, ${c.year}` : ''}`,
+    })),
   }));
-  const certsStartNo = fmtNo(CERTS_TOP.length + 1);
   // Cinta impresa del gafete: el texto se repite con aire (espacios em, que no se colapsan), sin separador.
   const awardStrap = Array(4).fill(t.ab.awardStrap).join('\u2003\u2003');
-  const moreLabel = t.ab.more.replace('{n}', String(stub));
+  const pack = { name: t.ab.packName.replace('{n}', String(stub)), open: t.ab.packOpen, close: t.ab.packClose };
 
   const faqCls = ['qc-p', 'qc-m fold', 'qc-b', 'qc-p', 'qc-g fold', 'qc-s', 'qc-p'];
   const faqRot = [-1, 1.2, -0.6, 0.8, -1.2, 0.6, -0.5];
@@ -189,7 +184,6 @@ export function buildHomeView(lang: Lang) {
     ids,
     ...actions,
     ...langLinks('home', lang),
-    img: { photoMono: photoMonoImg.src, photoColor: photoColorImg.src, photoEdge: photoEdgeImg.src },
     href: {
       ...langLinks('home', lang).href,
       corner: routes.corner[lang],
@@ -198,7 +192,8 @@ export function buildHomeView(lang: Lang) {
     },
     lines,
     stHero: stickers('hero'),
-    stAbout: stickers('about'),
+    stNotes: stickers('notes'),
+    stSaid: stickers('said'),
     stPhoto: stickers('photo'),
     stFood: stickers('food'),
     stMoment: stickers('moment'),
@@ -249,21 +244,18 @@ export function buildHomeView(lang: Lang) {
       sw('hc', t.p.hc, false),
       sw('cursorFx', t.p.cursor, true),
       sw('textures', t.p.tex, true),
+      sw('fx3d', t.p.fx3d, true, t.p.fx3dNote),
       sw('classicSb', t.p.sb, false),
       sw('legible', t.p.legible, false, t.p.legibleNote, !LIVE.corner),
       sw('sound', t.p.sound, true, t.p.soundNote, !LIVE.sound),
     ],
-    // Quién soy
-    photoClass: '',
-    photoBtn: t.ab.seeColor,
+    // Certificados
     certsTop,
     certsMore,
-    certsStartNo,
     awardStrap,
     certsExp: false,
-    certsBtn: moreLabel,
+    pack,
     // Momento, trabajos, preguntas
-    extras: Array.from({ length: 8 }, (_, i) => ({ ch: t.mo.ch, cls: `x${i}` })),
     tab1: undefined as 'true' | undefined,
     tab2: undefined as 'true' | undefined,
     tab3: undefined as 'true' | undefined,
@@ -276,6 +268,8 @@ export function buildHomeView(lang: Lang) {
     likedPressed: false,
     /** Textos que el script necesita en el navegador. */
     client: {
+      cutNote: t.cutNote,
+      chaosNote: t.chaosNote,
       ready: t.ready,
       readyShort: t.readyShort,
       themeMind: t.themeMind,
@@ -293,10 +287,7 @@ export function buildHomeView(lang: Lang) {
       on: t.p.on,
       off: t.p.off,
       resetSaid: t.p.resetSaid,
-      seeColor: t.ab.seeColor,
-      seeCopy: t.ab.seeCopy,
-      more: moreLabel,
-      less: t.ab.less,
+      photoAlt: t.ab.photoAlt,
       roles: t.ab.roles,
       traits: t.ab.traits,
       foods: t.ab.foods,

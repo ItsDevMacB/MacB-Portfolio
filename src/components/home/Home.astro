@@ -3,9 +3,11 @@
 // El HTML sale del servidor con el aspecto por defecto; scripts/home.ts le da vida.
 import type { Lang } from '../../i18n/ui';
 import { buildHomeView } from '../../lib/home-view';
+import Cut from '../bench/Cut.astro';
 import CornerScene from '../corner/CornerScene.astro';
 import A11yPanel from './A11yPanel.astro';
 import About from './About.astro';
+import Creds from './Creds.astro';
 import Faq from './Faq.astro';
 import Footer from './Footer.astro';
 import Hero from './Hero.astro';
@@ -58,7 +60,10 @@ const v = buildHomeView(lang);
         if (p.hc != null ? p.hc : mq('(prefers-contrast: more)')) c.add('hc');
         if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
         if (p.textures === false) c.add('no-tex');
+        if (p.fx3d === false) c.add('no-3d');
         if (p.classicSb) c.add('sb');
+        // El splash se dibuja en vivo (WebGL) o con su escena fija: se decide antes de pintar para que no cambie a la vista.
+        if (motion === 'full' && p.fx3d !== false && !c.contains('hc')) c.add('th-live');
         if (ses('splash') === '1') {
           c.remove('ph-splash');
           c.add('ph-hero');
@@ -86,18 +91,20 @@ const v = buildHomeView(lang);
        papel se mueven solo con transform. Decorativo: aria-hidden, y la escena va inert. También va arriba: al volver
        de Mi rincón sin bfcache cubre desde el primer pintado (is-uncorner) y no debe asomar el hero. -->
   {v.cornerLive && (
-  <div class="pk" aria-hidden="true">
-    <div class="pk-under-win">
-      <div class="pk-under">
-        <CornerScene lang={lang} decor />
+    <div class="pk" aria-hidden="true">
+      <div class="pk-under-win">
+        <div class="pk-under">
+          <CornerScene lang={lang} decor />
+        </div>
+        <i class="pk-cast"></i>
       </div>
-      <i class="pk-cast"></i>
+      <i class="pk-roll"></i>
+      <div class="pk-flap-win">
+        <div class="pk-flap">
+          <i class="pk-flap-shade"></i>
+        </div>
+      </div>
     </div>
-    <i class="pk-roll"></i>
-    <div class="pk-flap-win">
-      <div class="pk-flap"><i class="pk-flap-shade"></i></div>
-    </div>
-  </div>
   )}
   <!-- Marca para <link rel="expect"> (Layout.astro): al volver de Mi rincón, el primer pintado espera hasta aquí. -->
   <i id="pk-end" hidden></i>
@@ -117,8 +124,11 @@ const v = buildHomeView(lang);
 
   <div class="scroller">
     <main id="main">
-      <Hero v={v} />
+      <Cut>
+        <Hero v={v} />
+      </Cut>
       <About v={v} />
+      <Creds v={v} />
       <Moment v={v} />
       <Work v={v} />
       <Faq v={v} />
@@ -149,6 +159,31 @@ const v = buildHomeView(lang);
     }
     html {
       overflow: auto !important;
+    }
+    /* Las tijeras no pueden cortar: la hoja sigue de largo. */
+    .macb .cut-track,
+    .macb .cut-stage {
+      position: static;
+      height: auto;
+    }
+    .macb :is(.cut-under, .cut-over, .cut-core, .cut-dash) {
+      display: none;
+    }
+    .macb .cut-track + .about {
+      margin-top: 0;
+    }
+    .macb .about > .ab-mat {
+      top: 0;
+    }
+    /* Nadie arma el retrato: se ve ya pegado y a color. */
+    .macb .pt .pt-img {
+      display: block !important;
+    }
+    .macb .pt .pt-crayon {
+      visibility: visible !important;
+    }
+    .macb .pt .pt-btn {
+      display: none;
     }
   </style>
 </noscript>

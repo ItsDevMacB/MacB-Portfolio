@@ -63,7 +63,7 @@ function inkOf(el: Mark): string {
 }
 
 /** Parte el texto de cada destino en palabras (que no se cortan) y letras. Solo una vez por destino. */
-function split(targets: Mark[]): Mark[] {
+export function splitLetters(targets: Mark[]): Mark[] {
   const out: Mark[] = [];
   for (const t of targets) {
     if (t.dataset.erWhole !== undefined) {
@@ -158,7 +158,7 @@ export function crumb(x: number, y: number, color: string): void {
 }
 
 export function createEraser({ stk, targets, onErased }: Options): Eraser {
-  const chars: Ch[] = split(targets).map((el) => ({ el, e: 0, cx: 0, cy: 0, hw: 0, hh: 0, t: 0 }));
+  const chars: Ch[] = splitLetters(targets).map((el) => ({ el, e: 0, cx: 0, cy: 0, hw: 0, hh: 0, t: 0 }));
   const art = stk.querySelector<HTMLElement>('.stk-art');
   const tilt = art ? gsap.quickTo(art, 'rotation', { duration: 0.22, ease: 'power3.out' }) : null;
   let prev: [number, number] | null = null;

@@ -227,20 +227,6 @@ dialog.panel[open]::backdrop {
   background: var(--text);
   color: var(--surface);
 }
-.splash .seg a {
-  color: #fff;
-  font-size: max(19px, var(--kb));
-  font-weight: 700;
-}
-.splash .seg a[aria-current='page'] {
-  background: #fff;
-  color: #1b1a18;
-}
-@container macb (max-width: 700px) {
-  .splash .seg a {
-    font-size: calc(var(--k) * 17px);
-  }
-}
 .pg-seg a {
   display: inline-grid;
   place-items: center;
