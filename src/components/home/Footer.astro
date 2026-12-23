@@ -172,7 +172,10 @@ const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
           </svg>
         </div>
         {/* Créditos está en «próximamente» (data/features.ts): el hombrecito sigue colgado, pero no es un enlace. */}
-        <Balloon class:list={['foot-balloon', { 'is-soon': !v.creditsLive }]} href={v.creditsLive ? v.href.credits : undefined}>
+        <Balloon
+          class:list={['foot-balloon', { 'is-soon': !v.creditsLive }]}
+          href={v.creditsLive ? v.href.credits : undefined}
+        >
           <span class="fb-float" aria-hidden="true">
             <Sticker kind="cabeza" />
           </span>

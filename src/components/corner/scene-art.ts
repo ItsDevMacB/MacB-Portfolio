@@ -2,7 +2,7 @@
 // cada objeto se pinta dos veces, primero `cut` (silueta gruesa = borde blanco del troquel, .sk-cut) y encima `art`
 // (rellenos .f a crayón y tinta .i temblorosa, .sk-art). Estilos de .sk-cut/.sk-art en styles/stickers.css.
 // Las piezas que se mueven (la solapa del sobre, el follaje, el mouse, las teclas) son grupos con clase rn-*: el
-// script las anima en las dos capas a la vez. Colores: tokens del proyecto (docs/CONTEXT.md).
+// script las anima en las dos capas a la vez. Colores: tokens del proyecto (styles/macb.css).
 import type { Lang } from '../../i18n/ui';
 
 export interface SceneArt {
@@ -134,7 +134,8 @@ export const MOUSE_PAD: SceneArt = {
 const ENV = 'M8 86Q8 80 14 80H246Q252 80 252 86V216Q252 222 246 222H14Q8 222 8 216Z';
 const FLAP = 'M8 80H252L138 162Q130 168 122 162Z';
 const FLAP_IN = 'M8 80H252L138 8Q130 2 122 8Z';
-const HEART = 'M130 176C117 166 112 157 118 150C122 145 128 146 130 151C132 146 138 145 142 150C148 157 143 166 130 176Z';
+const HEART =
+  'M130 176C117 166 112 157 118 150C122 145 128 146 130 151C132 146 138 145 142 150C148 157 143 166 130 176Z';
 const LETTER = 'M30 60H230V200H30Z';
 
 export function envelope(forYou: string): SceneArt {
