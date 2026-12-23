@@ -188,3 +188,19 @@ export const creaseOpacity = (p: number) => (1 - smooth(0.06, 0.55, p)) * 0.9;
 
 /** Punto del cuello en coordenadas del globo (pivote del nudo). */
 export const NECK_POINT = NECK;
+
+/** Tono del hule de la luz a la sombra; el último es el rebote de luz en la orilla de abajo. */
+const RUBBER = [
+  [0, '#ff9aa6'],
+  [0.14, '#f0566e'],
+  [0.4, '#d6284a'],
+  [0.7, '#ab1a38'],
+  [0.9, '#7d1027'],
+  [1, '#9a2740'],
+] as const;
+
+/** Degradado del globo con volumen: la luz le pega arriba a la izquierda, igual que el brillo del vector. */
+export const rubber = (id: string): string =>
+  `<radialGradient id="${id}" cx="0.38" cy="0.28" r="0.84" fx="0.31" fy="0.2">` +
+  RUBBER.map(([at, color]) => `<stop offset="${at}" stop-color="${color}"/>`).join('') +
+  '</radialGradient>';
