@@ -1,0 +1,17 @@
+---
+// Libretita de argollas: una palabra por hoja, siempre del mismo tamaño para que nada se mueva al cambiar. Con movimiento,
+// lib/about/flip-pad.ts voltea la hoja de arriba; quieta se ven todas, una junto a otra. Decorativa: quien la usa pone aparte
+// el texto para lectores de pantalla.
+interface Props {
+  words: readonly string[];
+  tone?: 'mus' | 'blue' | 'sal';
+}
+
+const { words, tone = 'mus' } = Astro.props;
+---
+
+<span class={`fp fp--${tone}`}>
+  {words.map((word, i) => (
+    <span class:list={['fp-page', 'bn-sheet', i === 0 && 'is-on']}>{word}</span>
+  ))}
+</span>
