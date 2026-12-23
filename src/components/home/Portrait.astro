@@ -1,0 +1,36 @@
+---
+// El retrato de «Quién soy»: los recortes sobre el tapete. Con movimiento lo dibuja la escena viva (lib/about/portrait.ts), que lo
+// arma con el scroll y lo entinta; sin él se ve ya pegado. Al tocarlo cambia de tintas.
+import ink from '../../assets/macb/portrait/ink.webp';
+import inkDense from '../../assets/macb/portrait/ink@2x.webp';
+import type { HomeView } from '../../lib/home-view';
+import '../../styles/portrait.css';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+---
+
+<figure class="pt" id={v.ids.portrait}>
+  <div class="pt-stage">
+    <div class="pt-box">
+      <img
+        class="pt-img"
+        src={ink.src}
+        srcset={`${ink.src} ${ink.width}w, ${inkDense.src} ${inkDense.width}w`}
+        sizes="(max-width: 700px) 90vw, (max-width: 1100px) 46vw, 660px"
+        width={ink.width}
+        height={ink.height}
+        alt={v.t.ab.photoAlt}
+        loading="lazy"
+        decoding="async"
+      />
+      <span class="pt-note" aria-hidden="true">
+        <span>{v.t.ab.portraitHint}</span>
+      </span>
+      <button type="button" class="pt-btn" aria-label={v.t.ab.portraitBtn} data-act={v.inkPortrait}></button>
+    </div>
+  </div>
+</figure>

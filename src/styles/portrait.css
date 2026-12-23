@@ -1,0 +1,117 @@
+/* ==========================================================================
+   El retrato que se arma (pt-) · Portrait.astro y scripts/lib/about/portrait.ts
+   De abajo hacia arriba: retrato (lienzo vivo o imagen), nota a mano y botón.
+   ========================================================================== */
+
+.pt {
+  position: relative;
+  margin: 0;
+}
+/* Acompaña a los textos mientras se arma. El margen negativo lo empareja con el saludo: arriba deja lugar para el menú. */
+.pt-stage {
+  --top: 84px;
+  position: sticky;
+  top: 0;
+  box-sizing: border-box;
+  display: grid;
+  align-content: center;
+  height: 100svh;
+  margin-top: calc(-1 * var(--top));
+  padding: var(--top) 0 24px;
+}
+.pt-box {
+  position: relative;
+  width: min(100%, calc((100svh - 108px) * 1468 / 1732));
+  margin: 0 auto;
+  aspect-ratio: 1468 / 1732;
+}
+.pt-img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(-2px 3px 2px rgba(8, 10, 20, 0.35)) drop-shadow(-9px 13px 14px rgba(8, 10, 20, 0.3));
+}
+
+/* Lienzo de la escena: llega casi hasta la orilla de la ventana para que las piezas sueltas quepan enteras. */
+.pt-gl {
+  --in: min(160px, max(var(--mg), calc((100cqi - 1344px) / 2)));
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(-1 * var(--in));
+  width: calc(100% + var(--in) + 100px);
+  height: 100%;
+  pointer-events: none;
+  animation: pt-in 0.4s ease-out;
+}
+@keyframes pt-in {
+  from {
+    opacity: 0;
+  }
+}
+.t-soul .pt-gl.is-2d,
+.t-soul .pt-img {
+  filter: brightness(0.9);
+}
+
+/* Escrita a mano en la tira cuadriculada (su caja en data/portrait.json): viaja con ella y sale al entintarse (--inked). */
+.pt-note {
+  position: absolute;
+  z-index: 2;
+  left: 65.3%;
+  top: 7.4%;
+  width: 36.6%;
+  height: 22.1%;
+  pointer-events: none;
+}
+.pt-note > span {
+  position: absolute;
+  inset: 13% 9% 33% 45%;
+  display: grid;
+  place-content: center;
+  rotate: -5deg;
+  font: 600 calc(clamp(1rem, 0.75rem + 0.72cqi, 1.45rem) * var(--k)) / 1 var(--ff-h);
+  color: #1d3357;
+  clip-path: inset(-20% calc((1 - var(--inked, 1)) * 110% - 10%) -20% -10%);
+}
+.pt-btn {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.macb .pt-btn:focus-visible {
+  outline-offset: 6px;
+}
+
+/* Con movimiento, el retrato lo dibuja la escena; si no se pudo cargar (is-still) queda la imagen. */
+.m-full .pt:not(.is-still) .pt-img {
+  display: none;
+}
+.m-full .pt:not(.is-live, .is-still) .pt-note,
+.pt.is-live .pt-img {
+  visibility: hidden;
+}
+
+/* ---------- Celular: sin fijar ---------- */
+@container macb (max-width: 700px) {
+  .pt-stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    margin-top: 0;
+    padding: 40px 0 62px;
+  }
+  .pt-box {
+    width: min(100%, 460px);
+  }
+  .pt-gl {
+    left: calc(-1 * var(--mg));
+    width: calc(100% + 2 * var(--mg));
+  }
+}
