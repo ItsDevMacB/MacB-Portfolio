@@ -1,0 +1,713 @@
+/* ==========================================================================
+   La frase · «Una persona, muuuchas ideas. Unas se tachan. Otras se pegan. Y las buenas se vuelven código.» (mo-)
+   Por omisión baja con la página (celular, movimiento reducido y texto grande) y todo está en su estado final. Con mouse y
+   pantalla ancha, al final del archivo, la sección se fija y la cámara recorre el tablero de lado: --mode se lo dice al script
+   (src/scripts/lib/moment), que es quien mueve letras, papelitos, cámara y aguja.
+   ========================================================================== */
+.moment {
+  --mode: tall;
+  /* Medida base: la columna mide 92. */
+  --u: min(1cqw, 7.6px);
+  --iw: calc(var(--u) * 24);
+  --nw: calc(var(--u) * 24);
+  --mark: var(--carT);
+  --floss: #2f5da8;
+  --tape-ink: rgb(244 236 212 / 0.78);
+  --shade: 27 26 24;
+  position: relative;
+  /* Cursos (2) trae fondo: los papelitos que brincan pasan por encima. */
+  z-index: 3;
+  color: var(--text);
+}
+.t-soul .moment {
+  --mark: #d8405c;
+  --floss: #86add2;
+  --tape-ink: rgb(226 217 190 / 0.62);
+  --shade: 0 0 0;
+}
+.moment-sticky {
+  position: relative;
+  overflow-x: clip;
+  padding: calc(var(--u) * 26) 0 calc(var(--u) * 24);
+}
+.mo-far {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.mo-world {
+  position: relative;
+  z-index: 1;
+}
+.mo-near {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.mo-near .stk {
+  position: absolute;
+  pointer-events: auto;
+}
+.mo-frag {
+  position: relative;
+  z-index: 1;
+  width: calc(var(--u) * 92);
+  margin-inline: auto;
+}
+
+/* ---------- Letras ---------- */
+.mo-line {
+  --fs: calc(var(--u) * 12.4);
+  margin: 0;
+  font-family: var(--ff-d);
+  font-weight: 900;
+  font-stretch: 100%;
+  font-size: var(--fs);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.mo-one {
+  --fs: calc(var(--u) * 10.4);
+  font-stretch: 114%;
+}
+.mo-many {
+  font-stretch: 96%;
+}
+.mo-many > span {
+  display: inline-block;
+}
+.mo-x {
+  transform-origin: 0 80%;
+}
+/* En angosto la palabra larga lleva menos letras, para que se lea completa. */
+.mo-many > .mo-x:nth-child(n + 7) {
+  display: none;
+}
+.mo-ideas {
+  margin-top: 0.16em;
+  padding-left: 1.9em;
+}
+/* Lugar para los papelitos que caen de la palabra. */
+.m-full:not(.k125, .k150, .is-long, .is-frozen) .mo-a {
+  padding-bottom: calc(var(--u) * 74);
+}
+
+/* ---------- Unas se tachan, otras se pegan ---------- */
+.mo-act {
+  display: grid;
+  gap: calc(var(--u) * 7);
+  margin-top: calc(var(--u) * 20);
+}
+.mo-act .mo-line {
+  --fs: min(calc(var(--u) * 18), calc(var(--u) * 140 / var(--n)));
+  display: grid;
+  justify-items: start;
+}
+.mo-stay .mo-line {
+  justify-items: end;
+}
+.mo-word {
+  position: relative;
+}
+.mo-strike {
+  position: absolute;
+  top: 55%;
+  right: -4%;
+  left: -3%;
+  height: 0.33em;
+  margin-top: -0.165em;
+  background: var(--mark);
+  -webkit-mask: url(../assets/macb/bench/strike.webp) center / 100% 100% no-repeat;
+  mask: url(../assets/macb/bench/strike.webp) center / 100% 100% no-repeat;
+}
+.mo-strike + .mo-strike {
+  top: 59%;
+  height: 0.24em;
+  scale: -1 1;
+  rotate: -2.6deg;
+}
+.mo-pair {
+  display: flex;
+  gap: calc(var(--u) * 6);
+  padding-inline: calc(var(--u) * 4);
+}
+.mo-stay .mo-pair {
+  justify-content: flex-end;
+}
+.mo-slip {
+  position: relative;
+  transform: rotate(-2.4deg);
+  transform-origin: 7% 16%;
+  filter: drop-shadow(-5px 9px 6px rgb(var(--shade) / 0.32));
+}
+.mo-slip-paper.bn-sheet {
+  --tone: var(--pas);
+  display: block;
+  padding: 0.04em 0.24em 0.15em 0.2em;
+  color: var(--ink);
+  clip-path: polygon(0.6% 5%, 34% 1%, 71% 4%, 99.6% 0, 100% 52%, 99% 97%, 61% 100%, 27% 96%, 0 99%, 1% 48%);
+}
+.mo-tape {
+  position: absolute;
+  top: -13%;
+  left: 50%;
+  width: 62%;
+  aspect-ratio: 3.4;
+  margin-left: -31%;
+  background:
+    linear-gradient(96deg, rgb(255 255 255 / 0.34), transparent 26%, rgb(255 255 255 / 0.2) 62%, transparent 82%),
+    repeating-linear-gradient(94deg, rgb(120 96 50 / 0.07) 0 2px, transparent 2px 5px), var(--tape-ink);
+  box-shadow: -2px 3px 3px rgb(var(--shade) / 0.2);
+  transform: rotate(-5deg);
+}
+.mo-slip .mo-tape {
+  top: -18%;
+  left: -7%;
+  width: 0.94em;
+  margin: 0;
+  transform: rotate(-38deg);
+}
+.mo-slip .mo-tape + .mo-tape {
+  right: -8%;
+  left: auto;
+  transform: rotate(34deg);
+}
+
+/* ---------- Las ideas: papelitos ---------- */
+.pp-mus {
+  --pp: #f0c32e;
+}
+.pp-rule {
+  --pp: #f6efdf;
+}
+.pp-grid {
+  --pp: #eef1ea;
+}
+.pp-kraft {
+  --pp: #c99f6e;
+}
+.pp-sky {
+  --pp: #9cc1de;
+}
+.pp-coral {
+  --pp: #eda488;
+}
+.pp-mint {
+  --pp: #b3d9ba;
+}
+.pp-star {
+  --pp: #ecdf6a;
+}
+.t-soul :is(.pp-mus, .pp-rule, .pp-grid, .pp-kraft, .pp-sky, .pp-coral, .pp-mint, .pp-star) .mo-face {
+  filter: brightness(0.9);
+}
+.mo-idea {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--iw);
+  height: calc(var(--iw) * 1.27);
+  pointer-events: none;
+}
+.mo-idea.is-cut {
+  --r: -7deg;
+}
+.mo-idea.is-cut + .mo-idea {
+  --r: 8deg;
+}
+.mo-idea.is-stick {
+  --r: 6deg;
+}
+.mo-idea.is-stick + .mo-idea {
+  --r: -5deg;
+}
+.mo-leaf,
+.mo-face,
+.mo-cast {
+  position: absolute;
+  inset: 0;
+}
+.mo-leaf,
+.mo-cast {
+  transform: rotate(var(--r, 0deg));
+}
+.mo-leaf {
+  transform-style: preserve-3d;
+}
+.mo-cast {
+  background: rgb(var(--shade) / 0.42);
+  filter: blur(5px);
+  translate: -3px 5px;
+}
+.mo-face {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  isolation: isolate;
+  backface-visibility: hidden;
+}
+.mo-face.bn-sheet {
+  --tone: var(--pp);
+}
+/* La luz llega de arriba a la derecha y cae en el papel, por debajo de la tinta. */
+.mo-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(208deg, rgb(255 255 255 / 0.34), transparent 34% 66%, rgb(20 16 12 / 0.16));
+  box-shadow: inset 0 0 0 1px rgb(20 16 12 / 0.07);
+}
+.is-code .mo-draw {
+  transform: rotateY(180deg);
+}
+.mo-draw {
+  --rule: transparent;
+}
+/* Renglones y cuadrícula, impresos. */
+:is(.pp-rule, .pp-grid) .mo-draw::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 15%, rgb(176 30 60 / 0.45) 15% 16.2%, transparent 16.2%),
+    repeating-linear-gradient(transparent 0 11.4%, rgb(47 93 168 / 0.34) 11.4% 12.4%);
+}
+.pp-grid .mo-draw::before {
+  background:
+    repeating-linear-gradient(transparent 0 9.2%, rgb(47 93 168 / 0.24) 9.2% 10%),
+    repeating-linear-gradient(90deg, transparent 0 11.7%, rgb(47 93 168 / 0.24) 11.7% 12.7%);
+}
+.mo-draw svg {
+  position: relative;
+  width: 66%;
+  overflow: visible;
+  /* Trazo de crayola, no de ícono. */
+  filter: url(#crayon);
+}
+.mo-draw path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mo-draw .is-blue {
+  color: #24508f;
+}
+.mo-draw .is-red {
+  color: #a81c39;
+}
+/* En ALMA el cartón es oscuro: ahí se dibuja con lápiz blanco. */
+.t-soul .pp-kraft .mo-draw {
+  color: #f3e8d3;
+}
+.mo-draw .mo-strike {
+  z-index: 1;
+  top: 50%;
+  right: -14%;
+  left: -14%;
+  height: 17%;
+  margin-top: -8.5%;
+  rotate: 52deg;
+}
+.mo-draw .mo-strike + .mo-strike {
+  top: 50%;
+  height: 15%;
+  rotate: -50deg;
+}
+.mo-letter {
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 800;
+  font-size: calc(var(--iw) * 0.98);
+  line-height: 1;
+  padding-bottom: 0.1em;
+}
+
+/* ---------- Y las buenas se vuelven código ---------- */
+.mo-c {
+  margin-top: calc(var(--u) * 24);
+}
+.mo-good {
+  --fs: calc(var(--u) * 11.1);
+  display: grid;
+}
+.mo-good span:nth-child(2) {
+  padding-left: 0.6em;
+}
+.mo-code {
+  --iw: min(calc(var(--u) * 68 / var(--cells)), calc(var(--u) * 15));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: calc(var(--u) * 9);
+}
+.mo-cells {
+  display: flex;
+  gap: calc(var(--iw) * 0.055);
+}
+.mo-brace {
+  flex: none;
+  height: calc(var(--iw) * 2.1);
+  aspect-ratio: 100 / 240;
+  margin-right: calc(var(--iw) * -0.06);
+  overflow: visible;
+}
+/* La que cierra es la misma, volteada. */
+.mo-brace[data-side='1'] {
+  order: 1;
+  margin: 0 0 0 calc(var(--iw) * -0.06);
+  scale: -1 1;
+}
+.mo-brace path {
+  fill: none;
+}
+.mo-brace-axis {
+  stroke: #fff;
+  stroke-width: 42;
+  stroke-dasharray: 1 1;
+}
+.mo-brace-cast {
+  stroke: rgb(var(--shade) / 0.46);
+  stroke-width: 22;
+  stroke-linecap: round;
+  filter: blur(1.6px);
+  transform: translate(-3px, 5px);
+}
+.mo-brace[data-side='1'] .mo-brace-cast {
+  transform: translate(3px, 5px);
+}
+.mo-floss {
+  stroke: var(--floss);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+}
+.mo-floss.is-1 {
+  stroke: color-mix(in srgb, var(--floss) 72%, #fff);
+}
+.mo-floss.is-2 {
+  stroke: color-mix(in srgb, var(--floss) 74%, #000);
+}
+
+/* ---------- El hilo y la aguja (los pone el script) ---------- */
+.mo-thread {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mo-thread path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.th-cast {
+  stroke: rgb(var(--shade) / 0.34);
+  stroke-width: 5;
+  transform: translate(-2px, 3px);
+}
+.th-base {
+  stroke: var(--floss);
+  stroke-width: 5;
+}
+.th-shine {
+  stroke: color-mix(in srgb, var(--floss) 48%, #fff);
+  stroke-width: 1.4;
+  transform: translate(0.8px, -0.9px);
+}
+/* El ojo de la aguja está a 11 % de su largo: ahí va el hilo y de ahí gira. */
+.mo-needle {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--nw) * -0.051);
+  left: calc(var(--nw) * -0.11);
+  width: var(--nw);
+  transform-origin: 11% 50%;
+  visibility: hidden;
+}
+
+/* ---------- Stickers y motivos ---------- */
+.mo-near .stk {
+  width: calc(var(--u) * 17);
+}
+.stk--mo-cerebro {
+  top: calc(var(--u) * -21);
+  right: 7%;
+}
+.stk--mo-cafe {
+  bottom: calc(var(--u) * -23);
+  left: 9%;
+}
+.stk--mo-nube,
+.stk--mo-estrella,
+.stk--mo-lapices,
+.stk--mo-garabato {
+  display: none;
+}
+.mo-rings,
+.mo-arc {
+  position: absolute;
+  width: clamp(210px, 26cqi, 420px);
+  opacity: 0.2;
+  overflow: visible;
+}
+.mo-rings circle {
+  fill: none;
+  filter: url(#crayon);
+}
+.mo-rings circle:nth-child(odd) {
+  stroke: var(--plum);
+  stroke-width: 18;
+}
+.mo-rings circle:nth-child(even) {
+  stroke: var(--pas);
+  stroke-width: 14;
+}
+.mo-r1 {
+  top: 3%;
+  left: 60%;
+}
+.mo-arc {
+  top: 38%;
+  left: -8%;
+}
+.mo-r2 {
+  top: 72%;
+  left: 66%;
+}
+.mo-arc g {
+  filter: url(#crayon);
+}
+.mo-arc rect:nth-child(4n + 1) {
+  fill: var(--och);
+}
+.mo-arc rect:nth-child(4n + 2) {
+  fill: var(--stone);
+}
+.mo-arc rect:nth-child(4n + 3) {
+  fill: var(--ter);
+}
+.mo-arc rect:nth-child(4n) {
+  fill: var(--fog);
+}
+.t-soul :is(.mo-rings, .mo-arc) {
+  opacity: 0.14;
+}
+.no-tex :is(.mo-rings circle, .mo-arc g, .mo-draw svg) {
+  filter: none;
+}
+
+/* ---------- Alto contraste ---------- */
+.hc :is(.mo-rings, .mo-arc, .mo-cast) {
+  display: none;
+}
+.hc .moment {
+  --mark: var(--text);
+}
+.hc .mo-face,
+.hc .mo-slip-paper {
+  clip-path: none;
+  outline: 2px solid var(--line);
+}
+
+/* ---------- Con mouse y pantalla ancha: la cámara recorre el tablero ---------- */
+@container macb (min-width: 1024px) {
+  @media (hover: hover) and (pointer: fine) and (min-height: 540px) {
+    .m-full:not(.k125, .k150, .is-long, .is-frozen) .moment:not(.is-still) {
+      --mode: wide;
+      --iw: min(9.2cqw, 14.7cqh);
+      --nw: clamp(84px, 8.6cqw, 138px);
+      height: 250cqh;
+
+      .moment-sticky {
+        position: sticky;
+        top: 0;
+        height: 100cqh;
+        padding: 0;
+      }
+      .mo-world {
+        position: absolute;
+        inset: 0;
+        transform-origin: 0 0;
+      }
+      .mo-frag {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100cqw;
+        height: 100cqh;
+        margin: 0;
+        padding: 0;
+      }
+      .mo-b {
+        left: 104cqw;
+      }
+      .mo-c {
+        left: 208cqw;
+      }
+      .mo-line {
+        position: absolute;
+      }
+
+      .mo-a .mo-line {
+        --fs: min(9.9cqw, 15.8cqh);
+        left: 5.6%;
+        padding: 0;
+      }
+      .mo-many > .mo-x:nth-child(n) {
+        display: inline-block;
+      }
+      .mo-one {
+        top: calc(52% - 1.6em);
+      }
+      .mo-many {
+        top: calc(52% - 0.54em);
+      }
+      .mo-a .mo-ideas {
+        margin: 0;
+        top: calc(52% + 0.56em);
+        right: 25%;
+        left: auto;
+      }
+
+      .mo-act {
+        display: contents;
+      }
+      .mo-act .mo-line {
+        --fs: min(8.2cqw, 13.2cqh, calc(118cqw / var(--all)));
+        display: flex;
+        gap: 0.24em;
+        align-items: baseline;
+      }
+      .mo-out .mo-line {
+        top: 15%;
+        left: 7%;
+      }
+      .mo-stay .mo-line {
+        top: 58%;
+        left: 21%;
+      }
+      /* Con el puntero encima se despegan un poco, como el retrato y las libretitas. */
+      .mo-leaf,
+      .mo-cast {
+        transition: translate 0.24s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+      .mo-leaf {
+        pointer-events: auto;
+      }
+      .mo-idea:hover .mo-leaf {
+        translate: 4px -8px;
+      }
+      .mo-idea:hover .mo-cast {
+        translate: -10px 15px;
+      }
+
+      .mo-pair {
+        display: contents;
+      }
+      .mo-pair .mo-idea {
+        position: absolute;
+      }
+      .mo-out .mo-idea {
+        top: 9%;
+        left: 83.4%;
+      }
+      .mo-out .mo-idea + .mo-idea {
+        top: 28%;
+        left: 88.6%;
+      }
+      .mo-stay .mo-idea {
+        top: 53%;
+        left: 4%;
+      }
+      .mo-stay .mo-idea + .mo-idea {
+        top: 72%;
+        left: 11%;
+      }
+
+      .mo-good {
+        --fs: min(8cqw, 12.9cqh);
+        top: 12.5%;
+        left: 14%;
+      }
+      .mo-good span:nth-child(2) {
+        padding-left: 1.5em;
+      }
+      .mo-code {
+        --iw: min(calc(58cqw / var(--cells)), 19cqh);
+        position: absolute;
+        top: 46%;
+        left: 0;
+        width: 100%;
+        margin: 0;
+      }
+
+      .mo-near .stk {
+        right: auto;
+        display: block;
+        width: 7.6cqw;
+      }
+      .stk--mo-cerebro {
+        top: 10%;
+        left: 5%;
+      }
+      .stk--mo-nube {
+        top: 9%;
+        left: 34%;
+      }
+      .stk--mo-lapices {
+        top: 80%;
+        left: 211cqw;
+      }
+      .stk--mo-garabato {
+        top: 82%;
+        left: 187cqw;
+      }
+      .stk--mo-estrella {
+        top: 83%;
+        left: 296.6cqw;
+      }
+      .stk--mo-cafe {
+        bottom: auto;
+        top: 13%;
+        left: 292cqw;
+      }
+      .mo-r1 {
+        top: 5%;
+        left: 62%;
+      }
+      .mo-arc {
+        top: 44%;
+        left: 92%;
+      }
+      .mo-r2 {
+        top: 8%;
+        left: 131%;
+      }
+    }
+  }
+}
+
+/* ---------- El hilo que baja a la agenda (lib/moment/tail.ts) ----------
+   Un pedazo cose la portadilla de Trabajos y otro, la escena fija; las dos van por debajo de las fotos y de la tapa. */
+.mo-tail {
+  --nw: clamp(84px, 8.6cqw, 138px);
+  --floss: #2f5da8;
+  --shade: 27 26 24;
+  position: absolute;
+  inset: 0;
+  z-index: 0; /* encierra la aguja, que trae su propio z-index */
+  overflow: clip;
+  pointer-events: none;
+}
+.t-soul .mo-tail {
+  --floss: #86add2;
+  --shade: 0 0 0;
+}

@@ -1,0 +1,33 @@
+---
+// Una idea de la frase: papelito con garabato. Las buenas traen su letra por el otro lado; las demás se tachan o se pegan con cinta.
+import { IDEAS, type Fate } from '../../data/ideas';
+
+interface Props {
+  /** Su turno al salir de la palabra. */
+  n: number;
+  fate: Fate;
+  letter?: string;
+}
+
+const { n, fate, letter } = Astro.props;
+const { paper, pen, d } = IDEAS[n % IDEAS.length];
+---
+
+<span class={`mo-idea is-${fate} pp-${paper}`} data-n={n} data-fate={fate}>
+  <i class="mo-cast"></i>
+  <span class="mo-leaf">
+    <span class:list={['mo-face mo-draw bn-sheet', paper === 'kraft' && 'is-kraft']}>
+      <svg viewBox="0 0 48 48" class={pen && `is-${pen}`}>
+        <path d={d}></path>
+      </svg>
+      {fate === 'cut' && (
+        <>
+          <i class="mo-strike" />
+          <i class="mo-strike" />
+        </>
+      )}
+    </span>
+    {letter && <span class:list={['mo-face mo-letter bn-sheet', paper === 'kraft' && 'is-kraft']}>{letter}</span>}
+  </span>
+  {fate === 'stick' && <i class="mo-tape"></i>}
+</span>
