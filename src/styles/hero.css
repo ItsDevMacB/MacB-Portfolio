@@ -1,0 +1,615 @@
+/* ==========================================================================
+   Hero · la mesa bajo la lámpara.
+   La lámpara es utilería (render 3D, docs/tools/bench) y su cabeza sigue al puntero. Las palabras son recortes: su sombra
+   se aleja de la lámpara y se marca más cuando la luz les pega (scripts/lib/hero/desk.ts mueve todo esto).
+   ========================================================================== */
+
+/* ---------- Medidas de la lámpara ----------
+   Caja de 22 × 26 cm. --lw: su ancho. --px y --py: del borde derecho y de arriba al cuello, sobre el que gira la cabeza. */
+.hero {
+  --lw: clamp(150px, 16cqi, max(264px, min(14cqi, 30svh)));
+  --lamp-y: calc(var(--nav-h) - 4px);
+  --px: calc(var(--lw) * 0.541);
+  --py: calc(var(--lamp-y) + var(--lw) * 0.391);
+}
+.hero-lamp {
+  position: absolute;
+  right: 0;
+  top: var(--lamp-y);
+  z-index: 7;
+  width: var(--lw);
+  aspect-ratio: 22 / 26;
+  pointer-events: none;
+}
+.hl-swing {
+  position: absolute;
+  inset: 0;
+  transform-origin: 100% 0;
+}
+.hl-swing img {
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+/* El brazo sigue 3 cm fuera de la pantalla: si se mece, no se le ve el corte. */
+.hl-arm {
+  position: absolute;
+  left: 40.91%;
+  top: -3.85%;
+  width: 72.73%;
+  height: auto;
+  filter: drop-shadow(-10px 16px 9px rgba(27, 26, 24, 0.2));
+}
+.hl-head {
+  position: absolute;
+  left: 2.73%;
+  top: 19.62%;
+  width: 59.09%;
+  aspect-ratio: 1;
+  transform-origin: 73.08% 26.92%;
+  will-change: transform;
+  transition: transform 0.95s var(--follow);
+}
+.hl-shade {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(-12px 20px 12px rgba(27, 26, 24, 0.24));
+  transition: scale 0.14s var(--ease-out);
+}
+.hl-shade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.t-soul .hl-arm,
+.t-soul .hl-shade {
+  filter: brightness(0.9) drop-shadow(-10px 18px 14px rgba(0, 0, 0, 0.5));
+}
+.hl-head:has(.hl-btn:active) .hl-shade {
+  scale: 0.975;
+}
+/* El foco prendido es el mismo render con luz adentro: solo se funde encima. */
+.hl-lit {
+  opacity: 0;
+  transition: opacity 0.16s linear;
+}
+.hero-lamp.is-on .hl-lit {
+  opacity: 1;
+}
+.hl-btn {
+  position: absolute;
+  inset: 19% 15% 1% 5%;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.hl-btn:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------- Luz ----------
+   Lo que queda lejos de la lámpara se apaga; así el haz se nota también en MENTE. Se pierde antes del borde de abajo,
+   que es donde empieza la tira que cortan las tijeras. */
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(88% 128% at 86% 14%, rgba(94, 66, 34, 0) 26%, rgba(94, 66, 34, 0.24));
+  -webkit-mask: linear-gradient(#000 58%, transparent 97%);
+  mask: linear-gradient(#000 58%, transparent 97%);
+  opacity: 0;
+  transition: opacity 0.22s linear;
+}
+.hero:has(.hero-lamp.is-on) .hero-bg::before {
+  opacity: 1;
+}
+.t-soul .hero-bg::before,
+.hc .hero-bg::before {
+  display: none;
+}
+/* Va en su propia capa, hermana de la frase: dentro de la lámpara quedaba aislada y la mezcla no tocaba el papel.
+   Nace en el cuello y la tapa la pantalla: por eso sale del ancho exacto de la boca. */
+.hero-beam {
+  position: absolute;
+  right: var(--px);
+  top: var(--py);
+  z-index: 6;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: overlay;
+  will-change: transform, opacity;
+  transition: transform 0.95s var(--follow);
+}
+.hb-cone {
+  --bh: max(360px, calc(100cqh - var(--nav-h) - 90px));
+  position: absolute;
+  right: calc(var(--lw) * 0.048);
+  top: calc(var(--lw) * 0.072);
+  height: var(--bh);
+  aspect-ratio: 2.1;
+  background: conic-gradient(
+    from 0deg at 100% 0,
+    transparent 0 190deg,
+    rgba(255, 243, 214, 0.34) 201deg,
+    rgba(255, 250, 234, 0.7) 216deg 232deg,
+    rgba(255, 243, 214, 0.34) 247deg,
+    transparent 258deg
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side at 100% 0,
+    #000 12%,
+    rgba(0, 0, 0, 0.72) 42%,
+    rgba(0, 0, 0, 0.3) 72%,
+    transparent
+  );
+  mask: radial-gradient(
+    farthest-side at 100% 0,
+    #000 12%,
+    rgba(0, 0, 0, 0.72) 42%,
+    rgba(0, 0, 0, 0.3) 72%,
+    transparent
+  );
+}
+/* Resplandor de la boca de la pantalla sobre la mesa. */
+.hb-glow {
+  position: absolute;
+  right: calc(var(--lw) * 0.213);
+  top: calc(var(--lw) * 0.239);
+  width: calc(var(--lw) * 1.9);
+  aspect-ratio: 1;
+  translate: 50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 232, 178, 0.9), rgba(255, 236, 190, 0.28) 44%, transparent);
+}
+.t-soul .hero-beam {
+  mix-blend-mode: screen;
+}
+.t-soul .hb-cone {
+  background: conic-gradient(
+    from 0deg at 100% 0,
+    transparent 0 190deg,
+    rgba(255, 201, 122, 0.22) 201deg,
+    rgba(255, 216, 158, 0.42) 216deg 232deg,
+    rgba(255, 201, 122, 0.22) 247deg,
+    transparent 258deg
+  );
+}
+.t-soul .hb-glow {
+  background: radial-gradient(closest-side, rgba(255, 206, 134, 0.5), rgba(255, 190, 110, 0.14) 46%, transparent);
+}
+.hero-beam.is-on {
+  opacity: 1;
+}
+/* Celular: la lámpara queda casi encima de la frase y a toda luz «caos» perdía contraste. */
+@container macb (max-width: 700px) {
+  .hero-beam.is-on {
+    opacity: 0.5;
+  }
+  .t-soul .hero-beam.is-on {
+    opacity: 0.8;
+  }
+}
+.hc .hero-beam {
+  display: none;
+}
+
+/* ---------- Planos ----------
+   Cada sticker se corre un poco con el puntero según qué tan cerca está de quien mira. */
+.hero .stk-boil {
+  transition: translate 1.15s var(--follow);
+}
+/* En un monitor grande crecen con la frase. */
+@container macb (min-width: 1900px) {
+  .hero {
+    --ks: 1.18;
+  }
+}
+@container macb (min-width: 2400px) {
+  .hero {
+    --ks: 1.45;
+  }
+}
+
+/* ---------- Palabras ----------
+   .hero-say junta la frase, el botón de «caos» y su nota. Al subir la hoja los recortes se despegan de la mesa y se van por
+   arriba (desk.ts): mientras tanto pasan por encima de los stickers, y ya que se fueron no queda nada que tocar ahí. */
+.hero-say {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.hero-say:is(.is-noting, .is-over) {
+  z-index: 5;
+}
+.hero-say.is-over .ch-btn {
+  visibility: hidden;
+}
+.hero-say.is-over :is(.w, .w-sh .fiber) {
+  will-change: transform;
+}
+.hero-say.is-gone {
+  visibility: hidden;
+}
+/* Tres renglones, todas las palabras del mismo tamaño. El tamaño se topa al ancho disponible para que la frase nunca se
+   salga, ni con «Texto más grande»: el renglón más ancho («creativo de») mide unos 7.5 em. */
+.phrase {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 14px);
+  translate: -50% -50%;
+  z-index: 3;
+  margin: 0;
+  width: min(94%, max(1640px, 9em));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.03em;
+  font-family: var(--ff-d);
+  /* Pasado de 1650 px sigue creciendo, mientras la altura alcance: en un monitor grande no queda perdida al centro. */
+  font-size: min(clamp(3.4rem, 0.6rem + 8.2cqi, max(9rem, min(8.2cqi, 17svh))), calc((100cqi - 48px) / 7.8));
+  line-height: 0.92;
+  font-weight: 900;
+}
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.04em 0.14em;
+}
+/* Celular: las palabras se acomodan solas; la más larga («mente») mide unos 5.1 em. El ancho va explícito porque con
+   left: 50% uno automático se encoge a la mitad del hero. */
+@container macb (max-width: 700px) {
+  .phrase {
+    top: 46%;
+    width: min(92%, 7.6em);
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 0.08em 0.12em;
+    font-size: min(clamp(3rem, 1rem + 9cqi, 5rem), calc((100cqi - 28px) / 5.4));
+  }
+  .line {
+    display: contents;
+  }
+}
+/* .w guarda el lugar y el giro de cada recorte; .w-in es el papel y .w-sh su sombra, aparte para que se separen al
+   levantarlo. .w-sh se corre con la luz; su .fiber, con la altura del papel. */
+.w {
+  position: relative;
+  display: inline-grid;
+  pointer-events: auto;
+}
+.w > span {
+  grid-area: 1 / 1;
+}
+.w-in {
+  display: grid;
+  will-change: transform;
+}
+.w-in > span {
+  grid-area: 1 / 1;
+}
+/* Papel con fibra y con la luz de arriba a la derecha: esa orilla brilla y la contraria se apaga. */
+.w .fiber {
+  background: var(--fiber);
+  filter: drop-shadow(-0.6px 1.2px 0.8px rgba(27, 26, 24, 0.34));
+}
+.w .paper {
+  background:
+    linear-gradient(214deg, rgba(255, 253, 244, 0.4), rgba(255, 253, 244, 0) 44%, rgba(60, 42, 22, 0.05)),
+    image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x) 0 0 / 384px,
+    var(--wbg, var(--sheet));
+  background-blend-mode: normal, soft-light, normal;
+}
+.w .txt {
+  position: relative;
+  padding: 0.07em 0.22em 0.1em;
+  color: var(--ink);
+  line-height: 0.95;
+  white-space: nowrap;
+}
+.w-sh {
+  opacity: 0.4;
+  transform: translate(-0.045em, 0.05em);
+  filter: blur(0.05em);
+  will-change: transform, opacity;
+  transition: 0.95s var(--follow);
+  transition-property: transform, opacity;
+}
+.hero:has(.hero-lamp.is-on) .w-sh {
+  opacity: 0.55;
+  transform: translate(-0.07em, 0.08em);
+}
+.t-soul .hero .w-sh {
+  opacity: 0.75;
+}
+.w-sh .fiber {
+  position: absolute;
+  inset: 0;
+  background: #2a2015;
+  filter: none;
+}
+.t-soul .w-sh .fiber {
+  background: #000;
+}
+/* El blanco de los recortes es un pelo más claro que la mesa, para que se despeguen de ella. */
+.b-paper {
+  --wbg: #fbf7ec;
+}
+.b-mus {
+  --wbg: var(--mus);
+}
+.b-cob {
+  --wbg: var(--cob);
+}
+.b-pas {
+  --wbg: var(--pas);
+}
+.b-but {
+  --wbg: var(--but);
+}
+.b-ter {
+  --wbg: var(--terL);
+}
+.b-cob .txt {
+  color: var(--sheet);
+}
+.t-soul .b-paper {
+  --wbg: #e4dcca;
+}
+.t-soul .b-mus {
+  --wbg: var(--musN);
+}
+.t-soul .b-cob {
+  --wbg: var(--cobN);
+}
+.t-soul .b-pas {
+  --wbg: #7fa3c2;
+}
+.t-soul .b-but {
+  --wbg: #cfc36e;
+}
+.t-soul .b-cob .txt {
+  color: var(--ink);
+}
+/* «Caos» va en cobalto, subrayado con crayón. */
+.w.is-it .txt {
+  color: var(--cob);
+}
+.w-crayon {
+  position: absolute;
+  left: 6%;
+  bottom: 0.05em;
+  width: 88%;
+  height: 0.22em;
+  overflow: visible;
+  pointer-events: none;
+}
+.w-crayon path {
+  fill: none;
+  stroke: var(--cob);
+  stroke-width: 7;
+  stroke-linecap: round;
+  opacity: 0.85;
+  filter: url(#crayon);
+}
+.no-tex .w-crayon path {
+  filter: none;
+}
+.no-tex .w .paper {
+  background: var(--wbg, var(--sheet));
+}
+.hc :is(.w-sh, .w-crayon) {
+  display: none;
+}
+.hc .w {
+  outline: 3px solid var(--text);
+  outline-offset: -3px;
+}
+.hc .w .paper {
+  background: var(--surface);
+}
+.hc .w .txt {
+  color: var(--text);
+}
+
+/* ---------- «Caos»: el desorden que se acomoda ----------
+   Las letras se sueltan como recortes de revista, cambian de lugar y vuelven. Las parte lib/eraser.ts (.er-ch). */
+.er-ch.is-chip {
+  position: relative;
+  z-index: 1;
+  color: var(--chip-ink);
+}
+.er-ch.is-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0.02em -0.06em -0.04em;
+  z-index: -1;
+  background: var(--chip);
+  clip-path: polygon(3% 5%, 34% 0, 71% 4%, 98% 2%, 100% 47%, 96% 97%, 62% 100%, 27% 95%, 2% 99%, 0 52%);
+}
+/* Botón real sobre la palabra (la frase va oculta para lectores de pantalla y se lee completa en el h1). */
+.ch-btn {
+  position: absolute;
+  z-index: 3;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: help;
+  pointer-events: auto;
+}
+.ch-btn:focus-visible {
+  outline-offset: 2px;
+}
+/* La nota estaba metida detrás del recorte: sale hacia arriba, por debajo de él. El corte del espacio la esconde. */
+.ch-slot {
+  position: absolute;
+  z-index: 2;
+  clip-path: inset(-60px -60px 0);
+}
+.ch-slot.is-below {
+  z-index: 4;
+  clip-path: inset(0 -60px -60px);
+}
+.ch-note {
+  box-sizing: border-box;
+  width: 320px;
+  margin: 0;
+  padding: 14px 20px 38px;
+  color: var(--ink);
+  font: 500 max(1.16rem, var(--kb)) / 1.36 var(--ff-h);
+  /* Los renglones van a la medida de la letra: el texto siempre se apoya en ellos. */
+  background:
+    linear-gradient(transparent calc(100% - 1px), rgba(47, 93, 168, 0.24) 0) 0 12px / 100% 1.36em,
+    #fffbee;
+  box-shadow:
+    0 0 0 1px rgba(27, 26, 24, 0.06),
+    -6px 9px 14px -4px rgba(27, 26, 24, 0.32);
+  rotate: -1.6deg;
+  visibility: hidden;
+}
+.ch-note.is-out {
+  visibility: visible;
+  pointer-events: auto;
+}
+/* Celular: arriba comparte renglón con la lámpara, así que se angosta para no taparla. */
+@container macb (max-width: 700px) {
+  .ch-slot:not(.is-below) .ch-note {
+    width: calc(100cqi - var(--lw) - 20px);
+  }
+}
+.ch-slot.is-below .ch-note {
+  padding: 34px 20px 16px;
+  background-position:
+    0 32px,
+    0 0;
+}
+.t-soul .ch-note {
+  background-color: #efe7d4;
+  box-shadow: -6px 12px 20px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Mano que enseña a arrastrar (una sola vez) ---------- */
+.hero-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  width: 62px;
+  height: 62px;
+  pointer-events: none;
+  opacity: 0;
+}
+.hero-hand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hh-cut {
+  fill: #fbf7ec;
+  stroke: #fbf7ec;
+  stroke-width: 12;
+  stroke-linejoin: round;
+}
+.hh-skin {
+  fill: #e8b48f;
+  stroke: #1b1a18;
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.hh-line {
+  fill: none;
+  stroke: #1b1a18;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* ---------- Garabato que invita a tocar la lámpara ----------
+   Se dibuja al llegar y se borra la primera vez que alguien la prende o la apaga. */
+.hl-hint {
+  position: absolute;
+  left: -8%;
+  top: 74%;
+  width: 42%;
+  scale: -1 1;
+  overflow: visible;
+  pointer-events: none;
+  color: var(--acc);
+  transition: opacity 0.3s var(--ease-out);
+}
+/* En inglés el primer renglón llega hasta ahí: la flecha va del otro lado. */
+.hl-hint:lang(en) {
+  left: 52%;
+  top: 68%;
+  width: 34%;
+  scale: none;
+  rotate: -22deg;
+}
+.hl-hint path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  filter: url(#wobble);
+}
+.hero-lamp.is-hinting .hl-hint path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hero-lamp.is-hinting .hl-hint path:nth-child(2) {
+  transition-duration: 0.3s;
+  transition-delay: 0.75s;
+}
+.hero-lamp.is-hinting .hl-hint {
+  animation: boil 0.3s steps(1, end) infinite;
+}
+.hero-lamp.is-hint-out .hl-hint {
+  opacity: 0;
+}
+.no-tex .hl-hint path {
+  filter: none;
+}
+.m-paused .hero-lamp.is-hinting .hl-hint {
+  animation-play-state: paused;
+}
+:is(.m-reduced, .is-frozen) .hero-lamp.is-hinting .hl-hint {
+  animation: none;
+}
+.m-reduced .hl-hint path {
+  transition-duration: 0.15s !important;
+}
+/* Sin movimiento la luz se queda quieta y pareja: nada la mueve. */
+:is(.m-reduced, .is-frozen) :is(.hl-lit, .hl-shade) {
+  transition: none;
+}
+
+/* Ventana ancha y baja (celular en horizontal, navegador con poca altura): la franja de abajo queda pegada a la frase. El café
+   pasa a la columna izquierda, la goma al hueco entre «baja» y los botones, y se va la nota, que tapaba «mente». */
+@media (min-width: 701px) and (max-height: 640px) {
+  .hero .stk.stk--cafe {
+    --x: 6.5%;
+    --y: 70%;
+    --w: 88px;
+  }
+  .hero .stk.stk--goma {
+    --x: calc(50% + 74px);
+    --y: 88%;
+    --w: 96px;
+  }
+  .hero .er-note.er-note--hero {
+    display: none;
+  }
+}
