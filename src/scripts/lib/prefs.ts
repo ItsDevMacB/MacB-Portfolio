@@ -11,6 +11,8 @@ export interface Prefs {
   scale: TextScale;
   cursorFx: boolean;
   textures: boolean;
+  /** Escenas en WebGL. Apagado, las mismas escenas usan su versión en CSS. */
+  fx3d: boolean;
   legible: boolean;
   classicSb: boolean;
   sound: boolean;
@@ -33,6 +35,7 @@ export function defaultPrefs(): Prefs {
     scale: 100,
     cursorFx: true,
     textures: true,
+    fx3d: true,
     legible: false,
     classicSb: false,
     sound: true,
@@ -83,6 +86,7 @@ export function applyPrefClasses(root: HTMLElement, prefs: Prefs): void {
   c.toggle('hc', prefs.hc);
   if (prefs.scale !== 100) c.add(`k${prefs.scale}`);
   c.toggle('no-tex', !prefs.textures);
+  c.toggle('no-3d', !prefs.fx3d);
   c.toggle('sb', prefs.classicSb);
 }
 
