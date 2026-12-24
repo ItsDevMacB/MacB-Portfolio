@@ -405,13 +405,7 @@
   rotate: -2.4deg;
 }
 .worn--faq .wn-rip {
-  top: clamp(230px, 23.4cqw, 350px);
-}
-.worn--faq .wn-sketch {
-  top: clamp(240px, 21.5cqw, 330px);
-  left: 42%;
-  width: min(19cqw, 272px);
-  rotate: 3deg;
+  top: clamp(270px, 27cqw, 400px);
 }
 /* La carta va en una columna: su papel llega a las orillas de la pantalla. */
 .worn--mail {
@@ -441,19 +435,21 @@
 .t-soul .wn-tape {
   opacity: 0.55;
 }
+/* Entre la bajada y el tablero, y más chica para no llegar a la nota de la goma. */
+@container macb (max-width: 1360px) {
+  .worn--faq .wn-rip {
+    top: calc(var(--head) + 1.8 * var(--title) + 86px);
+    width: 200px;
+  }
+}
 @container macb (max-width: 700px) {
   .worn--creds .wn-sketch,
   .worn--mail .wn-sketch {
     width: 214px;
   }
-  /* Aquí el «?» de crayón va a la izquierda: la rasgadura entra por el otro lado y el boceto no cabe. */
-  .worn--faq .wn-sketch {
-    display: none;
-  }
+  /* Entre la bajada y el tablero no cabe. */
   .worn--faq .wn-rip {
-    right: 0;
-    left: auto;
-    transform: scaleX(-1);
+    display: none;
   }
 }
 :is(.no-tex, .hc) .worn {

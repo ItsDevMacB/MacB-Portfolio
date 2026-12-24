@@ -1,0 +1,76 @@
+---
+// El «?» de Preguntas, hecho como se hace un dibujo: el boceto a lápiz con sus guías, el color encima y, al final, la goma que se
+// lleva el lápiz a tallones (scripts/lib/faq/ask.ts). Sin escena queda lo último: el signo terminado y el papel limpio. Decorativo.
+import lead from '../../assets/macb/bench/ask-lead.avif';
+import wax from '../../assets/macb/bench/ask-wax.avif';
+
+type Dot = readonly [x: number, y: number];
+
+/** Los dos dibujos comparten este lienzo. */
+const W = 760;
+const H = 860;
+const CENTER: Dot = [380, 292];
+
+/** Por dónde rellena el crayón: en zigzag de una orilla a la otra, por el gancho y luego por el cuello. */
+const hook: Dot[] = Array.from({ length: 36 }, (_, i) => {
+  const at = ((-184 + i * 6.8) * Math.PI) / 180;
+  const r = i % 2 ? 182 : 92;
+  return [CENTER[0] + r * Math.cos(at), CENTER[1] + r * Math.sin(at)];
+});
+const neck: Dot[] = [
+  [398, 402],
+  [488, 448],
+  [376, 436],
+  [464, 474],
+  [360, 476],
+  [450, 508],
+  [348, 520],
+  [442, 546],
+  [340, 566],
+  [436, 578],
+];
+const spot: Dot[] = [
+  [336, 634],
+  [442, 622],
+  [336, 662],
+  [444, 650],
+  [338, 692],
+  [442, 680],
+  [346, 720],
+  [432, 710],
+];
+const line = (dots: readonly Dot[]): string => `M${dots.map(([x, y]) => `${x.toFixed(0)} ${y.toFixed(0)}`).join('L')}`;
+
+/** Virutas que deja la goma: lugar en el lienzo, giro y tamaño. */
+const CRUMBS = [
+  [142, 214, 20, 1],
+  [566, 196, 130, 0.8],
+  [98, 402, 70, 0.9],
+  [604, 372, 200, 1.1],
+  [226, 498, 310, 0.8],
+  [548, 520, 40, 1],
+  [148, 610, 160, 1.1],
+  [286, 598, 95, 0.8],
+  [566, 640, 250, 1],
+  [204, 752, 15, 1.2],
+  [474, 768, 120, 0.9],
+  [312, 792, 290, 1.1],
+  [598, 776, 60, 1],
+] as const;
+---
+
+<div class="ask" id="faq-mark" data-lead={lead.src} aria-hidden="true">
+  <svg class="ask-wax" viewBox={`0 0 ${W} ${H}`}>
+    <mask id="ask-fill" maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+      <path class="ask-go" d={line([...hook, ...neck])} pathLength="1"></path>
+      <path class="ask-go" d={line(spot)} pathLength="1"></path>
+    </mask>
+    <image href={wax.src} width={W} height={H} />
+  </svg>
+  <canvas class="ask-lead" width="0" height="0"></canvas>
+  <svg class="ask-crumbs" viewBox={`0 0 ${W} ${H}`}>
+    {CRUMBS.map(([x, y, turn, size]) => (
+      <path d="M-13 3Q-3-10 13 1" transform={`translate(${x} ${y}) rotate(${turn}) scale(${size})`}></path>
+    ))}
+  </svg>
+</div>

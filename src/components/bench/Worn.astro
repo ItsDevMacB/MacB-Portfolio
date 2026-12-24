@@ -2,7 +2,6 @@
 // La hoja clara, vivida, sin exagerar: lo que quedó del boceto de cada sección al pasarle la goma, una esquina que estuvo doblada
 // y una sola rasgadura, pegada con cinta. Decorativo y quieto; va detrás de todo (bench.css, «Papel gastado»).
 import type { ImageMetadata } from 'astro';
-import ask from '../../assets/macb/bench/wear-ask.avif';
 import mail from '../../assets/macb/bench/wear-mail.avif';
 import rip from '../../assets/macb/bench/wear-rip.avif';
 import ticket from '../../assets/macb/bench/wear-ticket.avif';
@@ -13,7 +12,7 @@ interface Props {
 }
 
 interface Wear {
-  sketch: ImageMetadata;
+  sketch?: ImageMetadata;
   /** Esquina que estuvo doblada. */
   ear?: boolean;
   /** La rasgadura: una en toda la página. */
@@ -22,7 +21,7 @@ interface Wear {
 
 const WEAR: Record<Props['where'], Wear> = {
   creds: { sketch: ticket, ear: true },
-  faq: { sketch: ask, torn: true },
+  faq: { torn: true },
   mail: { sketch: mail, ear: true },
 };
 
@@ -31,15 +30,17 @@ const { sketch, ear = false, torn = false } = WEAR[where];
 ---
 
 <div class={`worn worn--${where}`} aria-hidden="true">
-  <img
-    class="wn-sketch"
-    src={sketch.src}
-    width={sketch.width / 2}
-    height={sketch.height / 2}
-    alt=""
-    loading="lazy"
-    decoding="async"
-  />
+  {sketch && (
+    <img
+      class="wn-sketch"
+      src={sketch.src}
+      width={sketch.width / 2}
+      height={sketch.height / 2}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  )}
   {ear && <i class="wn-ear"></i>}
   {torn && (
     <span class="wn-rip">
