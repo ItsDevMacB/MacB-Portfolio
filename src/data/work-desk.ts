@@ -1,4 +1,4 @@
-// Escritorio alrededor de la agenda de Trabajos (components/home/Work.astro, scripts/lib/work-book.ts).
+// Escritorio alrededor de la agenda de Trabajos (components/home/Work.astro, scripts/lib/work/desk.ts).
 // Lo comparten el markup (estado inicial, la tapa) y la animación (los estados siguientes).
 
 /**

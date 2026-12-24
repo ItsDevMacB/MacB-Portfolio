@@ -1,0 +1,55 @@
+---
+// Tapa de la agenda: piel (MENTE) o lona (ALMA) cosida a la orilla, con esquineros y portaetiquetas de latón y una liga que se suelta
+// antes de abrir. Gira rígida sobre el lomo y tiene canto (.cv-edge): mientras sube se ve su grosor. Es adorno: el nombre de la sección
+// ya lo dice la portadilla. Estilos: work-cover.css. Movimiento: scripts/lib/work/book.ts.
+import type { HomeView } from '../../lib/home-view';
+import Sticker from '../macb/Sticker.astro';
+
+interface Props {
+  v: HomeView;
+}
+
+const { cover } = Astro.props.v.t.w;
+---
+
+<div class="pg pg-cover" data-pg="0" aria-hidden="true">
+  <div class="pg-face pg-front cv">
+    <i class="cv-seam"></i>
+    <i class="cv-ring"></i>
+    <div class="cv-label">
+      <span class="cv-t">{cover.title}</span>
+    </div>
+    <span class="cv-stk cv-globo">
+      <Sticker kind="globo" />
+    </span>
+    <span class="cv-stk cv-star">
+      <Sticker kind="estrella" />
+    </span>
+    <span class="cv-stk cv-pens">
+      <Sticker kind="lapices" />
+    </span>
+    <!-- Solo en la tapa vertical (tableta), donde sobra cartón. -->
+    <span class="cv-stk cv-foco">
+      <Sticker kind="foco" />
+    </span>
+    <span class="cv-stk cv-cafe">
+      <Sticker kind="cafe" />
+    </span>
+    <p class="cv-open hand">
+      {cover.open}
+      <svg viewBox="0 0 60 70">
+        <path d="M12 6C34 10 44 30 30 56M18 46c4 4 8 8 12 14 4-7 9-11 15-15"></path>
+      </svg>
+    </p>
+    <i class="cv-corner is-l"></i>
+    <i class="cv-corner is-r"></i>
+    <!-- La liga va en dos mitades: así se dobla en «V» cuando se jala de en medio (scripts/lib/work/props.ts, makeBand). -->
+    <span class="cv-band">
+      <i></i>
+      <i></i>
+    </span>
+    <span class="pg-dim"></span>
+  </div>
+  <div class="pg-face pg-rev"></div>
+  <span class="cv-edge"></span>
+</div>

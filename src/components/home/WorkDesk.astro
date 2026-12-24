@@ -1,0 +1,159 @@
+---
+// El escritorio alrededor de la agenda (solo escritorio ancho; scripts/lib/work/desk.ts) es su backstage. A la izquierda, cómo se hace
+// cada hoja: el cartón del que salen sus botones, pines y stickers, el pegamento (se destapa cuando se abre la agenda) y las tijeras de
+// sus recortes. A la derecha, dónde vas: el block de post-its (se arranca uno y en el de abajo se dibuja la marca del proyecto), el
+// abanico con su paleta y el sacapuntas. Los recortes y las virutas se acumulan. Las piezas están quietas sobre la mesa: solo cambian
+// durante una vuelta de hoja o junto a su capa. Estilos: work-desk.css.
+import type { ImageMetadata } from 'astro';
+import Sticker from '../macb/Sticker.astro';
+import { PC_RECTS } from '../../data/pixel-pc';
+import { FAN, NOTE_LOGOS, SCRAPS, SHAVINGS } from '../../data/work-desk';
+import blade1 from '../../assets/macb/bench/snips-a.avif';
+import blade1x2 from '../../assets/macb/bench/snips-a@2x.avif';
+import blade2 from '../../assets/macb/bench/snips-b.avif';
+import blade2x2 from '../../assets/macb/bench/snips-b@2x.avif';
+import bar from '../../assets/macb/bench/glue-bar.avif';
+import bar2 from '../../assets/macb/bench/glue-bar@2x.avif';
+import body from '../../assets/macb/bench/glue-body.avif';
+import body2 from '../../assets/macb/bench/glue-body@2x.avif';
+import cap from '../../assets/macb/bench/glue-cap.avif';
+import cap2 from '../../assets/macb/bench/glue-cap@2x.avif';
+import clip from '../../assets/macb/bench/clip.avif';
+import clip2 from '../../assets/macb/bench/clip@2x.avif';
+import plus from '../../assets/macb/bench/pin-plus.avif';
+import plus2 from '../../assets/macb/bench/pin-plus@2x.avif';
+import bolt from '../../assets/macb/bench/pin-bolt.avif';
+import bolt2 from '../../assets/macb/bench/pin-bolt@2x.avif';
+import sharp from '../../assets/macb/bench/sharpener.avif';
+import sharp2 from '../../assets/macb/bench/sharpener@2x.avif';
+import curl0 from '../../assets/macb/bench/shaving-0.avif';
+import curl1 from '../../assets/macb/bench/shaving-1.avif';
+import curl2 from '../../assets/macb/bench/shaving-2.avif';
+
+/** Imagen de adorno en una y dos densidades. */
+const art = (one: ImageMetadata, two: ImageMetadata) => ({
+  src: one.src,
+  srcset: `${one.src} 1x, ${two.src} 2x`,
+  alt: '',
+  loading: 'lazy' as const,
+  decoding: 'async' as const,
+});
+const curls = [curl0, curl1, curl2];
+---
+
+<div class="wk-desk" aria-hidden="true">
+  <i class="wd-ring"></i>
+  {(['l', 'r'] as const).map((side) => (
+    <div class={`wd-scraps is-${side}`}>
+      {SCRAPS.filter((s) => s.side === side).map((s) => (
+        <i
+          class={`wd-scrap k-${s.k}`}
+          data-sheet={s.sheet}
+          style={`--c:${s.c};--r:${s.r}deg;left:${s.x}%;top:${s.y}%;width:${s.w}%`}
+        ></i>
+      ))}
+    </div>
+  ))}
+  <div class="wd-sheet">
+    <img class="wd-clip" {...art(clip, clip2)} />
+    <div class="wd-sheet-in">
+      <span class="wd-slot">
+        <i class="wd-peel wd-dot nd-g" data-peel="1"></i>
+      </span>
+      <span class="wd-slot">
+        <i class="wd-peel wd-dot nd-r" data-peel="1"></i>
+      </span>
+      <span class="wd-slot">
+        <i class="wd-peel wd-dot nd-n" data-peel="1"></i>
+      </span>
+      <span class="wd-slot">
+        <img class="wd-peel wd-pin" data-peel="2" {...art(plus, plus2)} />
+      </span>
+      <span class="wd-slot">
+        <img class="wd-peel wd-pin" data-peel="2" {...art(bolt, bolt2)} />
+      </span>
+      <span class="wd-slot">
+        <i class="wd-dot nd-g"></i>
+      </span>
+      <span class="wd-slot is-wide">
+        <span class="wd-peel" data-peel="3">
+          <svg viewBox="-6 -6 252 202" shape-rendering="crispEdges">
+            {PC_RECTS.map((r) => (
+              <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>
+            ))}
+          </svg>
+        </span>
+      </span>
+      <span class="wd-slot">
+        <span class="wd-peel is-star" data-peel="3">
+          <Sticker kind="estrellita" />
+        </span>
+      </span>
+      <span class="wd-slot">
+        <i class="wd-dot nd-r"></i>
+      </span>
+      <span class="wd-slot">
+        <i class="wd-dot nd-n"></i>
+      </span>
+      <span class="wd-slot">
+        <i class="wd-dot nd-g"></i>
+      </span>
+    </div>
+  </div>
+  <div class="wd-scissors">
+    <img class="wd-blade" {...art(blade2, blade2x2)} />
+    <img class="wd-blade" {...art(blade1, blade1x2)} />
+  </div>
+  <div class="wd-glue">
+    <img class="wd-glue-bar" {...art(bar, bar2)} />
+    <img class="wd-glue-body" {...art(body, body2)} />
+    <img class="wd-glue-cap" {...art(cap, cap2)} />
+  </div>
+  <div class="wd-note">
+    <span class="wd-note-sh"></span>
+    <span class="wd-note-block"></span>
+    {NOTE_LOGOS.map((n, i) => (
+      <span class="wd-pn" data-n={i} style={`z-index:${NOTE_LOGOS.length - i}`}>
+        <span class="wd-note-p"></span>
+        <svg class="wd-logo" viewBox="0 0 100 100">
+          {n.fill?.map(([d, c]) => (
+            <path class="wd-fill" d={d} style={`fill:${c}`}></path>
+          ))}
+          {n.ink.map((d) => (
+            <path class="wd-ink" d={d}></path>
+          ))}
+          {n.dots?.map(([x, y, r, c]) => (
+            <circle class="wd-node" cx={x} cy={y} r={r} style={`fill:${c}`}></circle>
+          ))}
+        </svg>
+      </span>
+    ))}
+  </div>
+  <div class="wd-fan">
+    {FAN.map((c) => (
+      <span class="wd-chip">
+        {c.map((x) => (
+          <i style={`--c:${x}`}></i>
+        ))}
+        <b></b>
+      </span>
+    ))}
+    <span class="wd-rivet"></span>
+  </div>
+  <div class="wd-tools">
+    {SHAVINGS.map(([x, y, r], i) => (
+      <img
+        class="wd-shav"
+        data-sheet={Math.floor(i / 3) + 1}
+        style={`left:${x}%;top:${y}%;--r:${r}deg`}
+        src={curls[i % 3].src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    ))}
+    <span class="wd-sharp">
+      <img {...art(sharp, sharp2)} />
+    </span>
+  </div>
+</div>

@@ -1,0 +1,992 @@
+/* ==========================================================================
+   Trabajos · lo que va pegado en cada hoja (Work.astro; el movimiento, en scripts/lib/work/)
+   Los objetos son renders con su sombra pegada: cada uno trae aire alrededor, por eso su imagen se sale de su
+   caja. Lo que se ajusta por pantalla está en work.css, que se carga después. Luz arriba a la derecha.
+   ========================================================================== */
+
+/* ---------- Capa 1: boceto ---------- */
+.pg-sketch {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #6f6a68;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.56;
+}
+/* Cartulina negra: el boceto va con lápiz blanco. */
+.pg-3k .pg-sketch {
+  stroke: #e9e2d2;
+  opacity: 0.4;
+}
+
+/* ---------- Piezas comunes ---------- */
+.work {
+  --drop: -1px 1px 1px rgb(40 24 10 / 0.36), -5px 8px 9px -2px rgb(40 24 10 / 0.3);
+  --card: linear-gradient(212deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 44%, rgb(60 34 10 / 0.09)), var(--stock);
+}
+.hand {
+  font-family: var(--ff-h);
+  font-variation-settings:
+    'INFM' 60,
+    'BNCE' 30;
+  font-weight: 600;
+}
+/* Cinta de papel: translúcida, con las puntas picadas y un par de arrugas. */
+.tape {
+  position: absolute;
+  width: 84px;
+  height: 25px;
+  background:
+    linear-gradient(
+      100deg,
+      transparent 31%,
+      rgb(255 255 255 / 0.4) 32%,
+      transparent 34%,
+      transparent 66%,
+      rgb(120 90 40 / 0.16) 67%,
+      transparent 69%
+    ),
+    linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0) 40%, rgb(120 90 40 / 0.1)), rgb(246 233 196 / 0.8);
+  clip-path: polygon(
+    0 0,
+    2.4% 12%,
+    0 25%,
+    2.4% 38%,
+    0 50%,
+    2.4% 62%,
+    0 75%,
+    2.4% 88%,
+    0 100%,
+    100% 100%,
+    97.6% 88%,
+    100% 75%,
+    97.6% 62%,
+    100% 50%,
+    97.6% 38%,
+    100% 25%,
+    97.6% 12%,
+    100% 0
+  );
+}
+
+/* ---------- Botones con cara: los dos hoyos son ojos y la boca cosida dice si fue aceptado, rechazado o neutro ----------
+   Se centran con margen (no con translate: GSAP lo hornea en píxeles y al cambiar el tamaño se descentran). Los % de margen vertical
+   también se miden sobre el ancho: medio --s es medio botón en los dos ejes. */
+.nd {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+}
+:is(.nd, .wd-dot)::before {
+  content: '';
+  position: absolute;
+  inset: -18.3%;
+  background: var(--btn) center / 100% 100% no-repeat;
+}
+.nd-g {
+  --btn: image-set(url(../assets/macb/bench/button-g.avif) 1x, url(../assets/macb/bench/button-g@2x.avif) 2x);
+}
+.nd-r {
+  --btn: image-set(url(../assets/macb/bench/button-r.avif) 1x, url(../assets/macb/bench/button-r@2x.avif) 2x);
+}
+.nd-n {
+  --btn: image-set(url(../assets/macb/bench/button-n.avif) 1x, url(../assets/macb/bench/button-n@2x.avif) 2x);
+}
+
+/* ---------- Sociograma ---------- */
+.so-sheet {
+  left: 3%;
+  top: 8%;
+  width: 80%;
+  aspect-ratio: 500 / 390;
+  rotate: -1.2deg;
+}
+.so-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 3% 2.5% 1% 1%;
+  background: rgb(40 24 10 / 0.42);
+  filter: blur(7px);
+  translate: -5px 6px;
+}
+.so-paper {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(212deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 46%, rgb(20 60 40 / 0.14)), var(--stock),
+    #bfdec9;
+  background-blend-mode: normal, soft-light, normal;
+  -webkit-mask: url(../assets/macb/bench/card-mask.avif) center / 100% 100% no-repeat;
+  mask: url(../assets/macb/bench/card-mask.avif) center / 100% 100% no-repeat;
+}
+.so-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: image-set(url(../assets/macb/bench/card-lip.avif) 1x, url(../assets/macb/bench/card-lip@2x.avif) 2x)
+    center / 100% 100% no-repeat;
+}
+/* Hilo de coser: sombra, cabo torcido y el brillo de arriba. */
+.so-ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+.so-ink .th-sh {
+  stroke: rgb(14 34 24 / 0.4);
+  stroke-width: 5;
+  transform: translate(-3px, 4px);
+}
+.so-ink .th {
+  stroke-width: 4.8;
+}
+.so-ink .th-hi {
+  stroke: rgb(255 255 255 / 0.5);
+  stroke-width: 1.1;
+  transform: translate(0.5px, -1.1px);
+}
+.so-ink .is-g .th {
+  stroke: url(#th-g);
+}
+.so-ink .is-r .th {
+  stroke: url(#th-r);
+}
+.so-ink .is-n .th {
+  stroke: url(#th-n);
+}
+.tape-a {
+  left: -22px;
+  top: 0;
+  rotate: -36deg;
+}
+.tape-b {
+  right: -20px;
+  bottom: 4px;
+  rotate: -34deg;
+}
+.so-ticket {
+  right: 0;
+  top: 0;
+  width: 164px;
+  display: grid;
+  justify-items: center;
+  padding: 30px 14px 14px;
+  background: var(--card), #fdf9ee;
+  background-blend-mode: normal, soft-light, normal;
+  rotate: 4deg;
+  box-shadow: var(--drop);
+}
+.so-ticket .clip {
+  position: absolute;
+  top: -34px;
+  left: 14px;
+  width: 38px;
+  height: auto;
+  rotate: -4deg;
+}
+.so-donut {
+  width: 96px;
+  height: 96px;
+}
+.so-donut circle {
+  fill: none;
+  stroke-width: 11;
+}
+.so-donut .track {
+  stroke: #e6dcc6;
+}
+.so-donut .arc {
+  stroke: var(--wine);
+  stroke-dasharray: 19 100;
+  stroke-linecap: round;
+  filter: url(#crayon);
+}
+.so-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.so-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--wine);
+}
+.so-ticket > span {
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: 18px;
+}
+/* El cuestionario: arrancado de un block, con su orilla de perforaciones. */
+.so-slip {
+  left: 0;
+  top: 66%;
+  width: 304px;
+  padding: 21px 18px 12px;
+  background:
+    linear-gradient(var(--wine), var(--wine)) 0 9px / 100% 6px no-repeat,
+    repeating-linear-gradient(transparent 0 25px, rgb(47 93 168 / 0.22) 25px 26px) 0 45px / 100% 100% no-repeat,
+    var(--card),
+    #fdf9ee;
+  background-blend-mode: normal, normal, normal, soft-light, normal;
+  rotate: 2.4deg;
+  box-shadow: var(--drop);
+}
+.so-slip::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0 auto;
+  height: 8px;
+  background: radial-gradient(circle at 5px 0, transparent 3.2px, #f6f0df 3.7px) 0 0 / 10px 8px;
+}
+.so-slip p {
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.so-slip ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.so-slip li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--ff-h);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.so-slip em {
+  font-style: normal;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--wine);
+}
+.so-slip .tick {
+  position: absolute;
+  left: -30px;
+  top: 0;
+  width: 26px;
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.so-legend {
+  left: 53%;
+  top: 82%;
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.2;
+}
+.so-legend li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.so-legend .nd {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: 0;
+  width: 27px;
+  flex: none;
+}
+/* Sello de goma: la tinta no entra en los poros del papel. */
+.so-stamp {
+  right: -1%;
+  bottom: -2%;
+  width: 142px;
+  color: #256149;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  rotate: -14deg;
+  overflow: visible;
+  -webkit-mask: url(../assets/macb/bench/ink-mask.webp) 0 0 / 256px;
+  mask: url(../assets/macb/bench/ink-mask.webp) 0 0 / 256px;
+}
+.so-stamp circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+}
+.so-stamp text {
+  fill: currentColor;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: 0.02em;
+}
+.so-stamp .st-graph path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.so-stamp .st-graph circle {
+  fill: currentColor;
+  stroke: none;
+}
+.so-ask {
+  left: 31%;
+  top: -4%;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 22px;
+  line-height: 1.1;
+  color: #2f5da8;
+  rotate: -3deg;
+}
+.so-ask svg,
+.nt-ai svg,
+.kk-how svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.so-ask svg {
+  width: 62px;
+  height: 56px;
+  margin-top: 12px;
+}
+
+/* ---------- NoteTify ---------- */
+.nt-hd {
+  left: 2.5%;
+  top: 0;
+  display: grid;
+  font-family: var(--ff-h);
+  font-variation-settings:
+    'INFM' 60,
+    'BNCE' 30;
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--violet);
+  rotate: -2deg;
+}
+.nt-hd svg {
+  width: 100%;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.nt-slips {
+  left: 2.4%;
+  top: 14%;
+  width: 63%;
+  display: grid;
+  gap: 15px;
+}
+.nt-slip {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 14px 34px;
+  background: var(--card), #fffcf4;
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow: var(--drop);
+  rotate: var(--r);
+}
+/* Banderita adhesiva de plástico: se sale de la tarjeta y deja pasar lo de abajo. */
+.nt-slip::before {
+  content: '';
+  position: absolute;
+  left: -13px;
+  top: 16%;
+  bottom: 16%;
+  width: 36px;
+  border-radius: 1px;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.12),
+      rgb(255 255 255 / 0) 34%,
+      rgb(255 255 255 / 0.5) 36%,
+      rgb(255 255 255 / 0.06) 46%
+    ),
+    linear-gradient(202deg, rgb(255 255 255 / 0.44), rgb(255 255 255 / 0) 52%), var(--tp);
+  opacity: 0.9;
+  box-shadow: -2px 3px 3px rgb(40 24 10 / 0.28);
+}
+.is-hi {
+  --tp: #ea4f6b;
+}
+.is-mid {
+  --tp: #f4c52c;
+}
+.is-lo {
+  --tp: #4fbe88;
+}
+.nt-check {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: #1b1a18;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nt-check .v {
+  stroke: var(--violet);
+  stroke-width: 3.8;
+}
+.nt-tx b {
+  display: block;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
+}
+.nt-tx small {
+  display: block;
+  font-size: 16px;
+  line-height: 1.3;
+  color: #4a4540;
+}
+.nt-slip em {
+  padding: 1px 9px;
+  border: 2px solid currentColor;
+  font-style: normal;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: 16px;
+  text-transform: uppercase;
+  rotate: -4deg;
+}
+.is-hi em {
+  color: #b01e3c;
+}
+.is-mid em {
+  color: #7a5a00;
+}
+.is-lo em {
+  color: #22744a;
+}
+.is-done .nt-tx b {
+  color: #4a4540;
+}
+.nt-strike {
+  position: absolute;
+  left: 74px;
+  top: calc(50% - 17px);
+  width: min(54%, 230px);
+  height: 14px;
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  overflow: visible;
+}
+.nt-prog {
+  right: 0;
+  top: 2%;
+  width: 200px;
+  display: grid;
+  gap: 2px;
+  padding: 16px 16px 16px;
+  background: var(--card), #fffcf4;
+  background-blend-mode: normal, soft-light, normal;
+  rotate: 3deg;
+  box-shadow: var(--drop);
+}
+.nt-prog > span {
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: 18px;
+}
+.nt-prog b {
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: 46px;
+  line-height: 1;
+}
+/* La barra impresa y la tinta del marcatextos: transparente, más cargada en las orillas y con vetas de la punta. */
+.nt-prog .nt-bar {
+  position: relative;
+  display: block;
+  height: 24px;
+  margin-top: 5px;
+  border: 2px solid #4b3a70;
+  border-radius: 3px;
+}
+.nt-bar i {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-20% 32% -20% -4%);
+}
+.nt-bar i::before {
+  content: '';
+  position: absolute;
+  inset: 1px 32% 0 -5px;
+  border-radius: 3px 7px 4px 5px;
+  background:
+    repeating-linear-gradient(rgb(255 255 255 / 0.16) 0 1px, rgb(255 255 255 / 0) 1px 4px),
+    linear-gradient(
+      rgb(94 56 178 / 0.95),
+      rgb(140 98 222 / 0.82) 24%,
+      rgb(140 98 222 / 0.82) 76%,
+      rgb(94 56 178 / 0.95)
+    );
+  mix-blend-mode: multiply;
+}
+.nt-week {
+  right: 0;
+  top: 45%;
+  width: 210px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 25px 8px 10px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 50%, #3b2d1e 0 3px, rgb(59 45 30 / 0.25) 3.6px, transparent 4.4px) 0 3px / 20% 11px
+      repeat-x,
+    linear-gradient(#7e57c2, #6d4bb8) 0 0 / 100% 17px no-repeat,
+    var(--card),
+    #fbf4e2;
+  background-blend-mode: normal, normal, normal, soft-light, normal;
+  box-shadow: var(--drop);
+  rotate: -2deg;
+}
+.nt-week span {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-size: 16px;
+  color: #4a4540;
+}
+.nt-week b {
+  font-family: var(--ff-d);
+  font-weight: 700;
+  font-size: 20px;
+  color: #1b1a18;
+}
+.nt-circle {
+  position: absolute;
+  left: calc(50% - 25px);
+  top: 16px;
+  width: 50px;
+  height: 62px;
+  fill: none;
+  stroke: var(--violet);
+  stroke-width: 3;
+  stroke-linecap: round;
+  overflow: visible;
+}
+/* Pines de esmalte. */
+.nt-fab {
+  left: 52%;
+  top: 73%;
+  width: 104px;
+  height: auto;
+}
+.nt-bolt {
+  left: 38%;
+  top: 80%;
+  width: 84px;
+  height: auto;
+}
+/* El marcatextos descansa sobre la hoja; la barra la llena con el scroll. */
+.nt-marker {
+  right: -5%;
+  top: 68%;
+  width: 214px;
+  aspect-ratio: 210 / 172;
+  z-index: 3;
+  pointer-events: none;
+}
+.nt-marker img {
+  position: absolute;
+  max-width: none;
+}
+.nt-marker-b {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 8.7% 10.6%;
+}
+/* La sombra trae un 10 % de aire por lado y cae abajo a la izquierda. */
+.nt-marker-sh {
+  left: -13%;
+  top: -7.4%;
+  width: 120%;
+  height: auto;
+}
+.nt-ai {
+  left: 1%;
+  top: 82%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--violet);
+  rotate: -2deg;
+}
+.nt-ai svg {
+  width: 64px;
+  height: 38px;
+  margin-bottom: 10px;
+}
+/* Escarapela del primer lugar: se sale del borde de la ficha. */
+.nt-badge {
+  position: absolute;
+  top: -70px;
+  left: 22%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+}
+.nt-badge img {
+  position: relative;
+  z-index: 1;
+  width: 138px;
+  height: auto;
+  margin: 0 -46px 0 0;
+  rotate: -5deg;
+}
+.nt-badge > span {
+  padding: 10px 16px 10px 42px;
+  translate: 0 -30px;
+  background: var(--card), #f8f0dc;
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow: var(--drop);
+  color: #1b1a18;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: max(21px, var(--kb));
+  line-height: 1.05;
+  rotate: 4deg;
+}
+.nt-badge small {
+  display: block;
+  font-family: var(--ff-t);
+  font-weight: 600;
+  font-size: calc(var(--k) * 16px);
+}
+
+/* ---------- 3K Estudio ---------- */
+/* La computadora de cuentitas: trae una cuenta de aire por lado. La imagen es la que ya está armada; el lienzo la arma con el scroll. */
+.kk-pc {
+  left: 0;
+  top: 0;
+  width: 44%;
+  aspect-ratio: 240 / 190;
+}
+.kk-pc :is(img, canvas) {
+  position: absolute;
+  display: block;
+  left: calc(-100% / 24);
+  top: calc(-100% / 19);
+  width: calc(100% * 26 / 24);
+  height: calc(100% * 21 / 19);
+  max-width: none;
+}
+.kk-pc canvas {
+  visibility: hidden;
+}
+.kk-pc.has-beads canvas {
+  visibility: inherit;
+}
+.kk-pc.has-beads img {
+  visibility: hidden;
+}
+.kk-carts {
+  right: -1%;
+  top: 1%;
+  display: flex;
+}
+.kk-cart {
+  position: relative;
+  width: 128px;
+  aspect-ratio: 6.1 / 7;
+  rotate: var(--kr);
+}
+.kk-cart + .kk-cart {
+  margin-left: -16px;
+}
+.kk-cart::before {
+  content: '';
+  position: absolute;
+  inset: -8.8% -10%;
+  background: var(--kc) center / 100% 100% no-repeat;
+}
+/* La etiqueta va dentro del rebaje del plástico. */
+.kk-cart b {
+  position: absolute;
+  inset: 32% 13% 18.4%;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background:
+    linear-gradient(var(--kb1) 0 0) 0 0 / 100% 22% no-repeat,
+    linear-gradient(var(--kb2) 0 0) 0 100% / 100% 12% no-repeat,
+    linear-gradient(212deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0) 50%),
+    #f8f2e2;
+  box-shadow: 0 0 0 1px rgb(20 16 10 / 0.35);
+  color: #1b1a18;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-stretch: 78%;
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.kc-0 {
+  --kc: image-set(url(../assets/macb/bench/cart-lime.avif) 1x, url(../assets/macb/bench/cart-lime@2x.avif) 2x);
+  --kb1: #2f7a5f;
+  --kb2: #8e2f25;
+  --kr: -7deg;
+}
+.kc-1 {
+  --kc: image-set(url(../assets/macb/bench/cart-bone.avif) 1x, url(../assets/macb/bench/cart-bone@2x.avif) 2x);
+  --kb1: #2f5da8;
+  --kb2: #f0c32e;
+  --kr: 2deg;
+  z-index: 1;
+}
+.kc-2 {
+  --kc: image-set(url(../assets/macb/bench/cart-orange.avif) 1x, url(../assets/macb/bench/cart-orange@2x.avif) 2x);
+  --kb1: #1b1a18;
+  --kb2: #c7ff32;
+  --kr: 8deg;
+  z-index: 2;
+}
+.kk-btn {
+  left: 0;
+  top: 43%;
+  width: 116px;
+  height: auto;
+}
+/* Etiqueta de rotuladora: plástico con las letras en relieve, blancas donde se estiró. */
+.kk-start {
+  left: 17%;
+  top: 48.6%;
+  padding: 7px 17px 8px;
+  border-radius: 2px;
+  background: linear-gradient(#ffa15f, #ee6a1f 14%, #df5a12 84%, #b8450a);
+  color: #fffaf0;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 800;
+  font-size: 23px;
+  letter-spacing: 0.15em;
+  text-shadow:
+    0 0 3px rgb(255 240 214 / 0.8),
+    0 1.5px 0 rgb(150 52 4 / 0.7);
+  box-shadow:
+    -1px 1px 1px rgb(0 0 0 / 0.6),
+    -4px 7px 7px -1px rgb(0 0 0 / 0.55);
+  rotate: -4deg;
+}
+/* El mapa: papel impreso que estuvo doblado en ocho. */
+.kk-map {
+  left: 0;
+  bottom: -1%;
+  width: 100%;
+  aspect-ratio: 620 / 180;
+  rotate: 0.8deg;
+}
+.kk-map::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(25% - 3px),
+      rgb(20 40 70 / 0.24) 25%,
+      rgb(255 255 255 / 0.42) calc(25% + 1.5px),
+      transparent calc(25% + 9px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 9px),
+      rgb(255 255 255 / 0.4) calc(50% - 1.5px),
+      rgb(20 40 70 / 0.26) 50%,
+      transparent calc(50% + 4px)
+    ),
+    linear-gradient(
+      90deg,
+      transparent calc(75% - 3px),
+      rgb(20 40 70 / 0.24) 75%,
+      rgb(255 255 255 / 0.42) calc(75% + 1.5px),
+      transparent calc(75% + 9px)
+    ),
+    linear-gradient(
+      transparent calc(50% - 3px),
+      rgb(20 40 70 / 0.18) 50%,
+      rgb(255 255 255 / 0.34) calc(50% + 1.5px),
+      transparent calc(50% + 8px)
+    ),
+    var(--card), #8fbbe4;
+  background-blend-mode: normal, normal, normal, normal, normal, soft-light, normal;
+  -webkit-mask: url(../assets/macb/bench/strip-mask.avif) center / 100% 100% no-repeat;
+  mask: url(../assets/macb/bench/strip-mask.avif) center / 100% 100% no-repeat;
+}
+.kk-map::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: image-set(url(../assets/macb/bench/strip-lip.avif) 1x, url(../assets/macb/bench/strip-lip@2x.avif) 2x)
+    center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+.kk-map > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.kk-map .isle {
+  fill: #96cd86;
+  stroke: #f5e7ba;
+  stroke-width: 7;
+  paint-order: stroke;
+  filter: url(#crayon);
+}
+.kk-map .route {
+  fill: none;
+  stroke: #1b1a18;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.kk-lv {
+  position: absolute;
+  left: calc(12.6% + var(--i) * 25.1%);
+  top: var(--y);
+  z-index: 1;
+  translate: -50% -18px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.kk-lv:nth-of-type(1) {
+  --y: 44%;
+}
+.kk-lv:nth-of-type(2) {
+  --y: 58%;
+}
+.kk-lv:nth-of-type(3) {
+  --y: 36%;
+}
+.kk-lv:nth-of-type(4) {
+  --y: 53%;
+}
+.kk-lv b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--k-lime);
+  border: 3px solid var(--k-ink);
+  box-shadow: -3px 3px 0 var(--k-ink);
+  color: #1b1a18;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 800;
+  font-size: 18px;
+}
+.kk-lv.is-now b {
+  background: var(--k-orange);
+}
+.kk-lv > span {
+  padding: 0 6px;
+  background: #fbf6e8;
+  box-shadow: -1px 1px 1px rgb(20 40 70 / 0.4);
+  color: #1b1a18;
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+/* El peón: su origen es el punto donde se apoya. En reposo está en el nivel en curso (el tercero). */
+.kk-pawn {
+  --pw1: 48px;
+  position: absolute;
+  z-index: 2;
+  left: calc(12.6% + 2 * 25.1%);
+  top: 36%;
+  width: 0;
+  height: 0;
+}
+.kk-pawn-b {
+  position: absolute;
+  left: calc(var(--pw1) * 0.06);
+  top: calc(var(--pw1) * -1.24);
+  width: var(--pw1);
+  max-width: none;
+  height: auto;
+  transform-origin: 50% 82%;
+}
+.kk-pawn-sh {
+  position: absolute;
+  left: calc(var(--pw1) * -0.2);
+  top: calc(var(--pw1) * -0.2);
+  width: calc(var(--pw1) * 0.98);
+  height: calc(var(--pw1) * 0.42);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(10 20 34 / 0.66), rgb(10 20 34 / 0.4) 46%, rgb(10 20 34 / 0));
+}
+.kk-how {
+  right: 2%;
+  top: 50%;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  font-size: 22px;
+  line-height: 1.1;
+  rotate: 3deg;
+}
+.kk-how svg {
+  width: 52px;
+  height: 60px;
+  margin-bottom: -26px;
+}
+.kk-star {
+  left: 41%;
+  top: 33%;
+  width: 52px;
+}

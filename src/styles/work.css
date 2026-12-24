@@ -1,12 +1,13 @@
 /* ==========================================================================
-   Trabajos · la agenda
-   components/home/Work.astro · animación en scripts/lib/work-book.ts
-   Se carga después de macb.css: a igual especificidad, gana.
+   Trabajos · la agenda por dentro: hojas, ficha, pestañas y todo lo que se ajusta por pantalla o preferencia
+   components/home/Work.astro · animación en scripts/lib/work/
+   La tapa está en work-cover.css, el escritorio en work-desk.css y lo que va pegado en cada hoja en work-art.css. Los cuatro se cargan
+   después de macb.css y este va al final: a igual especificidad, gana.
 
    Capas de cada hoja (de abajo arriba):
      1 .pg-sketch   boceto a lápiz (se traza)
-     2 [data-l="2"] recortes de papel con los colores del proyecto (se pegan en stop-motion)
-     3 [data-l="3"] stickers (se pegan; ya pegados no se mueven: van sobre el papel)
+     2 [data-l="2"] recortes de papel con los colores del proyecto (caen)
+     3 [data-l="3"] stickers y pines (se pegan; ya pegados no se mueven: van sobre el papel)
      4 [data-l="4"] notas a mano (se escriben)
    Modo hoja suelta (sin escena fija): movimiento reducido, texto grande o pantalla donde la hoja no cabe
    (.work.is-flow, lo decide el script). Ahí las hojas quedan sueltas, apiladas sobre el tablero.
@@ -16,17 +17,9 @@
 .work {
   --pg-paper: #fcfaf4;
   --pg-back: #f2ede2;
-  /* Papel: fibras cortas, diente fino y nubes muy suaves (assets/macb/paper.webp, mosaico sin costura). No es el
-     grano del tablero: la hoja se ve más limpia y más blanca que la mesa. */
-  --paper-tex: url(../assets/macb/paper.webp);
-  /* Piel de la tapa (MENTE): grano de piedritas irregulares en gris neutro; se mezcla con soft-light sobre el color. */
-  --leather: url(../assets/macb/leather.webp);
   --mint: #bfdcc8;
-  --mint-p: #cfe3d3;
   --green: #2f7a5f;
   --wine: #8e2f25;
-  --fog-g: #c3c6cc;
-  --slate: #4b5563;
   --lilac: #d9ccf2;
   --violet: #6d4bb8;
   --violet-c: #7e57c2;
@@ -76,14 +69,14 @@
   );
   --strip: polygon(0 6%, 18% 0, 46% 4%, 74% 0, 100% 5%, 98% 95%, 70% 100%, 40% 96%, 12% 100%, 1% 94%);
   --piece-shadow: drop-shadow(0 1px 1px rgba(27, 26, 24, 0.22));
-  /* Luz fija de arriba a la izquierda sobre el papel. Va en el fondo de cada hoja (debajo de la tinta): se pinta una
+  /* Luz fija de arriba a la derecha sobre el papel. Va en el fondo de cada hoja (debajo de la tinta): se pinta una
      vez con la hoja. */
   --lit: linear-gradient(
-    118deg,
-    rgba(255, 255, 255, 0.24),
-    rgba(255, 255, 255, 0) 40%,
-    rgba(27, 26, 24, 0) 62%,
-    rgba(27, 26, 24, 0.07)
+    214deg,
+    rgb(255 255 255 / 0.36),
+    rgb(255 255 255 / 0) 42%,
+    rgb(40 24 10 / 0) 58%,
+    rgb(40 24 10 / 0.12)
   );
   /* Forro de la agenda (MENTE: piel naranja tostado): la contratapa, el canto de la tapa y la piel que se dobla hacia
      adentro del forro de papel. --cv-t es el grosor de la tapa: cartón forrado, bastante más que una hoja. */
@@ -100,11 +93,11 @@
   --pg-back: #d0c7b3;
   --piece-shadow: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
   --lit: linear-gradient(
-    118deg,
-    rgba(255, 240, 215, 0.12),
-    rgba(255, 240, 215, 0) 40%,
-    rgba(0, 0, 0, 0) 60%,
-    rgba(0, 0, 0, 0.16)
+    214deg,
+    rgb(255 236 206 / 0.2),
+    rgb(255 236 206 / 0) 44%,
+    rgb(0 0 0 / 0) 52%,
+    rgb(0 0 0 / 0.26)
   );
   /* ALMA: tela gris verde (como una agenda de tela) con forro de papel gris. */
   --board: #47524c;
@@ -115,8 +108,8 @@
 }
 .no-tex .work {
   --grain: none;
-  --paper-tex: none;
-  --leather: none;
+  --stock: none;
+  --hide: none;
 }
 
 /* Solo para teclado y lectores de pantalla: oculto hasta recibir foco. */
@@ -174,594 +167,8 @@
   ); /* largo del lápiz nuevo (cabe en el hueco de la derecha) */
 }
 
-/* ---------- Escritorio (el backstage; components/home/Work.astro, buildDesk en work-book.ts) ----------
-   Las piezas están quietas sobre la mesa (como la agenda): solo lo que cambia de estado lleva capa propia, así el
-   filtro o la sombra de la pieza no se recalculan. El estado sin animar es el de la tapa cerrada. */
-.wk-desk {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-.wk-desk > * {
-  position: absolute;
-  display: block;
-}
-.wd-ring {
-  left: calc(var(--padL) - 150px);
-  bottom: 3%;
-  width: 230px;
-  fill: none;
-  stroke: #b98a5e;
-  stroke-width: 6;
-  opacity: 0.32;
-  filter: url(#crayon);
-}
-.t-soul .wd-ring {
-  stroke: #7a5a3e;
-  opacity: 0.45;
-}
-.no-tex .wd-ring {
-  filter: none;
-}
-
-/* Recortes que sobran de cada hoja: dos montoncitos (nunca una capa a pantalla completa), parte bajo la agenda. */
-.wd-scraps.is-l {
-  width: 190px;
-  height: 300px;
-  left: calc(var(--padL) - 150px);
-  top: calc(var(--padT) + var(--ph) - 290px);
-}
-.wd-scraps.is-r {
-  width: 230px;
-  height: 190px;
-  left: calc(var(--padR) - 30px);
-  top: calc(var(--padT) + var(--ph) - 140px);
-}
-.wd-scrap {
-  position: absolute;
-  display: block;
-  visibility: hidden;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    var(--c);
-  clip-path: var(--k);
-  rotate: var(--r);
-}
-.wd-scrap.k-a {
-  --k: polygon(0 18%, 30% 0, 100% 10%, 92% 70%, 60% 100%, 6% 84%);
-  aspect-ratio: 1.3;
-}
-.wd-scrap.k-b {
-  --k: polygon(0 0, 100% 20%, 98% 100%, 2% 76%);
-  aspect-ratio: 5;
-}
-.wd-scrap.k-c {
-  --k: polygon(0 0, 100% 40%, 20% 100%);
-  aspect-ratio: 1.1;
-}
-
-/* Planilla de stickers: cada sticker se despega en el cuadro en que se pega en la hoja y deja su troquel vacío. */
-.wd-sheet {
-  --w: clamp(120px, calc(var(--gap) * 0.5), 168px);
-  width: var(--w);
-  aspect-ratio: 3 / 4;
-  left: calc(var(--padL) - var(--w) - 26px);
-  top: calc(var(--padT) + var(--ph) * 0.06);
-  rotate: -5deg;
-  border-radius: 4px;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 45%),
-    repeating-linear-gradient(180deg, transparent 0 24.6%, rgba(27, 26, 24, 0.08) 24.6% 25%),
-    var(--grain) 0 0 / 220px 220px,
-    #e8edee;
-  box-shadow:
-    0 1px 1px rgba(27, 26, 24, 0.22),
-    2px 10px 14px -5px rgba(27, 26, 24, 0.24);
-}
-.wd-sheet-in {
-  position: absolute;
-  inset: 8% 9%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  place-items: center;
-}
-.wd-slot {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-}
-.wd-slot::before {
-  content: '';
-  position: absolute;
-  width: 62%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(27, 26, 24, 0.06);
-  box-shadow:
-    inset 0 0 0 1.5px rgba(27, 26, 24, 0.14),
-    inset 1px 1px 2px rgba(27, 26, 24, 0.12);
-}
-.wd-slot.is-wide {
-  grid-column: span 2;
-}
-.wd-slot.is-wide::before {
-  width: 80%;
-  aspect-ratio: 1.3;
-  border-radius: 6px;
-}
-.wd-dot {
-  position: relative;
-  width: 52%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow:
-    0 0 0 2.5px #f7f3ea,
-    0 1px 2px rgba(27, 26, 24, 0.3);
-}
-.wd-dot.is-r {
-  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.3) 0 2px, transparent 2px 5px), var(--wine);
-}
-.wd-dot.is-n {
-  background: var(--fog-g);
-  outline: 2px dashed var(--slate);
-  outline-offset: 2px;
-}
-.wd-peel {
-  will-change: transform, opacity;
-}
-span.wd-peel {
-  position: relative;
-  width: 84%;
-}
-span.wd-peel.is-star {
-  width: 66%;
-}
-.wd-peel svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.wd-sheet .wd-clip {
-  position: absolute;
-  z-index: 2;
-  top: -14%;
-  left: 40%;
-  width: 16%;
-  rotate: 8deg;
-}
-.wd-clip svg,
-.so-ticket .clip {
-  fill: none;
-  stroke: #8c9096;
-  stroke-width: 3.4;
-  stroke-linecap: round;
-}
-.t-soul .wd-sheet {
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #c3c9cb;
-  box-shadow:
-    0 2px 2px rgba(0, 0, 0, 0.5),
-    3px 12px 16px -5px rgba(0, 0, 0, 0.55);
-}
-
-/* Tijeras: dos tijeretazos antes de cada tanda de recortes. */
-.wd-scissors {
-  --w: clamp(100px, calc(var(--gap) * 0.42), 150px);
-  width: var(--w);
-  left: calc(var(--padL) - var(--w) - 20px);
-  top: calc(var(--padT) + var(--ph) * 0.58);
-  rotate: -28deg;
-}
-.wd-scissors svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 1px 0 rgba(27, 26, 24, 0.35)) drop-shadow(3px 9px 7px rgba(27, 26, 24, 0.22));
-}
-.t-soul .wd-scissors svg {
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)) drop-shadow(3px 10px 8px rgba(0, 0, 0, 0.5));
-}
-
-/* Pegamento: acostado entre la planilla y las tijeras. Llega tapado; la tapa salta al abrir la agenda. */
-.wd-glue {
-  --w: clamp(84px, calc(var(--gap) * 0.3), 110px);
-  width: var(--w);
-  left: calc(var(--padL) - var(--w) - 64px);
-  top: calc(var(--padT) + var(--ph) * 0.37);
-  rotate: -58deg;
-}
-.wd-glue svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  filter: drop-shadow(0 1px 0 rgba(27, 26, 24, 0.3)) drop-shadow(4px 8px 6px rgba(27, 26, 24, 0.22));
-}
-.t-soul .wd-glue svg {
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.6)) drop-shadow(4px 9px 7px rgba(0, 0, 0, 0.5));
-}
-
-/* Block de post-its: en cada vuelta de hoja se arranca el de arriba y en el de abajo se dibuja la marca del proyecto.
-   Debajo asoma el canto del block (las hojas que quedan). */
-.wd-note {
-  --w: clamp(84px, calc(var(--gap) * 0.45 + 60px), 150px);
-  width: var(--w);
-  height: var(--w);
-  left: calc(var(--padR) + 8px);
-  top: max(84px, calc(var(--tabsT) - var(--w) - 20px));
-  rotate: 5deg;
-}
-.wd-note-sh {
-  position: absolute;
-  inset: 0 0 3% 0;
-  box-shadow:
-    0 1px 1px rgba(27, 26, 24, 0.22),
-    3px 10px 12px -5px rgba(27, 26, 24, 0.28);
-}
-.wd-note-block {
-  position: absolute;
-  inset: 0;
-  background: #e2c04c;
-  box-shadow:
-    1px 2px 0 #d6b440,
-    2px 4px 0 #cca936,
-    2px 5px 0 rgba(27, 26, 24, 0.18);
-}
-.wd-pn {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-.wd-note-p {
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 84%, 86% 100%, 0 100%);
-  background:
-    linear-gradient(172deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 38%),
-    linear-gradient(rgba(120, 90, 0, 0) 78%, rgba(120, 90, 0, 0.1)),
-    linear-gradient(rgba(120, 90, 0, 0.14), rgba(120, 90, 0, 0) 11%),
-    var(--grain) 0 0 / 220px 220px,
-    #f3d45e;
-}
-.wd-note-c {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 16%;
-  height: 16%;
-  background: linear-gradient(135deg, #fff3b8 0 48%, rgba(120, 90, 0, 0.25) 50%, transparent 54%);
-}
-/* Dibujo a mano: tinta de plumón y relleno de marcador (un poco transparente: se ve el papel). */
-.wd-logo {
-  position: absolute;
-  inset: 12%;
-  width: 76%;
-  height: 76%;
-  overflow: visible;
-  fill: none;
-  stroke: #1b1a18;
-  stroke-width: 5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.wd-logo .wd-fill {
-  stroke: none;
-  opacity: 0.88;
-}
-.wd-logo .wd-node {
-  stroke: #ffffff;
-  stroke-width: 2.6;
-}
-.t-soul .wd-note-p {
-  background:
-    linear-gradient(172deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 38%),
-    var(--grain) 0 0 / 220px 220px,
-    #d2b64e;
-}
-.t-soul .wd-note-block {
-  background: #b89a3e;
-  box-shadow:
-    1px 2px 0 #aa8d35,
-    2px 4px 0 #9c812e,
-    2px 6px 2px rgba(0, 0, 0, 0.45);
-}
-.t-soul .wd-note-sh {
-  box-shadow:
-    0 2px 2px rgba(0, 0, 0, 0.5),
-    4px 14px 18px -6px rgba(0, 0, 0, 0.55);
-}
-
-/* Abanico de muestras: la paleta del proyecto abierto queda arriba; la anterior gira sobre el remache. */
-.wd-fan {
-  --cw: clamp(30px, calc(var(--gap) * 0.1 + 26px), 44px);
-  width: var(--cw);
-  height: calc(var(--cw) * 3.9);
-  left: calc(var(--padR) + 34px);
-  top: calc(var(--tabsT) + 222px);
-  rotate: -8deg;
-}
-.wd-chip {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  grid-template-rows: 1fr 1fr 1fr 24%;
-  gap: 2px;
-  padding: 3px 3px 0;
-  border-radius: 3px 3px 8px 8px;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    var(--pg-paper);
-  box-shadow:
-    0 0 0 1px rgba(27, 26, 24, 0.14),
-    1px 2px 2px rgba(27, 26, 24, 0.22);
-  transform-origin: 50% calc(100% - var(--cw) * 0.42);
-  will-change: transform;
-}
-.wd-chip i {
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    var(--c);
-  border-radius: 1px;
-}
-.wd-chip b {
-  background: repeating-linear-gradient(90deg, rgba(27, 26, 24, 0.55) 0 1px, transparent 1px 4px) 50% 30% / 64% 22%
-    no-repeat;
-}
-.wd-rivet {
-  position: absolute;
-  z-index: 5;
-  left: 50%;
-  bottom: calc(var(--cw) * 0.42);
-  width: 9px;
-  height: 9px;
-  margin: 0 0 -4.5px -4.5px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #f2f2f2, #9a9ea4 55%, #5b5f64);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
-}
-.t-soul .wd-chip {
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.3),
-    2px 4px 6px rgba(0, 0, 0, 0.45);
-}
-
-/* Sacapuntas y virutas, en la columna de las pestañas. El lápiz va aparte, encima de la agenda (.wd-pencil): aquí se
-   saca punta y de aquí va a la hoja a trazar su boceto. */
-.wd-tools {
-  width: calc(var(--pl) * 1.45);
-  height: calc(var(--pl) * 0.55);
-  left: calc(var(--padR) + clamp(8px, calc(var(--gap) * 0.08), 26px));
-  top: calc(var(--padT) + var(--ph) - var(--pl) * 0.55 - 18px);
-}
-.wd-sharp {
-  position: absolute;
-  left: 2%;
-  top: 30%;
-  width: 22%;
-}
-.wd-sharp svg,
-.wd-shav svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.wd-sharp::after {
-  content: '';
-  position: absolute;
-  left: 4%;
-  right: -4%;
-  bottom: -10%;
-  height: 34%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(27, 26, 24, 0.3), rgba(27, 26, 24, 0));
-}
-.wd-shav {
-  position: absolute;
-  width: 9%;
-  visibility: hidden;
-}
-.wd-shav svg {
-  rotate: var(--r);
-}
-.t-soul .wd-sharp::after {
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0));
-}
-
-/* El lápiz (work-book.ts, makePencil): una capa del tamaño de la escena, encima de la agenda. El script pone la punta
-   (el origen de .wd-pc, a media altura de su orilla izquierda) y la sombra, que se separa cuando el lápiz se levanta. */
-.wd-pencil {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  visibility: hidden;
-}
-.wd-pencil.is-on {
-  visibility: visible;
-}
-.wd-pc,
-.wd-pc-sh {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--pcl);
-  transform-origin: 0 50%;
-  will-change: transform;
-}
-.wd-pc {
-  height: calc(var(--pcl) * 24 / 292);
-  margin-top: calc(var(--pcl) * -12 / 292);
-}
-.wd-pc svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.wd-pc-sh {
-  height: calc(var(--pcl) * 0.1);
-  margin-top: calc(var(--pcl) * -0.05);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(27, 26, 24, 0.32), rgba(27, 26, 24, 0.14) 60%, rgba(27, 26, 24, 0));
-}
-.t-soul .wd-pc-sh {
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.28) 60%, rgba(0, 0, 0, 0));
-}
-.pc-print {
-  font-family: var(--ff-t);
-  font-variation-settings: 'MONO' 1;
-  font-weight: 700;
-  font-size: 7.2px;
-  letter-spacing: 0.07em;
-  fill: #3a2c05;
-  fill-opacity: 0.72;
-}
-
-/* Laptop (huecos chicos): la planilla y las tijeras no caben; el resto vive en la columna de las pestañas. */
-@container macb (max-width: 1640px) {
-  .wd-sheet,
-  .wd-scissors,
-  .wd-glue {
-    display: none;
-  }
-}
-@media (max-height: 700px) {
-  .wd-note {
-    display: none;
-  }
-}
-
-/* ---------- La agenda ---------- */
-.pad {
-  position: absolute;
-  z-index: 1;
-  left: var(--padL);
-  top: var(--padT);
-  width: var(--pw);
-  height: var(--ph);
-  container: pad / size;
-  rotate: -0.6deg;
-  will-change: transform; /* capa propia: llega deslizándose por la mesa sin repintar su contenido */
-}
-/* Sin filtro aquí: una sombra sobre algo que se mueve se recalcularía en cada cuadro. La sombra la lleva la contratapa. */
-.pad-pages {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  perspective: 3400px;
-  perspective-origin: 50% -30%;
-}
-/* Canto de la agenda. La contratapa es del mismo forro que la tapa y un poco más grande: asoma a los lados y abajo, y
-   lleva la sombra (una corta y oscura de contacto con el escritorio y otra amplia de ambiente). Encima, el bloque de
-   hojas enseña su canto abajo: renglones finos de papel. */
-.pad-board,
-.pad-block {
-  position: absolute;
-  pointer-events: none;
-}
-.pad-board {
-  inset: 0 -3px -3px;
-  translate: 0 8px;
-  border-radius: 2px 2px 6px 6px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.16)),
-    var(--leather) 0 0 / 192px 192px,
-    var(--board);
-  background-blend-mode: normal, soft-light;
-  box-shadow:
-    inset 0 -1px 0 rgba(255, 226, 190, 0.16),
-    0 1px 0 var(--board-edge),
-    0 3px 3px rgba(27, 26, 24, 0.32),
-    0 12px 18px -6px rgba(27, 26, 24, 0.26),
-    0 30px 46px -10px rgba(27, 26, 24, 0.2);
-}
-.t-soul .pad-board {
-  background-blend-mode: normal;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.2)),
-    radial-gradient(circle, rgba(214, 226, 219, 0.24) 0 0.6px, transparent 1.1px) 0 0 / 5px 5px,
-    var(--board);
-  box-shadow:
-    inset 0 -1px 0 rgba(214, 226, 219, 0.1),
-    0 1px 0 var(--board-edge),
-    0 4px 4px rgba(0, 0, 0, 0.7),
-    0 16px 24px -6px rgba(0, 0, 0, 0.6),
-    0 38px 56px -10px rgba(0, 0, 0, 0.55);
-}
-.pad-block {
-  left: 1px;
-  right: 2px;
-  top: 6px;
-  bottom: -6px;
-  border-radius: 0 0 2px 2px;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(27, 26, 24, 0.12),
-      rgba(27, 26, 24, 0) 2%,
-      rgba(27, 26, 24, 0) 98%,
-      rgba(27, 26, 24, 0.14)
-    ),
-    repeating-linear-gradient(180deg, #f6f2e9 0 1px, #dad3c3 1px 2px);
-  box-shadow: 0 1px 0 rgba(27, 26, 24, 0.24);
-}
-.t-soul .pad-block {
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0) 2%, rgba(0, 0, 0, 0) 98%, rgba(0, 0, 0, 0.24)),
-    repeating-linear-gradient(180deg, #d8d0bf 0 1px, #b3ab99 1px 2px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
-}
-/* El lomo abierto (aparece al abrir la tapa): la sombra del pliegue donde las hojas entran a la costura. Va encima de
-   todo lo de la agenda, también de lo que ya se volteó. */
-.pad-gutter {
-  position: absolute;
-  z-index: 30;
-  left: 0;
-  right: 0;
-  top: -16px;
-  height: 32px;
-  pointer-events: none;
-  visibility: hidden;
-  background: linear-gradient(
-    180deg,
-    rgba(27, 26, 24, 0),
-    rgba(27, 26, 24, 0.07) 26%,
-    rgba(27, 26, 24, 0.3) 47%,
-    rgba(27, 26, 24, 0.38) 50%,
-    rgba(27, 26, 24, 0.12) 66%,
-    rgba(27, 26, 24, 0)
-  );
-}
-.t-soul .pad-gutter {
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0),
-    rgba(0, 0, 0, 0.12) 26%,
-    rgba(0, 0, 0, 0.48) 47%,
-    rgba(0, 0, 0, 0.58) 50%,
-    rgba(0, 0, 0, 0.18) 66%,
-    rgba(0, 0, 0, 0)
-  );
-}
-.hc .pad-board {
-  box-shadow: none;
-  outline: 3px solid #000;
-}
-.hc :is(.pad-block, .pad-gutter) {
-  display: none;
-}
-
-/* Cada hoja ocupa toda la agenda; el lomo es la orilla de arriba. Cada cara aísla su contenido (z-index 0): la sombra
+/* ---------- Las hojas ----------
+   Cada hoja ocupa toda la agenda; el lomo es la orilla de arriba. Cada cara aísla su contenido (z-index 0): la sombra
    del doblez (.pg-castbox) queda entre la cara y el reverso. */
 .pg {
   position: absolute;
@@ -791,51 +198,7 @@ span.wd-peel.is-star {
   z-index: 0;
   color: #1b1a18;
 }
-/* La tapa gira rígida en 3D sobre el lomo: el frente, el reverso a un grosor de distancia y el canto. */
-.pg-cover {
-  transform-origin: 50% 0;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-.pg-cover > :is(.pg-face, .cv-edge) {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-/* Reverso de la tapa: el forro de papel, con la piel (o la tela) doblada hacia adentro en la orilla. */
-.pg-cover > .pg-rev {
-  transform: translateZ(calc(-1 * var(--cv-t))) rotateX(180deg);
-  pointer-events: none;
-  background:
-    linear-gradient(0deg, rgba(27, 26, 24, 0.1), transparent 60%),
-    var(--paper-tex) 0 0 / 384px 384px,
-    var(--lining);
-  box-shadow:
-    inset 0 0 0 clamp(8px, 1.2cqw, 14px) var(--turn-in),
-    inset 0 0 0 calc(clamp(8px, 1.2cqw, 14px) + 1.5px) rgba(27, 26, 24, 0.24);
-}
-/* Canto: una tira del grosor de la tapa en su orilla libre, doblada 90° hacia atrás. Solo se ve mientras la tapa sube
-   (cerrada o abierta queda de canto). Arriba, el filo que agarra luz; abajo, la orilla del forro. */
-.cv-edge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: var(--cv-t);
-  transform-origin: 50% 0;
-  transform: rotateX(-90deg);
-  pointer-events: none;
-  background:
-    linear-gradient(
-      180deg,
-      rgba(255, 236, 210, 0.34),
-      rgba(255, 236, 210, 0) 30%,
-      rgba(0, 0, 0, 0) 62%,
-      rgba(0, 0, 0, 0.32)
-    ),
-    var(--cv-edge-c);
-}
-
-/* Hojas que se doblan (Sociograma y NoteTify; work-book.ts, renderCurl). Son planas: el script recorta la cara al lado
+/* Hojas que se doblan (Sociograma y NoteTify; lib/work/curl.ts). Son planas: el script recorta la cara al lado
    plano del doblez y pone encima el papel volteado: el rollo del doblez (.pg-roll) y el resto de la hoja (.pg-rev), que
    a media vuelta va de pie y al final queda acostado arriba del lomo. Los dos son el reverso: el mismo papel con su
    retícula (impresa por los dos lados), un poco más oscuro, con las orillas apenas marcadas. */
@@ -846,10 +209,8 @@ span.wd-peel.is-star {
   transform-origin: 0 0;
   visibility: hidden;
   pointer-events: none;
-  background:
-    var(--ruling, none),
-    var(--paper-tex) 0 0 / 384px 384px,
-    var(--pg-back);
+  background: linear-gradient(rgb(60 40 16 / 0.07), rgb(60 40 16 / 0.07)), var(--ruling), var(--stock), var(--pg-c);
+  background-blend-mode: normal, normal, normal, normal, normal, soft-light, normal;
   box-shadow:
     inset 0 0 0 1px rgba(27, 26, 24, 0.07),
     inset 0 0 12px rgba(27, 26, 24, 0.05);
@@ -942,34 +303,50 @@ span.wd-peel.is-star {
   );
 }
 
-/* Papel de cada hoja: la luz, la orilla que junta un poco de tono (--edge), su retícula (--ruling) y el papel. */
+/* Papel de cada hoja: la luz, la orilla que junta un poco de tono (--edge), su retícula (--ruling, siempre cuatro capas para que la
+   mezcla del papel caiga en la suya) y el papel de su mundo (--pg-c). */
 .work {
-  --edge: radial-gradient(140% 120% at 50% 38%, rgba(90, 70, 40, 0) 68%, rgba(90, 70, 40, 0.07));
+  --edge: radial-gradient(140% 120% at 50% 38%, rgb(90 70 40 / 0) 66%, rgb(90 70 40 / 0.1));
 }
-.pg-front {
-  background:
-    var(--lit),
-    var(--edge),
-    var(--ruling, none),
-    var(--paper-tex) 0 0 / 384px 384px,
-    var(--pg-c, var(--pg-paper));
+.pg:not(.pg-cover) > .pg-front {
+  background: var(--lit), var(--edge), var(--ruling), var(--stock), var(--pg-c);
+  background-blend-mode: normal, normal, normal, normal, normal, normal, soft-light, normal;
 }
+/* Sociograma: cuadrícula de contador, verde sobre menta pálido. */
 .pg-socio {
+  --pg-c: #edf4ea;
   --ruling:
-    linear-gradient(rgba(47, 122, 95, 0.15) 1px, transparent 1px) 0 6px / 24px 24px,
-    linear-gradient(90deg, rgba(47, 122, 95, 0.15) 1px, transparent 1px) 0 0 / 24px 24px;
+    repeating-linear-gradient(rgb(47 122 95 / 0.3) 0 1px, transparent 1px 120px) 0 6px,
+    repeating-linear-gradient(90deg, rgb(47 122 95 / 0.3) 0 1px, transparent 1px 120px),
+    linear-gradient(rgb(47 122 95 / 0.17) 1px, transparent 1px) 0 6px / 24px 24px,
+    linear-gradient(90deg, rgb(47 122 95 / 0.17) 1px, transparent 1px) 0 0 / 24px 24px;
 }
+/* NoteTify: cuaderno rayado, lila, con su margen. */
 .pg-note {
+  --pg-c: #f4effa;
   --ruling:
-    linear-gradient(90deg, transparent 52px, rgba(214, 40, 74, 0.42) 52px 54px, transparent 54px),
-    repeating-linear-gradient(180deg, transparent 0 31px, rgba(47, 93, 168, 0.2) 31px 32px) 0 46px / 100% 100% no-repeat;
+    linear-gradient(90deg, transparent 52px, rgb(214 40 74 / 0.5) 52px 54px, transparent 54px),
+    repeating-linear-gradient(transparent 0 31px, rgb(109 75 184 / 0.26) 31px 32px) 0 46px / 100% 100% no-repeat, none,
+    none;
 }
-/* 3K: hoja lisa, sin retícula (un poco más blanca en MENTE). */
+/* 3K: cartulina negra; lo escrito va en claro. */
 .pg-3k {
-  --pg-c: #fefdf9;
+  --pg-c: #24211f;
+  --ruling: none, none, none, none;
+  --edge: radial-gradient(120% 110% at 70% 16%, rgb(255 236 206 / 0.09), rgb(0 0 0 / 0) 52%, rgb(0 0 0 / 0.34));
+}
+.pg-3k .pg-front,
+.pg-3k .ct-ink {
+  color: #f4efe2;
+}
+.t-soul .pg-socio {
+  --pg-c: #cfdacb;
+}
+.t-soul .pg-note {
+  --pg-c: #d6cfe2;
 }
 .t-soul .pg-3k {
-  --pg-c: var(--pg-paper);
+  --pg-c: #1d1a18;
 }
 /* Luz durante el giro de la tapa: la tapa que sube se oscurece y su sombra se retira de la primera hoja. */
 .pg-dim,
@@ -980,283 +357,8 @@ span.wd-peel.is-star {
   pointer-events: none;
   opacity: 0;
 }
-.pg-dim {
-  background: linear-gradient(180deg, rgba(27, 26, 24, 0.05), rgba(27, 26, 24, 0.5));
-}
 .pg-shade {
   background: linear-gradient(180deg, rgba(27, 26, 24, 0.42), rgba(27, 26, 24, 0.12) 45%, rgba(27, 26, 24, 0) 80%);
-}
-
-/* ---------- Tapa ----------
-   MENTE: piel sintética naranja tostado, como la de una agenda: grano de piedritas irregulares con relieve (--leather,
-   luz arriba a la izquierda), manchas de tono por el curtido y orillas forradas un poco más oscuras.
-   ALMA: tela gris verde de puntitos con costura blanca. Las dos llevan costura a todo el contorno, el surco de la
-   bisagra junto al lomo y grosor (--cv-t; el canto es .cv-edge). */
-.cv {
-  overflow: hidden;
-  background:
-    radial-gradient(110% 80% at 26% 18%, rgba(255, 232, 205, 0.17), transparent 62%),
-    radial-gradient(38% 30% at 74% 30%, rgba(72, 30, 8, 0.17), transparent 72%),
-    radial-gradient(34% 30% at 28% 74%, rgba(72, 30, 8, 0.14), transparent 72%),
-    radial-gradient(26% 40% at 90% 80%, rgba(72, 30, 8, 0.13), transparent 72%),
-    radial-gradient(30% 24% at 52% 52%, rgba(255, 214, 170, 0.07), transparent 72%),
-    var(--leather) 0 0 / 192px 192px,
-    #b56b37;
-  background-blend-mode: normal, normal, normal, normal, normal, soft-light;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 226, 190, 0.14),
-    inset 0 0 0 4px rgba(72, 30, 8, 0.1),
-    inset 0 0 46px rgba(60, 26, 6, 0.3),
-    0 1px 0 #7a4421,
-    0 2px 2px rgba(27, 26, 24, 0.16);
-}
-/* ALMA: tela gris verde. La trama (hilos de 3 px muy suaves, para que no titile cuando gira la tapa), el punteado claro
-   parejo, manchas de tono y las orillas un poco más oscuras. */
-.t-soul .cv {
-  background-blend-mode: normal;
-  background:
-    radial-gradient(110% 80% at 26% 18%, rgba(226, 238, 230, 0.1), transparent 62%),
-    radial-gradient(38% 30% at 74% 30%, rgba(8, 14, 11, 0.16), transparent 72%),
-    radial-gradient(34% 30% at 28% 74%, rgba(8, 14, 11, 0.13), transparent 72%),
-    radial-gradient(circle, rgba(220, 230, 224, 0.32) 0 0.7px, transparent 1.2px) 0 0 / 5px 5px,
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1.5px, rgba(0, 0, 0, 0.035) 1.5px 3px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1.5px, rgba(0, 0, 0, 0.03) 1.5px 3px),
-    #56625b;
-  box-shadow:
-    inset 0 0 0 1px rgba(214, 226, 219, 0.12),
-    inset 0 0 46px rgba(8, 14, 11, 0.34),
-    0 1px 0 #2b332f,
-    0 2px 3px rgba(0, 0, 0, 0.4);
-}
-/* Esquinas rozadas: la piel se aclara y pierde el grano donde más se toca. */
-.cv::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 0 100%, rgba(226, 170, 120, 0.42) 0 6px, rgba(226, 170, 120, 0) 16px),
-    radial-gradient(circle at 100% 100%, rgba(226, 170, 120, 0.38) 0 7px, rgba(226, 170, 120, 0) 18px),
-    radial-gradient(circle at 100% 0, rgba(226, 170, 120, 0.26) 0 5px, rgba(226, 170, 120, 0) 13px);
-}
-.t-soul .cv::after {
-  background:
-    radial-gradient(circle at 0 100%, rgba(156, 172, 162, 0.4) 0 6px, rgba(156, 172, 162, 0) 16px),
-    radial-gradient(circle at 100% 100%, rgba(156, 172, 162, 0.36) 0 7px, rgba(156, 172, 162, 0) 18px),
-    radial-gradient(circle at 100% 0, rgba(156, 172, 162, 0.24) 0 5px, rgba(156, 172, 162, 0) 13px);
-}
-/* Costura: hilo claro con su sombra y el canal que el hilo hunde en la piel. */
-.cv-stitch {
-  position: absolute;
-  inset: clamp(10px, 1.5cqw, 18px);
-  pointer-events: none;
-  border: 2px dashed rgba(250, 230, 202, 0.8);
-  border-radius: 5px;
-}
-.cv-stitch::before {
-  content: '';
-  position: absolute;
-  inset: -2px;
-  translate: 0.8px 1px;
-  border: 2px dashed rgba(52, 20, 4, 0.42);
-  border-radius: 5px;
-  z-index: -1;
-}
-.cv-stitch::after {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border: 1px solid rgba(52, 20, 4, 0.16);
-  border-radius: 7px;
-  box-shadow: inset 0 1px 0 rgba(255, 226, 190, 0.12);
-}
-.t-soul .cv-stitch {
-  border-color: rgba(244, 244, 238, 0.82);
-}
-.t-soul .cv-stitch::before {
-  border-color: rgba(0, 0, 0, 0.42);
-}
-.t-soul .cv-stitch::after {
-  border-color: rgba(0, 0, 0, 0.2);
-  box-shadow: inset 0 1px 0 rgba(214, 226, 219, 0.1);
-}
-/* Bisagra: el surco que la tapa marca junto al lomo, donde se dobla al abrirla. */
-.cv-hinge {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: clamp(24px, 3.4cqh, 34px);
-  height: 8px;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(40, 16, 4, 0),
-    rgba(40, 16, 4, 0.3) 40%,
-    rgba(255, 226, 190, 0.18) 62%,
-    rgba(255, 226, 190, 0)
-  );
-}
-.t-soul .cv-hinge {
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0),
-    rgba(0, 0, 0, 0.36) 40%,
-    rgba(214, 226, 219, 0.14) 62%,
-    rgba(214, 226, 219, 0)
-  );
-}
-/* Mancha de una taza de café, medio debajo de la liga: un aro que se corta donde la taza apoyó menos, y el eco de
-   una segunda vez que la dejaron casi en el mismo lugar. */
-.cv-ring {
-  position: absolute;
-  left: 68%;
-  top: 52%;
-  width: clamp(120px, 17cqw, 220px);
-  aspect-ratio: 1;
-  pointer-events: none;
-  rotate: 24deg;
-  background:
-    radial-gradient(
-      closest-side,
-      rgba(60, 28, 8, 0) 79%,
-      rgba(60, 28, 8, 0.2) 84%,
-      rgba(60, 28, 8, 0.06) 89%,
-      rgba(60, 28, 8, 0) 93%
-    ),
-    radial-gradient(
-      circle closest-side at 57% 56%,
-      rgba(60, 28, 8, 0) 85%,
-      rgba(60, 28, 8, 0.09) 90%,
-      rgba(60, 28, 8, 0) 95%
-    ),
-    radial-gradient(closest-side, rgba(60, 28, 8, 0.05), rgba(60, 28, 8, 0) 72%);
-  -webkit-mask: conic-gradient(from 30deg, #000 0 56%, rgba(0, 0, 0, 0.2) 64% 72%, #000 82%);
-  mask: conic-gradient(from 30deg, #000 0 56%, rgba(0, 0, 0, 0.2) 64% 72%, #000 82%);
-}
-.t-soul .cv-ring {
-  opacity: 0.8;
-}
-/* Liga elástica: brillo especular de un lado, sombra sobre el cartón y un poco de grosor en las orillas. */
-.cv-band {
-  position: absolute;
-  z-index: 1;
-  right: 13%;
-  top: 0;
-  bottom: 0;
-  width: 22px;
-  background: linear-gradient(90deg, #171312, #3a3331 30%, #574d49 42%, #2a2524 58%, #141110);
-  box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    4px 0 5px -1px rgba(0, 0, 0, 0.4),
-    -2px 0 3px rgba(0, 0, 0, 0.22);
-}
-.cv-band::before {
-  content: '';
-  position: absolute;
-  left: 5px;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.3),
-    rgba(255, 255, 255, 0.06) 40%,
-    rgba(255, 255, 255, 0.04) 60%,
-    rgba(255, 255, 255, 0.26)
-  );
-}
-.cv-band::after {
-  content: '';
-  position: absolute;
-  left: -1px;
-  right: -1px;
-  bottom: 0;
-  height: 10px;
-  border-radius: 0 0 4px 4px;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.45));
-}
-/* Etiqueta pegada encima: sombra corta de contacto y otra suave (está más alta que el cartón). */
-.cv-label {
-  position: absolute;
-  left: 8%;
-  top: 22%;
-  width: min(58%, 560px);
-  display: grid;
-  gap: 12px;
-  padding: 28px 32px;
-  border-radius: 12px;
-  background:
-    linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 40%),
-    var(--grain) 0 0 / 220px 220px,
-    #fbf8f1;
-  color: #1b1a18;
-  rotate: -1.6deg;
-  outline: 2px solid rgba(27, 26, 24, 0.55);
-  outline-offset: -11px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 1px 1px rgba(40, 18, 4, 0.35),
-    1px 3px 4px rgba(60, 28, 8, 0.3),
-    0 10px 16px -6px rgba(60, 28, 8, 0.32);
-}
-.cv-t {
-  font-family: var(--ff-d);
-  font-weight: 900;
-  font-stretch: 112%;
-  font-size: clamp(2.3rem, 6cqw, 5.2rem);
-  line-height: 0.92;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-.cv-stk {
-  position: absolute;
-  display: block;
-}
-.cv-globo {
-  left: 68%;
-  top: 11%;
-  width: clamp(92px, 12cqw, 156px);
-  rotate: 9deg;
-}
-.cv-star {
-  left: 5%;
-  top: 67%;
-  width: clamp(64px, 7cqw, 90px);
-  rotate: -12deg;
-}
-.cv-pens {
-  left: 55%;
-  top: 62%;
-  width: clamp(86px, 10cqw, 126px);
-  rotate: 7deg;
-}
-.cv-foco,
-.cv-cafe {
-  display: none;
-}
-.cv-open {
-  position: absolute;
-  left: 12%;
-  bottom: 8%;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #fbf3e8;
-  font-size: max(26px, var(--kb));
-  line-height: 1.1;
-  rotate: -3deg;
-}
-.cv-open svg {
-  width: 44px;
-  height: 52px;
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 /* ---------- Interior de cada hoja ---------- */
@@ -1264,12 +366,12 @@ span.wd-peel.is-star {
   position: absolute;
   inset: 52px clamp(20px, 3.4cqw, 46px) clamp(18px, 3.4cqh, 34px);
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(20px, 3cqw, 48px);
+  grid-template-columns: minmax(0, 4.5fr) minmax(0, 7.5fr);
+  gap: clamp(20px, 3cqw, 44px);
   align-items: center;
 }
 .pg-note .pg-in {
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-columns: minmax(0, 7.5fr) minmax(0, 4.5fr);
 }
 .pg-txt {
   position: relative;
@@ -1318,8 +420,9 @@ span.wd-peel.is-star {
   display: inline-block;
   padding: 0.08em 0.26em 0.03em;
   background:
-    var(--grain) 0 0 / 220px 220px,
+    linear-gradient(212deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 50%, rgb(0 0 0 / 0.1)), var(--stock),
     var(--ct-bg, var(--sheet));
+  background-blend-mode: normal, soft-light, normal;
   color: var(--ct-fg, #1b1a18);
   clip-path: var(--strip);
   rotate: var(--ct-r, -1.6deg);
@@ -1354,7 +457,7 @@ span.wd-peel.is-star {
   --ct-r: -2deg;
   clip-path: none;
   border: 3px solid var(--k-ink);
-  box-shadow: 4px 4px 0 var(--k-ink);
+  box-shadow: -4px 4px 0 var(--k-orange);
 }
 .pg-desc {
   margin: 0;
@@ -1377,11 +480,81 @@ span.wd-peel.is-star {
   padding: 0 0.2em;
   margin: 0 0.08em;
   background: var(--k-lime);
-  box-shadow: 2px 2px 0 var(--k-ink);
+  box-shadow: -2px 2px 0 var(--k-orange);
+  color: #1b1a18;
   font-weight: 700;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+/* Hoja de 300 px o menos (celular de 320): «proyectos» cabe dentro del marco de latón. */
+@container pad (max-width: 300px) {
+  .work .pad .pad-pages .cv-label {
+    padding-inline: 2px;
+  }
+  .work .pad .pad-pages .cv-t {
+    font-stretch: 100%;
+  }
+}
+/* Misma hoja: el lienzo de Sociograma es más alto para que la leyenda no tape la papeleta. */
+@container art (max-width: 300px) {
+  .pg-socio .pg-canvas {
+    aspect-ratio: 640 / 1040;
+  }
+}
+/* Botones apagados en hoja angosta: el aviso a mano va desde la orilla izquierda, o se corta. */
+@container pad (max-width: 300px) {
+  .work .pg-btns {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .work .pg-btn-soon {
+    right: auto;
+    left: -0.2em;
+  }
+}
+@container pad (max-width: 420px) {
+  :is(.k125, .k150) .work .pg-btns {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  :is(.k125, .k150) .work .pg-btn-soon {
+    right: auto;
+    left: -0.2em;
+  }
+}
+
+/* Contraste de la tinta de color sobre el papel con textura (4.5:1); en ALMA la hoja es más oscura. */
+.work :is(.pg-role, .so-ask) {
+  color: #2a5499;
+}
+.work .pg-3k .pg-role {
+  color: #a9c9f4;
+}
+.t-soul .work .pg:not(.pg-3k) :is(.pg-role, .so-ask) {
+  color: #1f4384;
+}
+.work .nt-ai {
+  color: #5a3a9e;
+}
+.t-soul .work .nt-ai {
+  color: #3b2278;
+}
+.work .k-kicker {
+  color: #ffb27d;
+}
+/* En celular la luz de la cartulina aclara el rincón del rótulo. */
+@container pad (max-width: 420px) {
+  .work .k-kicker {
+    color: #ffdcc2;
+  }
+}
+/* PRESS START en blanco sobre naranja cuenta como texto grande (3:1) desde 18.67 px en negrita. */
+@container cv (max-width: 470px) {
+  .work .kk-start {
+    font-size: 18.7px;
+  }
+}
+
 .hc .pg-3k .mk-ci {
   box-shadow: none;
   outline: 2px solid #000;
@@ -1403,6 +576,12 @@ span.wd-peel.is-star {
   color: #1b1a18;
   font-weight: 700;
 }
+.pg-3k .pg-role {
+  color: #a9c9f4;
+}
+.pg-3k .pg-role b {
+  color: #f4efe2;
+}
 .pg-tags {
   list-style: none;
   margin: 0;
@@ -1414,9 +593,9 @@ span.wd-peel.is-star {
 .pg-tags li {
   padding: 5px 12px;
   border: 1.5px dashed rgba(27, 26, 24, 0.45);
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #f8f5ec;
+  background: var(--card), #fbf7ec;
+  background-blend-mode: normal, soft-light, normal;
+  color: #1b1a18;
   font-family: var(--ff-t);
   font-variation-settings: 'MONO' 1;
   font-weight: 600;
@@ -1473,15 +652,15 @@ span.wd-peel.is-star {
   border-radius: 0;
   background: var(--k-orange);
   color: #1b1a18;
-  box-shadow: 4px 4px 0 #1b1a18;
+  box-shadow: -4px 4px 0 #f4efe2;
   font-variation-settings: 'MONO' 1;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .pg-btn.is-3k:active {
   scale: 1;
-  translate: 2px 2px;
-  box-shadow: 2px 2px 0 #1b1a18;
+  translate: -2px 2px;
+  box-shadow: -2px 2px 0 #f4efe2;
 }
 /* «Código» de 3K: mismo bloque con sombra dura, en lima (el segundo color de su mundo). */
 .pg-btn.is-3k.is-ghost {
@@ -1522,11 +701,35 @@ span.wd-peel.is-star {
   white-space: nowrap;
   pointer-events: none;
 }
-/* El papel es claro en los dos temas: el foco siempre en tinta. */
+/* Con dos botones apagados juntos, el primer aviso va a la izquierda: en inglés es más largo y se pisaba con el del segundo. */
+:where(.pg-btn:not(:last-child)) > .pg-btn-soon {
+  right: auto;
+  left: 0.5em;
+}
+/* Con letra grande el aviso crece más que su botón. */
+@container pad (min-width: 421px) {
+  .pg-btns:has(.is-soon + .is-soon) {
+    column-gap: calc(12px + (var(--k) - 1) * 56px);
+  }
+}
+/* En la cartulina negra, el botón a lápiz va en blanco. */
+.pg-3k .pg-btn.is-soon {
+  border-color: rgb(244 239 226 / 0.55);
+  background: transparent;
+  color: rgb(244 239 226 / 0.74);
+}
+.pg-3k .pg-btn-soon {
+  color: #f4efe2;
+}
+/* El papel es claro en los dos temas: el foco va en tinta. En 3K, al revés. */
 .pg :focus-visible {
   outline: 3px solid #1b1a18;
   outline-offset: 3px;
   box-shadow: 0 0 0 7px var(--pg-paper);
+}
+.pg-3k :focus-visible {
+  outline-color: #f4efe2;
+  box-shadow: 0 0 0 7px var(--pg-c);
 }
 .k-kicker {
   font-family: var(--ff-t);
@@ -1534,789 +737,11 @@ span.wd-peel.is-star {
   font-weight: 700;
   font-size: calc(var(--k) * 16px);
   letter-spacing: 0.06em;
-  color: #a63a00;
+  color: #ff9d5c;
 }
 
-/* Trofeo de NoteTify: se sale del borde de la ficha. */
-.nt-badge {
-  position: absolute;
-  top: -6px;
-  right: -10px;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  rotate: 6deg;
-}
-.nt-badge svg {
-  position: relative;
-  z-index: 1;
-  width: 84px;
-  height: 84px;
-  margin-right: -26px;
-  filter: var(--cut-white) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
-}
-.nt-badge > span {
-  padding: 10px 16px 10px 32px;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #f4efe2;
-  color: #1b1a18;
-  font-family: var(--ff-d);
-  font-weight: 800;
-  font-size: max(21px, var(--kb));
-  line-height: 1.05;
-  clip-path: var(--strip);
-  filter: none;
-}
-.nt-badge small {
-  display: block;
-  font-family: var(--ff-t);
-  font-weight: 600;
-  font-size: calc(var(--k) * 16px);
-}
 .pg-note .pg-txt {
-  padding-top: 64px;
-}
-
-/* ---------- Capa 1: boceto ---------- */
-.pg-sketch {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: #8f887c;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.62;
-}
-.t-soul .pg-sketch {
-  stroke: #7c7466;
-}
-/* ALMA: el papel es más oscuro (#DDD5C3); las tintas bajan un tono para seguir en 4.5:1. */
-.t-soul :is(.pg-role, .so-ask) {
-  color: #284f90;
-}
-.t-soul .nt-ai {
-  color: #5a3aa6;
-}
-.t-soul :is(.k-kicker, .kk-how) {
-  color: #8f3000;
-}
-
-/* ---------- Piezas comunes ---------- */
-.tape {
-  position: absolute;
-  width: 78px;
-  height: 24px;
-  background: rgba(244, 239, 226, 0.76);
-  border-left: 2px dashed rgba(27, 26, 24, 0.12);
-  border-right: 2px dashed rgba(27, 26, 24, 0.12);
-  box-shadow: 0 1px 2px rgba(27, 26, 24, 0.14);
-}
-/* Nodos del sociograma. Se centran con margen (no con translate: GSAP lo hornea en píxeles y al cambiar el tamaño se descentran).
-   Los % de margen vertical también se miden sobre el ancho: medio --s es medio nodo en los dos ejes. */
-.nd {
-  position: absolute;
-  left: var(--x);
-  top: var(--y);
-  width: var(--s);
-  aspect-ratio: 1;
-  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow:
-    0 0 0 3px #ffffff,
-    0 2px 3px rgba(27, 26, 24, 0.3);
-}
-/* Rechazado: vino con franjas; neutro: gris con contorno punteado (no depende solo del color). */
-.nd-r {
-  background: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.3) 0 3px, transparent 3px 8px), var(--wine);
-}
-.nd-n {
-  background: var(--fog-g);
-  outline: 2.5px dashed var(--slate);
-  outline-offset: 3px;
-}
-.hand {
-  font-family: var(--ff-h);
-  font-variation-settings:
-    'INFM' 60,
-    'BNCE' 30;
-  font-weight: 600;
-}
-
-/* ---------- Sociograma ---------- */
-.so-sheet {
-  left: 4%;
-  top: 9%;
-  width: 78%;
-  aspect-ratio: 500 / 390;
-  rotate: -1.2deg;
-}
-.so-paper {
-  position: absolute;
-  inset: 0;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    var(--mint-p);
-  clip-path: var(--rip);
-  filter: var(--piece-shadow);
-}
-.so-ink {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  stroke: #1b1a18;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-}
-.tape-a {
-  left: -26px;
-  top: -4px;
-  rotate: -36deg;
-}
-.tape-b {
-  right: -24px;
-  bottom: -2px;
-  rotate: -34deg;
-}
-.so-ticket {
-  right: 0;
-  top: 1%;
-  width: 164px;
-  display: grid;
-  justify-items: center;
-  padding: 30px 14px 14px;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #fdfbf6;
-  rotate: 4deg;
-  box-shadow: 0 1px 2px rgba(27, 26, 24, 0.2);
-}
-.so-ticket .clip {
-  position: absolute;
-  top: -24px;
-  left: 24px;
-  width: 22px;
-  height: 58px;
-}
-.so-donut {
-  width: 96px;
-  height: 96px;
-}
-.so-donut circle {
-  fill: none;
-  stroke-width: 11;
-}
-.so-donut .track {
-  stroke: #e6ddcd;
-}
-.so-donut .arc {
-  stroke: var(--wine);
-  stroke-dasharray: 19 100;
-  stroke-linecap: round;
-  filter: url(#crayon);
-}
-.so-ring {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-.so-ring b {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-family: var(--ff-d);
-  font-weight: 800;
-  font-size: 24px;
-  color: var(--wine);
-}
-.so-ticket > span {
-  font-family: var(--ff-h);
-  font-weight: 600;
-  font-size: 18px;
-}
-.so-slip {
-  left: 1%;
-  top: 67%;
-  width: 300px;
-  padding: 12px 16px 10px;
-  border-top: 7px solid var(--wine);
-  background:
-    repeating-linear-gradient(180deg, transparent 0 25px, rgba(47, 93, 168, 0.18) 25px 26px) 0 36px / 100% 100%
-      no-repeat,
-    var(--grain) 0 0 / 220px 220px,
-    #fdfbf6;
-  rotate: 2.4deg;
-  box-shadow: 0 1px 2px rgba(27, 26, 24, 0.2);
-}
-.so-slip p {
-  margin: 0 0 4px;
-  font-weight: 700;
-  font-size: 16px;
-  line-height: 1.3;
-}
-.so-slip ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-}
-.so-slip li {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--ff-h);
-  font-weight: 500;
-  font-size: 17px;
-  line-height: 1.5;
-}
-.so-slip em {
-  font-style: normal;
-  font-family: var(--ff-t);
-  font-variation-settings: 'MONO' 1;
-  font-weight: 700;
-  font-size: 16px;
-  color: var(--wine);
-}
-.so-slip .tick {
-  position: absolute;
-  left: -30px;
-  top: 0;
-  width: 26px;
-  fill: none;
-  stroke: var(--green);
-  stroke-width: 3.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.so-legend {
-  left: 54%;
-  top: 83%;
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-  font-family: var(--ff-h);
-  font-weight: 600;
-  font-size: 17px;
-  line-height: 1.2;
-}
-.so-legend li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.so-legend .nd {
-  position: relative;
-  left: auto;
-  top: auto;
-  margin: 0;
-  width: 16px;
-  flex: none;
-}
-.so-stamp {
-  right: -1%;
-  bottom: -2%;
-  width: 138px;
-  color: #2f6b4f;
-  opacity: 0.86;
-  mix-blend-mode: multiply;
-  rotate: -14deg;
-  overflow: visible;
-}
-.so-stamp circle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 4;
-}
-.so-stamp text {
-  fill: currentColor;
-  font-family: var(--ff-t);
-  font-variation-settings: 'MONO' 1;
-  font-weight: 700;
-  font-size: 23px;
-  letter-spacing: 0.02em;
-}
-.so-stamp .st-graph path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.so-stamp .st-graph circle {
-  fill: currentColor;
-  stroke: none;
-}
-.so-ask {
-  left: 31%;
-  top: -3%;
-  display: flex;
-  align-items: flex-start;
-  gap: 2px;
-  font-size: 22px;
-  line-height: 1.1;
-  color: #2f5da8;
-  rotate: -3deg;
-}
-.so-ask svg,
-.nt-ai svg,
-.kk-how svg {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.so-ask svg {
-  width: 62px;
-  height: 56px;
-  margin-top: 12px;
-}
-
-/* ---------- NoteTify ---------- */
-.nt-hd {
-  left: 2.5%;
-  top: 0;
-  display: grid;
-  font-family: var(--ff-h);
-  font-variation-settings:
-    'INFM' 60,
-    'BNCE' 30;
-  font-weight: 700;
-  font-size: 40px;
-  line-height: 1;
-  color: var(--violet);
-  rotate: -2deg;
-}
-.nt-hd svg {
-  width: 100%;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.nt-slips {
-  left: 1%;
-  top: 14%;
-  width: 64%;
-  display: grid;
-  gap: 14px;
-}
-.nt-slip {
-  position: relative;
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px 14px 34px;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #fdfbf6;
-  clip-path: var(--torn);
-  rotate: var(--r);
-}
-.nt-slip::before {
-  content: '';
-  position: absolute;
-  left: 8px;
-  top: 0;
-  bottom: 0;
-  width: 16px;
-  background: var(--tp);
-  opacity: 0.78;
-}
-.is-hi {
-  --tp: #e2566e;
-}
-.is-mid {
-  --tp: #f0c32e;
-}
-.is-lo {
-  --tp: #5dbb8a;
-}
-.nt-check {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: #1b1a18;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.nt-check .v {
-  stroke: var(--violet);
-  stroke-width: 3.6;
-}
-.nt-tx b {
-  display: block;
-  font-weight: 700;
-  font-size: 17px;
-  line-height: 1.25;
-}
-.nt-tx small {
-  display: block;
-  font-size: 16px;
-  line-height: 1.3;
-  color: #4a4540;
-}
-.nt-slip em {
-  padding: 1px 9px;
-  border: 2px solid currentColor;
-  font-style: normal;
-  font-family: var(--ff-t);
-  font-variation-settings: 'MONO' 1;
-  font-weight: 700;
-  font-size: 16px;
-  text-transform: uppercase;
-  rotate: -4deg;
-}
-.is-hi em {
-  color: #b01e3c;
-}
-.is-mid em {
-  color: #7a5a00;
-}
-.is-lo em {
-  color: #22744a;
-}
-.is-done .nt-tx b {
-  color: #4a4540;
-}
-.nt-strike {
-  position: absolute;
-  left: 74px;
-  top: calc(50% - 17px);
-  width: min(54%, 230px);
-  height: 14px;
-  fill: none;
-  stroke: var(--violet);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  overflow: visible;
-}
-.nt-prog {
-  right: 0;
-  top: 3%;
-  width: 196px;
-  display: grid;
-  gap: 2px;
-  padding: 16px 16px 14px;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #ffffff;
-  rotate: 3deg;
-  box-shadow: 0 1px 2px rgba(27, 26, 24, 0.2);
-}
-.nt-prog > span {
-  font-family: var(--ff-h);
-  font-weight: 600;
-  font-size: 18px;
-}
-.nt-prog b {
-  font-family: var(--ff-d);
-  font-weight: 800;
-  font-size: 46px;
-  line-height: 1;
-}
-.nt-prog svg {
-  width: 100%;
-  height: 18px;
-}
-.nt-prog .bg {
-  fill: #e8e1f5;
-}
-.nt-prog .fg {
-  fill: var(--violet-c);
-  filter: url(#crayon);
-}
-.nt-week {
-  right: 1%;
-  top: 45%;
-  width: 206px;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  padding: 12px 8px 10px;
-  text-align: center;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #f4efe2;
-  clip-path: var(--torn);
-  rotate: -2deg;
-}
-.nt-week span {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  font-family: var(--ff-t);
-  font-variation-settings: 'MONO' 1;
-  font-size: 16px;
-  color: #4a4540;
-}
-.nt-week b {
-  font-family: var(--ff-d);
-  font-weight: 700;
-  font-size: 20px;
-  color: #1b1a18;
-}
-.nt-circle {
-  position: absolute;
-  left: calc(50% - 25px);
-  top: 3px;
-  width: 50px;
-  height: 62px;
-  fill: none;
-  stroke: var(--violet);
-  stroke-width: 3;
-  stroke-linecap: round;
-  overflow: visible;
-}
-.nt-fab {
-  left: 58%;
-  top: 72%;
-  width: 84px;
-}
-.nt-bolt {
-  left: 44%;
-  top: 80%;
-  width: 64px;
-}
-.nt-fab svg,
-.nt-bolt svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 2px 2px rgba(27, 26, 24, 0.3));
-}
-.nt-fab circle {
-  fill: var(--violet-c);
-  stroke: #ffffff;
-  stroke-width: 6;
-}
-.nt-fab path {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 7;
-  stroke-linecap: round;
-}
-.nt-bolt circle {
-  fill: #2f5da8;
-  stroke: #ffffff;
-  stroke-width: 6;
-}
-.nt-bolt path {
-  fill: #f0c32e;
-  stroke: #1b1a18;
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-.nt-ai {
-  left: 3%;
-  top: 80%;
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  font-size: 22px;
-  line-height: 1.1;
-  color: var(--violet);
-  rotate: -2deg;
-}
-.nt-ai svg {
-  width: 78px;
-  height: 42px;
-  margin-bottom: 10px;
-}
-
-/* ---------- 3K Estudio ---------- */
-.kk-pc {
-  left: 2%;
-  top: 2%;
-  width: 41%;
-}
-.kk-pc svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  shape-rendering: crispEdges;
-  filter: drop-shadow(0 0 0 #fff) drop-shadow(4px 0 0 #fdfbf6) drop-shadow(-4px 0 0 #fdfbf6)
-    drop-shadow(0 4px 0 #fdfbf6) drop-shadow(0 -4px 0 #fdfbf6) drop-shadow(5px 5px 0 #1b1a18);
-}
-.kk-carts {
-  right: 1%;
-  top: 1%;
-  display: flex;
-}
-.kk-cart {
-  position: relative;
-  display: grid;
-  align-content: end;
-  width: 124px;
-  height: 146px;
-  padding: 0 8px 14px;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    var(--kc);
-  border: 3px solid var(--k-ink);
-  box-shadow: 4px 4px 0 var(--k-ink);
-  rotate: var(--kr);
-}
-.kk-cart + .kk-cart {
-  margin-left: -10px;
-}
-.kk-cart i {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  top: 10px;
-  height: 22px;
-  background: repeating-linear-gradient(90deg, rgba(27, 26, 24, 0.5) 0 3px, transparent 3px 9px);
-}
-.kk-cart b {
-  display: block;
-  padding: 7px 4px;
-  background: #fdfbf6;
-  border: 2px solid var(--k-ink);
-  font-family: var(--ff-t);
-  font-variation-settings: 'MONO' 0;
-  font-weight: 800;
-  font-size: 16px;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
-  text-align: center;
-  white-space: nowrap;
-}
-.kc-0 {
-  --kc: var(--k-lime);
-  --kr: -8deg;
-}
-.kc-1 {
-  --kc: #f4efe2;
-  --kr: 2deg;
-  z-index: 1;
-}
-.kc-2 {
-  --kc: var(--k-orange);
-  --kr: 9deg;
-  z-index: 2;
-}
-.kk-start {
-  left: 7%;
-  top: 47%;
-  padding: 10px 18px;
-  background: var(--k-ink);
-  color: var(--k-lime);
-  font-family: var(--ff-d);
-  font-weight: 800;
-  font-stretch: 125%;
-  font-size: 24px;
-  letter-spacing: 0.06em;
-  box-shadow: 5px 5px 0 var(--k-orange);
-  rotate: -4deg;
-}
-.kk-map {
-  left: 1%;
-  bottom: 0;
-  width: 98%;
-  aspect-ratio: 620 / 180;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #a9c8e6;
-  clip-path: var(--rip);
-  rotate: 0.8deg;
-}
-.kk-map svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.kk-map .isle {
-  fill: #a5cc98;
-  filter: url(#crayon);
-}
-.kk-map .route {
-  fill: none;
-  stroke: #1b1a18;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.kk-lv {
-  position: absolute;
-  left: calc(12.6% + var(--i) * 25.1%);
-  top: var(--y);
-  translate: -50% -18px;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-}
-.kk-lv:nth-of-type(1) {
-  --y: 44%;
-}
-.kk-lv:nth-of-type(2) {
-  --y: 58%;
-}
-.kk-lv:nth-of-type(3) {
-  --y: 36%;
-}
-.kk-lv:nth-of-type(4) {
-  --y: 53%;
-}
-.kk-lv b {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  background: var(--k-lime);
-  border: 3px solid var(--k-ink);
-  box-shadow: 3px 3px 0 var(--k-ink);
-  font-family: var(--ff-t);
-  font-variation-settings: 'MONO' 1;
-  font-weight: 800;
-  font-size: 18px;
-}
-.kk-lv.is-now b {
-  background: var(--k-orange);
-}
-.kk-lv > span {
-  padding: 0 6px;
-  background: rgba(253, 251, 246, 0.88);
-  font-family: var(--ff-h);
-  font-weight: 600;
-  font-size: 17px;
-  line-height: 1.3;
-  white-space: nowrap;
-}
-.kk-how {
-  right: 2%;
-  top: 51%;
-  display: flex;
-  align-items: flex-end;
-  gap: 0;
-  font-size: 22px;
-  line-height: 1.1;
-  color: #a63a00;
-  rotate: 3deg;
-}
-.kk-how svg {
-  width: 52px;
-  height: 60px;
-  margin-bottom: -26px;
-}
-.kk-star {
-  left: 41%;
-  top: 33%;
-  width: 52px;
+  padding-top: 104px;
 }
 
 /* ---------- Pestañas (separadores de la agenda) ---------- */
@@ -2402,7 +827,7 @@ span.wd-peel.is-star {
   .w-tabs {
     left: 0;
     right: 0;
-    top: calc(100% - 12px);
+    top: calc(100% - 2px);
     width: auto;
     grid-auto-flow: column;
     justify-content: center;
@@ -2490,20 +915,19 @@ span.wd-peel.is-star {
     margin: 0;
   }
   .nt-badge {
-    position: absolute;
-    top: -2px;
+    top: -22px;
+    left: auto;
     right: 0;
     margin: 0;
-    rotate: 4deg;
   }
-  .nt-badge svg {
-    width: 74px;
-    height: 74px;
-    margin-right: -22px;
+  .nt-badge img {
+    width: 92px;
+    margin-right: -30px;
   }
   .nt-badge > span {
     font-size: calc(var(--k) * 18px);
-    padding: 8px 12px 8px 26px;
+    padding: 8px 12px 8px 28px;
+    translate: 0 -18px;
   }
   /* El hueco junto a la ficha: el boleto del 19 % y PRESS START suben ahí (y se omite su recuadro del boceto). */
   .so-ticket {
@@ -2526,8 +950,11 @@ span.wd-peel.is-star {
     left: auto;
     right: 2%;
     top: auto;
-    bottom: calc(100% + 24px);
-    rotate: 6deg;
+    bottom: calc(100% + 26px);
+    rotate: 5deg;
+  }
+  .kk-btn {
+    display: none;
   }
   /* Tapa vertical: stickers más grandes, dos más y la mancha de café, para que no sobre cartón liso. */
   .cv-label {
@@ -2624,13 +1051,26 @@ span.wd-peel.is-star {
     scale: 0.8;
     transform-origin: 100% 0;
   }
+  .kk-btn {
+    width: 98px;
+  }
   .kk-start {
-    left: 3%;
-    font-size: 20px;
+    padding-inline: 13px;
+    font-size: 19px;
+    letter-spacing: 0.1em;
   }
   .kk-how {
     font-size: 20px;
     top: 53%;
+  }
+  .nt-marker {
+    width: 176px;
+  }
+  .nt-fab {
+    width: 90px;
+  }
+  .nt-bolt {
+    width: 72px;
   }
 }
 /* Hoja vertical con lienzo mediano (tableta de 768–810 px): el lienzo queda más angosto que la hoja, así que el
@@ -2671,15 +1111,21 @@ span.wd-peel.is-star {
     width: 168px;
   }
   .nt-fab {
-    left: auto;
-    right: 7%;
-    top: 66%;
-    width: 76px;
+    left: 43%;
+    top: 70%;
+    width: 82px;
   }
   .nt-bolt {
-    left: 61%;
-    top: 80%;
-    width: 56px;
+    left: 30%;
+    top: 73%;
+    width: 68px;
+  }
+  .nt-ai {
+    top: 87%;
+  }
+  .nt-marker {
+    top: 72%;
+    width: 158px;
   }
 }
 /* Lienzo chico (celular; siempre en hojas sueltas: la agenda fija pide un lienzo de 470 px o más). El lienzo se
@@ -2780,18 +1226,16 @@ span.wd-peel.is-star {
     font-size: 38px;
   }
   .nt-fab {
-    left: auto;
-    right: 5%;
-    top: auto;
-    bottom: 12%;
-    width: 62px;
+    width: 78px;
   }
   .nt-bolt {
-    left: auto;
-    right: 4%;
-    top: 0;
-    bottom: auto;
-    width: 46px;
+    width: 62px;
+  }
+  .nt-marker {
+    right: 9%;
+    top: auto;
+    bottom: 3%;
+    width: 150px;
   }
   .nt-ai {
     top: auto;
@@ -2808,17 +1252,23 @@ span.wd-peel.is-star {
     width: 46%;
   }
   .kk-star {
-    left: 52%;
-    top: 8%;
-    width: 40px;
+    left: 45%;
+    top: 19%;
+    width: 38px;
+  }
+  .kk-btn {
+    left: auto;
+    right: 3%;
+    top: 0;
+    width: 112px;
   }
   .kk-start {
-    left: 4%;
+    left: 3%;
     right: auto;
-    top: 27%;
-    padding: 8px 12px;
-    font-size: 17px;
-    box-shadow: 4px 4px 0 var(--k-orange);
+    top: 27.5%;
+    padding: 6px 12px 7px;
+    font-size: 18px;
+    rotate: -3deg;
   }
   .kk-carts {
     left: 2%;
@@ -2832,7 +1282,7 @@ span.wd-peel.is-star {
     display: flex;
     right: 3%;
     top: auto;
-    bottom: 25%;
+    bottom: 28%;
     font-size: 19px;
   }
   .kk-how svg {
@@ -2954,6 +1404,8 @@ span.wd-peel.is-star {
     .pad-board,
     .pad-block,
     .pad-gutter,
+    .pad-ribbon,
+    .pad-wire,
     .pg-rev,
     .pg-roll,
     .pg-castbox,
@@ -3087,14 +1539,13 @@ span.wd-peel.is-star {
   right: 4%;
 }
 :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-label {
-  left: 5%;
-  top: 12%;
-  width: 78%;
-  padding: 16px 14px 14px;
-  gap: 6px;
+  left: 4%;
+  top: 11%;
+  width: 82%;
+  padding: 10px 10px 8px;
 }
 :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-t {
-  font-size: max(clamp(1.6rem, 9cqw, 3.4rem), var(--kb));
+  font-size: max(clamp(1.5rem, 7.7cqw, 3.2rem), var(--kb));
 }
 :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .cv-globo {
   left: 60%;
@@ -3190,10 +1641,10 @@ span.wd-peel.is-star {
   :is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .nt-badge {
     position: relative;
     top: auto;
-    right: auto;
+    left: auto;
     order: -1;
-    margin: 0 0 4px 6px;
-    rotate: -2deg;
+    margin: -14px 0 -22px -8px;
+    rotate: 0deg;
   }
 }
 /* Texto más grande en hoja ancha: la insignia crece, y flotando arriba a la derecha tapaba el título («Note·Tify»). Igual
@@ -3201,10 +1652,10 @@ span.wd-peel.is-star {
 :is(.k125, .k150) .nt-badge {
   position: relative;
   top: auto;
-  right: auto;
+  left: auto;
   order: -1;
-  margin: 0 0 4px 6px;
-  rotate: -2deg;
+  margin: -14px 0 -22px -8px;
+  rotate: 0deg;
 }
 :is(.k125, .k150) .pg-note .pg-txt {
   padding-top: 0;
@@ -3212,7 +1663,7 @@ span.wd-peel.is-star {
 /* Táctil: los rellenos a crayón de las piezas de la hoja (filtros SVG con ruido) van lisos. Cada vez que se
    repinta un trozo de hoja al bajar, esos filtros se volvían a calcular. */
 @media (pointer: coarse) {
-  .work :is(.so-donut .arc, .nt-prog .fg, .kk-map .isle) {
+  .work :is(.so-donut .arc, .kk-map .isle) {
     filter: none;
   }
 }
@@ -3255,8 +1706,7 @@ span.wd-peel.is-star {
 .hc .cv-band {
   display: none;
 }
-.hc .cv::after,
-.hc :is(.cv-ring, .cv-stitch, .cv-hinge, .pg-curl, .pg-lift, .pg-castbox, .wd-pencil) {
+.hc :is(.cv-seam, .pg-curl, .pg-lift, .pg-castbox, .wd-pencil) {
   display: none;
 }
 .hc .pg-cover > .pg-rev {
@@ -3267,6 +1717,24 @@ span.wd-peel.is-star {
   background: #000;
 }
 .hc .cv-label {
+  border: 3px solid #000;
+  border-image: none;
+  background: #fff;
+}
+/* 3K sigue en negro: ahí lo escrito va en blanco. */
+.hc .pg-3k .pg-front {
+  background: #000;
+  color: #fff;
+}
+.hc .pg-3k :is(.pg-role, .pg-role b, .ct-ink, .k-kicker, .kk-how) {
+  color: #fff;
+}
+.hc .pg-3k .ct {
+  outline-color: #fff;
+}
+.hc :is(.so-ticket, .so-slip, .nt-slip, .nt-prog, .nt-week, .nt-badge > span) {
+  background: #fff;
+  outline: 2px solid #000;
   box-shadow: none;
 }
 .hc .work .pg::before,
@@ -3304,10 +1772,8 @@ span.wd-peel.is-star {
   text-decoration-color: #ffffff;
 }
 .no-tex .so-donut .arc,
-.no-tex .nt-prog .fg,
 .no-tex .kk-map .isle,
 .hc .so-donut .arc,
-.hc .nt-prog .fg,
 .hc .kk-map .isle {
   filter: none;
 }

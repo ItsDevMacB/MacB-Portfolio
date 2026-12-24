@@ -41,3 +41,9 @@ PC.forEach((row, y) => {
     x += n;
   }
 });
+
+/** Los mismos pixeles, de uno en uno, para la versión de cuentitas: la tinta sube un tono para que se distinga en cartulina negra. */
+const BEAD: Record<string, string> = { ...PCOL, K: '#3B3631', S: '#26352B' };
+export const PC_BEADS: readonly { x: number; y: number; c: string }[] = PC.flatMap((row, y) =>
+  [...row].flatMap((ch, x) => (ch === '.' ? [] : [{ x, y, c: BEAD[ch] }])),
+);

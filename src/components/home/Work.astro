@@ -1,20 +1,38 @@
 ---
-// Trabajos. Primero la portadilla (WorkIntro.astro: tapete de corte y pliego kraft) y, debajo, una agenda cosida que se queda fija
-// mientras bajas: llega sola deslizándose por la mesa, se abre la tapa (piel en MENTE, tela en ALMA, con canto) y
-// cada hoja se arma en capas —boceto a lápiz, recortes de papel con los colores del proyecto y notas a mano— antes
-// de voltearse por encima del lomo, donde se queda. Cada proyecto tiene su papel: cuadrícula (Sociograma), rayado
-// (NoteTify) y hoja lisa (3K). Las piezas de collage son adorno (aria-hidden);
-// la ficha de cada hoja es texto real desde el primer momento. Animación: scripts/lib/work-book.ts.
+// Trabajos. Primero la portadilla (WorkIntro.astro: pliego kraft sobre un escritorio de madera) y, debajo, una libreta de argollas que
+// se queda fija mientras bajas: llega sola deslizándose por la mesa, suelta la liga, se abre la tapa (WorkCover.astro) y cada hoja se
+// arma en capas —boceto a lápiz, recortes, objetos y notas a mano— antes de voltearse por encima del lomo, donde se queda. Cada proyecto
+// tiene su papel y sus cosas: cuadrícula menta con botones cosidos (Sociograma), rayado lila con marcatextos y pines (NoteTify) y
+// cartulina negra con cuentitas, cartuchos y un peón (3K). Las piezas de collage son adorno (aria-hidden); la ficha de cada hoja es
+// texto real desde el primer momento. Animación: scripts/lib/work/.
 // Con movimiento reducido, texto grande o una pantalla donde la hoja no cabe, las hojas quedan arrancadas y
 // apiladas sobre el tablero, completas y quietas (styles/work.css).
+import type { ImageMetadata } from 'astro';
 import type { HomeView } from '../../lib/home-view';
 import Marked from '../macb/Marked.astro';
 import Sticker from '../macb/Sticker.astro';
 import ProjectButton from './ProjectButton.astro';
+import WorkCover from './WorkCover.astro';
+import WorkDesk from './WorkDesk.astro';
 import WorkIntro from './WorkIntro.astro';
 import WorkWood from './WorkWood.astro';
-import { PC_RECTS } from '../../data/pixel-pc';
-import { FAN, NOTE_LOGOS, SCRAPS, SHAVINGS } from '../../data/work-desk';
+import arcade from '../../assets/macb/bench/arcade.avif';
+import arcade2x from '../../assets/macb/bench/arcade@2x.avif';
+import bead from '../../assets/macb/bench/bead.avif';
+import bolt from '../../assets/macb/bench/pin-bolt.avif';
+import bolt2x from '../../assets/macb/bench/pin-bolt@2x.avif';
+import clip from '../../assets/macb/bench/clip.avif';
+import clip2x from '../../assets/macb/bench/clip@2x.avif';
+import marker from '../../assets/macb/bench/marker.avif';
+import marker2x from '../../assets/macb/bench/marker@2x.avif';
+import markerShadow from '../../assets/macb/bench/marker-shadow.avif';
+import pawn from '../../assets/macb/bench/pawn.avif';
+import pcBeads from '../../assets/macb/bench/pc-beads.avif';
+import pcBeads2x from '../../assets/macb/bench/pc-beads@2x.avif';
+import plus from '../../assets/macb/bench/pin-plus.avif';
+import plus2x from '../../assets/macb/bench/pin-plus@2x.avif';
+import rosette from '../../assets/macb/bench/rosette.avif';
+import rosette2x from '../../assets/macb/bench/rosette@2x.avif';
 
 interface Props {
   v: HomeView;
@@ -22,6 +40,15 @@ interface Props {
 
 const { v } = Astro.props;
 const w = v.t.w;
+
+/** Imagen de adorno en una y dos densidades. */
+const art = (one: ImageMetadata, two: ImageMetadata = one) => ({
+  src: one.src,
+  srcset: one === two ? undefined : `${one.src} 1x, ${two.src} 2x`,
+  alt: '',
+  loading: 'lazy' as const,
+  decoding: 'async' as const,
+});
 
 // ---------------------------------------------------------------- Bocetos a lápiz (capa 1)
 // Ruido fijo: el boceto sale igual en el servidor y en cada visita. El lienzo de cada hoja mide 640 × 560.
@@ -68,11 +95,11 @@ const NODES = [
   { x: 75, y: 24, s: 12, k: 'g' },
   { x: 29, y: 21, s: 9, k: 'n' },
   { x: 21, y: 70, s: 14, k: 'g' },
-  { x: 45, y: 85, s: 9.5, k: 'g' },
-  { x: 79, y: 72, s: 15, k: 'r' },
-  { x: 91, y: 12, s: 7, k: 'g' },
+  { x: 63, y: 86, s: 10, k: 'g' },
+  { x: 82, y: 71, s: 14, k: 'r' },
+  { x: 93, y: 44, s: 7.5, k: 'g' },
   { x: 10, y: 36, s: 8, k: 'r' },
-  { x: 64, y: 63, s: 6.5, k: 'n' },
+  { x: 66, y: 60, s: 7, k: 'n' },
 ];
 const LINKS = [
   [0, 1],
@@ -85,15 +112,23 @@ const LINKS = [
   [5, 1],
   [7, 3],
 ];
-// La hoja menta mide 500 × 390 (sus enlaces se dibujan en ese espacio) y se coloca en el lienzo en x 4 %, y 9 %, ancho 78 %.
-const SH = { x: 25.6, y: 50.4, w: 499.2, h: 389.4 };
-const linkPath = LINKS.map(([a, b]) => {
+// La hoja menta mide 500 × 390 (sus enlaces se dibujan en ese espacio) y se coloca en el lienzo en x 3 %, y 8 %, ancho 80 %.
+const SH = { x: 19.2, y: 44.8, w: 512, h: 399.4 };
+/** El hilo de cada caso: cabo claro y cabo oscuro, torcidos. */
+const THREADS = [
+  ['g', '#35886a', '#1d5a43'],
+  ['r', '#bb4334', '#7b2117'],
+  ['n', '#8b929c', '#5a616b'],
+];
+const links = LINKS.map(([a, b]) => {
   const [p, q] = [NODES[a], NODES[b]];
   const [x1, y1, x2, y2] = [p.x * 5, p.y * 3.9, q.x * 5, q.y * 3.9];
-  // Un poco de curva: tinta a mano, no regla.
+  // Un poco de curva: hilo tendido a mano, no regla.
   const mx = (x1 + x2) / 2 + (y2 - y1) * 0.08;
   const my = (y1 + y2) / 2 - (x2 - x1) * 0.08;
-  return `M${f(x1)} ${f(y1)}Q${f(mx)} ${f(my)} ${f(x2)} ${f(y2)}`;
+  // El color dice qué une: un rechazo tiñe el hilo; con alguien neutro, queda gris.
+  const k = [p.k, q.k].includes('r') ? 'r' : [p.k, q.k].includes('n') ? 'n' : 'g';
+  return { d: `M${f(x1)} ${f(y1)}Q${f(mx)} ${f(my)} ${f(x2)} ${f(y2)}`, k };
 });
 const socioSketch: Stroke[] = [
   box(SH.x, SH.y, SH.w, SH.h, 1),
@@ -106,7 +141,7 @@ const socioSketch: Stroke[] = [
   box(10, 378, 312, 166, 4),
   rows(30, 424, 250, 4, 30, 5),
   ring(566, 488, 56, 6),
-  rows(352, 474, 100, 3, 26, 8),
+  rows(388, 485, 104, 3, 29, 8),
 ];
 
 // ---------------------------------------------------------------- NoteTify
@@ -121,8 +156,8 @@ const noteSketch: Stroke[] = [
   box(442, 18, 192, 168, 18),
   rows(462, 140, 150, 1, 0, 19),
   box(442, 248, 192, 96, 20),
-  { d: ring(438, 444, 36, 21), k: 'fab' },
-  { d: ring(326, 470, 28, 22), k: 'fab' },
+  { d: ring(385, 461, 40, 21), k: 'fab' },
+  { d: ring(285, 490, 31, 22), k: 'fab' },
   rows(22, 474, 170, 1, 0, 23),
 ];
 const tasks = [
@@ -166,245 +201,7 @@ const titleSocio = w.socio.name.split(' ');
   <div class="wk-track" id={v.ids.workTrack}>
     <div class="work-sticky" id={v.ids.workSticky}>
       <WorkWood />
-      <!-- El escritorio es el backstage de la agenda (solo escritorio ancho; scripts/lib/work-book.ts, buildDesk).
-           A la izquierda, cómo se hace cada hoja: la planilla de la que salen sus stickers, el pegamento (se destapa
-           cuando se abre la agenda) y las tijeras de sus recortes. A la derecha, dónde vas: el block de post-its
-           (se arranca uno y en el de abajo se dibuja la marca del proyecto), el abanico con su paleta y el
-           sacapuntas (el lápiz va aparte, encima de la agenda: .wd-pencil). Los recortes y las virutas se acumulan.
-           Las piezas están quietas sobre la mesa: solo cambian durante una vuelta de hoja o junto a su capa. -->
-      <div class="wk-desk" aria-hidden="true">
-        <svg class="wd-ring" viewBox="0 0 200 200">
-          <circle cx="100" cy="100" r="78"></circle>
-          <circle cx="104" cy="96" r="70"></circle>
-        </svg>
-        {(['l', 'r'] as const).map((side) => (
-          <div class={`wd-scraps is-${side}`}>
-            {SCRAPS.filter((s) => s.side === side).map((s) => (
-              <i
-                class={`wd-scrap k-${s.k}`}
-                data-sheet={s.sheet}
-                style={`--c:${s.c};--r:${s.r}deg;left:${s.x}%;top:${s.y}%;width:${s.w}%`}
-              ></i>
-            ))}
-          </div>
-        ))}
-        <div class="wd-sheet">
-          <span class="wd-clip">
-            <svg viewBox="0 0 40 100">
-              <path d="M14 30V14a7 7 0 0 1 14 0v58a12 12 0 0 1-24 0V22"></path>
-            </svg>
-          </span>
-          <div class="wd-sheet-in">
-            <span class="wd-slot">
-              <i class="wd-peel wd-dot" data-peel="1"></i>
-            </span>
-            <span class="wd-slot">
-              <i class="wd-peel wd-dot is-r" data-peel="1"></i>
-            </span>
-            <span class="wd-slot">
-              <i class="wd-peel wd-dot is-n" data-peel="1"></i>
-            </span>
-            <span class="wd-slot">
-              <span class="wd-peel" data-peel="2">
-                <svg viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="40" fill="#7E57C2" stroke="#fff" stroke-width="7"></circle>
-                  <path d="M50 32v36M32 50h36" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"></path>
-                </svg>
-              </span>
-            </span>
-            <span class="wd-slot">
-              <span class="wd-peel" data-peel="2">
-                <svg viewBox="0 0 100 100">
-                  <circle cx="50" cy="50" r="40" fill="#2F5DA8" stroke="#fff" stroke-width="7"></circle>
-                  <path
-                    d="M55 22L34 54h16l-6 24 22-34H50z"
-                    fill="#F0C32E"
-                    stroke="#1B1A18"
-                    stroke-width="3"
-                    stroke-linejoin="round"
-                  ></path>
-                </svg>
-              </span>
-            </span>
-            <span class="wd-slot">
-              <i class="wd-dot"></i>
-            </span>
-            <span class="wd-slot is-wide">
-              <span class="wd-peel" data-peel="3">
-                <svg viewBox="-6 -6 252 202" shape-rendering="crispEdges">
-                  {PC_RECTS.map((r) => (
-                    <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>
-                  ))}
-                </svg>
-              </span>
-            </span>
-            <span class="wd-slot">
-              <span class="wd-peel is-star" data-peel="3">
-                <Sticker kind="estrellita" />
-              </span>
-            </span>
-            <span class="wd-slot">
-              <i class="wd-dot is-r"></i>
-            </span>
-            <span class="wd-slot">
-              <i class="wd-dot is-n"></i>
-            </span>
-            <span class="wd-slot">
-              <i class="wd-dot"></i>
-            </span>
-          </div>
-        </div>
-        <div class="wd-scissors">
-          <svg viewBox="0 0 120 60">
-            <g class="wd-blade">
-              <path
-                d="M38 40L66 32L116 20L112 16L62 25L36 34Z"
-                fill="#C9CBD3"
-                stroke="#1B1A18"
-                stroke-width="2"
-                stroke-linejoin="round"
-              ></path>
-              <ellipse cx="22" cy="43" rx="15" ry="10" fill="none" stroke="#1B1A18" stroke-width="10"></ellipse>
-              <ellipse cx="22" cy="43" rx="15" ry="10" fill="none" stroke="#D6284A" stroke-width="6.5"></ellipse>
-            </g>
-            <g class="wd-blade">
-              <path
-                d="M38 20L66 28L116 40L112 44L62 35L36 26Z"
-                fill="#DADCE0"
-                stroke="#1B1A18"
-                stroke-width="2"
-                stroke-linejoin="round"
-              ></path>
-              <path
-                d="M70 30.5L110 39.5"
-                stroke="#FFFFFF"
-                stroke-width="1.4"
-                stroke-linecap="round"
-                opacity=".7"
-              ></path>
-              <ellipse cx="22" cy="17" rx="15" ry="10" fill="none" stroke="#1B1A18" stroke-width="10"></ellipse>
-              <ellipse cx="22" cy="17" rx="15" ry="10" fill="none" stroke="#D6284A" stroke-width="6.5"></ellipse>
-            </g>
-            <circle cx="64" cy="30" r="3.6" fill="#8C9096" stroke="#1B1A18" stroke-width="1.6"></circle>
-          </svg>
-        </div>
-        <!-- Pegamento: llega tapado; cuando se abre la agenda salta la tapa (queda acostada al lado) y la barra sube
-             a clics, como cuando la giras. -->
-        <div class="wd-glue">
-          <svg viewBox="0 0 100 140">
-            <g class="wd-glue-tip">
-              <path
-                d="M16 34V20C16 14 22 10 29 10S42 14 42 20V34Z"
-                fill="#FBFAF5"
-                stroke="#1B1A18"
-                stroke-width="2.2"
-                stroke-linejoin="round"
-              ></path>
-              <path
-                d="M21 30V21C21 18 23 16 26 15"
-                fill="none"
-                stroke="#E2DED2"
-                stroke-width="2.4"
-                stroke-linecap="round"
-              ></path>
-            </g>
-            <rect x="10" y="33" width="38" height="11" rx="3" fill="#E9E3D3" stroke="#1B1A18" stroke-width="2.2"></rect>
-            <rect x="12" y="43" width="34" height="89" rx="6" fill="#F0C32E" stroke="#1B1A18" stroke-width="2.4"></rect>
-            <rect x="12" y="70" width="34" height="32" fill="#D6284A" stroke="#1B1A18" stroke-width="2.2"></rect>
-            <path d="M20 78H38M20 86H34M20 94H36" stroke="#FBF3E8" stroke-width="2.4" stroke-linecap="round"></path>
-            <path
-              d="M18 50V64M18 108V126"
-              stroke="#FFFFFF"
-              stroke-opacity=".5"
-              stroke-width="3"
-              stroke-linecap="round"
-            ></path>
-            <g class="wd-glue-cap">
-              <rect x="9" y="5" width="40" height="36" rx="6" fill="#D6284A" stroke="#1B1A18" stroke-width="2.4"></rect>
-              <path d="M17 11V31" stroke="#FFFFFF" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"></path>
-              <path d="M9 33H49" stroke="#1B1A18" stroke-width="2.2"></path>
-            </g>
-          </svg>
-        </div>
-        <div class="wd-note">
-          <span class="wd-note-sh"></span>
-          <span class="wd-note-block"></span>
-          {NOTE_LOGOS.map((n, i) => (
-            <span class="wd-pn" data-n={i} style={`z-index:${NOTE_LOGOS.length - i}`}>
-              <span class="wd-note-p"></span>
-              <span class="wd-note-c"></span>
-              <svg class="wd-logo" viewBox="0 0 100 100">
-                {n.fill?.map(([d, c]) => (
-                  <path class="wd-fill" d={d} style={`fill:${c}`}></path>
-                ))}
-                {n.ink.map((d) => (
-                  <path class="wd-ink" d={d}></path>
-                ))}
-                {n.dots?.map(([x, y, r, c]) => (
-                  <circle class="wd-node" cx={x} cy={y} r={r} style={`fill:${c}`}></circle>
-                ))}
-              </svg>
-            </span>
-          ))}
-        </div>
-        <div class="wd-fan">
-          {FAN.map((c) => (
-            <span class="wd-chip">
-              {c.map((x) => (
-                <i style={`--c:${x}`}></i>
-              ))}
-              <b></b>
-            </span>
-          ))}
-          <span class="wd-rivet"></span>
-        </div>
-        <div class="wd-tools">
-          {SHAVINGS.map(([x, y, r], i) => (
-            <span class="wd-shav" data-sheet={Math.floor(i / 3) + 1} style={`left:${x}%;top:${y}%;--r:${r}deg`}>
-              <svg viewBox="0 0 30 30">
-                <path
-                  d="M15 3C19 3 22 6 21 9C25 9 27 13 25 16C28 18 27 23 23 23C22 27 17 28 15 25C12 28 7 26 7 22C3 21 3 16 6 14C3 11 6 6 10 7C10 4 12 3 15 3Z"
-                  fill="#E9C9A0"
-                  stroke="#F0C32E"
-                  stroke-width="2.6"
-                  stroke-linejoin="round"
-                ></path>
-                <path
-                  d="M15 10C18 10 20 12 20 15S18 20 15 20 10 18 10 15"
-                  fill="none"
-                  stroke="#B88A5A"
-                  stroke-width="1.4"
-                  stroke-linecap="round"
-                ></path>
-                <circle cx="15" cy="15" r="1.8" fill="#2A2524"></circle>
-              </svg>
-            </span>
-          ))}
-          <span class="wd-sharp">
-            <svg viewBox="0 0 44 36">
-              <path
-                d="M3 5H34Q41 5 41 11V30Q41 33 38 33H3Z"
-                fill="#2F5DA8"
-                stroke="#1B1A18"
-                stroke-width="2"
-                stroke-linejoin="round"
-              ></path>
-              <path d="M4 6H34Q40 6 40 11V14H4Z" fill="#6F93D0" opacity=".55"></path>
-              <path d="M7 9H31V15H7Z" fill="#C9CBD3" stroke="#1B1A18" stroke-width="1.4" stroke-linejoin="round"></path>
-              <circle cx="11" cy="12" r="1.7" fill="#6E727A"></circle>
-              <path d="M31 12.5Q43.5 12.5 43.5 19T31 25.5Z" fill="#1B1A18"></path>
-              <path
-                d="M33 15Q40 15.5 40 19"
-                fill="none"
-                stroke="#4B4F57"
-                stroke-width="1.2"
-                stroke-linecap="round"
-              ></path>
-              <path d="M6 29.5H37" stroke="#FFFFFF" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-          </span>
-        </div>
-      </div>
+      <WorkDesk />
 
       <div class="pad" id={v.ids.workPad}>
         <nav class="w-tabs" aria-label={w.tabs}>
@@ -419,48 +216,12 @@ const titleSocio = w.socio.name.split(' ');
           </button>
         </nav>
         <div class="pad-pages">
-          <!-- Canto de la agenda: la contratapa (del mismo forro que la tapa, un poco más grande) y el bloque de hojas,
-               cosido al lomo de arriba. Con cada vuelta el bloque baja un poco (work-book.ts). -->
+          <!-- Canto de la libreta: la contratapa (del mismo forro que la tapa, un poco más grande), el listón separador y el bloque
+               de hojas. Con cada vuelta el bloque baja un poco (book.ts). -->
           <span class="pad-board" aria-hidden="true"></span>
+          <span class="pad-ribbon" aria-hidden="true"></span>
           <span class="pad-block" aria-hidden="true"></span>
-          <!-- Tapa (piel naranja en MENTE, tela gris verde punteada en ALMA), cosida a la orilla. Gira rígida sobre el
-               lomo y tiene canto (.cv-edge): mientras sube se ve su grosor. Se abre primero y se queda arriba. -->
-          <div class="pg pg-cover" data-pg="0" aria-hidden="true">
-            <div class="pg-face pg-front cv">
-              <span class="cv-hinge"></span>
-              <span class="cv-stitch"></span>
-              <span class="cv-ring"></span>
-              <span class="cv-band"></span>
-              <div class="cv-label">
-                <span class="cv-t">{w.cover.title}</span>
-              </div>
-              <span class="cv-stk cv-globo">
-                <Sticker kind="globo" />
-              </span>
-              <span class="cv-stk cv-star">
-                <Sticker kind="estrella" />
-              </span>
-              <span class="cv-stk cv-pens">
-                <Sticker kind="lapices" />
-              </span>
-              <!-- Solo en la tapa vertical (tableta), donde sobra cartón. -->
-              <span class="cv-stk cv-foco">
-                <Sticker kind="foco" />
-              </span>
-              <span class="cv-stk cv-cafe">
-                <Sticker kind="cafe" />
-              </span>
-              <p class="cv-open hand">
-                {w.cover.open}
-                <svg viewBox="0 0 60 70">
-                  <path d="M12 6C34 10 44 30 30 56M18 46c4 4 8 8 12 14 4-7 9-11 15-15"></path>
-                </svg>
-              </p>
-              <span class="pg-dim"></span>
-            </div>
-            <div class="pg-face pg-rev"></div>
-            <span class="cv-edge"></span>
-          </div>
+          <WorkCover v={v} />
 
           <!-- ============ Sociograma UTP · papel cuadriculado, menta y vino ============ -->
           <article class="pg pg-socio" data-pg="1" id={v.ids.w1} aria-labelledby={v.ids.t1}>
@@ -504,8 +265,26 @@ const titleSocio = w.socio.name.split(' ');
                     <div class="so-sheet" data-l="2">
                       <span class="so-paper"></span>
                       <svg class="so-ink" viewBox="0 0 500 390">
-                        {linkPath.map((d) => (
-                          <path d={d}></path>
+                        <defs>
+                          {THREADS.map(([k, light, dark]) => (
+                            <pattern
+                              id={`th-${k}`}
+                              width="5"
+                              height="5"
+                              patternUnits="userSpaceOnUse"
+                              patternTransform="rotate(38)"
+                            >
+                              <rect width="5" height="5" fill={light}></rect>
+                              <rect width="1.9" height="5" fill={dark}></rect>
+                            </pattern>
+                          ))}
+                        </defs>
+                        {links.map((l) => (
+                          <g class={`is-${l.k}`}>
+                            <path class="th-sh" d={l.d}></path>
+                            <path class="th" d={l.d}></path>
+                            <path class="th-hi" d={l.d}></path>
+                          </g>
                         ))}
                       </svg>
                       {NODES.map((n) => (
@@ -515,9 +294,7 @@ const titleSocio = w.socio.name.split(' ');
                       <span class="tape tape-b"></span>
                     </div>
                     <div class="so-ticket" data-l="2">
-                      <svg class="clip" viewBox="0 0 40 100">
-                        <path d="M14 30V14a7 7 0 0 1 14 0v58a12 12 0 0 1-24 0V22"></path>
-                      </svg>
+                      <img class="clip" {...art(clip, clip2x)} />
                       <span class="so-ring">
                         <svg class="so-donut" viewBox="0 0 100 100">
                           <circle class="track" cx="50" cy="50" r="38"></circle>
@@ -645,10 +422,9 @@ const titleSocio = w.socio.name.split(' ');
                     <div class="nt-prog mn" data-l="2">
                       <span>{w.app.prog}</span>
                       <b>68%</b>
-                      <svg viewBox="0 0 160 18" preserveAspectRatio="none">
-                        <rect class="bg" x="1" y="3" width="158" height="12" rx="3"></rect>
-                        <rect class="fg" x="1" y="3" width="108" height="12" rx="3"></rect>
-                      </svg>
+                      <span class="nt-bar" data-full="0.68">
+                        <i></i>
+                      </span>
                     </div>
                     <div class="nt-week mn" data-l="2">
                       {week.map(([d, n]) => (
@@ -661,17 +437,11 @@ const titleSocio = w.socio.name.split(' ');
                         <path d="M34 6C14 4 4 20 6 38S20 66 36 64 58 46 55 28 40 4 26 8"></path>
                       </svg>
                     </div>
-                    <span class="nt-fab" data-l="3">
-                      <svg viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="40"></circle>
-                        <path d="M50 32v36M32 50h36"></path>
-                      </svg>
-                    </span>
-                    <span class="nt-bolt" data-l="3">
-                      <svg viewBox="0 0 100 100">
-                        <circle cx="50" cy="50" r="40"></circle>
-                        <path d="M55 22L34 54h16l-6 24 22-34H50z"></path>
-                      </svg>
+                    <img class="nt-fab" data-l="3" {...art(plus, plus2x)} />
+                    <img class="nt-bolt" data-l="3" {...art(bolt, bolt2x)} />
+                    <span class="nt-marker">
+                      <img class="nt-marker-sh" {...art(markerShadow)} />
+                      <img class="nt-marker-b" {...art(marker, marker2x)} />
                     </span>
                     <p class="nt-ai hand" data-l="4">
                       {w.note.ai}
@@ -683,51 +453,7 @@ const titleSocio = w.socio.name.split(' ');
                 </div>
                 <div class="pg-txt">
                   <span class="nt-badge" aria-hidden="true">
-                    <svg viewBox="0 0 120 120">
-                      <path
-                        d="M38 28 H24 C24 44 30 52 40 54 M82 28 H96 C96 44 90 52 80 54"
-                        fill="none"
-                        stroke="#1B1A18"
-                        stroke-width="4"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      ></path>
-                      <path
-                        d="M38 20 H82 V44 C82 62 72 72 60 74 C48 72 38 62 38 44 Z"
-                        fill="#F0C32E"
-                        stroke="#1B1A18"
-                        stroke-width="4"
-                        stroke-linejoin="round"
-                      ></path>
-                      <path
-                        d="M54 74 H66 V86 H54 Z"
-                        fill="#F0C32E"
-                        stroke="#1B1A18"
-                        stroke-width="4"
-                        stroke-linejoin="round"
-                      ></path>
-                      <path
-                        d="M40 98 C40 90 46 86 60 86 C74 86 80 90 80 98 Z"
-                        fill="#E2B21E"
-                        stroke="#1B1A18"
-                        stroke-width="4"
-                        stroke-linejoin="round"
-                      ></path>
-                      <path
-                        d="M47 28 C47 42 50 52 56 58"
-                        fill="none"
-                        stroke="#FFF6C8"
-                        stroke-width="4"
-                        stroke-linecap="round"
-                      ></path>
-                      <path
-                        d="M60 33 L63 40 L70 40.5 L64.5 45 L66.5 52 L60 48 L53.5 52 L55.5 45 L50 40.5 L57 40 Z"
-                        fill="#FFFFFF"
-                        stroke="#1B1A18"
-                        stroke-width="2"
-                        stroke-linejoin="round"
-                      ></path>
-                    </svg>
+                    <img {...art(rosette, rosette2x)} />
                     <span>
                       {w.note.place}
                       <small>{w.note.fair}</small>
@@ -807,21 +533,18 @@ const titleSocio = w.socio.name.split(' ');
                         <path d={p.d} data-k={p.k}></path>
                       ))}
                     </svg>
-                    <span class="kk-pc" data-l="3">
-                      <svg viewBox="-6 -6 252 202">
-                        {PC_RECTS.map((r) => (
-                          <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>
-                        ))}
-                      </svg>
+                    <span class="kk-pc">
+                      <img {...art(pcBeads, pcBeads2x)} />
+                      <canvas data-bead={bead.src}></canvas>
                     </span>
                     <div class="kk-carts">
                       {w.k3.carts.map((c, i) => (
                         <span class={`kk-cart kc-${i}`} data-l="2">
-                          <i></i>
                           <b>{c}</b>
                         </span>
                       ))}
                     </div>
+                    <img class="kk-btn" data-l="3" {...art(arcade, arcade2x)} />
                     <span class="kk-start" data-l="2">
                       {w.k3.start}
                     </span>
@@ -839,6 +562,10 @@ const titleSocio = w.socio.name.split(' ');
                           <span>{lv.l}</span>
                         </span>
                       ))}
+                      <span class="kk-pawn">
+                        <i class="kk-pawn-sh"></i>
+                        <img class="kk-pawn-b" {...art(pawn)} />
+                      </span>
                     </div>
                     <p class="kk-how hand mn" data-l="4">
                       {w.k3.how}
@@ -854,109 +581,20 @@ const titleSocio = w.socio.name.split(' ');
               </div>
             </div>
           </article>
-          <!-- El lomo abierto: la sombra del pliegue donde las hojas entran a la costura. -->
+          <!-- El lomo: la sombra donde las hojas entran a las argollas y, encima de todo, las argollas. -->
           <span class="pad-gutter" aria-hidden="true"></span>
+          <span class="pad-wire" aria-hidden="true"></span>
         </div>
       </div>
 
-      <!-- El lápiz (encima de la agenda; work-book.ts, makePencil): se saca punta en el sacapuntas del escritorio, va a
-           la hoja y traza su boceto. Hexagonal, con barniz, sello, casquillo y goma gastada. Apunta a la izquierda: la
-           punta está en x 0 del dibujo. -->
+      <!-- El lápiz va encima de la agenda (scripts/lib/work/pencil.ts): se saca punta en el sacapuntas del escritorio, va a la hoja
+           y traza su boceto. Son tres tramos del mismo render: el cuerpo se acorta y la goma se recorre. -->
       <div class="wd-pencil" aria-hidden="true">
-        <span class="wd-pc-sh"></span>
+        <i class="wd-pc-sh"></i>
         <span class="wd-pc">
-          <svg viewBox="0 0 292 24">
-            <defs>
-              <clipPath id="wd-pc-cut">
-                <rect class="pc-cut" x="0" y="-4" width="300" height="32"></rect>
-              </clipPath>
-              <clipPath id="wd-pc-hex">
-                <path d="M50 1Q42 4.3 50 7.6Q41 12 50 16.4Q42 19.7 50 23H249.5V1Z"></path>
-              </clipPath>
-              <linearGradient id="wd-pc-metal" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#F4F1EA"></stop>
-                <stop offset=".42" stop-color="#C8C2B6"></stop>
-                <stop offset=".78" stop-color="#8F897D"></stop>
-                <stop offset="1" stop-color="#B9B3A7"></stop>
-              </linearGradient>
-              <linearGradient id="wd-pc-rub" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#F6B4AA"></stop>
-                <stop offset=".55" stop-color="#E58A80"></stop>
-                <stop offset="1" stop-color="#C2645C"></stop>
-              </linearGradient>
-            </defs>
-            <g clip-path="url(#wd-pc-cut)">
-              <path d="M13 8.9L50 1V23L13 15.1Z" fill="#E6C49A"></path>
-              <path d="M13 8.9L50 1V7Z" fill="#F2D9B4"></path>
-              <path d="M13 15.1L50 23V17Z" fill="#C99C6A"></path>
-              <path
-                d="M20 11L48 5.6M20 13L48 18.4M28 12H48"
-                fill="none"
-                stroke="#B98B58"
-                stroke-width=".6"
-                stroke-opacity=".6"
-              ></path>
-              <path d="M0 12L13 8.9V15.1Z" fill="#2B2725"></path>
-              <path d="M2.5 11.4L12 9.6" stroke="#8C8681" stroke-width=".7" stroke-linecap="round"></path>
-              <g class="pc-body">
-                <g clip-path="url(#wd-pc-hex)">
-                  <g class="pc-facets">
-                    <rect x="40" y="1" width="212" height="6.6" fill="#FBE07A"></rect>
-                    <rect x="40" y="7.6" width="212" height="8.8" fill="#F0C32E"></rect>
-                    <rect x="40" y="16.4" width="212" height="6.6" fill="#C9970F"></rect>
-                    <rect x="40" y="23" width="212" height="6.6" fill="#FBE07A"></rect>
-                    <rect x="40" y="29.6" width="212" height="8.8" fill="#F0C32E"></rect>
-                    <rect x="40" y="38.4" width="212" height="6.6" fill="#C9970F"></rect>
-                    <path
-                      d="M40 7.6H252M40 16.4H252M40 23H252M40 29.6H252M40 38.4H252"
-                      stroke="#8A6608"
-                      stroke-opacity=".4"
-                      stroke-width=".6"
-                    ></path>
-                  </g>
-                </g>
-                <path
-                  d="M55 3.9H246"
-                  stroke="#FFFFFF"
-                  stroke-opacity=".6"
-                  stroke-width="1.3"
-                  stroke-linecap="round"
-                ></path>
-                <path d="M50 1H249.5M50 23H249.5" stroke="#5A4306" stroke-opacity=".45" stroke-width=".8"></path>
-              </g>
-              <g class="pc-back">
-                <text class="pc-print" x="241" y="14.2" text-anchor="end">
-                  MACB<tspan dx="7">HB</tspan>
-                </text>
-                <rect x="249" y=".5" width="24" height="23" fill="url(#wd-pc-metal)"></rect>
-                <rect x="256" y=".5" width="10" height="23" fill="#1B1A18" opacity=".07"></rect>
-                <path
-                  d="M252.5 .5V23.5M254.5 .5V23.5M267.5 .5V23.5M269.5 .5V23.5"
-                  stroke="#6E695F"
-                  stroke-width=".8"
-                  stroke-opacity=".75"
-                ></path>
-                <path
-                  d="M273 1.5H285.5C289.6 1.5 291.6 6 291.6 12S289.6 22.5 285.5 22.5H273Z"
-                  fill="url(#wd-pc-rub)"
-                ></path>
-                <path
-                  d="M287.5 5.5C289.6 8.5 289.6 15.5 287.5 18.5"
-                  fill="none"
-                  stroke="#9E4E47"
-                  stroke-opacity=".35"
-                  stroke-width="1"
-                ></path>
-                <path
-                  d="M274 4H286"
-                  stroke="#FFFFFF"
-                  stroke-opacity=".35"
-                  stroke-width="1.2"
-                  stroke-linecap="round"
-                ></path>
-              </g>
-            </g>
-          </svg>
+          <i class="pc-body"></i>
+          <i class="pc-back"></i>
+          <i class="pc-tip"></i>
         </span>
       </div>
     </div>

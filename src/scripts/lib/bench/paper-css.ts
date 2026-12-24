@@ -1,5 +1,5 @@
 // La misma tira que paper-gl.ts, sin WebGL: caras recortadas con clip-path y dobladas con matrices, la técnica de la
-// agenda (lib/work-book.ts, renderCurl). Es el respaldo si el equipo no da WebGL2.
+// agenda (lib/work/curl.ts). Es el respaldo si el equipo no da WebGL2.
 import type { Flap } from './cut-geometry';
 import type { PaperView } from './paper-gl';
 
