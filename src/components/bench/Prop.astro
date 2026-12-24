@@ -1,6 +1,6 @@
 ---
 // Pieza de utilería de «La mesa de trabajo»: render con su sombra aparte, para poder separarlas cuando la pieza se levanta.
-// Los renders salen de docs/tools/bench (bench.py y export.py). Decorativa: siempre aria-hidden.
+// Los renders salen de docs/tools/bench (bench.py, desk.py y export.py). Decorativa: siempre aria-hidden.
 import type { ImageMetadata } from 'astro';
 
 /** Ancho y alto del cuadro de cada render, en cm. En las tijeras el pivote es el centro. */
@@ -12,7 +12,9 @@ const FRAMES = {
   stamp: [8.4, 7.6],
   spool: [4.9, 3.7],
   needle: [7.8, 0.8],
-  crayon: [9, 8.2],
+  plate: [6.9, 6.9],
+  can: [17.2, 7.6],
+  eraser: [6.8, 2.9],
 } as const;
 
 interface Props {

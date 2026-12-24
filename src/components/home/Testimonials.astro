@@ -1,8 +1,9 @@
 ---
-// «Dicen que soy…»: tres papeles de quienes han trabajado con Mac, cada uno hecho a la medida de quien lo dice (testimonials.css).
-// Con movimiento llegan por el aire y se asientan con el scroll (lib/about/said.ts).
+// «Dicen que soy…»: tres mensajes de quienes han trabajado con Mac. Los tres son papel, y cada uno trae un detalle de quien lo
+// escribió (testimonials.css). Con movimiento llegan con el scroll, y si le picas al detalle hace lo suyo (lib/about/said.ts).
 import { DINO } from '../../data/dino';
 import type { HomeView } from '../../lib/home-view';
+import Prop from '../bench/Prop.astro';
 import Marked from '../macb/Marked.astro';
 import FlipPad from './FlipPad.astro';
 import StickerGroup from './StickerGroup.astro';
@@ -12,6 +13,22 @@ interface Props {
 }
 
 const { v } = Astro.props;
+
+/** Espuma de la lata: hasta dónde llega cada burbuja (en anchos de lata), tamaño y retraso. */
+const FOAM = [
+  [16, -20, 15, 0],
+  [24, -9, 11, 0.02],
+  [29, 3, 14, 0.05],
+  [23, 14, 10, 0.03],
+  [13, 22, 13, 0.08],
+  [9, -30, 9, 0.1],
+  [33, -17, 8, 0.12],
+  [35, 9, 7, 0.15],
+  [19, 5, 17, 0.11],
+  [27, 23, 8, 0.18],
+  [38, -4, 9, 0.2],
+  [14, -11, 12, 0.22],
+] as const;
 ---
 
 <section class="ab-board" aria-labelledby={v.ids.said}>
@@ -24,37 +41,79 @@ const { v } = Astro.props;
   <div class="ab-said">
     <div class="sd sd--omar">
       <span class="sd-cast" aria-hidden="true"></span>
-      {/* Omar: página de manga con trama y líneas de acción; el globo y la mancuerna van pegados encima, en relieve. */}
-      <figure class="sd-paper bn-sheet" aria-labelledby="sd-omar">
+      {/* Omar: una hoja arrancada de su revista de manga. La barra es un lápiz, porque dibuja y va al gym; la sostiene un disco de hierro. */}
+      <div class="sd-paper">
+        <span class="om-core" aria-hidden="true"></span>
+        <span class="om-page bn-sheet" aria-hidden="true"></span>
         <span class="tape" aria-hidden="true"></span>
-        <div class="om-panel">
+        <div class="om-top" aria-hidden="true">
+          <span class="om-lines"></span>
+          <svg viewBox="0 0 400 132">
+            <defs>
+              <clipPath id="om-clip">
+                <path d="M2 2h396v112L2 130z"></path>
+              </clipPath>
+              <g id="om-arm">
+                <path class="om-skin" d="M-15 44c-8 20-12 42-10 96h50c2-46-3-74-11-96z"></path>
+                <path
+                  class="om-hatch"
+                  d="m-17 62 9 5m-12 5 11 6m-13 4 12 7m-13 3 12 7m-12 3 12 7M14 66c4 13 5 27 4 46"
+                ></path>
+                <path class="om-ink" d="M-17 28h33l-1 19h-31z"></path>
+                <path class="om-band" d="M-16 34h31m-31 7h30"></path>
+                <path class="om-skin" d="M-20 6c-3 14 1 21 4 24h31c6-6 8-14 6-26z"></path>
+              </g>
+              <g id="om-hand">
+                <path
+                  class="om-skin"
+                  d="M-22-10a5.5 5.5 0 0 1 11 0V9a5.5 5.5 0 0 1-11 0zM-11-13a5.5 5.5 0 0 1 11 0v24a5.5 5.5 0 0 1-11 0zM0-13a5.5 5.5 0 0 1 11 0v24a5.5 5.5 0 0 1-11 0zM11-10a5.5 5.5 0 0 1 11 0V9a5.5 5.5 0 0 1-11 0z"
+                ></path>
+                <path class="om-crease" d="M-19 1h5m3 2h5m6 0h5m4-2h5"></path>
+                <path class="om-skin" d="M21 10C10 8-1 12-8 17c-4 4 0 9 5 8 9-3 18-1 25-3z"></path>
+              </g>
+            </defs>
+            <g clip-path="url(#om-clip)">
+              <path
+                class="om-flash"
+                d="m200-6 14 22 26-20 2 26 38-22-8 28 52-16-26 28 62-4-44 24 70 12-70 12 46 22-62-4 22 32-50-18H128l-50 18 22-32-62 4 46-22-70-12 70-12-44-24 62 4-26-28 52 16-8-28 38 22 2-26 26 20z"
+              ></path>
+              <g class="om-lift">
+                <use href="#om-arm" x="160" y="55"></use>
+                <use href="#om-arm" transform="translate(242 49) scale(-1 1)"></use>
+                <g transform="translate(0 52) rotate(-4 200 0)">
+                  <path class="om-plain" d="M30-7q-8 0-8 7t8 7h16V-7zM46-9h14V9H46z"></path>
+                  <path class="om-crease" d="M50-9V9m5-18V9"></path>
+                  <path class="om-plain" d="M60-9h278V9H60z"></path>
+                  <path class="om-body" d="M60-4h278v8H60z"></path>
+                  <path class="om-ink" d="M60 4h278v5H60z"></path>
+                  <path class="om-plain" d="M338-9c-4 2-4 4 0 5-4 2-4 6 0 8-4 1-4 3 0 5l38-9z"></path>
+                  <path class="om-ink" d="m364-3 14 3-14 3z"></path>
+                  <path
+                    class="om-iron"
+                    d="M80-37h15q4 0 4 4v66q0 4-4 4H80q-4 0-4-4v-66q0-4 4-4zm22 11h9q3 0 3 3v46q0 3-3 3h-9zm196 0h-9q-3 0-3 3v46q0 3 3 3h9zm7-11h15q4 0 4 4v66q0 4-4 4h-15q-4 0-4-4v-66q0-4 4-4z"
+                  ></path>
+                  <path class="om-glint" d="M81-30v52m25-42v32M294-20v32m17-42v52"></path>
+                </g>
+                <use href="#om-hand" transform="translate(160 55) rotate(-4)"></use>
+                <use href="#om-hand" transform="translate(242 49) rotate(-4) scale(-1 1)"></use>
+              </g>
+              <path
+                class="om-sweat"
+                d="M122 30c-6 8-7 12-3 14s8-3 3-14zm159-10c4 9 3 13-1 14s-7-5 1-14zM136 14c-4 6-5 9-2 10s6-2 2-10z"
+              ></path>
+            </g>
+            <path class="om-frame" d="M2 2h396v112L2 130z"></path>
+            {/* «ドン»: el golpe de los mangas. */}
+            <g class="om-don">
+              <path d="m322 80 14-2-1 11 24 12-5 10-20-9-1 24-14 2zm29-1 7-3 5 11-7 3zm12-4 7-3 5 11-7 3zm7 25 18 9-5 10-17-9zm1 24c20-6 31-20 36-42l12 5c-5 28-20 44-44 48z"></path>
+            </g>
+          </svg>
+          <span class="om-more">{v.t.ab.q1more}</span>
+        </div>
+        <figure class="om-talk" aria-labelledby="sd-omar">
           <span class="om-art" aria-hidden="true">
             <span class="om-tone"></span>
-            <span class="om-lines"></span>
           </span>
-          <svg class="om-db" viewBox="0 0 120 64" aria-hidden="true">
-            <defs>
-              <linearGradient id="om-steel" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#8d95a3"></stop>
-                <stop offset=".22" stop-color="#f4f7fb"></stop>
-                <stop offset=".45" stop-color="#9aa3b2"></stop>
-                <stop offset="1" stop-color="#4b5261"></stop>
-              </linearGradient>
-              <linearGradient id="om-rubber" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#5b5f6b"></stop>
-                <stop offset=".18" stop-color="#3a3d47"></stop>
-                <stop offset="1" stop-color="#14151a"></stop>
-              </linearGradient>
-            </defs>
-            <path class="om-cut" d="M24 8h14v18h44V8h14v8h12v32H96v8H82V38H38v18H24v-8H12V16h12z"></path>
-            <path fill="url(#om-steel)" d="M36 26h48v12H36z"></path>
-            <path class="om-grip" d="M47 26v12m5-12v12m5-12v12m6-12v12m5-12v12m5-12v12"></path>
-            <path
-              fill="url(#om-rubber)"
-              d="M26 8h10a3 3 0 0 1 3 3v42a3 3 0 0 1-3 3H26a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3m58 0h10a3 3 0 0 1 3 3v42a3 3 0 0 1-3 3H84a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3M14 16h8v32h-8a3 3 0 0 1-3-3V19a3 3 0 0 1 3-3m84 0h8a3 3 0 0 1 3 3v26a3 3 0 0 1-3 3h-8z"
-            ></path>
-            <path class="om-shine" d="M27 12v36M85 12v36M15 20v22m86-22v22"></path>
-          </svg>
           <blockquote class="om-balloon">
             <p>
               “<Marked text={v.t.ab.q1} />”
@@ -63,93 +122,149 @@ const { v } = Astro.props;
           <figcaption id="sd-omar">
             Omar A.<span class="sd-org">{v.t.w.k3.name}</span>
           </figcaption>
-        </div>
-      </figure>
+        </figure>
+        <button class="om-plate" type="button" aria-label={v.t.ab.q1btn}>
+          <Prop piece="plate" sizes="140px" lazy />
+        </button>
+      </div>
     </div>
     <div class="sd sd--mau">
-      <span class="sd-cast" aria-hidden="true"></span>
-      {/* Mauricio: papel continuo de impresora, sujeto con la lengüeta de una lata. Se imprime por renglones y lo sellan. */}
+      {/* Mauricio: escribió por detrás de la etiqueta de su bebida. La lata rueda con el scroll y va soltando la nota (said.ts y can.ts). */}
       <div class="sd-paper">
-        <svg class="ml-tab" viewBox="0 0 40 52" aria-hidden="true">
-          <defs>
-            <linearGradient id="ml-metal" x1="1" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ffffff"></stop>
-              <stop offset=".3" stop-color="#c3c8cf"></stop>
-              <stop offset=".55" stop-color="#eef1f4"></stop>
-              <stop offset="1" stop-color="#838a94"></stop>
-            </linearGradient>
-          </defs>
-          <path
-            fill="url(#ml-metal)"
-            d="M20 2C9 2 4 8 4 17v18c0 9 6 15 16 15s16-6 16-15V17C36 8 31 2 20 2Zm0 7c5 0 8 3 8 7s-3 6-8 6-8-2-8-6 3-7 8-7Zm-6 22h12c2 0 3 1 3 3v3c0 4-4 7-9 7s-9-3-9-7v-3c0-2 1-3 3-3Z"
-            fill-rule="evenodd"
-          ></path>
-          <circle cx="20" cy="26.5" r="2.6"></circle>
-        </svg>
-        <figure class="ml-form bn-sheet">
-          <div class="ml-ink">
-            <span class="ml-cmd" aria-hidden="true">
-              {v.t.ab.q2cmd}
-            </span>
-            <blockquote>
-              <p>
-                “<Marked text={v.t.ab.q2} />”
-              </p>
-            </blockquote>
-          </div>
-          <span class="ml-ok bn-ink" aria-hidden="true">
-            {v.t.ab.q2ok}
+        <span class="sd-cast" aria-hidden="true"></span>
+        <figure class="ml-note bn-sheet" aria-labelledby="sd-mau">
+          <span class="ml-ghost" aria-hidden="true"></span>
+          <span class="ml-seal" aria-hidden="true">
+            <svg viewBox="0 0 100 100">
+              <path d="M30 2h40l28 28v40L70 98H30L2 70V30z"></path>
+              <path d="M32 7h36l25 25v36L68 93H32L7 68V32z"></path>
+            </svg>
+            <b>
+              {v.t.ab.q2seal.map((word) => (
+                <span>{word}</span>
+              ))}
+            </b>
           </span>
-          <figcaption>
+          <blockquote>
+            <p>
+              “<Marked text={v.t.ab.q2} />”
+            </p>
+          </blockquote>
+          <figcaption id="sd-mau">
             Mauricio P.<span class="sd-org">{v.t.w.k3.name}</span>
           </figcaption>
         </figure>
+        <button class="ml-can" type="button" aria-label={v.t.ab.q2btn}>
+          <svg class="ml-tab" viewBox="0 0 40 52" aria-hidden="true">
+            <defs>
+              <linearGradient id="ml-metal" x1="1" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffffff"></stop>
+                <stop offset=".3" stop-color="#c3c8cf"></stop>
+                <stop offset=".55" stop-color="#eef1f4"></stop>
+                <stop offset="1" stop-color="#838a94"></stop>
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#ml-metal)"
+              d="M20 2C9 2 4 8 4 17v18c0 9 6 15 16 15s16-6 16-15V17C36 8 31 2 20 2Zm0 7c5 0 8 3 8 7s-3 6-8 6-8-2-8-6 3-7 8-7Zm-6 22h12c2 0 3 1 3 3v3c0 4-4 7-9 7s-9-3-9-7v-3c0-2 1-3 3-3Z"
+              fill-rule="evenodd"
+            ></path>
+          </svg>
+          <Prop piece="can" class="ml-body" sizes="360px" lazy />
+          <span class="ml-fizz" aria-hidden="true">
+            {FOAM.map(([x, y, size, late]) => (
+              <i style={`--x:${x};--y:${y};--s:${size};--late:${late}s`}></i>
+            ))}
+          </span>
+          <span class="ml-tsss" aria-hidden="true">
+            {v.t.ab.q2fizz}
+          </span>
+        </button>
       </div>
     </div>
     <div class="sd sd--carlos">
       <span class="sd-cast" aria-hidden="true"></span>
-      {/* Carlos: la página «sin conexión», de noche y con el dinosaurio bien dormido. */}
-      <figure class="sd-paper bn-sheet">
+      {/* Carlos: nota troquelada en forma de consola. En la pantalla, su dinosaurio dormido; el botón A lo despierta con una bomba. */}
+      <div class="sd-paper gb">
+        <span class="gb-body bn-sheet" aria-hidden="true"></span>
         <span class="tape" aria-hidden="true"></span>
-        <svg class="dz-scene" viewBox="0 0 96 45" shape-rendering="crispEdges" aria-hidden="true">
-          <path fill="#2a2147" d="M0 0h96v14H0z"></path>
-          <path fill="#3b2858" d="M0 14h96v10H0z"></path>
-          <path fill="#553063" d="M0 24h96v8H0z"></path>
-          <path fill="#7d3f69" d="M0 32h96v6H0z"></path>
-          <path fill="#241a38" d="M0 38h96v7H0z"></path>
-          <path class="dz-dirt" d="M3 41.5h6M16 42.5h4M29 41.5h3M41 43.5h8M58 41.5h4M70 42.5h6M86 41.5h5"></path>
-          <path class="dz-moon" d={DINO.moon}></path>
-          <g class="dz-stars">
-            {DINO.stars.map(([x, y]) => (
-              <rect x={x} y={y} width="1" height="1"></rect>
-            ))}
-          </g>
-          <path class="dz-spikes" d={DINO.spikes}></path>
-          <path class="dz-rex dz-breath" d={DINO.breath}></path>
-          <path class="dz-rex" d={DINO.skin}></path>
-          <path class="dz-shade" d={DINO.shade}></path>
-          <path class="dz-face" d={DINO.face}></path>
-          <path class="dz-cheek" d={DINO.cheek}></path>
-          <path class="dz-cap" d={DINO.cap}></path>
-          <path class="dz-fold" d={DINO.fold}></path>
-          <path class="dz-trim" d={DINO.trim}></path>
-          <circle class="dz-bubble" cx="61" cy="30" r="4"></circle>
-          {DINO.zeds.map((d) => (
-            <path class="dz-z" d={d}></path>
-          ))}
-        </svg>
-        <blockquote>
-          <p>
-            “<Marked text={v.t.ab.q3} />”
-          </p>
-        </blockquote>
-        <figcaption>
-          Carlos J.<span class="sd-org">T-Systems</span>
-        </figcaption>
-        <span class="dz-err" aria-hidden="true">
-          {v.t.ab.q3err}
+        <figure class="gb-screen" aria-labelledby="sd-carlos">
+          <svg class="dz-scene" viewBox="0 0 76 34" shape-rendering="crispEdges" aria-hidden="true">
+            <path fill="#17152b" d="M0 0h76v13H0z"></path>
+            <path fill="#1f1b3a" d="M0 13h76v9H0z"></path>
+            <path fill="#2a2349" d="M0 22h76v8H0z"></path>
+            <path fill="#121022" d="M0 30h76v4H0z"></path>
+            <path class="dz-score" transform="scale(.5)" d={DINO.score}></path>
+            <path class="dz-moon" d={DINO.moon}></path>
+            <g class="dz-stars">
+              {DINO.stars.map(([x, y]) => (
+                <rect x={x} y={y} width="1" height="1"></rect>
+              ))}
+            </g>
+            <path class="dz-far" d={DINO.cactus}></path>
+            <path
+              class="dz-far"
+              d="M0 29h12v1H0zM15 29h31v1H15zM49 29h27v1H49zM6 31h4v1H6zM23 32h6v1h-6zM41 31h3v1h-3zM57 32h5v1h-5zM69 31h4v1h-4z"
+            ></path>
+            <g class="bm-crate">
+              <path class="bm-front" d={DINO.crate.front}></path>
+              <path class="bm-shade" d={DINO.crate.shade}></path>
+              <path class="bm-light" d={DINO.crate.light}></path>
+            </g>
+            <g class="dz-asleep">
+              <path class="dz-rex dz-breath" d={DINO.breath}></path>
+              <path class="dz-rex" d={DINO.asleep.skin}></path>
+              <path class="dz-shade" d={DINO.asleep.shade}></path>
+              <path class="dz-face" d={DINO.asleep.face}></path>
+              <path class="dz-cap" d={DINO.asleep.cap}></path>
+              <path class="dz-fold" d={DINO.asleep.fold}></path>
+              <path class="dz-trim" d={DINO.asleep.trim}></path>
+              {DINO.zeds.map((d) => (
+                <path class="dz-z" d={d}></path>
+              ))}
+            </g>
+            <g class="dz-awake">
+              <path class="dz-rex" d={DINO.awake.skin}></path>
+              <path class="dz-trim" d={DINO.awake.white}></path>
+              <path class="dz-face" d={DINO.awake.face}></path>
+              <path class="dz-cap" d={DINO.awake.cap}></path>
+              <path class="dz-trim" d={DINO.awake.trim}></path>
+              <path class="bm-fuse" d={DINO.bang}></path>
+            </g>
+            <g class="bm-bomb">
+              <path class="bm-ball" d={DINO.bomb.body}></path>
+              <path class="bm-shine" d={DINO.bomb.shine}></path>
+              <path class="bm-fuse" d={DINO.bomb.fuse}></path>
+              <path class="bm-spark" d="M52 19h3v3h-3zM53 18h1v5h-1zM51 20h5v1h-5z"></path>
+            </g>
+            <g class="bm-boom">
+              {DINO.boom.map((d) => (
+                <path d={d}></path>
+              ))}
+            </g>
+          </svg>
+          <blockquote class="gb-say">
+            <p>
+              “<Marked text={v.t.ab.q3} />”
+            </p>
+          </blockquote>
+          <figcaption id="sd-carlos">
+            Carlos J. <span class="sd-org">T-Systems</span>
+          </figcaption>
+        </figure>
+        <span class="gb-cross" aria-hidden="true"></span>
+        <span class="gb-mid" aria-hidden="true">
+          <i></i>
+          <i></i>
         </span>
-      </figure>
+        <span class="gb-key gb-b" aria-hidden="true">
+          B
+        </span>
+        <button class="gb-key gb-a" type="button" aria-label={v.t.ab.q3btn}>
+          <span aria-hidden="true">A</span>
+        </button>
+        <span class="gb-voice" aria-hidden="true"></span>
+      </div>
     </div>
   </div>
   <div class="ab-stk">

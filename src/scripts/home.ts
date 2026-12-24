@@ -345,7 +345,7 @@ function initHome(root: HTMLElement) {
     });
   }
 
-  /** «Dicen que soy…»: los tres papeles se asientan en el tapete conforme bajas (lib/about/said.ts). */
+  /** «Dicen que soy…»: los tres mensajes llegan al tapete conforme bajas (lib/about/said.ts). */
   function startSaid(): () => void {
     return lazyScene(must('.ab-said'), 'Los testimonios se quedaron pegados', async () => {
       const { initSaid } = await import('./lib/about/said');
@@ -1620,6 +1620,13 @@ function initHome(root: HTMLElement) {
     if (detail) portrait?.reprint(clientX, clientY);
     else portrait?.reprint();
   }
+
+  // Al picarle al detalle de cada testimonio hace lo suyo, haya movimiento o no.
+  whenNear(must('.ab-said'), () => {
+    import('./lib/about/said')
+      .then(({ initPokes }) => initPokes(must('.ab-said')))
+      .catch((error: unknown) => console.error('Los detalles de los testimonios no responden', error));
+  });
 
   // Lo que no está en pantalla no anima: los bucles CSS (stickers que hierven, garabatos) de las secciones lejanas se
   // pausan con .is-away (macb.css). Si siguieran, el navegador recalcularía estilos y capas en cada cuadro mientras
