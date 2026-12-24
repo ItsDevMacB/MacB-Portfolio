@@ -449,17 +449,21 @@
 .ch-btn:focus-visible {
   outline-offset: 2px;
 }
-/* La nota estaba metida detrás del recorte: sale hacia arriba, por debajo de él. El corte del espacio la esconde. */
+/* La nota estaba metida detrás del recorte: sale hacia arriba, por debajo de él y por delante de los demás. El corte del espacio la
+   esconde. */
 .ch-slot {
   position: absolute;
-  z-index: 2;
+  z-index: 1;
   clip-path: inset(-60px -60px 0);
 }
 .ch-slot.is-below {
-  z-index: 4;
   clip-path: inset(0 -60px -60px);
 }
+.is-noting .w.is-it {
+  z-index: 2;
+}
 .ch-note {
+  display: block;
   box-sizing: border-box;
   width: 320px;
   margin: 0;

@@ -52,6 +52,10 @@ export function initChaos(root: HTMLElement, { moves, onOpen }: ChaosOptions): (
   const text = word?.querySelector<HTMLElement>('.txt');
   if (!hero || !say || !word || !btn || !slot || !note || !phrase || !text) return () => {};
 
+  // La nota va adentro de la frase: solo así puede salir por detrás de «caos» y pasar por delante de los demás recortes. En inglés
+  // la palabra va en el segundo renglón, y desde afuera quedaba tapada por los de arriba.
+  phrase.append(slot);
+
   const letters = splitLetters([text]) as HTMLElement[];
   let run: gsap.core.Timeline | null = null;
   let over = false;
@@ -61,8 +65,9 @@ export function initChaos(root: HTMLElement, { moves, onOpen }: ChaosOptions): (
 
   /** El botón calca la palabra y la nota se cuelga de su orilla de arriba (o de abajo, si arriba no cabe). */
   function place() {
-    const left = phrase!.offsetLeft - phrase!.offsetWidth / 2 + word!.offsetLeft;
-    const top = phrase!.offsetTop - phrase!.offsetHeight / 2 + word!.offsetTop;
+    const [px, py] = [phrase!.offsetLeft - phrase!.offsetWidth / 2, phrase!.offsetTop - phrase!.offsetHeight / 2];
+    const left = px + word!.offsetLeft;
+    const top = py + word!.offsetTop;
     const { offsetWidth: w, offsetHeight: h } = word!;
     Object.assign(btn!.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` });
     btn!.style.rotate = getComputedStyle(word!).rotate;
@@ -74,8 +79,8 @@ export function initChaos(root: HTMLElement, { moves, onOpen }: ChaosOptions): (
     const x = left + w * 0.5 - note!.offsetWidth * 0.42;
     // Arriba, además, no se mete debajo de la lámpara.
     const room = hero!.clientWidth - (below ? 0 : (lamp?.offsetWidth ?? 0)) - note!.offsetWidth - EDGE;
-    slot!.style.left = `${Math.max(EDGE, Math.min(room, x)).toFixed(0)}px`;
-    slot!.style.top = `${(below ? top + h - 6 : top + TUCK - note!.offsetHeight).toFixed(0)}px`;
+    slot!.style.left = `${(Math.max(EDGE, Math.min(room, x)) - px).toFixed(0)}px`;
+    slot!.style.top = `${((below ? top + h - 6 : top + TUCK - note!.offsetHeight) - py).toFixed(0)}px`;
   }
 
   function show() {
