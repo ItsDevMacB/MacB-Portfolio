@@ -22,6 +22,9 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    // Las imágenes chicas no se meten al CSS en base64: la hoja de estilos frena el primer dibujo y ellas son de más abajo. Cada una se
+    // pide cuando hace falta.
+    build: { assetsInlineLimit: (file) => (/\.(avif|webp|png)$/.test(file) ? false : undefined) },
     // Solo en `astro dev`: el contador de corazones se lee del sitio publicado (el Worker no corre aquí).
     // Únicamente GET: en local el corazón se anima pero nunca se suma (home.ts tampoco manda el POST).
     server: {

@@ -43,9 +43,7 @@
 }
 .ab-wrap,
 .creds,
-.faq-wrap,
-.foot-grid,
-.foot-bottom {
+.faq-wrap {
   width: var(--wrap);
   max-width: none;
   margin-left: auto;

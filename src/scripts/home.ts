@@ -31,12 +31,12 @@ import { guardViewTransitions, handoff } from './lib/corner-handoff';
 import { privacyReturn } from './lib/privacy-return';
 import { createPeel } from './lib/peel';
 import { initSplash } from './lib/splash/splash';
-import { createEraser, crumb } from './lib/eraser';
-import type { Scratch } from './lib/scratch';
+import { createEraser } from './lib/eraser';
+import type { Ask } from './lib/faq/ask';
 import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
 import { hideSignature, writeSignature } from './lib/signature';
-import { bookFits, deskShown, initWorkBook, initWorkSheets, REST } from './lib/work-book';
+import { bookFits, deskShown, REST } from './lib/work/fit';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
 
@@ -166,10 +166,8 @@ function initHome(root: HTMLElement) {
     desk = null;
     dropStill?.();
     dropStill = null;
-    const doodle = must('#faq-doodle');
     if (moves(state.prefs)) {
       smooth.enable();
-      doodle.classList.remove('is-full');
       desk = initHeroDesk(root, { onLeave: () => closeChaos() });
       fx = gsap.context(() => {
         const cleanCut = startCut();
@@ -180,9 +178,10 @@ function initHome(root: HTMLElement) {
         const cleanMoment = startMoment();
         const cleanIntro = startIntro();
         const cleanWork = startWork();
+        const cleanFaq = startFaq();
+        const cleanFoot = startFoot();
         initDraws();
-        initReveals();
-        initBoard();
+        const cleanReveals = initReveals();
         const cleanContact = initContact();
         return () => {
           cleanCut();
@@ -193,12 +192,14 @@ function initHome(root: HTMLElement) {
           cleanMoment();
           cleanIntro();
           cleanWork();
+          cleanFaq();
+          cleanFoot();
+          cleanReveals();
           cleanContact();
         };
       }, root);
     } else {
       smooth.disable();
-      doodle.classList.add('is-full');
     }
     if (state.phase !== 'hero') smooth.stop();
     ScrollTrigger.refresh();
@@ -368,6 +369,46 @@ function initHome(root: HTMLElement) {
     });
   }
 
+  /**
+   * Preguntas (lib/faq, se carga al acercarse): la goma borra el boceto del «?», la pluma llena la solicitud, la primera nota se
+   * desdobla y el cursor abre la tira de pasos. Con texto grande la solicitud ya está llena: sus renglones crecen y no caben juntos.
+   */
+  let ask: Ask | null = null;
+  /** La persona trae agarrada la goma de Preguntas. */
+  let rubbing = false;
+  function startFaq(): () => void {
+    const goma = must('.stk--fq-goma');
+    const stops = [
+      lazyScene(must('#faq-mark'), 'El boceto del «?» se quedó sin borrar', async () => {
+        const { loadAsk } = await import('./lib/faq/ask');
+        const mount = await loadAsk(must('#faq-mark'));
+        return () => {
+          ask = mount({ goma, home: () => state.offsets['fq-goma'] ?? [0, 0], held: () => rubbing });
+          return () => {
+            ask?.stop();
+            ask = null;
+          };
+        };
+      }),
+      lazyScene(must('#faq-board'), 'El tablero de Preguntas se quedó quieto', async () => {
+        const [{ initForm }, { initNotes }, { initStrip }] = await Promise.all([
+          import('./lib/faq/form'),
+          import('./lib/faq/notes'),
+          import('./lib/faq/strip'),
+        ]);
+        return () => {
+          const scenes = [
+            ...(state.prefs.scale === 100 ? [initForm(must('#faq-form'))] : []),
+            initNotes(must('#faq-notes'), refreshIfMoved),
+            initStrip(must('#faq-strip')),
+          ];
+          return () => scenes.forEach((stop) => stop());
+        };
+      }),
+    ];
+    return () => stops.forEach((stop) => stop());
+  }
+
   // La escena aparece o desaparece al cruzar el alto mínimo del hero (bench.css usa la misma medida).
   window.matchMedia('(max-height: 559px)').addEventListener('change', () => moves(state.prefs) && setupMotion());
 
@@ -398,50 +439,6 @@ function initHome(root: HTMLElement) {
         const stops = [initCafe(must('.wi-cafe')), ...(state.prefs.scale === 100 ? [initFold(must('.wi-kraft'))] : [])];
         return () => stops.forEach((stop) => stop());
       };
-    });
-  }
-
-  /**
-   * Preguntas, tablero de corcho en capas: el corcho se desliza más lento que la página, los hilos rojos a
-   * media velocidad, y los papelitos caen y se clavan uno por uno (la chincheta da un golpecito) al llegar.
-   */
-  function initBoard() {
-    const board = $('#faq-board');
-    if (!board) return;
-    const along = { trigger: board, start: 'top bottom', end: 'bottom top', scrub: true };
-    gsap.fromTo('.fb-cork', { yPercent: 6 }, { yPercent: -6, ease: 'none', scrollTrigger: along });
-    gsap.fromTo('.fb-yarn', { y: 46 }, { y: -46, ease: 'none', scrollTrigger: along });
-    const slips = $$('.faq-board .qwrap');
-    gsap.set(slips, { autoAlpha: 0 });
-    ScrollTrigger.batch(slips, {
-      start: 'top 102%',
-      once: true,
-      onEnter: (batch) => {
-        batch.forEach((el, i) => {
-          const side = i % 2 ? 1 : -1;
-          gsap
-            .timeline({ delay: i * 0.09 })
-            .fromTo(
-              el,
-              { y: -64, rotation: side * 7, scale: 1.06, autoAlpha: 0 },
-              {
-                y: 0,
-                rotation: 0,
-                scale: 1,
-                autoAlpha: 1,
-                duration: 0.55,
-                ease: 'back.out(1.7)',
-                clearProps: 'transform',
-              },
-            )
-            .fromTo(
-              $('.fast', el),
-              { scale: 1.7, y: -8 },
-              { scale: 1, y: 0, duration: 0.22, ease: 'power3.in', clearProps: 'transform' },
-              0.32,
-            );
-        });
-      },
     });
   }
 
@@ -537,6 +534,12 @@ function initHome(root: HTMLElement) {
       .to('#md-path', { drawSVG: '100% 100%', duration: 0.14 }, 0.84);
     // El avión es lo único que usa MotionPath (9 KB): el plugin se carga al acercarse y el vuelo se suma al recorrido.
     gsap.set(plane, { autoAlpha: 0 });
+    // Con el teclado se llega a los botones aunque la carta siga en el sobre: entonces se saca completa.
+    const onFocus = (): void => {
+      const st = tl.scrollTrigger;
+      if (st && st.progress < 0.9) smooth.scrollTo(st.end, true);
+    };
+    letter.addEventListener('focusin', onFocus);
     let alive = true;
     const forget = whenNear(contact, () => {
       void import('gsap/MotionPathPlugin').then(({ MotionPathPlugin }) => {
@@ -549,6 +552,7 @@ function initHome(root: HTMLElement) {
     return () => {
       alive = false;
       forget();
+      letter.removeEventListener('focusin', onFocus);
       contact.classList.remove('is-scene');
       stage.style.scale = '';
       gsap.set(
@@ -559,25 +563,26 @@ function initHome(root: HTMLElement) {
   }
 
   /**
-   * Trabajos: la agenda (scripts/lib/work-book.ts). Si alguna hoja no cabe en la pantalla con la
+   * Trabajos: la agenda (scripts/lib/work/book.ts). Si alguna hoja no cabe en la pantalla con la
    * escena fija (celulares, ventanas apaisadas chicas) o el texto va más grande, van como hojas sueltas que se
    * arman en capas al pasar (.is-flow; con .k125/.k150 el CSS ya las suelta).
    */
   let workDesk = false;
-  function startWork() {
+  function startWork(): () => void {
     const work = must('#work');
     workDesk = false;
-    if (state.prefs.scale >= 125) return initWorkSheets(work);
-    if (!bookFits(work)) {
-      work.classList.add('is-flow');
-      const clean = initWorkSheets(work);
-      return () => {
-        clean();
-        work.classList.remove('is-flow');
-      };
-    }
-    workDesk = deskShown(work);
-    return initWorkBook(work);
+    // El acomodo se decide ya (cambia el alto de la página); la escena se trae al acercarse.
+    const loose = state.prefs.scale >= 125 || !bookFits(work);
+    if (loose && state.prefs.scale < 125) work.classList.add('is-flow');
+    workDesk = !loose && deskShown(work);
+    const stop = lazyScene(work, 'La agenda de Trabajos se quedó quieta', async () => {
+      const { initWorkBook, initWorkSheets } = await import('./lib/work/book');
+      return () => (loose ? initWorkSheets(work) : initWorkBook(work));
+    });
+    return () => {
+      stop();
+      work.classList.remove('is-flow');
+    };
   }
   // Al cambiar el tamaño de la ventana se vuelve a medir: si cambia de agenda a hojas sueltas (o al revés), se rearma.
   let fitTimer = 0;
@@ -605,14 +610,16 @@ function initHome(root: HTMLElement) {
    * - el plumón subraya el nombre y el sello estampa el título.
    * Todo queda dentro de setupMotion: con movimiento reducido o pausado se desmonta y se ve todo quieto.
    */
-  function initReveals() {
+  function initReveals(): () => void {
     // Sin `once`: al dispararse durante un refresh, ScrollTrigger se borraba a sí mismo a medio recorrido y en
     // celular dejaba piezas ocultas. `toggleActions` solo la reproduce al entrar y la deja hecha.
     const once = (trigger: Element) => ({ trigger, start: 'top 88%', toggleActions: 'play none none none' });
     // Solo lo que se ve a este ancho (los stickers con display:none no llevan disparador).
     const shown = (el: HTMLElement) => el.getClientRects().length > 0;
     const pending = (sel: string) => $$(sel).filter(shown);
-    pending('.about .stk-art, .w-intro .stk-art, .faq .stk-art, .foot .stk-art').forEach((art) => {
+    const glued = pending('.about .stk-art, .w-intro .stk-art, .faq .stk-art, .foot .sec-stk .stk-art');
+    const landed = pending(LANDS);
+    glued.forEach((art) => {
       gsap
         .timeline({ scrollTrigger: once(art) })
         .fromTo(
@@ -622,7 +629,7 @@ function initHome(root: HTMLElement) {
         )
         .to(art, { scale: 1, duration: 0.2, ease: 'steps(2)', clearProps: 'transform,opacity,visibility' });
     });
-    pending(LANDS).forEach((el, i) => {
+    landed.forEach((el, i) => {
       const side = i % 2 ? 1 : -1;
       // Cada papel descansa con su propio giro (CSS): cae hacia él para no brincar al final.
       const rest = Number(gsap.getProperty(el, 'rotation')) || 0;
@@ -647,7 +654,7 @@ function initHome(root: HTMLElement) {
           0,
         );
     });
-    pending('.about .stk-drop, .w-intro .stk-drop, .faq .stk-drop').forEach((drop, i) => {
+    pending('.about .stk-drop, .w-intro .stk-drop, .faq .stk:not(.stk--fq-goma) .stk-drop').forEach((drop, i) => {
       const d = 22 + (i % 3) * 12;
       gsap.fromTo(
         drop,
@@ -659,14 +666,12 @@ function initHome(root: HTMLElement) {
     if (!revealSafety) {
       revealSafety = true;
       ScrollTrigger.addEventListener('scrollEnd', () => {
-        $$(`.about .stk-art, .w-intro .stk-art, .faq .stk-art, .foot .stk-art, ${LANDS}, .faq-board .qwrap`).forEach(
-          (el) => {
-            const r = el.getBoundingClientRect();
-            if (r.bottom > 0 && r.top < window.innerHeight * 0.85 && getComputedStyle(el).visibility === 'hidden') {
-              gsap.set(el, { clearProps: 'transform,opacity,visibility' });
-            }
-          },
-        );
+        $$(`.about .stk-art, .w-intro .stk-art, .faq .stk-art, .foot .sec-stk .stk-art, ${LANDS}`).forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < window.innerHeight * 0.85 && getComputedStyle(el).visibility === 'hidden') {
+            gsap.set(el, { clearProps: 'transform,opacity,visibility' });
+          }
+        });
       });
     }
     gsap.fromTo(
@@ -681,42 +686,33 @@ function initHome(root: HTMLElement) {
       },
     );
     initStamp(must('.ab-seal'));
+    // GSAP pasa el `rotate` del CSS a `transform` y al deshacerse a veces lo deja ahí: la pieza quedaría con el doble de giro.
+    return () => {
+      const twice = [...glued, ...landed].filter((el) => el.style.transform);
+      if (twice.length) gsap.set(twice, { clearProps: 'transform' });
+    };
   }
 
-  /** Firma del footer y garabato de «¿Alguna pregunta?»: se dibujan al aparecer. */
+  /** Firma del footer: se dibuja al aparecer. */
   function initDraws() {
     // La firma queda sin trazar hasta que aparece; al revertir el contexto (otro movimiento) vuelve completa.
-    // Footer: las letras recortadas del nombre se pegan una por una en stop-motion (de grandes y giradas a su
-    // lugar, a saltos como los stickers) y, ya pegadas, se escribe el autógrafo encima.
     const sign = $$<SVGPathElement>('#signature .sg-floor path');
-    const letters = $$<HTMLElement>('.foot-name .fn-l');
     hideSignature(sign);
-    gsap.set(letters, { autoAlpha: 0 });
     ScrollTrigger.create({
-      trigger: '.foot-name',
-      start: 'top 85%',
+      trigger: '.foot-sign',
+      start: 'top 92%',
       once: true,
       // Un ScrollTrigger creado en el contexto ejecuta sus callbacks dentro de él (se revierte solo). No usar
       // fx aquí: si la firma ya está a la vista, onEnter corre antes de que gsap.context devuelva fx.
-      onEnter: () => {
-        const stuck = gsap.fromTo(
-          letters,
-          { autoAlpha: 0, scale: 1.8, rotation: () => gsap.utils.random(-28, 28), y: -14 },
-          { autoAlpha: 1, scale: 1, rotation: 0, y: 0, duration: 0.24, ease: 'steps(3)', stagger: 0.075 },
-        );
-        void writeSignature(sign, stuck.duration() + 0.15);
-      },
+      onEnter: () => void writeSignature(sign, 0.15),
     });
-    const paths = $$<SVGPathElement>('#faq-doodle path');
-    paths.forEach((p) => {
-      const len = p.getTotalLength();
-      gsap.set(p, { strokeDasharray: `${len} ${len}`, strokeDashoffset: len, transition: 'none' });
-    });
-    ScrollTrigger.create({
-      trigger: '#faq-doodle',
-      start: 'top 80%',
-      once: true,
-      onEnter: () => void gsap.to(paths, { strokeDashoffset: 0, duration: 1.3, ease: 'expo.out', stagger: 0.5 }),
+  }
+
+  /** El cierre: el globo pasa por detrás de «GRACIAS» y va abriendo sus letras (lib/foot/word.ts). */
+  function startFoot(): () => void {
+    return lazyScene(must('.foot'), 'Las letras del cierre se quedaron abiertas', async () => {
+      const { initWord } = await import('./lib/foot/word');
+      return () => initWord(must('#foot-word'), must('.foot-balloon'));
     });
   }
 
@@ -1185,7 +1181,7 @@ function initHome(root: HTMLElement) {
   /** Textos que borra la goma de cada sección (ver «Goma que borra», abajo). */
   const ERASE_TARGETS: Record<string, string> = {
     hero: '.phrase .txt',
-    faq: '.faq-head h2, .faq-doodle .qm-g, .q-btn > span:first-child',
+    faq: '.faq-head h2',
   };
   let erasedOnce = load<boolean>('erased', false);
   if (erasedOnce) $$('[data-er-note]').forEach((n) => (n.hidden = true));
@@ -1337,20 +1333,16 @@ function initHome(root: HTMLElement) {
     let on = false;
     // Lo que borra la demostración no cuenta como «ya sabe usarla»: solo lo que borra la persona.
     const er = createEraser({ stk, targets, onErased: () => on && markErased() });
-    const sc = key === 'faq' ? scratchFor(stk, section, () => stopDemo()) : null;
     let demo: gsap.core.Timeline | null = null;
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        er.cache();
-        sc?.get()?.cache();
-      });
+      raf = requestAnimationFrame(() => er.cache());
     };
-    /** Talla letras y grafito con la goma centrada en (x, y). */
+    /** Talla letras, y el boceto del «?» en Preguntas, con la goma centrada en (x, y). */
     const rub = (x: number, y: number) => {
       er.rubAt(x, y);
-      if (sc?.get()?.rubAt(x, y) && on) markErased();
+      if (key === 'faq' && ask?.rubAt(x, y)) markErased();
     };
     const center = () => {
       const r = stk.getBoundingClientRect();
@@ -1414,14 +1406,21 @@ function initHome(root: HTMLElement) {
       demo.progress(1);
     };
     stk.addEventListener('pointerdown', stopDemo);
-    ScrollTrigger.create({ trigger: section, start: 'top 60%', end: 'bottom 40%', once: true, onEnter: playDemo });
+    // En Preguntas no hace falta: ahí la goma ya borra el boceto del «?» con el scroll (lib/faq/ask.ts).
+    if (key === 'hero')
+      ScrollTrigger.create({ trigger: section, start: 'top 60%', end: 'bottom 40%', once: true, onEnter: playDemo });
 
     return {
+      // Si iba tallando sola, se queda donde la agarraron.
+      onGrab: () => {
+        const at = key === 'faq' ? ask?.letGo() : null;
+        if (at) state.offsets = { ...state.offsets, [stk.dataset.stk!]: at };
+      },
       onStart: () => {
         on = moves(state.prefs);
+        rubbing = on && key === 'faq';
         if (!on) return;
         er.cache();
-        sc?.get()?.cache();
         grab = null;
         window.addEventListener('scroll', onScroll, { passive: true });
       },
@@ -1439,120 +1438,12 @@ function initHome(root: HTMLElement) {
       },
       onEnd: () => {
         if (!on) return;
-        on = false;
+        on = rubbing = false;
         window.removeEventListener('scroll', onScroll);
         er.endRub();
-        sc?.get()?.endRub();
+        if (key === 'faq') ask?.endRub();
       },
     };
-  }
-
-  /**
-   * Rasca y borra de Preguntas (lib/scratch.ts, se carga al acercarse): la capa de grafito se pinta cuando ya están las
-   * fuentes (para medir la tarjeta con su tamaño final). El aviso «bórralo con la goma» es un botón: la goma hace una pasada en zigzag
-   * sobre la tarjeta (sirve con teclado); con movimiento reducido o pausado la destapa con un fundido.
-   */
-  function scratchFor(stk: HTMLElement, section: HTMLElement, stopDemo: () => void) {
-    const card = $<HTMLElement>('.rb-card', section);
-    const hint = $<HTMLButtonElement>('.rb-hint', section);
-    if (!card) return null;
-    let sc: Scratch | null = null;
-    const dust = () => getComputedStyle(card).getPropertyValue('--rb-dust').trim() || '#3a3a40';
-    let pass: gsap.core.Timeline | null = null;
-    let pending = false;
-    const paint = async () => {
-      const [{ createScratch }] = await Promise.all([import('./lib/scratch'), document.fonts.ready]);
-      sc = createScratch({
-        card,
-        tip: () => stk.offsetWidth * 0.6,
-        onCrumb: (x, y) => moves(state.prefs) && crumb(x + gsap.utils.random(-12, 12), y, dust()),
-      });
-      // Sin canvas (o sin tamaño) no hay grafito que borrar: la nota queda a la vista, no tapada por el gris de CSS.
-      if (!sc) card.classList.add('is-revealed');
-      else if (pending) runPass();
-    };
-    whenNear(card, () => {
-      paint().catch((error: unknown) => {
-        console.error('El grafito de Preguntas no se pudo pintar', error);
-        card.classList.add('is-revealed');
-      });
-    });
-    hint?.addEventListener('click', () => {
-      if (!sc) {
-        pending = true;
-        return;
-      }
-      runPass();
-    });
-    function runPass() {
-      pending = false;
-      if (!sc || pass) return;
-      stopDemo();
-      if (!moves(state.prefs)) {
-        sc.reveal();
-        markErased();
-        return;
-      }
-      const s = sc;
-      const id = stk.dataset.stk!;
-      const base = state.offsets[id] ?? [0, 0];
-      const r0 = stk.getBoundingClientRect();
-      const c0 = [r0.left + r0.width / 2, r0.top + r0.height / 2];
-      const pos = { x: base[0], y: base[1] };
-      const step = () => {
-        setOffset(stk, [pos.x, pos.y]);
-        s.rubAt(c0[0] + pos.x - base[0], c0[1] + pos.y - base[1]);
-      };
-      const pts = s.path();
-      // Celular y tableta: la nota está lejos del lugar de la goma (después de las preguntas); al terminar se queda
-      // junto a la nota, abajo a la derecha, bajo el aviso (sin tapar la firma ni el texto), y se guarda ahí en vez de volver hasta arriba.
-      const rest: Offset = (() => {
-        if (window.innerWidth > 1100 || !card) return base;
-        const cr = card.getBoundingClientRect();
-        const x = cr.right - r0.width / 2 - 4;
-        const y = (hint?.getBoundingClientRect().bottom ?? cr.bottom) + r0.height / 2 + 4;
-        return [Math.round(base[0] + x - c0[0]), Math.round(base[1] + y - c0[1])];
-      })();
-      stk.classList.add('is-lifted');
-      pass = gsap.timeline({
-        onComplete: () => {
-          stk.classList.remove('is-lifted');
-          setOffset(stk, rest);
-          if (rest !== base) {
-            state.offsets = { ...state.offsets, [id]: rest };
-            save(STK_KEY, state.offsets);
-          }
-          s.endRub();
-          markErased();
-          pass = null;
-        },
-      });
-      pts.forEach(([x, y], i) => {
-        const to = { x: base[0] + x - c0[0], y: base[1] + y - c0[1] };
-        pass!.to(pos, {
-          ...to,
-          duration: i ? 0.42 : 0.5,
-          ease: i ? 'sine.inOut' : 'power2.inOut',
-          onUpdate: i ? step : () => setOffset(stk, [pos.x, pos.y]),
-        });
-        if (!i) pass!.add(() => s.endRub());
-      });
-      pass
-        .add(() => s.endRub())
-        .to(
-          pos,
-          {
-            x: rest[0],
-            y: rest[1],
-            duration: 0.5,
-            ease: 'power2.inOut',
-            onUpdate: () => setOffset(stk, [pos.x, pos.y]),
-          },
-          '+=0.1',
-        );
-    }
-    stk.addEventListener('pointerdown', () => pass?.progress(1));
-    return { get: () => sc };
   }
 
   /**
@@ -1691,13 +1582,32 @@ function initHome(root: HTMLElement) {
   }
 
   // ---------------------------------------------------------------- Preguntas, contacto y footer
-  function toggleFaq(btn: HTMLElement) {
-    const answer = $(`#${btn.getAttribute('aria-controls')}`);
-    if (!answer) return;
-    const open = answer.hidden;
-    answer.hidden = !open;
-    btn.setAttribute('aria-expanded', String(open));
+  /** Una nota doblada: se abre en 3D (lib/faq/notes.ts). Si el módulo no carga, se abre y ya. */
+  async function toggleFaq(btn: HTMLElement) {
+    const note = btn.closest<HTMLElement>('.nf');
+    if (!note) return;
+    try {
+      const { pickNote } = await import('./lib/faq/notes');
+      pickNote(note, { moves: moves(state.prefs), settled: refreshIfMoved });
+    } catch (error) {
+      console.error('La nota se abrió sin desdoblarse', error);
+      const more = $('.nf-more', note);
+      if (!more) return;
+      more.hidden = !more.hidden;
+      btn.setAttribute('aria-expanded', String(!more.hidden));
+    }
   }
+  // El corcho pesa: se pide al acercarse, igual que la capa plateada del boleto.
+  whenNear(must('#faq-board'), () => root.classList.add('has-cork'));
+  whenNear(must('#faq-scratch'), () => {
+    const ticket = must('#faq-scratch');
+    import('./lib/faq/ticket')
+      .then(({ initTicket }) => initTicket(ticket, { moves: () => moves(state.prefs) }))
+      .catch((error: unknown) => {
+        console.error('El boleto no se pudo cubrir: queda destapado', error);
+        $('.sct-win', ticket)?.classList.add('is-open');
+      });
+  });
 
   let copyTimer = 0;
   function copyText(text: string, kind: 'email' | 'discord') {
@@ -2032,7 +1942,7 @@ function initHome(root: HTMLElement) {
         e.preventDefault();
         return goWork(Number(arg));
       case 'faq':
-        return toggleFaq(btn);
+        return void toggleFaq(btn);
       case 'copyEmail':
         return copyText('itsmacb.dev@gmail.com', 'email');
       case 'copyDiscord':
@@ -2124,6 +2034,11 @@ function initHome(root: HTMLElement) {
     'pointermove',
     (e) => {
       if (e.pointerType !== 'mouse' || !trailOn()) return;
+      // Sobre el boleto el puntero es la ficha: raspa, no dibuja.
+      if (e.target instanceof Element && e.target.closest('.sct-coat')) {
+        trailLeft = true;
+        return;
+      }
       // Con movimientos bruscos el navegador junta varias posiciones en un solo evento: se usan todas.
       const samples = e.getCoalescedEvents?.() ?? [];
       for (const s of samples.length ? samples : [e]) {

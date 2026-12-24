@@ -40,7 +40,6 @@ const ids = {
   t3: 'p-3k',
   faq: 'faq',
   faqTitle: 'faq-title',
-  qdoodle: 'faq-doodle',
   contact: 'contact',
   footer: 'footer',
   sig: 'signature',
@@ -153,20 +152,6 @@ export function buildHomeView(lang: Lang) {
   const awardStrap = Array(4).fill(t.ab.awardStrap).join('\u2003\u2003');
   const pack = { name: t.ab.packName.replace('{n}', String(stub)), open: t.ab.packOpen, close: t.ab.packClose };
 
-  const faqCls = ['qc-p', 'qc-m fold', 'qc-b', 'qc-p', 'qc-g fold', 'qc-s', 'qc-p'];
-  const faqRot = [-1, 1.2, -0.6, 0.8, -1.2, 0.6, -0.5];
-  const faqs = t.faq.items.map(([q, a], i) => ({
-    q,
-    a,
-    exp: false,
-    hidden: true,
-    bid: `faq-q${i}`,
-    aid: `faq-a${i}`,
-    cls: faqCls[i % faqCls.length],
-    rot: `${faqRot[i % faqRot.length]}deg`,
-    toggle: `faq:${i}`,
-  }));
-
   const ringStr = `${t.contRing} • ${t.contRing} • `;
   const opt = (pressed: boolean, act: string, label: string) => ({ label, pressed, pick: act });
   const sw = (key: string, label: string, on: boolean, note = '', soon = false) => ({
@@ -259,8 +244,6 @@ export function buildHomeView(lang: Lang) {
     tab1: undefined as 'true' | undefined,
     tab2: undefined as 'true' | undefined,
     tab3: undefined as 'true' | undefined,
-    faqs,
-    qClass: '',
     copyEmailTxt: t.c.copy,
     discordTxt: t.c.discord,
     discordLabel: t.c.discordLabel,

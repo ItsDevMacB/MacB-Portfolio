@@ -49,7 +49,7 @@ const es = {
   scroll: 'baja',
   pause: 'pausar movimiento',
   resume: 'reanudar',
-  available: 'Disponible para un puesto de tiempo completo',
+  available: 'Disponible para tu equipo o tu proyecto',
   /** Roles del pie del hero: iguales en ES y EN (títulos de puesto); Hero.astro los separa con rayitas a mano. */
   heroWho: ['Front-end', 'UX/UI Jr. Designer', 'Researcher'],
   lamp: 'Lámpara del escritorio',
@@ -263,45 +263,75 @@ const es = {
   faq: {
     t1: '¿Alguna',
     t2: 'pregunta?',
-    /** Rasca y borra (Faq.astro, lib/scratch.ts): nota escondida bajo grafito que solo borra la goma. */
+    lead: 'Lo que cualquier empresa pregunta antes de contratar, ya contestado.',
+    /** Boleto para raspar (ScratchTicket.astro): la nota va impresa debajo de la capa plateada. */
     sc: {
-      // ==resaltado==, __subrayado__ y **encerrado**: palabras clave de la nota (Faq.astro, marks).
+      // ==resaltado==, __subrayado__ y **encerrado**: palabras clave de la nota.
       title: 'Los ==detalles== también cuentan.',
       body: 'Te gusta ver __lo que hay debajo__, ¿verdad? A mí también. Si tu empresa o tu equipo busca a alguien que cuide ==hasta el último detalle==, **piensa en mí**.',
       sign: 'MacB',
-      hint: 'bórralo con la goma',
-      label: 'Nota escondida bajo grafito',
+      name: 'Rasca y descubre',
+      here: 'RASCA AQUÍ',
+      all: 'Rascar todo',
+      again: 'Volver a tapar',
+      label: 'Boleto para raspar',
     },
-    items: [
+    /** Solicitud de empleo (JobForm.astro): lo impreso y lo que se escribe a mano. */
+    form: {
+      title: 'Solicitud de empleo',
+      hint: 'Favor de llenar a mano.',
+      name: ['Nombre', 'Brandon Martinez'],
+      role: ['Puesto que solicita', 'Diseñador UI/UX y Front-end Developer'],
+      start: ['¿Cuándo puede empezar?', 'De inmediato'],
+      type: ['Tipo de trabajo', 'Tiempo completo', 'Medio tiempo', 'Por proyecto'],
+      mode: ['Modalidad', 'Remoto', 'Híbrido', 'Presencial en Puebla'],
+      pay: ['Sueldo deseado', 'Lo platicamos, según el puesto o el proyecto'],
+      langs: ['Idiomas', 'Español nativo, inglés B1-B2'],
+      tools: ['Herramientas que maneja', 'Figma, HTML, CSS, JavaScript, Tailwind, Astro, GSAP, Git y GitHub'],
+      home: ['Vive en', 'Puebla, México (UTC−6)'],
+      notes: ['Observaciones de quien contrata', 'Este espacio es tuyo.', 'Escríbeme'],
+      sign: ['Firma', 'Firma de MacB'],
+      stamp: 'Disponible',
+    },
+    /** Notas dobladas (FoldNotes.astro): pregunta, respuesta corta (siempre a la vista) y lo demás. */
+    notes: [
       [
         '¿Qué es lo que mejor haces?',
-        'Llevar un diseño de Figma a código ==sin perder ni un píxel==. Diseño la interfaz y la construyo yo, así __nada se pierde en el camino__.',
-      ],
-      [
-        '¿Cómo trabajas?',
-        'Primero planeo y bocetos, luego diseño en Figma y después programo. __Pulo cada detalle__ hasta que queda como se pidió.',
+        'Llevar un diseño de Figma a código ==sin perder ni un píxel==.',
+        'Diseño la interfaz y la construyo yo, así __nada se pierde en el camino__.',
       ],
       [
         'Tienes un estudio. ¿Sigues disponible?',
-        'Sí. 3K Estudio es un proyecto de tiempo libre con amigos. Lo que busco es sumarme a un equipo de **tiempo completo**.',
+        '**Sí**, para tu equipo o para tu proyecto.',
+        '3K Estudio es un proyecto de __tiempo libre__ con amigos.',
       ],
       [
-        '¿Con qué herramientas trabajas?',
-        '**Figma** para diseñar; HTML, CSS, JavaScript, Tailwind y **Astro** para construir; GSAP para animar; Git y GitHub para todo lo demás.',
-      ],
-      [
-        '¿Dónde estás? ¿Trabajas a distancia?',
-        'En Puebla, México (hora del centro, UTC−6). Puedo trabajar ==remoto, híbrido o presencial== en Puebla.',
-      ],
-      [
-        '¿En qué idioma trabajas?',
-        '**Español nativo**. Mi inglés va en progreso: lo estudio y lo uso __todos los días__ en documentación y código.',
+        '¿Qué recibo si te contrato por proyecto?',
+        'El diseño en **Figma** y el código en **GitHub**.',
+        'Tomo proyectos con principio y fin: ==una página, un rediseño o una app==.',
       ],
       [
         '¿Por qué tu portafolio parece un cuaderno?',
-        'Porque así se ve mi cabeza: ==muchas ideas pegadas con cinta==. Mi trabajo es __ordenarlas hasta que funcionen__.',
+        'Porque así se ve mi cabeza: ==muchas ideas pegadas con cinta==.',
+        'Mi trabajo es __ordenarlas hasta que funcionen__.',
       ],
     ],
+    /** Tira plegada (FoldStrip.astro): cada paso, con el mismo botón cada vez más terminado. `memo`: la nota a mano del primero. */
+    how: {
+      title: '¿Cómo trabajas?',
+      hint: 'Un ejemplo: mi botón de contacto, de la idea al clic.',
+      memo: [
+        ['¿Qué?', 'un botón'],
+        ['¿Para qué?', 'que me escriban'],
+      ],
+      steps: [
+        ['Planeo', 'Qué necesitas y para quién.'],
+        ['Boceto', 'Ideas rápidas a lápiz.'],
+        ['Diseño', 'La interfaz completa en Figma.'],
+        ['Programo', 'Tal como se diseñó.'],
+        ['Pulo', 'Hasta que queda como se pidió.'],
+      ],
+    },
   },
   c: {
     t1: '¿Otra',
@@ -592,7 +622,7 @@ const en: UI = {
   scroll: 'scroll',
   pause: 'pause motion',
   resume: 'resume',
-  available: 'Open to full-time roles',
+  available: 'Available for your team or project',
   /** Roles del pie del hero: iguales en ES y EN (títulos de puesto); Hero.astro los separa con rayitas a mano. */
   heroWho: ['Front-end', 'UX/UI Jr. Designer', 'Researcher'],
   lamp: 'Desk lamp',
@@ -799,43 +829,70 @@ const en: UI = {
   faq: {
     t1: 'Have a',
     t2: 'question?',
+    lead: 'What any company asks before hiring, already answered.',
     sc: {
       title: 'The ==details== count too.',
       body: "You like seeing __what's underneath__, right? So do I. If your company or your team needs someone who sweats ==every last detail==, **think of me**.",
       sign: 'MacB',
-      hint: 'erase it with the eraser',
-      label: 'Note hidden under graphite',
+      name: 'Scratch and see',
+      here: 'SCRATCH HERE',
+      all: 'Scratch it all',
+      again: 'Cover it again',
+      label: 'Scratch card',
     },
-    items: [
+    form: {
+      title: 'Job application',
+      hint: 'Please fill in by hand.',
+      name: ['Name', 'Brandon Martinez'],
+      role: ['Position applied for', 'UI/UX Designer and Front-end Developer'],
+      start: ['When can you start?', 'Right away'],
+      type: ['Type of work', 'Full-time', 'Part-time', 'By project'],
+      mode: ['Work mode', 'Remote', 'Hybrid', 'On-site in Puebla'],
+      pay: ['Expected salary', 'Let’s talk, it depends on the role or the project'],
+      langs: ['Languages', 'Native Spanish, B1-B2 English'],
+      tools: ['Tools', 'Figma, HTML, CSS, JavaScript, Tailwind, Astro, GSAP, Git and GitHub'],
+      home: ['Lives in', 'Puebla, Mexico (UTC−6)'],
+      notes: ['Notes from the employer', 'This space is yours.', 'Write to me'],
+      sign: ['Signature', 'MacB’s signature'],
+      stamp: 'Available',
+    },
+    notes: [
       [
         'What do you do best?',
-        'Taking a Figma design to code ==without losing a single pixel==. I design the interface and build it myself, so __nothing gets lost along the way__.',
-      ],
-      [
-        'How do you work?',
-        'First I plan and sketch, then I design in Figma, then I code. __I polish every detail__ until it matches what was asked.',
+        'Taking a Figma design to code ==without losing a single pixel==.',
+        'I design the interface and build it myself, so __nothing gets lost along the way__.',
       ],
       [
         'You have a studio. Are you still available?',
-        'Yes. 3K Studio is a free-time project with friends. What I’m looking for is a **full-time** role on a team.',
+        '**Yes**, for your team or for your project.',
+        '3K Studio is a __free-time__ project with friends.',
       ],
       [
-        'What tools do you use?',
-        '**Figma** to design; HTML, CSS, JavaScript, Tailwind and **Astro** to build; GSAP to animate; Git and GitHub for everything else.',
-      ],
-      [
-        'Where are you based? Do you work remotely?',
-        'Puebla, Mexico (Central Time, UTC−6). I can work ==remote, hybrid, or on-site== in Puebla.',
-      ],
-      [
-        'What language do you work in?',
-        '**Native Spanish**. My English is a work in progress: I study it and use it __every day__ in docs and code.',
+        'What do I get if I hire you for a project?',
+        'The design in **Figma** and the code on **GitHub**.',
+        'I take projects with a start and an end: ==a page, a redesign or an app==.',
       ],
       [
         'Why does your portfolio look like a sketchbook?',
-        'Because that’s what my head looks like: ==lots of ideas taped together==. My job is __to sort them out until they work__.',
+        'Because that’s what my head looks like: ==lots of ideas taped together==.',
+        'My job is __to sort them out until they work__.',
       ],
     ],
+    how: {
+      title: 'How do you work?',
+      hint: 'An example: my contact button, from idea to click.',
+      memo: [
+        ['What?', 'a button'],
+        ['What for?', 'so you write to me'],
+      ],
+      steps: [
+        ['Plan', 'What you need and who it’s for.'],
+        ['Sketch', 'Quick ideas in pencil.'],
+        ['Design', 'The full interface in Figma.'],
+        ['Build', 'Just as it was designed.'],
+        ['Polish', 'Until it matches what was asked.'],
+      ],
+    },
   },
   c: {
     t1: 'Another',

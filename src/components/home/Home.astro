@@ -182,6 +182,13 @@ const v = buildHomeView(lang);
     .macb .pt .pt-btn {
       display: none;
     }
+    /* El boleto queda destapado y las notas de Preguntas, abiertas. */
+    .macb :is(.sct-coat, .sct-coin, .sct-all) {
+      display: none;
+    }
+    .macb .nf-more {
+      display: block;
+    }
   </style>
 </noscript>
 

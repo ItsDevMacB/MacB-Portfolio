@@ -65,21 +65,6 @@
 .hc .sk-art .i {
   filter: none;
 }
-.stk--fq-cafe {
-  width: 86px;
-}
-.stk--fq-estrellita {
-  width: 58px;
-}
-.stk--fq-paraguas {
-  width: 86px;
-}
-.stk--fq-goma {
-  width: 60px;
-}
-.stk--fq-nube {
-  width: 88px;
-}
 .stk--ft-estrella {
   width: 66px;
 }
@@ -100,12 +85,6 @@
 }
 /* En macb.css, las últimas reglas por sección (fuera de la consulta) anulan varias móviles; aquí, al final, vuelven a valer. */
 @container macb (max-width: 700px) {
-  .stk--fq-cafe {
-    width: 58px;
-  }
-  .stk--fq-estrellita {
-    width: 42px;
-  }
   .stk--ft-labios {
     left: min(74%, calc(100% - 100px));
     width: 86px;
@@ -181,28 +160,6 @@
   height: auto;
   overflow: visible;
 }
-
-/* ---------- Stickers inspirados en Mac Miller en la home (data/home.ts) ----------
-   Preguntas: junto a la hora y los idiomas de la tarjeta de contacto, bajo
-   el sobre. La gorra de Quién soy está en about.css. */
-/* Reloj y labios pegados al borde derecho, pero siempre enteros dentro de la pantalla (en tableta se salían). */
-.stk--fq-reloj {
-  left: min(86.5%, calc(100% - 162px));
-  top: 62.5%;
-  width: 140px;
-}
 .stk--ft-labios {
   left: min(88%, calc(100% - 128px));
-}
-/* Texto más grande: su lugar (un % del alto de la sección) cae sobre las tarjetas de Preguntas y el sticker, que es un botón, intercepta el clic
-   del «+» (una o tres tarjetas, según el ancho). A 100 % cae bajo el tablero, libre. Entero o fuera, como decidió el diseño. */
-.k125 .stk--fq-reloj,
-.k150 .stk--fq-reloj {
-  display: none;
-}
-/* Celular: entero, el reloj tapaba el correo de la tarjeta; asomado, no se reconocía. */
-@container macb (max-width: 700px) {
-  .stk--fq-reloj {
-    display: none;
-  }
 }
