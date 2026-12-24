@@ -1,0 +1,285 @@
+/* ==========================================================================
+   Preguntas · notas dobladas (FoldNotes.astro, scripts/lib/faq/notes.ts)
+   Cada una está doblada: la pregunta y la respuesta corta quedan afuera y el detalle, adentro. Toda la nota responde al clic.
+   ========================================================================== */
+
+.nf-list {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nf {
+  --nf-tone: #fbfaf4;
+  --nf-print: none;
+  --nf-ink: #22407a;
+  --mk-hl: rgb(255 222 84 / 0.85);
+  --mk-pen: #c02643;
+  --mk-ul: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 6.5C24 3.6 46 7.8 70 5.2S108 4.6 118 6' fill='none' stroke='%23c02643' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+  position: relative;
+  color: #1b1a18;
+  rotate: var(--nf-turn, 0deg);
+}
+.nf:nth-child(1) {
+  --nf-turn: -0.7deg;
+}
+.nf:nth-child(2) {
+  --nf-turn: 0.9deg;
+}
+.nf:nth-child(3) {
+  --nf-turn: -0.5deg;
+}
+.nf:nth-child(4) {
+  --nf-turn: 0.6deg;
+}
+
+/* ---------- Papeles ---------- */
+.nf-top,
+.nf-leaf,
+.nf-slat {
+  background:
+    image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x) 0 0 / 384px,
+    var(--nf-print),
+    var(--nf-tone);
+  background-blend-mode: soft-light, normal, normal;
+}
+.nf--card {
+  --nf-print: repeating-linear-gradient(#0000 0 25px, rgb(47 93 168 / 0.2) 25px 26px);
+}
+.nf--mint {
+  --nf-tone: #b9e0cb;
+}
+.nf--coral {
+  --nf-tone: #f6b7a6;
+  --mk-hl: rgb(255 232 120 / 0.85);
+}
+.nf--grid {
+  --nf-tone: #eef4f8;
+  --nf-print:
+    repeating-linear-gradient(#0000 0 17px, rgb(47 93 168 / 0.17) 17px 18px),
+    repeating-linear-gradient(90deg, #0000 0 17px, rgb(47 93 168 / 0.17) 17px 18px);
+}
+
+.nf-top {
+  position: relative;
+  z-index: 1;
+  padding: 13px 56px 12px 19px;
+  box-shadow: var(--pinned);
+}
+/* El doblez de abajo: el papel da la vuelta y se le asoman las otras capas. */
+.nf-top::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 26px;
+  background: linear-gradient(#0000, rgb(27 26 24 / 0.1) 78%, rgb(255 255 255 / 0.5) 90%, rgb(27 26 24 / 0.2));
+  pointer-events: none;
+}
+.nf-top::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 3px -4px 4px;
+  height: 8px;
+  background: color-mix(in srgb, var(--nf-tone) 84%, #4a3018);
+  box-shadow: 0 1px 0 rgb(27 26 24 / 0.3);
+}
+.nf-tack {
+  position: absolute;
+  z-index: 3;
+  top: -49px;
+  left: calc(50% - 38px);
+  width: 86px;
+  height: 86px;
+  max-width: none;
+  pointer-events: none;
+}
+.nf:nth-child(2) .nf-tack {
+  left: 34%;
+}
+.nf:nth-child(4) .nf-tack {
+  left: 42%;
+}
+
+/* ---------- Pregunta y respuesta corta ---------- */
+.nf-h {
+  margin: 0;
+  font-size: inherit;
+}
+.nf-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* Toda la hoja es el botón. */
+.nf-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.nf-btn:focus-visible {
+  outline: none;
+}
+.nf-btn:focus-visible::after {
+  outline: 3px solid #21459a;
+  outline-offset: 3px;
+}
+.nf-q {
+  display: block;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: max(1.28rem, var(--kb));
+  line-height: 1.12;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+}
+.nf-ico {
+  position: absolute;
+  right: 12px;
+  top: 13px;
+  width: 36px;
+  height: 36px;
+  overflow: visible;
+  transition: transform 0.35s var(--ease-out);
+}
+.nf-ico path {
+  fill: none;
+  stroke: #1b1a18;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nf-ico path:first-child {
+  stroke-width: 1.7;
+}
+.nf-btn[aria-expanded='true'] .nf-ico {
+  transform: rotate(180deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nf-btn:hover .nf-ico path:first-child {
+    fill: rgb(255 255 255 / 0.65);
+  }
+  .nf-btn[aria-expanded='false']:hover .nf-ico {
+    transform: translateY(3px);
+  }
+}
+.nf-short,
+.nf-leaf p {
+  margin: 0;
+  font-family: var(--ff-h);
+  font-variation-settings:
+    'INFM' 60,
+    'BNCE' 24;
+  font-weight: 500;
+  font-size: max(1.12rem, var(--kb));
+  line-height: 1.36;
+  text-wrap: pretty;
+  color: var(--nf-ink);
+}
+.nf-short {
+  margin-top: 4px;
+}
+.nf .mk-ci {
+  position: relative;
+  display: inline-block;
+  max-width: calc(100% - 0.6em);
+  margin: 0 0.22em 0 0.28em;
+  font-weight: 600;
+}
+.nf .mk-ci::after {
+  content: '';
+  position: absolute;
+  inset: -0.08em -0.3em -0.04em;
+  border: 2px solid var(--mk-pen);
+  border-radius: 50% 46% 52% 44% / 55% 50% 48% 52%;
+  rotate: -3deg;
+  pointer-events: none;
+}
+
+/* ---------- Lo de adentro ---------- */
+.nf-more {
+  position: relative;
+}
+.nf-leaf {
+  position: relative;
+  padding: 8px 20px 13px 19px;
+  box-shadow: var(--pinned);
+}
+/* La marca del doblez, ya abierta. */
+.nf-leaf::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 11px;
+  background: linear-gradient(rgb(27 26 24 / 0.2), rgb(255 255 255 / 0.45) 22%, #0000);
+}
+.nf:has([aria-expanded='true']) .nf-top::before {
+  opacity: 0;
+}
+/* Tiras con las que se desdobla: copias de la hoja que solo existen mientras se mueve. Van debajo de la parte de arriba, que les
+   hace la misma sombra que a la hoja. */
+.nf-fan {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  box-shadow: var(--pinned);
+  perspective: 900px;
+  perspective-origin: 50% -40%;
+  pointer-events: none;
+}
+.nf-slat {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+.nf-slat > .nf-leaf {
+  background: none;
+  box-shadow: none;
+}
+.nf-slat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--shade, #0000);
+}
+
+/* ---------- Temas y preferencias ---------- */
+.t-soul .nf {
+  filter: brightness(0.88);
+}
+.no-tex .nf-top,
+.no-tex .nf-leaf {
+  background: var(--nf-tone);
+}
+.hc .nf {
+  --nf-tone: #fff;
+  --nf-print: none;
+  --nf-ink: #000;
+  --mk-hl: #ffe600;
+  --mk-pen: #000;
+  rotate: 0deg;
+}
+.hc :is(.nf-top, .nf-leaf) {
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: none;
+}
+.hc .nf-leaf {
+  border-top: 0;
+}
+.hc .nf-tack,
+.hc .nf-top::before,
+.hc .nf-top::after,
+.hc .nf-leaf::before {
+  display: none;
+}
