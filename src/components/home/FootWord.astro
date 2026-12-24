@@ -1,0 +1,120 @@
+---
+// «GRACIAS» / «THANKS» troqueladas en la hoja del footer. Por los huecos se ve el teatro de papel con el que abre la página (volcanes
+// de día, Puebla de noche); lo recortado no se cae: cada letra es una ventanita con bisagra abajo y cuelga enseñando su reverso de
+// color. Con el scroll, el globo con cara pasa por detrás y las va empujando (scripts/lib/foot/word.ts). Es adorno: la frase completa
+// está como texto en Footer.astro. Los contornos salen de data/thanks.ts, en dos anchos: escritorio y celular.
+import type { HomeView } from '../../lib/home-view';
+import Sticker from '../macb/Sticker.astro';
+import { THANKS, type CutLetter, type CutWord } from '../../data/thanks';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+const word = THANKS[v.lang];
+const KINDS = ['wide', 'tall'] as const;
+
+/** Una letra con su puente de papel: el puente se resta del hueco. */
+const piece = (l: CutLetter, id: string, x = 0) => {
+  const body = `<path d='${l.d}'/>`;
+  if (!l.bridge) return `<g transform='translate(${x} 0)'>${body}</g>`;
+  const [bx, by, bw, bh] = l.bridge;
+  return (
+    `<mask id='${id}' maskUnits='userSpaceOnUse' x='-5' y='-5' width='${l.w + 10}' height='110'>` +
+    `<rect x='-5' y='-5' width='${l.w + 10}' height='110' fill='#fff'/><rect x='${bx}' y='${by}' width='${bw}' height='${bh}'/></mask>` +
+    `<g transform='translate(${x} 0)'><g mask='url(#${id})'>${body}</g></g>`
+  );
+};
+const uri = (w: number, inner: string) =>
+  `url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${w} 100' preserveAspectRatio='none'>${inner}</svg>`,
+  ).replace(/'/g, '%27')}")`;
+const letterMask = (l: CutLetter) => uri(l.w, piece(l, 'b'));
+const wordMask = (c: CutWord) => uri(c.w, c.letters.map((l, i) => piece(l, `b${i}`, l.x)).join(''));
+const pct = (n: number) => `${n.toFixed(3)}%`;
+
+/** Cuánto queda abierta cada ventanita, en grados: ninguna igual. */
+const OPEN = [-133, -147, -128, -142, -136, -130, -149];
+const flaps = word.wide.letters.map((l, i) => {
+  const t = word.tall.letters[i];
+  return [
+    `--x:${pct((l.x / word.wide.w) * 100)}`,
+    `--w:${pct((l.w / word.wide.w) * 100)}`,
+    `--m:${letterMask(l)}`,
+    `--xt:${pct((t.x / word.tall.w) * 100)}`,
+    `--wt:${pct((t.w / word.tall.w) * 100)}`,
+    `--mt:${letterMask(t)}`,
+    `--a:${OPEN[i % OPEN.length]}deg`,
+  ].join(';');
+});
+const frame = [
+  `--r:${(word.wide.w / 100).toFixed(3)}`,
+  `--rt:${(word.tall.w / 100).toFixed(3)}`,
+  `--mw:${wordMask(word.wide)}`,
+  `--mwt:${wordMask(word.tall)}`,
+].join(';');
+---
+
+<div class="ft-word" id="foot-word" aria-hidden="true" style={frame}>
+  <div class="ft-hole">
+    <i class="ft-view"></i>
+    <span class="ft-fly">
+      <Sticker kind="cabeza" />
+    </span>
+  </div>
+  {KINDS.map((kind) => (
+    <svg class={`ft-rim is-${kind}`} viewBox={`0 0 ${word[kind].w} 100`} preserveAspectRatio="none">
+      <defs>
+        {/* El grosor de la hoja: canto en sombra arriba y a la derecha, canto con luz abajo y a la izquierda, y la sombra que cae adentro. */}
+        <filter id={`ft-depth-${kind}`} x="-1%" y="-4%" width="102%" height="108%" color-interpolation-filters="sRGB">
+          <feOffset in="SourceAlpha" dx="-3.4" dy="4.6" result="o1"></feOffset>
+          <feGaussianBlur in="o1" stdDeviation="2.6" result="b1"></feGaussianBlur>
+          <feComposite in="SourceAlpha" in2="b1" operator="out" result="s1"></feComposite>
+          <feFlood class="ft-ink-shade" flood-color="#1c0d04" flood-opacity="0.72"></feFlood>
+          <feComposite in2="s1" operator="in" result="shade"></feComposite>
+          <feOffset in="SourceAlpha" dx="-1" dy="1.3" result="o2"></feOffset>
+          <feComposite in="SourceAlpha" in2="o2" operator="out" result="s2"></feComposite>
+          <feFlood class="ft-ink-dark"></feFlood>
+          <feComposite in2="s2" operator="in" result="dark"></feComposite>
+          <feOffset in="SourceAlpha" dx="1.1" dy="-1.4" result="o3"></feOffset>
+          <feComposite in="SourceAlpha" in2="o3" operator="out" result="s3"></feComposite>
+          <feFlood class="ft-ink-lite"></feFlood>
+          <feComposite in2="s3" operator="in" result="lite"></feComposite>
+          <feMerge>
+            <feMergeNode in="shade"></feMergeNode>
+            <feMergeNode in="dark"></feMergeNode>
+            <feMergeNode in="lite"></feMergeNode>
+          </feMerge>
+        </filter>
+      </defs>
+      <g
+        filter={`url(#ft-depth-${kind})`}
+        set:html={word[kind].letters.map((l, i) => piece(l, `ft-${kind}-${i}`, l.x)).join('')}
+      />
+    </svg>
+  ))}
+  <div class="ft-flaps">
+    {flaps.map((style) => (
+      <span class="ft-flap" style={style}>
+        <span class="ft-cast">
+          <i></i>
+        </span>
+        <span class="ft-leaf">
+          <i class="ft-front"></i>
+          <span class="ft-back">
+            <i></i>
+          </span>
+        </span>
+      </span>
+    ))}
+  </div>
+  {/* La línea de corte punteada: solo se ve mientras la letra sigue cerrada. */}
+  {KINDS.map((kind) => (
+    <svg class={`ft-line is-${kind}`} viewBox={`0 0 ${word[kind].w} 100`} preserveAspectRatio="none">
+      {word[kind].letters.map((l) => (
+        <path d={l.d} transform={`translate(${l.x} 0)`}></path>
+      ))}
+    </svg>
+  ))}
+</div>

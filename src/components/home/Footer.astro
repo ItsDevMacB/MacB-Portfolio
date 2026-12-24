@@ -1,12 +1,12 @@
 ---
-// Cierre de la página: una hoja de papel kraft rasgada a mano (borde orgánico con fibra, sin picos) con pestañas
-// de índice detrás para volver a cada sección. Adentro: el agradecimiento, el corazón y las redes, y el nombre
-// en letras recortadas con el autógrafo encima; sobre la «z» espera el hombrecito de Balloonerism (Créditos).
-// Estilos: bloque «Footer v2» al final de styles/macb.css.
+// Cierre de la página: una hoja de kraft rasgada a mano con las pestañas de índice detrás. Adentro, «GRACIAS» troquelada
+// (FootWord.astro), el resto de la frase, un corazón que se llena al picarle y la firma, con el globo de Créditos amarrado. Abajo, la
+// hoja termina en tiritas para arrancar, como los anuncios de los postes: las redes y la privacidad. Estilos: foot.css y torn-edge.css.
 import type { HomeView } from '../../lib/home-view';
-import StickerGroup from './StickerGroup.astro';
+import FootWord from './FootWord.astro';
 import SocialIcon from '../macb/SocialIcon.astro';
 import Sticker from '../macb/Sticker.astro';
+import StickerGroup from './StickerGroup.astro';
 import { SIGNATURE, signatureAttrs } from '../../data/logo';
 
 interface Props {
@@ -17,22 +17,15 @@ const { v } = Astro.props;
 // Con la función cerrada («próximamente») el enlace pasa a ser un simple <div>/<span> sin href: no se enfoca ni se pulsa.
 const Balloon = v.creditsLive ? 'a' : 'div';
 const Corner = v.cornerLive ? 'a' : 'div';
-
-// El nombre, recortado letra por letra de papeles distintos (collage tipo nota de rescate). Cada letra trae su
-// papel, su tipo de letra y su giro; fijos (no aleatorios) para que la página no cambie entre visitas.
-const PAPERS = ['p-cream', 'p-mus', 'p-blue', 'p-ink', 'p-peach', 'p-white', 'p-red'];
-const FONTS = ['f-d', 'f-h', 'f-t', 'f-d', 'f-t', 'f-h'];
-const TILT = [-5, 3, -2, 6, -4, 2, -6, 4, -1, 5, -3, 1, -5, 3, -2];
-const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
-  [...word].map((ch, j) => {
-    const i = w * 7 + j;
-    return {
-      ch,
-      cls: `${PAPERS[(i * 3) % PAPERS.length]} ${FONTS[(i * 5 + w) % FONTS.length]}`,
-      rot: TILT[i % TILT.length],
-    };
-  }),
-);
+// La primera palabra ya se ve recortada en la hoja; aquí queda para lectores de pantalla y sigue el resto de la frase.
+const [first, ...rest] = v.t.f.thanks.split(' ');
+const nets = [
+  { name: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/devbrandon-martinez/' },
+  { name: 'github', label: 'GitHub', href: 'https://github.com/ItsDevMacB' },
+  { name: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/itsmac_b/' },
+] as const;
+const HEART =
+  'M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z';
 ---
 
 <footer class="foot" id={v.ids.footer}>
@@ -46,10 +39,14 @@ const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
     <a href={`#${v.ids.faq}`}>{v.t.navFaq}</a>
   </nav>
   <div class="foot-sheet">
-    <div class="foot-grid">
-      <p class="foot-thanks">{v.t.f.thanks}</p>
+    <div class="foot-in">
+      <FootWord v={v} />
+      <div class="foot-row">
+        <p class="foot-thanks">
+          <span class="sr-only">{first} </span>
+          {rest.join(' ')}
+        </p>
 
-      <div class="foot-act">
         <div class="heart-row">
           <button
             type="button"
@@ -60,30 +57,31 @@ const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
           >
             <span class="heart-fx" aria-hidden="true"></span>
             <svg viewBox="-12 -14 124 118" aria-hidden="true">
+              <defs>
+                <linearGradient id="ht-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop class="ht-a" offset="0"></stop>
+                  <stop class="ht-b" offset="1"></stop>
+                </linearGradient>
+                <linearGradient id="ht-red" x1="0.8" y1="0" x2="0.2" y2="1">
+                  <stop offset="0" stop-color="#EE4C69"></stop>
+                  <stop offset=".5" stop-color="#D6284A"></stop>
+                  <stop offset="1" stop-color="#A8163A"></stop>
+                </linearGradient>
+                <clipPath id="ht-clip">
+                  <path d={HEART}></path>
+                </clipPath>
+              </defs>
               <g class="h-burst" fill="none" stroke="#F4EFE2" stroke-width="4" stroke-linecap="round">
                 <path d="M50 -10 V-2 M90 2 L84 8 M10 2 L16 8 M106 36 H98 M-6 36 H2"></path>
               </g>
-              <path
-                class="h-base"
-                d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"
-              ></path>
-              <path
-                class="h-fill"
-                d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"
-                fill="#D6284A"
-              ></path>
-              <path
-                class="h-scrib"
-                d="M24 30 L42 20 M20 44 L60 24 M26 58 L72 32 M38 68 L78 44 M52 76 L72 62"
-                fill="none"
-                stroke="#B01E3C"
-                stroke-width="4"
-                stroke-linecap="round"
-              ></path>
-              <path
-                class="h-line"
-                d="M50 86 C20 66 6 50 6 30 C6 16 17 6 30 6 C40 6 46 12 50 20 C54 12 60 6 70 6 C83 6 94 16 94 30 C94 50 80 66 50 86 Z"
-              ></path>
+              {/* El hueco: lo que se ve atrás y la sombra que la orilla echa adentro. */}
+              <path class="h-base" d={HEART}></path>
+              <g class="h-line" clip-path="url(#ht-clip)">
+                <path class="h-dim" d={HEART} transform="translate(5 -7)"></path>
+                <path class="h-lit" d={HEART}></path>
+              </g>
+              <path class="h-fill" d={HEART}></path>
+              <path class="h-scrib" d="M24 30 L42 20 M20 44 L60 24 M26 58 L72 32 M38 68 L78 44 M52 76 L72 62"></path>
             </svg>
           </button>
           <div class="heart-text">
@@ -100,101 +98,78 @@ const nameLines = ['Brandon', 'Martinez'].map((word, w) =>
             </p>
           </div>
         </div>
-        <ul class="socials-sq">
-          <li>
-            <a
-              class="sq"
-              href="https://www.linkedin.com/in/devbrandon-martinez/"
-              target="_blank"
-              rel="noopener"
-              aria-label="LinkedIn"
-            >
-              <SocialIcon name="linkedin" />
-            </a>
-          </li>
-          <li>
-            <a class="sq" href="https://github.com/ItsDevMacB" target="_blank" rel="noopener" aria-label="GitHub">
-              <SocialIcon name="github" />
-            </a>
-          </li>
-          <li>
-            <a
-              class="sq"
-              href="https://www.instagram.com/itsmac_b/"
-              target="_blank"
-              rel="noopener"
-              aria-label="Instagram"
-            >
-              <SocialIcon name="instagram" />
-            </a>
-          </li>
-          <li>
-            <button type="button" class="sq" aria-label={v.discordLabel} data-act={v.copyDiscord}>
-              <SocialIcon name="discord" />
-            </button>
-          </li>
-        </ul>
-      </div>
 
-      <!-- El nombre en letras recortadas, con la firma en tinta encima como un autógrafo. Sobre la «z» se para el
-           hombrecito de Balloonerism con su globo: al tocarlo se va al cielo y abre Créditos (scripts/lib/ascent.ts).
-           Las letras se pegan en stop-motion y luego se escribe la firma (home.ts, initDraws). -->
-      <div class="foot-sign">
-        <p class="foot-name">
-          <span class="sr-only">Brandon Martinez</span>
-          {nameLines.map((line) => (
-            <span class="fn-line" aria-hidden="true">
-              {line.map((l) => (
-                <span class={`fn-l ${l.cls}`} style={`--r:${l.rot}deg`}>
-                  {l.ch}
-                </span>
-              ))}
+        <div class="foot-sign">
+          <div class="sig-wrap" id={v.ids.sig} role="img" aria-label={v.t.f.signAlt}>
+            <svg class="sig-svg" viewBox={SIGNATURE.vb} aria-hidden="true" focusable="false">
+              <g class="sg-shade">
+                {SIGNATURE.d.map((_, i) => (
+                  <use href={`#sg-${i}`}></use>
+                ))}
+              </g>
+              <g class="sg-light" transform="translate(0.5 0.7)">
+                {SIGNATURE.d.map((_, i) => (
+                  <use href={`#sg-${i}`}></use>
+                ))}
+              </g>
+              <g class="sg-floor">
+                {SIGNATURE.d.map((d, i) => (
+                  <path id={`sg-${i}`} d={d} {...signatureAttrs(i)}></path>
+                ))}
+              </g>
+            </svg>
+          </div>
+          {/* El globo sale por la última letra y se queda flotando junto a la firma: al tocarlo se va al cielo y abre Créditos
+              (scripts/lib/ascent.ts). Créditos está en «próximamente» (data/features.ts): sigue ahí, pero no es un enlace. */}
+          <Balloon
+            class:list={['foot-balloon', { 'is-soon': !v.creditsLive }]}
+            href={v.creditsLive ? v.href.credits : undefined}
+          >
+            <span class="fb-float" aria-hidden="true">
+              <Sticker kind="cabeza" />
             </span>
-          ))}
-        </p>
-        <div class="sig-wrap" id={v.ids.sig} role="img" aria-label={v.t.f.signAlt}>
-          <svg class="sig-svg" viewBox={SIGNATURE.vb} aria-hidden="true" focusable="false">
-            <g class="sg-shade">
-              {SIGNATURE.d.map((_, i) => (
-                <use href={`#sg-${i}`}></use>
-              ))}
-            </g>
-            <g class="sg-light" transform="translate(0.5 0.7)">
-              {SIGNATURE.d.map((_, i) => (
-                <use href={`#sg-${i}`}></use>
-              ))}
-            </g>
-            <g class="sg-floor">
-              {SIGNATURE.d.map((d, i) => (
-                <path id={`sg-${i}`} d={d} {...signatureAttrs(i)}></path>
-              ))}
-            </g>
-          </svg>
+            <span class="fb-tag">
+              {v.t.f.credits}
+              {!v.creditsLive && <span class="fb-soon">{v.t.f.soon}</span>}
+            </span>
+          </Balloon>
         </div>
-        {/* Créditos está en «próximamente» (data/features.ts): el hombrecito sigue colgado, pero no es un enlace. */}
-        <Balloon
-          class:list={['foot-balloon', { 'is-soon': !v.creditsLive }]}
-          href={v.creditsLive ? v.href.credits : undefined}
-        >
-          <span class="fb-float" aria-hidden="true">
-            <Sticker kind="cabeza" />
-          </span>
-          <span class="fb-tag">
-            {v.t.f.credits}
-            {!v.creditsLive && <span class="fb-soon">{v.t.f.soon}</span>}
-          </span>
-          <svg class="fb-arrow" viewBox="0 0 60 40" aria-hidden="true" focusable="false">
-            <path d="M4 32C16 34 34 30 46 14M46 14L36 16M46 14L47 25"></path>
-          </svg>
-        </Balloon>
       </div>
     </div>
 
-    <div class="foot-bottom">
-      <span class="strip">© 2026 Brandon Martinez (MacB)</span>
-      <a class="strip" href={v.href.privacy}>
-        {v.t.f.privacy}
-      </a>
+    <div class="foot-tears">
+      <div class="tr-rows">
+        <ul class="tr-list">
+          {nets.map((n) => (
+            <li class="tr-cell">
+              <a class="tr-tab" href={n.href} target="_blank" rel="noopener">
+                <SocialIcon name={n.name} />
+                <span>{n.label}</span>
+              </a>
+            </li>
+          ))}
+          <li class="tr-cell">
+            <button type="button" class="tr-tab" aria-label={v.discordLabel} data-act={v.copyDiscord}>
+              <SocialIcon name="discord" />
+              <span>Discord</span>
+            </button>
+          </li>
+        </ul>
+        <div class="tr-legal">
+          <div class="tr-cell">
+            <a class="tr-tab is-plain" href={v.href.privacy}>
+              {v.t.f.privacy}
+            </a>
+          </div>
+          <div class="tr-cell">
+            <p class="tr-tab is-plain">
+              <span>
+                © 2026 <b>Brandon Martinez (MacB)</b>
+              </span>
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
     <!-- La esquina de la hoja está doblada, como si fueras a levantarla: debajo asoma la madera del escritorio de Mac
          (Mi rincón). Al tocarla la hoja se despega por completo (scripts/lib/peel.ts). Estilos: «Solapa» en macb.css. -->
