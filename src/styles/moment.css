@@ -69,6 +69,37 @@
   letter-spacing: -0.015em;
   white-space: nowrap;
 }
+/* Los renglones a lápiz con los que se trazó: altura de mayúsculas, de minúsculas y base, medidas de Anybody. A media línea ya les
+   pasaron la goma. Las «u» se inflan y se salen de ellos. */
+.mo-frag .mo-line {
+  position: relative;
+}
+.mo-line::before {
+  --lead: rgb(62 60 66 / 0.36);
+  content: '';
+  position: absolute;
+  inset: 0 -0.46em;
+  z-index: -1;
+  background: linear-gradient(
+      transparent calc(0.1225em - 0.6px),
+      var(--lead) 0 calc(0.1225em + 0.6px),
+      transparent 0 calc(0.2045em - 0.6px),
+      var(--lead) 0 calc(0.2045em + 0.6px),
+      transparent 0 calc(0.7975em - 0.6px),
+      var(--lead) 0 calc(0.7975em + 0.6px),
+      transparent 0
+    )
+    0 0 / 100% 1.04em repeat-y;
+  -webkit-mask: linear-gradient(100deg, transparent, #000 5% 27%, rgb(0 0 0 / 0.22) 36% 55%, #000 66% 92%, transparent);
+  mask: linear-gradient(100deg, transparent, #000 5% 27%, rgb(0 0 0 / 0.22) 36% 55%, #000 66% 92%, transparent);
+  pointer-events: none;
+}
+.t-soul .mo-line::before {
+  --lead: rgb(226 222 236 / 0.26);
+}
+:is(.no-tex, .hc) .mo-line::before {
+  content: none;
+}
 .mo-one {
   --fs: calc(var(--u) * 10.4);
   font-stretch: 114%;
@@ -552,7 +583,7 @@
       .mo-c {
         left: 208cqw;
       }
-      .mo-line {
+      .mo-frag .mo-line {
         position: absolute;
       }
 

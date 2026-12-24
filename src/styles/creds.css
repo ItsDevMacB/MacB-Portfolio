@@ -18,19 +18,75 @@
   padding: 64px 0 130px;
   /* El mazo y la perforadora entran de fuera. */
   overflow-x: clip;
-  background: var(--bg);
+  /* Hoja cuadriculada de cuaderno, con su margen. */
+  --cell: 26px;
+  --rule: rgb(46 92 166 / 0.17);
+  --margin: transparent;
+  --print:
+    linear-gradient(90deg, transparent 40px, var(--margin) 0 41.5px, transparent 0),
+    linear-gradient(var(--rule) 1px, transparent 0) 0 0 / 100% var(--cell),
+    linear-gradient(90deg, var(--rule) 1px, transparent 0) 0 0 / var(--cell) 100%;
+  background: var(--print), var(--leaf);
+  background-blend-mode: normal, normal, normal, var(--leaf-mix);
 }
-.cr-tear {
-  --tone: var(--bg);
-  --tex: none;
-  --tile: 1px;
-  inset: auto 0 calc(100% - 1px);
-  transform: scaleY(-1);
-  filter: drop-shadow(-2px 3px 6px rgba(8, 8, 14, 0.5));
-  /* La sombra solo sale por el lado rasgado, no sobre la misma hoja. */
-  clip-path: inset(0 0 -24px);
+.cr > .bn-tear::before,
+.cr-end::after {
+  background: var(--print), var(--leaf);
+  background-blend-mode: normal, normal, normal, var(--leaf-mix);
 }
-
+/* Termina en su orilla de fábrica, un poco chueca, encima de la hoja de la frase. */
+.cr-end {
+  position: absolute;
+  inset: calc(100% - 1px) 0 auto;
+  height: clamp(16px, 2.4cqi, 38px);
+  pointer-events: none;
+  filter: drop-shadow(-3px 5px 6px rgb(27 26 24 / 0.34)) drop-shadow(0 1px 1px rgb(27 26 24 / 0.3));
+}
+.cr-end::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 24%, 0 100%);
+}
+.cr-hole {
+  display: none;
+}
+@container macb (min-width: 1200px) {
+  .cr {
+    --margin: rgb(203 56 66 / 0.42);
+  }
+  /* Tres perforaciones de carpeta: por ellas se ve el tapete de abajo. */
+  .cr-hole {
+    position: absolute;
+    top: var(--at);
+    left: 11px;
+    display: block;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #1d3f86;
+    box-shadow:
+      inset -3px 4px 5px rgb(4 8 20 / 0.72),
+      -1px 1px 0 rgb(255 255 255 / 0.75),
+      0 0 0 0.6px rgb(27 26 24 / 0.3);
+  }
+}
+.t-soul .cr {
+  --rule: rgb(150 172 236 / 0.1);
+}
+.t-soul .cr-hole {
+  background: #171128;
+  box-shadow:
+    inset -3px 4px 5px rgb(0 0 0 / 0.7),
+    -1px 1px 0 rgb(255 255 255 / 0.2);
+}
+:is(.no-tex, .hc) .cr {
+  --rule: transparent;
+  --margin: transparent;
+}
+.hc :is(.cr-end, .cr-hole) {
+  display: none;
+}
 .creds {
   --gutter: var(--gut, 24px);
   /* Papeles */

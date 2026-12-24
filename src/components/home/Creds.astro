@@ -4,6 +4,7 @@
 // el movimiento lo pone lib/creds.
 import type { HomeView } from '../../lib/home-view';
 import Prop from '../bench/Prop.astro';
+import Worn from '../bench/Worn.astro';
 import Sticker from '../macb/Sticker.astro';
 import CertPack from './CertPack.astro';
 import '../../styles/bench.css';
@@ -18,7 +19,11 @@ const PUNCH = '(max-width: 640px) 260px, 330px';
 ---
 
 <section class="cr" id={v.ids.creds} aria-labelledby={v.ids.credsTitle}>
-  <i class="bn-tear cr-tear" aria-hidden="true"></i>
+  <i class="bn-tear is-up" aria-hidden="true"></i>
+  <Worn where="creds" />
+  {['11%', '49%', '88%'].map((at) => (
+    <i class="cr-hole" style={`--at: ${at}`} aria-hidden="true" />
+  ))}
   <div class="creds">
     <header class="creds-head">
       <h2 class="creds-title" id={v.ids.credsTitle}>
@@ -109,4 +114,5 @@ const PUNCH = '(max-width: 640px) 260px, 330px';
 
     <CertPack v={v} />
   </div>
+  <i class="cr-end" aria-hidden="true"></i>
 </section>

@@ -4,6 +4,7 @@ import type { HomeView } from '../../lib/home-view';
 import { marks } from '../../lib/marks';
 import Marked from '../macb/Marked.astro';
 import SocialIcon from '../macb/SocialIcon.astro';
+import Worn from '../bench/Worn.astro';
 import StickerGroup from './StickerGroup.astro';
 
 interface Props {
@@ -19,6 +20,8 @@ const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
 ---
 
 <section class="faq" id={v.ids.faq} aria-labelledby={v.ids.faqTitle}>
+  <i class="bn-tear is-up" aria-hidden="true"></i>
+  <Worn where="faq" />
   <div class="sec-stk">
     <StickerGroup list={v.stFaq} />
     <p class="er-note note er-note--faq" aria-hidden="true" data-er-note>
@@ -132,6 +135,7 @@ const FASTS = ['pin', 'none', 'clip', 'pin', 'staple', 'tape', 'clip'] as const;
     </div>
     {/* Contacto: al bajar, el sobre se abre (se rompe el lacre) y sale la carta (initContact). Sin movimiento, la carta ya está afuera. */}
     <div class="contact" id={v.ids.contact} data-scene-end>
+      <Worn where="mail" />
       <div class="mail-pin">
         <div class="mail-deco" aria-hidden="true">
           <svg class="md-trail" viewBox="0 0 1440 800" preserveAspectRatio="none">
