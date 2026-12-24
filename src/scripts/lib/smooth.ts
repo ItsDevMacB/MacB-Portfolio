@@ -6,6 +6,10 @@ import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Un arrastre nativo (una imagen o un enlace) termina en `dragend`, sin `mouseup`: ScrollTrigger se quedaba creyendo que el botón
+// seguía abajo, nunca daba por terminado el scroll y ya no medía otra vez las escenas al cambiar de tamaño la ventana.
+document.addEventListener('dragend', () => document.dispatchEvent(new MouseEvent('mouseup')));
+
 /** Scroll programado con duración (s), curva (0…1 → 0…1) y aviso al llegar. */
 export interface Glide {
   duration: number;
