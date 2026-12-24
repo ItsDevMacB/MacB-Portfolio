@@ -1,0 +1,60 @@
+---
+// Boleto para raspar de Preguntas: una capa plateada tapa la nota y se raspa con la ficha de latón, con el mouse o con el dedo
+// (scripts/lib/faq/ticket.ts). El botón lo raspa completo. La nota vive en el HTML: un lector de pantalla la lee aunque siga tapada.
+import type { HomeView } from '../../lib/home-view';
+import { marks } from '../../lib/marks';
+import coin from '../../assets/macb/bench/token.avif';
+import coin2x from '../../assets/macb/bench/token@2x.avif';
+import coinShadow from '../../assets/macb/bench/token-shadow.avif';
+import latex from '../../assets/macb/bench/latex.avif';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+const sc = v.t.faq.sc;
+---
+
+<div class="sct-wrap" id="faq-scratch">
+  <div class="sct" role="group" aria-label={sc.label}>
+    <i class="sct-paper" aria-hidden="true"></i>
+    <p class="sct-name">{sc.name}</p>
+    <div class="sct-win" data-latex={latex.src} data-here={sc.here}>
+      <p class="sct-title">{marks(sc.title).map((m) => (m.k === 'hl' ? <mark class="sct-hl">{m.t}</mark> : m.t))}</p>
+      <p class="sct-body">
+        {marks(sc.body).map((m) =>
+          m.k === 'hl' ? (
+            <mark class="sct-hl">{m.t}</mark>
+          ) : m.k === 'ul' ? (
+            <em class="sct-ul">{m.t}</em>
+          ) : m.k === 'ci' ? (
+            <strong class="sct-ci">{m.t}</strong>
+          ) : (
+            m.t
+          ),
+        )}{' '}
+        <span class="sct-sign">{sc.sign}</span>
+      </p>
+      <canvas class="sct-coat" aria-hidden="true"></canvas>
+      <i class="sct-shine" aria-hidden="true"></i>
+    </div>
+    <div class="sct-foot">
+      <i class="sct-code" aria-hidden="true"></i>
+      <button type="button" class="sct-all" data-all={sc.all} data-again={sc.again}>
+        {sc.all}
+      </button>
+    </div>
+    <span class="sct-coin" aria-hidden="true">
+      <img class="sct-coin-sh" src={coinShadow.src} alt="" loading="lazy" decoding="async" />
+      <img
+        class="sct-coin-b"
+        src={coin.src}
+        srcset={`${coin.src} 1x, ${coin2x.src} 2x`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </span>
+  </div>
+</div>
