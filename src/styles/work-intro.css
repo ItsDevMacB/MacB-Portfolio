@@ -1,0 +1,658 @@
+/* ==========================================================================
+   Trabajos · portadilla. La hoja clara termina rasgada sobre el escritorio de madera y, encima, un pliego kraft doblado en tres se
+   abre con el scroll. El título está recortado: por las letras se ve la madera. El café va aparte (cafe.css).
+   La lámpara está arriba a la derecha: las sombras caen abajo a la izquierda.
+   ========================================================================== */
+
+/* ---------- Madera ----------
+   La de la portadilla se mide desde abajo y la de la agenda desde arriba: la veta empata donde se tocan. */
+.wk-wood {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #523522 50% 0 / 1600px 1000px;
+  pointer-events: none;
+}
+.wk-wood.is-up {
+  background-position: 50% 100%;
+}
+.has-wood .wk-wood {
+  background-image: url(../assets/macb/bench/wood.avif);
+}
+/* El barniz devuelve la lámpara a lo largo de la veta; hacia la agenda la mesa se va a la sombra, y ahí se queda. */
+.wk-wood::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(14 6 2 / 0.24);
+}
+.wk-wood.is-up::after {
+  background:
+    radial-gradient(64% 17% at 80% 21%, rgb(255 240 212 / 0.17), transparent 72%),
+    radial-gradient(90% 62% at 88% 4%, rgb(255 232 196 / 0.15), transparent 70%),
+    linear-gradient(transparent 58%, rgb(14 6 2 / 0.24) 100%);
+}
+.t-soul .wk-wood::after {
+  background: rgb(15 8 20 / 0.62);
+}
+.t-soul .wk-wood.is-up::after {
+  background:
+    radial-gradient(70% 34% at 82% 14%, rgb(255 226 178 / 0.12), transparent 72%),
+    linear-gradient(rgb(15 8 20 / 0.5), rgb(15 8 20 / 0.62));
+}
+.no-tex .wk-wood {
+  background-image: none;
+}
+
+/* Con la agenda en hojas sueltas la escena trae margen: la madera lo cubre y llega de orilla a orilla (mismo margen que
+   .wk-track en work.css). */
+:is(.m-reduced, .k125, .k150, .is-long, .is-frozen, .work.is-flow) .work-sticky > .wk-wood {
+  inset: -24px calc(-1 * var(--pad)) -96px;
+}
+
+/* ---------- Portadilla ---------- */
+.w-intro {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 100cqh;
+  padding: 126px var(--pad) 92px;
+  overflow-x: clip;
+}
+.wi-tear {
+  --tone: var(--bg);
+  --tex: none;
+  --tile: 1px;
+  inset: -1px 0 auto;
+  filter: drop-shadow(-3px 5px 7px rgb(16 7 2 / 0.6));
+  clip-path: inset(0 0 -24px); /* la sombra sale solo por lo rasgado */
+}
+/* El hilo de la frase cruza el escritorio por debajo del pliego. */
+.w-intro > .mo-tail {
+  z-index: 1;
+}
+
+/* ---------- Pliego ----------
+   --kh: alto de cada tercio. --th y --tw: caja del título cortado (la máscara y los dibujos a lápiz usan la misma). */
+.wi-kraft {
+  --kw: min(1080px, calc(100cqi - 2 * var(--pad)));
+  --kh: clamp(172px, 24cqh, 228px);
+  --th: min(calc(var(--kh) * 0.95), calc(var(--kw) * 0.92 / var(--ratio)));
+  --tw: calc(var(--th) * var(--ratio));
+  --graphite: #3a3028;
+  --far: 14 6 2;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: repeat(3, var(--kh));
+  width: var(--kw);
+  rotate: -1.3deg;
+  color: #14110d;
+}
+.t-soul .wi-kraft {
+  --far: 8 4 8;
+}
+.wi-kraft .bn-sheet.is-kraft {
+  --tone: #cba375;
+}
+.t-soul .wi-kraft .bn-sheet.is-kraft {
+  --tone: #a67f53;
+}
+.wi-paper,
+.wi-dusk {
+  position: absolute;
+  inset: 0;
+}
+/* Doblez en cruz: el pliego también estuvo doblado a la mitad, y cada lado recibe la luz distinto. */
+.wi-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(58, 28, 6, 0.13),
+    rgba(58, 28, 6, 0.03) calc(50% - 26px),
+    rgba(58, 28, 6, 0.26) calc(50% - 1px),
+    rgba(255, 240, 214, 0.5) calc(50% + 1px),
+    rgba(255, 240, 214, 0.1) calc(50% + 24px),
+    transparent
+  );
+}
+
+/* Las hojas que se abren. En reposo no quedan planas: el papel guarda el doblez. */
+.wi-flap {
+  position: relative;
+  z-index: 3;
+}
+.wi-flap.is-top {
+  z-index: 4;
+  transform: perspective(1400px) rotateX(-9deg);
+  transform-origin: 50% 100%;
+}
+.wi-flap.is-low {
+  transform: perspective(1400px) rotateX(7deg);
+  transform-origin: 50% 0;
+}
+.wi-kraft.is-live :is(.wi-flap, .wi-drop, .wi-hood, .wi-eraser) {
+  will-change: transform;
+}
+.is-top > :is(.wi-paper, .wi-dusk) {
+  clip-path: polygon(
+    0.3% 2.4%,
+    11% 0.6%,
+    34% 2%,
+    58% 0.5%,
+    83% 1.7%,
+    97.1% 0.6%,
+    97.7% 5.5%,
+    99.7% 8.6%,
+    99.9% 60%,
+    100% 101%,
+    0 101%,
+    0.2% 52%
+  );
+}
+.is-low > :is(.wi-paper, .wi-dusk) {
+  clip-path: polygon(
+    0 -1%,
+    100% -1%,
+    99.8% 41%,
+    100% 97%,
+    82% 98.7%,
+    61% 97.2%,
+    37% 99.5%,
+    14% 97.8%,
+    0.2% 99.3%,
+    0.1% 50%
+  );
+}
+.wi-paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.is-top > .wi-paper::before {
+  background: linear-gradient(
+    transparent calc(100% - 30px),
+    rgba(255, 240, 214, 0.22) calc(100% - 5px),
+    rgba(58, 28, 6, 0.4)
+  );
+}
+.is-low > .wi-paper::before {
+  background: linear-gradient(rgba(255, 240, 214, 0.55), rgba(255, 240, 214, 0.16) 5px, transparent 30px);
+}
+.wi-cut > .wi-paper::before {
+  background:
+    linear-gradient(rgba(58, 28, 6, 0.36), rgba(58, 28, 6, 0.1) 6px, transparent 26px),
+    linear-gradient(transparent calc(100% - 26px), rgba(58, 28, 6, 0.08) calc(100% - 6px), rgba(58, 28, 6, 0.34));
+}
+.wi-dusk {
+  z-index: 5;
+  background: #1c0f05;
+  opacity: 0.05;
+  pointer-events: none;
+}
+/* De revés no se ve lo que trae pegado adentro; queda el papel y la cinta que lo cerraba. */
+.wi-flap.is-over > :not(.wi-paper, .wi-dusk, .wi-seal) {
+  visibility: hidden;
+}
+.wi-seal {
+  top: -22px;
+  left: calc(50% - 74px);
+  z-index: 6;
+  width: 148px;
+  height: 44px;
+  visibility: hidden;
+}
+.wi-flap.is-over > .wi-seal {
+  visibility: visible;
+}
+/* Sombra sobre la mesa de lo ya abierto, y sobre el título de lo que se va levantando. */
+.wi-drop {
+  position: absolute;
+  z-index: 1;
+  right: 20px;
+  left: 2px;
+  height: var(--kh);
+  background: rgb(var(--far) / 0.52);
+  filter: blur(9px);
+  pointer-events: none;
+}
+.wi-drop.is-top {
+  top: 0;
+  translate: -15px 9px;
+  transform-origin: 50% 100%;
+}
+.wi-drop.is-low {
+  bottom: 0;
+  translate: -15px 15px;
+  transform-origin: 50% 0;
+}
+.wi-hood {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+.wi-hood.is-top {
+  background: linear-gradient(rgba(28, 14, 4, 0.66), rgba(28, 14, 4, 0.3) 70%, transparent);
+  transform-origin: 50% 0;
+}
+.wi-hood.is-low {
+  background: linear-gradient(transparent, rgba(28, 14, 4, 0.3) 30%, rgba(28, 14, 4, 0.66));
+  transform-origin: 50% 100%;
+}
+
+/* ---------- Título cortado ---------- */
+.wi-mid {
+  position: relative;
+  z-index: 2;
+}
+.wi-box {
+  position: absolute;
+  top: calc(50% - var(--th) / 2);
+  left: calc(50% - var(--tw) / 2);
+  width: var(--tw);
+  height: var(--th);
+  overflow: visible;
+}
+/* El canto del papel agarra luz del lado que mira a la lámpara: abajo a la izquierda de cada letra. */
+.wi-lip {
+  fill: none;
+  stroke: #f0d9b4;
+  stroke-width: 2.6;
+  transform: translate(1px, -1px);
+}
+.wi-isle {
+  fill: #c69e70;
+  filter: drop-shadow(-1.5px 2px 1px rgb(var(--far) / 0.6));
+}
+.t-soul .wi-lip {
+  stroke: #d3ad7c;
+}
+.t-soul .wi-isle {
+  fill: #a07a50;
+}
+.wi-cut {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(-4px 6px 3px rgb(var(--far) / 0.62));
+}
+.wi-cut > .wi-paper {
+  -webkit-mask:
+    var(--cut) 50% 50% / var(--tw) var(--th) no-repeat,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    var(--cut) 50% 50% / var(--tw) var(--th) no-repeat,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+/* El texto sigue ahí para lectores de pantalla y para buscarlo en la página. */
+.wi-title {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Lápiz ----------
+   .is-gone: lo que ya se borró y dejó su huella. */
+.wi-pencil,
+.wi-dim,
+.wi-sketch,
+.wi-test {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wi-pencil {
+  stroke-width: 1.3;
+  opacity: 0.62;
+}
+/* La letra se trazó a lápiz antes de cortarla y el corte no fue exacto: por fuera asoma la guía. */
+.wi-pencil > use {
+  opacity: 0.8;
+  transform: translate(-1.6px, 1.4px) rotate(0.16deg);
+}
+.wi-pencil > .wi-slips {
+  stroke: #2a1204;
+  stroke-width: 1.5;
+}
+.wi-dim {
+  z-index: 1;
+  stroke-width: 1.7;
+  opacity: 0.72;
+}
+.wi-dim.is-gone,
+.wi-sketch .is-gone,
+.wi-test .is-gone {
+  stroke-width: 2.6;
+  opacity: 0.17;
+}
+.wi-dim:not(.is-gone) {
+  clip-path: inset(-20% 87% -20% -10%);
+}
+.wi-sketch {
+  position: absolute;
+  top: 7%;
+  left: 50%;
+  height: 84%;
+  translate: -50% 0;
+  rotate: 1.5deg;
+  stroke-width: 1.5;
+}
+.wi-sketch > path,
+.wi-test > path {
+  opacity: 0.62;
+}
+.wi-test {
+  position: absolute;
+  bottom: 16%;
+  left: 5%;
+  width: clamp(76px, 12%, 132px);
+  rotate: -7deg;
+  stroke-width: 1.8;
+}
+.wi-crumbs {
+  z-index: 2;
+  fill: none;
+  stroke: #6e4a45;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.wi-crumbs path:nth-child(3n) {
+  stroke: #575764;
+  stroke-width: 2.4;
+}
+
+/* ---------- Lo que trae pegado ---------- */
+.wi-snap {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  gap: 5px;
+  width: calc(var(--kh) * 0.86);
+  padding: 8px 8px 6px;
+  border: 0;
+  background:
+    var(--grain) 0 0 / 220px 220px,
+    #fbf8f1;
+  color: #1b1a18;
+  box-shadow:
+    0 1px 1px rgba(40, 22, 8, 0.4),
+    -5px 9px 14px rgba(40, 22, 8, 0.3);
+  cursor: pointer;
+  rotate: var(--r);
+  transition:
+    translate 0.25s var(--ease-out),
+    rotate 0.25s var(--ease-out),
+    box-shadow 0.25s ease;
+}
+.wi-snap::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  width: 78px;
+  height: 25px;
+  border-right: 2px dashed rgba(27, 26, 24, 0.12);
+  border-left: 2px dashed rgba(27, 26, 24, 0.12);
+  background: rgba(244, 239, 226, 0.82);
+  box-shadow: 0 1px 2px rgba(27, 26, 24, 0.18);
+  translate: -50% 0;
+  rotate: calc(var(--r) * -1.4);
+}
+.wi-snap--socio {
+  --r: -5deg;
+  top: -3%;
+  left: 5.5%;
+}
+.wi-snap--note {
+  --r: 4deg;
+  top: 5%;
+  right: 6%;
+}
+.wi-snap--3k {
+  --r: -3deg;
+  top: 2%;
+  right: 8.5%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wi-snap:hover {
+    box-shadow:
+      0 2px 2px rgba(40, 22, 8, 0.34),
+      -10px 20px 26px rgba(40, 22, 8, 0.32);
+    translate: 0 -5px;
+    rotate: calc(var(--r) * 0.35);
+  }
+}
+.wi-snap:active {
+  scale: 0.97;
+}
+:is(.m-reduced, .is-long, .is-frozen) .wi-snap {
+  transition: none;
+}
+.wi-pic {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.wi-pic svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wi-cap {
+  max-width: 100%;
+  padding: 0 4px;
+  overflow-wrap: anywhere;
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: max(18px, var(--kb));
+  line-height: 1.1;
+  text-align: left;
+}
+.t-soul .wi-snap {
+  background:
+    var(--grain) 0 0 / 220px 220px,
+    #d9d2c1;
+}
+.wi-say {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.wi-say p {
+  margin: 0;
+  font-family: var(--ff-h);
+  font-weight: 500;
+  font-size: max(27px, var(--kb));
+  line-height: 1.1;
+  text-align: center;
+  rotate: -1.5deg;
+}
+.wi-say .wi-arrow {
+  position: relative;
+  width: 30px;
+  height: 66px;
+}
+.wi-say .wi-arrow path {
+  stroke: #14110d;
+  stroke-width: 3.4;
+  stroke-dashoffset: 0;
+  filter: none;
+  animation: none;
+}
+
+/* ---------- Utilería ---------- */
+.wi-eraser {
+  --w: clamp(88px, calc(var(--kh) * 0.56), 124px);
+  position: absolute;
+  z-index: 6;
+  top: calc(var(--kh) * 1.5 + var(--th) * 0.45);
+  left: calc(50% - var(--tw) / 2 + var(--tw) * 0.13 - var(--w) / 2);
+  width: var(--w);
+  margin-top: calc(var(--w) * 2.9 / 6.8 / -2);
+  rotate: -7deg;
+  pointer-events: none;
+}
+
+/* ---------- Stickers: en la mesa, a los lados del pliego ---------- */
+.stk--wk-lapices {
+  top: 24%;
+  left: calc(50% - 540px - (50cqi - 540px) * 0.62);
+  width: 104px;
+}
+.stk--wk-vinil {
+  top: 57%;
+  left: calc(50% - 540px - (50cqi - 540px) * 0.68);
+  width: 122px;
+}
+.stk--wk-estrella {
+  top: 27%;
+  left: calc(50% + 540px + (50cqi - 540px) * 0.4);
+  width: 76px;
+}
+.stk--wk-lapiz {
+  top: calc(100% - 92px);
+  left: 15%;
+  width: 142px;
+}
+
+/* ---------- Anchos ---------- */
+/* Sin lugar a los lados: solo quedan los que caben abajo. */
+@container macb (max-width: 1320px) {
+  .w-intro {
+    padding-bottom: 176px; /* abajo del pliego se sirve el café */
+  }
+  .w-intro :is(.stk--wk-lapices, .stk--wk-estrella, .stk--wk-vinil) {
+    display: none;
+  }
+}
+@container macb (max-width: 900px) {
+  .wi-say {
+    right: calc(var(--kh) * 0.74 + 9%);
+    left: 6%;
+  }
+}
+@container macb (max-width: 700px) {
+  .wi-eraser {
+    --w: 68px;
+  }
+  .wk-wood {
+    background-size: 800px 500px;
+  }
+  .has-wood .wk-wood {
+    background-image: url(../assets/macb/bench/wood-s.avif);
+  }
+  .w-intro {
+    padding: 112px var(--pad) 84px;
+  }
+  .wi-snap {
+    width: calc(var(--kh) * 0.74);
+    padding: 6px 6px 4px;
+  }
+  .wi-snap--socio {
+    left: 4%;
+  }
+  .wi-snap--note {
+    right: 4.5%;
+  }
+  .wi-snap--3k {
+    top: 8%;
+    right: 5%;
+  }
+  .wi-cap {
+    font-size: calc(var(--k) * 16px);
+  }
+  .wi-sketch,
+  .wi-test {
+    display: none;
+  }
+  .wi-say {
+    right: calc(var(--kh) * 0.74 + 6%);
+    left: 4%;
+  }
+  .wi-say p {
+    font-size: max(24px, var(--kb));
+  }
+  .stk--wk-lapiz {
+    top: calc(100% - 72px);
+    left: 6%;
+    width: 104px;
+  }
+}
+
+/* Ventana baja (celular en horizontal): tercios más cortos. */
+@media (max-height: 500px) {
+  .w-intro {
+    padding: 104px var(--pad) 132px;
+  }
+  .wi-kraft {
+    --kh: 138px;
+  }
+}
+
+/* «Texto más grande»: la indicación crece y las instantáneas sobran. */
+:is(.k125, .k150) .wi-snap {
+  display: none;
+}
+:is(.k125, .k150) .wi-say {
+  right: 4%;
+  left: 4%;
+}
+
+/* ---------- Alto contraste: título y texto sobre fondo liso ---------- */
+.hc .wk-wood {
+  background: none;
+}
+.hc .wk-wood::after,
+.hc .w-intro > .wi-tear,
+.hc .faq > .bn-tear,
+.hc .wi-kraft > :is(.wi-drop, .wi-eraser),
+.hc :is(.wi-box, .wi-cut, .wi-hood, .wi-dusk, .wi-seal, .wi-sketch, .wi-test) {
+  display: none;
+}
+.hc .wi-kraft {
+  color: var(--text);
+  rotate: none;
+}
+.hc .wi-paper {
+  background: none;
+}
+.hc .wi-paper::before,
+.hc .wi-paper::after {
+  content: none;
+}
+.hc .wi-mid {
+  display: grid;
+  place-items: center;
+}
+.hc .wi-title {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  font-size: min(clamp(3.5rem, 1.2rem + 8cqi, 9rem), calc((100cqi - 2 * var(--pad) - 16px) / 6.4));
+}
+.hc .wi-say .wi-arrow path {
+  stroke: var(--line);
+}
+.hc .wi-snap {
+  box-shadow: none;
+  outline: 3px solid var(--line);
+}

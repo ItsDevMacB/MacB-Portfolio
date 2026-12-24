@@ -237,7 +237,7 @@ export function initMoment(moment: HTMLElement): () => void {
     };
     const dash = Math.min(26, Math.max(13, view.w * 0.0175));
     const stitch = [dash, dash * 0.62] as const;
-    tail = wide ? makeTail(moment.parentElement ?? document, needle, stitch) : null;
+    tail = wide ? makeTail(moment.parentElement ?? document, needle) : null;
     thread = makeThread(get<SVGSVGElement>('.mo-thread'), needle, route(under, ends), seams, stitch);
 
     stops = { b: spot(fragB, world).x, c: spot(fragC, world).x };

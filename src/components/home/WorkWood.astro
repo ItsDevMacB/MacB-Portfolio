@@ -1,0 +1,11 @@
+---
+// La madera del escritorio de Trabajos. Va en dos partes que se tocan: la de la portadilla se mide desde abajo (`up`) y la de la
+// agenda desde arriba, para que la veta siga de una a otra sin brinco. La textura se pide al acercarse (.has-wood, home.ts).
+interface Props {
+  up?: boolean;
+}
+
+const { up = false } = Astro.props;
+---
+
+<div class:list={['wk-wood', { 'is-up': up }]} aria-hidden="true"></div>

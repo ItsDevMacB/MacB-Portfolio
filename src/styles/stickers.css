@@ -65,12 +65,6 @@
 .hc .sk-art .i {
   filter: none;
 }
-.stk--wk-estrella {
-  width: 70px;
-}
-.stk--wk-lapiz {
-  width: 140px;
-}
 .stk--fq-cafe {
   width: 86px;
 }
@@ -106,11 +100,6 @@
 }
 /* En macb.css, las últimas reglas por sección (fuera de la consulta) anulan varias móviles; aquí, al final, vuelven a valer. */
 @container macb (max-width: 700px) {
-  .stk--wk-estrella {
-    left: 10%;
-    top: 22%;
-    width: 54px;
-  }
   .stk--fq-cafe {
     width: 58px;
   }
@@ -194,13 +183,8 @@
 }
 
 /* ---------- Stickers inspirados en Mac Miller en la home (data/home.ts) ----------
-   Trabajos: abajo a la izquierda, lejos del título. Preguntas: junto a la hora y los idiomas de la tarjeta de contacto, bajo
+   Preguntas: junto a la hora y los idiomas de la tarjeta de contacto, bajo
    el sobre. La gorra de Quién soy está en about.css. */
-.stk--wk-vinil {
-  left: 24%;
-  top: 63%;
-  width: 116px;
-}
 /* Reloj y labios pegados al borde derecho, pero siempre enteros dentro de la pantalla (en tableta se salían). */
 .stk--fq-reloj {
   left: min(86.5%, calc(100% - 162px));
@@ -209,11 +193,6 @@
 }
 .stk--ft-labios {
   left: min(88%, calc(100% - 128px));
-}
-/* Texto más grande: la nota de Trabajos crece hasta donde va el vinil. */
-.k125 .stk--wk-vinil,
-.k150 .stk--wk-vinil {
-  display: none;
 }
 /* Texto más grande: su lugar (un % del alto de la sección) cae sobre las tarjetas de Preguntas y el sticker, que es un botón, intercepta el clic
    del «+» (una o tres tarjetas, según el ancho). A 100 % cae bajo el tablero, libre. Entero o fuera, como decidió el diseño. */

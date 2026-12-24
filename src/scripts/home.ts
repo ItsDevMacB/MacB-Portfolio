@@ -178,6 +178,7 @@ function initHome(root: HTMLElement) {
         const cleanSaid = startSaid();
         const cleanCreds = startCreds();
         const cleanMoment = startMoment();
+        const cleanIntro = startIntro();
         const cleanWork = startWork();
         initDraws();
         initReveals();
@@ -190,6 +191,7 @@ function initHome(root: HTMLElement) {
           cleanSaid();
           cleanCreds();
           cleanMoment();
+          cleanIntro();
           cleanWork();
           cleanContact();
         };
@@ -382,6 +384,20 @@ function initHome(root: HTMLElement) {
         throw error;
       });
       return () => initMoment(moment);
+    });
+  }
+
+  /**
+   * Portadilla de Trabajos: el pliego kraft se desdobla (lib/work-fold.ts; con texto grande ya está abierto) y el café llega a su
+   * portavasos (lib/cafe.ts). Si no cargan, quedan como los dibuja el CSS.
+   */
+  function startIntro(): () => void {
+    return lazyScene(must('.w-intro'), 'La portadilla de Trabajos se quedó quieta', async () => {
+      const [{ initFold }, { initCafe }] = await Promise.all([import('./lib/work-fold'), import('./lib/cafe')]);
+      return () => {
+        const stops = [initCafe(must('.wi-cafe')), ...(state.prefs.scale === 100 ? [initFold(must('.wi-kraft'))] : [])];
+        return () => stops.forEach((stop) => stop());
+      };
     });
   }
 
@@ -1638,6 +1654,9 @@ function initHome(root: HTMLElement) {
     );
     document.querySelectorAll('main > section, main .hero, #work-intro, #footer').forEach((el) => away.observe(el));
   }
+
+  // La madera de Trabajos pesa: se pide hasta que se acerca (work-intro.css).
+  whenNear(must('.w-intro'), () => root.classList.add('has-wood'));
 
   let stopPack: () => void = () => undefined;
   /** Los demás cursos: los stickers salen de su bolsita o regresan a ella (lib/creds/pack.ts). */

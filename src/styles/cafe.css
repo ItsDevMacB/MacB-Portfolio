@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Trabajos · el café en su portavasos (components/home/Cafe.astro, scripts/lib/cafe.ts).
+   Todo se mide en cm del render: --cm es uno de ellos en pantalla. La cámara mira la mesa inclinada 20°, igual que el render.
+   Lo que dice el CSS es el reposo: la taza ya servida.
+   ========================================================================== */
+.wi-cafe {
+  --w: 252px;
+  --cm: calc(var(--w) / 14.4);
+  position: absolute;
+  z-index: 3;
+  top: 57%;
+  left: calc(50% + 540px + (50cqi - 540px) * 0.32 - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: 144 / 114;
+  pointer-events: none;
+}
+.wi-cafe :is(i, span) {
+  position: absolute;
+}
+.wi-cafe img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+/* ---------- Portavasos: una cara de corcho y cinco capas que le dan canto ---------- */
+.wi-cafe :is(.cf-disc, .cf-cast) {
+  top: calc(50% + var(--cm) * -3.05);
+  left: calc(50% + var(--cm) * -4.68);
+  width: calc(var(--cm) * 9.36);
+  aspect-ratio: 1;
+}
+.cf-disc {
+  transform: perspective(1000px) rotateX(20deg);
+  transform-style: preserve-3d;
+}
+.wi-cafe :is(.cf-face, .cf-ply) {
+  inset: 0;
+  border-radius: 50%;
+}
+.cf-face {
+  background: url(../assets/macb/bench/cork.avif) 0 0 / 100% 100%;
+}
+.cf-ply {
+  background: #8d5e35;
+  transform: translateZ(calc(var(--cm) * -0.1 * var(--n)));
+}
+.cf-ply:nth-child(1) {
+  --n: 5;
+  background: #6d4525;
+}
+.cf-ply:nth-child(2) {
+  --n: 4;
+}
+.cf-ply:nth-child(3) {
+  --n: 3;
+  background: #7d5029;
+}
+.cf-ply:nth-child(4) {
+  --n: 2;
+}
+.cf-ply:nth-child(5) {
+  --n: 1;
+  background: #a06d40;
+}
+.cf-cast {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(10 4 1 / 0.85) 78%, rgb(10 4 1 / 0.4) 90%, transparent);
+  transform: translate(calc(var(--cm) * -0.42), calc(var(--cm) * 0.62)) scaleY(0.94);
+}
+/* El aro de cuando todavía no había portavasos. */
+.wi-cafe > .cf-stain {
+  top: calc(var(--cm) * -4.9);
+  left: calc(var(--cm) * 3.4);
+  width: calc(var(--cm) * 8.4);
+  aspect-ratio: 1 / 0.94;
+  background: url(../assets/macb/bench/stain.avif) 0 0 / 100% 100%;
+  rotate: 28deg;
+}
+
+/* ---------- Taza ---------- */
+.wi-cafe > .cf-shadow {
+  inset: auto;
+  top: calc(var(--cm) * -7);
+  left: calc(var(--cm) * -7);
+  width: calc(var(--cm) * 28.4);
+  height: auto;
+}
+.wi-cafe > .cf-mug,
+.wi-cafe :is(.cf-well, .cf-pool) {
+  inset: 0;
+}
+/* La boca de la taza: recorta el café, que está más hondo. */
+.cf-well {
+  clip-path: ellipse(28.8% 34.2% at 50% 37.3%);
+}
+.cf-pool,
+.wi-cafe .cf-art {
+  transform-origin: 50% 42.75%;
+}
+.wi-cafe .cf-wave {
+  top: 10.6%;
+  left: 22.7%;
+  width: 54.6%;
+  height: 64.3%;
+  border: 2px solid rgb(255 226 182 / 0.62);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 5px rgb(70 32 8 / 0.5),
+    0 0 5px rgb(70 32 8 / 0.5);
+  opacity: 0;
+}
+.wi-cafe .cf-glint {
+  top: 17%;
+  left: 55%;
+  width: 19%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 250 238 / 0.42), transparent);
+  rotate: 30deg;
+}
+
+/* ---------- Vapor ---------- */
+.wi-cafe .cf-steam {
+  bottom: 52%;
+  left: 27%;
+  width: 46%;
+  aspect-ratio: 300 / 560;
+}
+.cf-steam > i {
+  inset: 0;
+  background: url(../assets/macb/bench/steam.avif) 0 0 / 100% 100%;
+  opacity: 0;
+  animation: cf-rise 7.5s linear infinite;
+}
+.cf-steam > i + i {
+  scale: -1 1;
+  animation-delay: -3.75s;
+}
+@keyframes cf-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(16%) scaleX(0.72);
+  }
+  28% {
+    opacity: 0.85;
+  }
+  64% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-20%) scaleX(1.25) skewX(-7deg);
+  }
+}
+.m-paused .cf-steam > i {
+  animation-play-state: paused;
+}
+.m-reduced .cf-steam > i {
+  animation: none;
+}
+.m-reduced .cf-steam > i:first-child {
+  opacity: 0.6;
+}
+
+/* De noche baja la luz. El portavasos se oscurece con una capa: un filtro lo aplanaría y perdería el canto. */
+.t-soul .cf-mug img {
+  filter: brightness(0.8);
+}
+.t-soul .cf-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgb(14 7 18 / 0.34);
+}
+.t-soul .cf-ply {
+  background: #5a3a20;
+}
+.wi-cafe.is-live > :is(.cf-disc, .cf-cast, .cf-shadow, .cf-mug) {
+  will-change: transform;
+}
+
+/* Sin lugar a un lado del pliego, el café va abajo, junto a su esquina. */
+@container macb (max-width: 1320px) {
+  .wi-cafe {
+    --w: 220px;
+    top: auto;
+    right: 18px;
+    bottom: 26px;
+    left: auto;
+  }
+}
+@container macb (max-width: 700px) {
+  .wi-cafe {
+    --w: 164px;
+    right: 2px;
+    bottom: 18px;
+  }
+}
+@media (max-height: 500px) {
+  .wi-cafe {
+    --w: 168px;
+    bottom: 14px;
+  }
+}
+.hc .wi-cafe {
+  display: none;
+}

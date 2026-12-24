@@ -1,0 +1,232 @@
+---
+// Portadilla de Trabajos. La hoja clara termina rasgada y debajo está el escritorio de madera. Encima va un pliego kraft doblado en
+// tres que se abre con el scroll (scripts/lib/work-fold.ts): el título está recortado y por las letras se ve la madera. A un lado
+// se sirve un café (Cafe.astro). Las guías a lápiz, el boceto borrado y la utilería son adorno (aria-hidden). Las instantáneas
+// adelantan cada hoja y llevan a ella; el control accesible son las pestañas de la agenda. Sin movimiento, el pliego ya está abierto.
+import type { HomeView } from '../../lib/home-view';
+import { CUTOUT } from '../../data/cutout';
+import { PC_RECTS } from '../../data/pixel-pc';
+import Prop from '../bench/Prop.astro';
+import Cafe from './Cafe.astro';
+import StickerGroup from './StickerGroup.astro';
+import WorkWood from './WorkWood.astro';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+const w = v.t.w;
+const cut = CUTOUT[v.lang];
+const box = `0 0 ${cut.w} ${cut.h}`;
+/** La cota a lápiz de abajo del título: es lo que borra la goma. */
+const dim = cut.h - 11;
+const shape = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='${box}'><path d='${cut.holes}'/></svg>`;
+const mask = `url("data:image/svg+xml,${shape.replace(/</g, '%3C').replace(/>/g, '%3E')}")`;
+/** Virutas de goma: [% a lo ancho, alto, giro]. Van de derecha a izquierda, como avanza la goma. */
+const CRUMBS = [
+  [95, -9, 20],
+  [91, 5, 130],
+  [86, -15, 70],
+  [82, -3, 200],
+  [77, -11, 310],
+  [73, 4, 40],
+  [69, -7, 160],
+  [61, -14, 95],
+  [56, 3, 250],
+  [51, -8, 15],
+  [46, -16, 120],
+  [41, 2, 290],
+  [36, -10, 60],
+  [31, -4, 210],
+  [26, -13, 340],
+  [22, 3, 100],
+] as const;
+---
+
+<div class="w-intro" id={v.ids.w0}>
+  <WorkWood up />
+  <i class="bn-tear wi-tear" aria-hidden="true"></i>
+
+  <div class="wi-kraft" style={`--ratio:${(cut.w / cut.h).toFixed(3)};--cut:${mask}`}>
+    <i class="wi-drop is-top" aria-hidden="true"></i>
+    <i class="wi-drop is-low" aria-hidden="true"></i>
+
+    <div class="wi-flap is-top">
+      <i class="wi-paper bn-sheet is-kraft" aria-hidden="true"></i>
+      <svg class="wi-sketch" viewBox="0 0 360 170" aria-hidden="true">
+        <g class="is-gone">
+          <path d="M46 128L70 40C110 30 146 34 178 50C212 34 250 30 292 42L314 130C270 120 226 122 180 140C136 122 92 120 46 128ZM178 50L180 140"></path>
+          <path d="M88 60C114 54 140 57 164 67M84 76C110 70 138 73 164 83M80 92C106 86 136 89 164 99M206 66L270 58L278 104L212 112ZM206 66L278 104M270 58L212 112"></path>
+          <path d="M16 143L344 116M62 18L36 156M296 20L328 154M178 22V160"></path>
+        </g>
+        <path d="M292 42L304 88M16 143L78 138M296 20L300 37M318 118L344 116M178 22V36M92 59C104 56 116 56 128 57"></path>
+      </svg>
+      <button type="button" class="wi-snap wi-snap--socio" tabindex="-1" aria-hidden="true" data-act={v.goW1}>
+        <span class="wi-pic">
+          <svg viewBox="0 0 160 120">
+            <rect width="160" height="120" fill="#F7F4EC"></rect>
+            <g stroke="#BCD3C4" stroke-width="1">
+              {Array.from({ length: 11 }, (_, i) => (
+                <line x1={i * 16} x2={i * 16} y1="0" y2="120"></line>
+              ))}
+              {Array.from({ length: 8 }, (_, i) => (
+                <line y1={i * 16} y2={i * 16} x1="0" x2="160"></line>
+              ))}
+            </g>
+            <path d="M16 18l62-4 64 6-2 84-66 4-58-4z" fill="#CFE3D3"></path>
+            <g stroke="#1B1A18" stroke-width="1.6" fill="none">
+              <path d="M80 60Q100 44 118 36"></path>
+              <path d="M80 60Q60 40 46 34"></path>
+              <path d="M80 60Q58 74 44 86"></path>
+              <path d="M80 60Q100 80 116 88"></path>
+            </g>
+            <circle cx="80" cy="60" r="13" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle>
+            <circle cx="118" cy="36" r="9" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle>
+            <circle
+              cx="46"
+              cy="34"
+              r="7"
+              fill="#B9BCC2"
+              stroke="#4B5563"
+              stroke-width="1.6"
+              stroke-dasharray="3 2"
+            ></circle>
+            <circle cx="44" cy="86" r="10" fill="#2F7A5F" stroke="#fff" stroke-width="3"></circle>
+            <circle cx="116" cy="88" r="11" fill="#8E2F25" stroke="#fff" stroke-width="3"></circle>
+          </svg>
+        </span>
+        <span class="wi-cap">{w.socio.short}</span>
+      </button>
+      <button type="button" class="wi-snap wi-snap--note" tabindex="-1" aria-hidden="true" data-act={v.goW2}>
+        <span class="wi-pic">
+          <svg viewBox="0 0 160 120">
+            <rect width="160" height="120" fill="#FBF8F1"></rect>
+            <g stroke="#B5C9E2" stroke-width="1">
+              {Array.from({ length: 9 }, (_, i) => (
+                <line x1="0" x2="160" y1={14 + i * 13} y2={14 + i * 13}></line>
+              ))}
+            </g>
+            <line x1="22" x2="22" y1="0" y2="120" stroke="#E2566E" stroke-width="1.4"></line>
+            <path d="M30 20c10-4 22 2 34-2" stroke="#6D4BB8" stroke-width="3" fill="none" stroke-linecap="round"></path>
+            <g fill="#FFFFFF" stroke="#D9D2C1">
+              <rect x="30" y="34" width="104" height="20"></rect>
+              <rect x="34" y="60" width="104" height="20"></rect>
+              <rect x="30" y="86" width="104" height="20"></rect>
+            </g>
+            <rect x="27" y="32" width="8" height="24" fill="#D6284A" opacity=".75"></rect>
+            <rect x="31" y="58" width="8" height="24" fill="#F0C32E" opacity=".85"></rect>
+            <rect x="27" y="84" width="8" height="24" fill="#3FA77A" opacity=".8"></rect>
+            <g stroke="#4A4540" stroke-width="2">
+              <line x1="46" x2="98" y1="44" y2="44"></line>
+              <line x1="50" x2="110" y1="70" y2="70"></line>
+              <line x1="46" x2="92" y1="96" y2="96"></line>
+            </g>
+            <line x1="42" x2="100" y1="96" y2="94" stroke="#6D4BB8" stroke-width="2.6"></line>
+          </svg>
+        </span>
+        <span class="wi-cap">NoteTify</span>
+      </button>
+      <i class="wi-dusk" aria-hidden="true"></i>
+      <i class="wi-seal tape" aria-hidden="true"></i>
+    </div>
+
+    <div class="wi-mid">
+      <svg class="wi-box" viewBox={box} aria-hidden="true">
+        <path class="wi-lip" id="wi-letters" d={cut.holes}></path>
+        {cut.isles.map(([d, x, y, r]) => (
+          <path class="wi-isle" d={d} transform={`translate(${x} ${y}) rotate(${r})`}></path>
+        ))}
+      </svg>
+      <div class="wi-cut" aria-hidden="true">
+        <div class="wi-paper bn-sheet is-kraft">
+          <svg class="wi-box wi-pencil" viewBox={box}>
+            <use href="#wi-letters"></use>
+            <path
+              d={`M-64 ${cut.cap - 1}H${cut.w + 58}M-40 ${cut.mid}H${cut.w + 70}M-72 ${cut.base + 1}H${cut.w + 50}M0 ${cut.cap - 26}V${cut.base + 34}M${cut.w - 4} ${cut.cap - 20}V${cut.base + 40}`}
+            ></path>
+            <path class="wi-slips" d={cut.slips}></path>
+          </svg>
+        </div>
+      </div>
+      <svg class="wi-box wi-dim is-gone" viewBox={box} aria-hidden="true">
+        <path
+          id="wi-dim"
+          d={`M6 ${dim}H${cut.w - 8}M22 ${dim - 6}L5 ${dim}L21 ${dim + 6}M${cut.w - 24} ${dim - 6}L${cut.w - 7} ${dim}L${cut.w - 23} ${dim + 6}M3 ${dim - 14}V${dim + 12}M${cut.w - 5} ${dim - 14}V${dim + 12}`}
+        ></path>
+      </svg>
+      <svg class="wi-box wi-dim" viewBox={box} aria-hidden="true">
+        <use href="#wi-dim"></use>
+      </svg>
+      <svg class="wi-box wi-crumbs" viewBox={box} aria-hidden="true">
+        {CRUMBS.map(([x, y, r]) => (
+          <path
+            d="M-5 1Q-1-4 5 0"
+            transform={`translate(${((x / 100) * cut.w).toFixed(0)} ${dim + y}) rotate(${r})`}
+          ></path>
+        ))}
+      </svg>
+      <i class="wi-hood is-top" aria-hidden="true"></i>
+      <i class="wi-hood is-low" aria-hidden="true"></i>
+      <h2 class="d-xxl wi-title" id={v.ids.workTitle}>
+        {w.title}
+      </h2>
+    </div>
+
+    <div class="wi-flap is-low">
+      <i class="wi-paper bn-sheet is-kraft" aria-hidden="true"></i>
+      <svg class="wi-test" viewBox="0 0 150 60" aria-hidden="true">
+        <path class="is-gone" d="M8 50L26 8L34 52L54 6L60 54L82 9L88 53L108 12L114 52L134 16"></path>
+        <path d="M8 50L26 8L34 52L54 6L58 38M120 40L134 16"></path>
+      </svg>
+      <div class="wi-say">
+        <p>{w.hint}</p>
+        <svg class="doodle wi-arrow" viewBox="0 0 60 120" aria-hidden="true">
+          <path pathLength="100" d="M30 4C18 26 44 40 30 66S22 96 30 112M18 98c5 5 9 10 12 16 4-6 8-11 13-16"></path>
+        </svg>
+      </div>
+      <button type="button" class="wi-snap wi-snap--3k" tabindex="-1" aria-hidden="true" data-act={v.goW3}>
+        <span class="wi-pic">
+          <svg viewBox="0 0 160 120">
+            <rect width="160" height="120" fill="#F7F4EC"></rect>
+            <g fill="#CFC6B3">
+              {Array.from({ length: 10 }, (_, i) =>
+                Array.from({ length: 8 }, (_, j) => <circle cx={8 + i * 16} cy={8 + j * 16} r="1.2"></circle>),
+              )}
+            </g>
+            <g transform="translate(16 14) scale(.36)">
+              {PC_RECTS.map((r) => (
+                <rect x={r.x} y={r.y} width={r.w + 0.5} height="10.5" fill={r.c}></rect>
+              ))}
+            </g>
+            <rect x="98" y="16" width="26" height="34" fill="#C7FF32" stroke="#1B1A18" stroke-width="2"></rect>
+            <rect x="118" y="22" width="26" height="34" fill="#F26B1D" stroke="#1B1A18" stroke-width="2"></rect>
+            <rect x="40" y="88" width="84" height="18" fill="#1B1A18"></rect>
+            <text
+              x="82"
+              y="102"
+              fill="#C7FF32"
+              font-family="Sono, monospace"
+              font-weight="700"
+              font-size="11"
+              text-anchor="middle"
+            >
+              START
+            </text>
+          </svg>
+        </span>
+        <span class="wi-cap">{w.k3.name}</span>
+      </button>
+      <i class="wi-dusk" aria-hidden="true"></i>
+    </div>
+
+    <span class="wi-eraser" aria-hidden="true">
+      <Prop piece="eraser" lazy sizes="140px" />
+    </span>
+  </div>
+
+  <Cafe />
+  <div class="sec-stk">
+    <StickerGroup list={v.stIntro} />
+  </div>
+</div>

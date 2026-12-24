@@ -193,7 +193,6 @@ export const STICKERS: [section: StickerSection, id: string, kind: StickerKind, 
   ['intro', 'wk-estrella', 'estrella', -8],
   ['intro', 'wk-lapiz', 'lapiz', 10],
   ['intro', 'wk-lapices', 'lapices', -8],
-  ['intro', 'wk-piano', 'piano', 6],
   ['intro', 'wk-vinil', 'vinil', 8],
   // Momento «Una persona, muchas ideas» (capa que se desplaza en horizontal).
   ['moment', 'mo-cerebro', 'cerebro', -7],

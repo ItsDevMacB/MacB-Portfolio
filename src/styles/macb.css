@@ -60,6 +60,9 @@
   /* Para lo que sigue al puntero: arranca suave, así corregir el rumbo a medio camino no se nota. */
   --follow: cubic-bezier(0.25, 0.6, 0.35, 1);
   --grain: url(../assets/macb/grain.webp);
+  /* La hoja de la página, para repetirla en otra capa (orillas rasgadas, la hoja de Cursos). */
+  --leaf: var(--bg);
+  --leaf-mix: normal;
   --k: 1;
   --kb: 0px;
   --ks: 1;
@@ -300,11 +303,11 @@ p {
     display: none;
   }
   .macb:not(.t-soul, .no-tex, .hc) {
-    background-image: linear-gradient(rgba(233, 227, 211, 0.45), rgba(233, 227, 211, 0.45)), var(--grain);
-    background-size:
-      auto,
-      256px 256px;
-    background-blend-mode: normal, multiply;
+    --leaf:
+      linear-gradient(rgba(233, 227, 211, 0.45), rgba(233, 227, 211, 0.45)), var(--grain) 0 0 / 256px 256px, var(--bg);
+    --leaf-mix: normal, multiply;
+    background: var(--leaf);
+    background-blend-mode: var(--leaf-mix);
   }
 }
 .trail {
@@ -2205,8 +2208,8 @@ p {
   width: 94px;
 }
 .stk--fq-estrellita {
-  left: 3%;
-  top: 5%;
+  left: 0.5%;
+  top: 2%;
   width: 60px;
 }
 .stk--fq-paraguas {
@@ -2615,7 +2618,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
+  min-height: 44px;
   padding: 2px 6px;
   border: 0;
   background: none;
@@ -3516,8 +3519,7 @@ p {
   .stk--fq-paraguas,
   .stk--fq-goma,
   .stk--fq-nube,
-  .stk--ft-sushi,
-  .stk--wk-lapiz {
+  .stk--ft-sushi {
     display: none;
   }
   .stk--fq-cafe {
@@ -3536,11 +3538,6 @@ p {
   }
   .stk--ft-estrella {
     width: 48px;
-  }
-  .stk--wk-estrella {
-    left: 10%;
-    top: 22%;
-    width: 56px;
   }
   .hint {
     left: 26%;
@@ -3595,16 +3592,6 @@ p {
   left: 89%;
   top: 58%;
   width: calc(92px * var(--ks));
-}
-.stk--wk-estrella {
-  left: 22%;
-  top: 28%;
-  width: 74px;
-}
-.stk--wk-lapiz {
-  left: 62%;
-  top: 66%;
-  width: 170px;
 }
 .stk--fq-nube {
   left: 90%;
@@ -4258,214 +4245,6 @@ p {
     --w: 62px;
   }
 }
-.wi-rings circle {
-  fill: none;
-  filter: url(#crayon);
-}
-.wi-rings circle:nth-child(odd) {
-  stroke: var(--plum);
-  stroke-width: 18;
-}
-.wi-rings circle:nth-child(even) {
-  stroke: var(--pas);
-  stroke-width: 14;
-}
-.t-soul .wi-rings {
-  opacity: 0.14;
-}
-.no-tex .wi-rings circle {
-  filter: none;
-}
-.hc .wi-rings {
-  display: none;
-}
-.w-intro .doodle path {
-  stroke-width: 2.8;
-}
-.t-soul .w-intro .doodle path {
-  filter: url(#chalk);
-  stroke-width: 3.2;
-}
-
-/* ---------- Trabajos: portada con tablero e instantáneas de cada hoja (la agenda, en work.css) ---------- */
-.w-intro {
-  gap: 16px;
-  transform-origin: 50% 42%;
-}
-.w-intro h2,
-.w-intro > p,
-.wi-arrow {
-  position: relative;
-  z-index: 2;
-}
-.wi-board {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-.wi-rings {
-  position: absolute;
-  left: -130px;
-  bottom: -150px;
-  width: clamp(260px, 30cqi, 460px);
-  opacity: 0.2;
-  overflow: visible;
-}
-.w-intro .doodle {
-  position: absolute;
-  width: clamp(64px, 7cqi, 108px);
-}
-.wi-spiral {
-  left: 30%;
-  top: 13%;
-}
-.wi-zig {
-  left: 37%;
-  bottom: 8%;
-}
-.wi-loop {
-  left: 21%;
-  bottom: 21%;
-}
-.w-intro .wi-arrow {
-  position: relative;
-  width: 30px;
-  height: 62px;
-  overflow: visible;
-  margin-top: -4px;
-}
-.wi-snap {
-  position: absolute;
-  z-index: 3;
-  display: grid;
-  gap: 6px;
-  width: clamp(150px, 14cqi, 214px);
-  padding: 9px 9px 7px;
-  border: 0;
-  cursor: pointer;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #fbf8f1;
-  color: #1b1a18;
-  rotate: var(--r);
-  box-shadow:
-    0 1px 2px rgba(27, 26, 24, 0.22),
-    0 12px 24px rgba(27, 26, 24, 0.16);
-  transition:
-    translate 0.25s var(--ease-out),
-    rotate 0.25s var(--ease-out),
-    box-shadow 0.25s ease;
-}
-.wi-snap::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -13px;
-  width: 84px;
-  height: 26px;
-  translate: -50% 0;
-  rotate: calc(var(--r) * -1.4);
-  background: rgba(244, 239, 226, 0.8);
-  border-left: 2px dashed rgba(27, 26, 24, 0.12);
-  border-right: 2px dashed rgba(27, 26, 24, 0.12);
-  box-shadow: 0 1px 2px rgba(27, 26, 24, 0.14);
-}
-@media (hover: hover) and (pointer: fine) {
-  .wi-snap:hover {
-    translate: 0 -5px;
-    rotate: calc(var(--r) * 0.35);
-    box-shadow:
-      0 2px 3px rgba(27, 26, 24, 0.2),
-      0 20px 30px rgba(27, 26, 24, 0.18);
-  }
-}
-.wi-snap:active {
-  scale: 0.97;
-}
-.wi-pic {
-  display: block;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-}
-.wi-pic svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.wi-cap {
-  font-family: var(--ff-h);
-  font-weight: 600;
-  font-size: max(19px, var(--kb));
-  line-height: 1.1;
-  text-align: left;
-  padding: 1px 4px 0;
-}
-.wi-snap--socio {
-  --r: -6deg;
-  left: 9%;
-  top: 15%;
-}
-.wi-snap--note {
-  --r: 5deg;
-  right: 17%;
-  top: 10%;
-}
-.wi-snap--3k {
-  --r: -3deg;
-  right: 21%;
-  bottom: 9%;
-}
-.t-soul .wi-snap {
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    #d9d2c1;
-  box-shadow:
-    0 2px 2px rgba(0, 0, 0, 0.55),
-    0 14px 24px rgba(0, 0, 0, 0.45);
-}
-.hc .wi-snap {
-  box-shadow: none;
-  outline: 3px solid var(--line);
-}
-/* Stickers de la intro de Trabajos: cada uno en su zona, sin pisarse entre sí ni cruzar la flecha del centro.
-   Abajo a la izquierda: lápiz → vinil → estrella (más abajo, para no tocar el vinil). */
-.w-intro .stk--wk-vinil {
-  left: 29%;
-  top: 66%;
-}
-.w-intro .stk--wk-estrella {
-  left: 43%;
-  top: 82%;
-  width: 70px;
-}
-/* Con ventanas medianas el piano choca con la instantánea de la derecha: sobra. */
-@container macb (max-width: 1100px) {
-  .w-intro .stk--wk-piano {
-    display: none;
-  }
-}
-.w-intro .stk--wk-lapiz {
-  left: 7%;
-  top: 70%;
-  width: 140px;
-}
-.w-intro .stk--wk-lapices {
-  left: 44%;
-  top: 12%;
-  width: 96px;
-}
-.w-intro .stk--wk-piano {
-  left: 55%;
-  top: 74%;
-  width: 118px;
-}
-.m-reduced .wi-snap,
-.is-long .wi-snap,
-.is-frozen .wi-snap {
-  transition: none;
-}
-
 /* ---------- Interruptor MENTE / ALMA: sigue cuadrado; una baldosa de papel se desliza
    (mostaza de día, noche con estrellas), los rayos del sol giran y la luna se mece. ---------- */
 .seg-theme {
@@ -4586,126 +4365,10 @@ p {
     bottom: 16px;
     width: 230px;
   }
-  .wi-rings {
-    left: 8px;
-    bottom: 6%;
-    width: 220px;
-  }
   .pv-rings {
     left: 8px;
     bottom: 12px;
     width: 220px;
-  }
-  .wi-snap {
-    width: 118px;
-    padding: 6px 6px 5px;
-  }
-  .wi-cap {
-    font-size: calc(var(--k) * 16px);
-  }
-  .wi-snap--socio {
-    left: 5%;
-    top: 13%;
-  }
-  .wi-snap--note {
-    right: 5%;
-    top: 17%;
-  }
-  .wi-snap--3k,
-  .wi-spiral,
-  .wi-zig {
-    display: none;
-  }
-  .w-intro .stk--wk-lapices,
-  .w-intro .stk--wk-piano {
-    display: none;
-  }
-  .w-intro .stk--wk-estrella {
-    left: 8%;
-    top: 79%;
-    width: 54px;
-  }
-  /* El vinil iba junto a la flecha del centro: pasa al lado derecho, lejos de ella y de la estrella. */
-  .w-intro .stk--wk-vinil {
-    left: calc(100% - 100px - 5%);
-    top: 66%;
-    width: 100px;
-  }
-}
-
-/* ---------- Trabajos: ajustes de ancho ---------- */
-/* El título nunca pasa del ancho de la pantalla (a 320 px medía 348 y con texto grande hasta 512): «Trabajos» ≈ 6,2 em con su papel. */
-.w-intro h2 {
-  font-size: min(clamp(3.5rem, 1.2rem + 8cqi, 9rem), calc((100cqi - 2 * var(--pad) - 16px) / 6.4));
-}
-.wi-cap {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-/* «Texto más grande» (125 / 150 %): Trabajos muestra las hojas sueltas y apiladas, sin escena fija (work.css); las instantáneas sobran. */
-.k125 .wi-snap,
-.k150 .wi-snap {
-  display: none;
-}
-
-/* Celular en horizontal o ventana baja (≤ 500 px de alto): no hay alto para repartir las instantáneas alrededor del título
-   (tapaban «Trabajos» y la indicación). Van a los lados, a la altura del título y la indicación; el título se achica lo justo
-   para dejarles su columna, y abajo solo quedan el lápiz y el vinil. Con texto grande no hay instantáneas: queda como estaba. */
-@media (max-height: 500px) {
-  .w-intro:not(:is(.k125, .k150) *) {
-    --snap: clamp(104px, 13cqi, 132px);
-    grid-template-columns: var(--snap) minmax(0, 1fr) var(--snap);
-    column-gap: 16px;
-    row-gap: 12px;
-  }
-  .w-intro:not(:is(.k125, .k150) *) > :is(h2, p, .wi-arrow) {
-    grid-column: 2;
-  }
-  .w-intro:not(:is(.k125, .k150) *) h2 {
-    font-size: min(clamp(2.6rem, 1.2rem + 8cqi, 9rem), calc((100cqi - 2 * var(--pad) - 2 * var(--snap) - 48px) / 6.4));
-  }
-  .w-intro .wi-snap {
-    position: relative;
-    inset: auto;
-    grid-row: 1 / span 2;
-    width: var(--snap);
-    padding: 6px 6px 5px;
-  }
-  /* El pie crece con la instantánea y no se parte («Sociogra / ma»). */
-  .w-intro .wi-cap {
-    font-size: clamp(13px, calc(var(--snap) * 0.135), 17px);
-    white-space: nowrap;
-    overflow-wrap: normal;
-  }
-  .w-intro .wi-snap--socio {
-    grid-column: 1;
-  }
-  .w-intro .wi-snap--note {
-    grid-column: 3;
-  }
-  .wi-snap--3k,
-  .wi-spiral,
-  .wi-zig,
-  .w-intro :is(.stk--wk-lapices, .stk--wk-piano, .stk--wk-estrella) {
-    display: none;
-  }
-  .w-intro .stk--wk-lapiz {
-    display: block;
-    left: 3%;
-    top: 74%;
-    width: 120px;
-  }
-  .w-intro .stk--wk-vinil {
-    left: calc(96% - 104px);
-    top: 74%;
-    width: 104px;
-  }
-  /* Angosto y bajo: el garabato cruzaba la indicación. */
-  @container macb (max-width: 700px) {
-    .wi-loop {
-      display: none;
-    }
   }
 }
 
@@ -5748,8 +5411,15 @@ p {
   margin-top: 16px;
 }
 .letter .cc-mail {
+  position: relative;
   margin-top: 20px;
   font-size: clamp(1.9rem, 1rem + 2.6cqi, 3.5rem);
+}
+/* En una sola línea mide 31 px: el área para el dedo crece sin mover nada. */
+.letter .cc-mail::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
 }
 .letter .cc-btns {
   margin-top: 22px;

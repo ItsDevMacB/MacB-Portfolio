@@ -145,45 +145,6 @@
   white-space: normal;
 }
 
-/* ---------- Portada en el tablero (título, instantáneas y stickers; el resto en macb.css) ---------- */
-.w-intro {
-  position: relative;
-  min-height: 100cqh;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 16px;
-  text-align: center;
-  padding: 96px var(--pad) 40px;
-  overflow-x: clip;
-}
-.w-intro h2 {
-  margin: 0;
-  position: relative;
-}
-.w-title {
-  position: relative;
-  display: inline-block;
-  padding: 0.12em 0.34em 0.05em;
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    var(--sheet);
-  color: var(--ink);
-  rotate: -2deg;
-  clip-path: polygon(0 4%, 18% 0, 46% 3%, 74% 0, 100% 3%, 98% 96%, 70% 100%, 40% 97%, 12% 100%, 1% 95%);
-}
-.t-soul .w-title {
-  background:
-    var(--grain) 0 0 / 220px 220px,
-    var(--paperDim);
-}
-.w-intro p {
-  margin: 0;
-  font-family: var(--ff-h);
-  font-size: max(24px, var(--kb));
-  rotate: -2deg;
-}
-
 /* ---------- Recorrido fijo y medidas de la escena ---------- */
 .wk-track {
   position: relative;
