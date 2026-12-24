@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Orillas rasgadas de la barra (Nav.astro) y del footer (Footer.astro)
+   Las dos salen del mismo tirón: un mosaico de 2048 × 74 px que repite sin costura. edge-mask recorta la hoja, edge-lip es el
+   alma del papel con su pelusa y edge-shade, la sombra que la barra deja en la página. El footer lo usa de cabeza.
+   ========================================================================== */
+.nav-paper,
+.foot-sheet {
+  /* Alto de la rasgadura. El ancho sale de él, para no deformarla. */
+  --rip-h: 44px;
+  --rip-at: var(--rip-x, 0px) 0 / calc(var(--rip-h) * 2048 / 74) var(--rip-h) repeat-x;
+  --rip-cut:
+    url(../assets/macb/bench/edge-mask.avif) var(--rip-x, 0px) 100% / calc(var(--rip-h) * 2048 / 74) var(--rip-h)
+      repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--rip-h) + 1px) no-repeat;
+  --rip-lip: image-set(url(../assets/macb/bench/edge-lip.avif) 1x, url(../assets/macb/bench/edge-lip@2x.avif) 2x);
+}
+
+/* ---------- Barra ----------
+   De abajo hacia arriba: sombra, hoja y alma. La hoja cuelga un poco de la barra para que el corte caiga justo en su orilla. */
+.nav-paper {
+  position: absolute;
+  inset: 0 0 -36px;
+  pointer-events: none;
+}
+.nav-paper::before,
+.nav-paper::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--rip-h);
+}
+.nav-paper::before {
+  bottom: calc(var(--rip-h) * -48 / 74);
+  height: calc(var(--rip-h) * 122 / 74);
+  background: url(../assets/macb/bench/edge-shade.avif) var(--rip-x, 0px) 0 / calc(var(--rip-h) * 2048 / 74) 100%
+    repeat-x;
+}
+.nav-paper > i {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(27, 26, 24, 0.09), transparent 46px),
+    var(--grain) 0 0 / 256px 256px,
+    var(--surface);
+  -webkit-mask: var(--rip-cut);
+  mask: var(--rip-cut);
+}
+.nav-paper::after {
+  background: var(--rip-lip) var(--rip-at);
+}
+
+/* ---------- Footer ----------
+   La hoja y el alma van de cabeza: el corte queda arriba y las pestañas se meten por detrás. */
+.foot-sheet {
+  --rip-h: 60px;
+  --rip-up: 22px;
+}
+/* Las pestañas del celular se meten menos: la orilla también baja menos. */
+@container macb (max-width: 700px) {
+  .foot-sheet {
+    --rip-h: 46px;
+    --rip-up: 12px;
+  }
+}
+.foot-sheet::before,
+.foot-sheet::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--rip-up)) 0 0;
+  scale: 1 -1;
+  pointer-events: none;
+}
+.foot-sheet::before {
+  z-index: -2;
+  background:
+    image-set(url(../assets/macb/bench/kraft-hd.webp) 1x, url(../assets/macb/bench/kraft-hd@2x.webp) 2x) 0 0 / 512px,
+    var(--rip-paper);
+  background-blend-mode: soft-light;
+  -webkit-mask: var(--rip-cut);
+  mask: var(--rip-cut);
+}
+.foot-sheet::after {
+  z-index: -1;
+  bottom: auto;
+  height: var(--rip-h);
+  background: var(--rip-lip) var(--rip-at);
+  filter: drop-shadow(-1px 1px 2px rgba(27, 26, 24, 0.35));
+}
+.foot {
+  --rip-paper: var(--brand);
+}
+.t-soul .foot {
+  --rip-paper: var(--night2);
+}
+
+/* ---------- ALMA ----------
+   El alma de un papel oscuro no es blanca: se tiñe, con la misma pelusa como recorte. */
+.t-soul :is(.nav-paper, .foot-sheet)::after {
+  background:
+    var(--rip-lip) var(--rip-at),
+    #8d8177;
+  background-blend-mode: multiply;
+  -webkit-mask: var(--rip-lip) var(--rip-at);
+  mask: var(--rip-lip) var(--rip-at);
+}
+
+/* ---------- Texturas apagadas y alto contraste ---------- */
+.no-tex .nav-paper > i {
+  background: var(--surface);
+}
+.no-tex .foot-sheet::before {
+  background: var(--rip-paper);
+}
+.no-tex :is(.nav-paper, .foot-sheet)::after {
+  background: #fffcf4;
+  -webkit-mask: var(--rip-lip) var(--rip-at);
+  mask: var(--rip-lip) var(--rip-at);
+}
+.no-tex.t-soul :is(.nav-paper, .foot-sheet)::after {
+  background: #5a504a;
+}
+.hc .nav-paper {
+  bottom: 0;
+}
+.hc .nav-paper > i {
+  -webkit-mask: none;
+  mask: none;
+}
+.hc .nav-paper::before,
+.hc .nav-paper::after {
+  display: none;
+}
