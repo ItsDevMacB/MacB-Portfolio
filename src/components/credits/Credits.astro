@@ -1,5 +1,9 @@
 ---
-// Créditos: cielo de Balloonerism. Se usa en /creditos/ y /en/credits/.
+// Créditos: el cielo de Balloonerism. Se usa en /creditos/ y /en/credits/, y la home lo trae para subir sin cambiar de página.
+import '../../styles/sky-scene.css';
+import '../../styles/sky.css';
+import '../../styles/sky-bye.css';
+import '../../styles/clawd.css';
 import type { Lang } from '../../i18n/ui';
 import CreditsBody from './CreditsBody.astro';
 import { buildCreditsView } from './view';
@@ -11,36 +15,28 @@ interface Props {
 const v = buildCreditsView(Astro.props.lang);
 ---
 
-<div class="sky2 t-mind" id="credits">
-  <!-- Tema guardado y movimiento reducido antes de pintar. -->
+<div class="sky2 sky t-mind" id="credits">
+  <!-- Tema y preferencias antes de pintar. Si va a haber vuelo, la página arranca dentro de la nube (is-boot) hasta que el lienzo está listo. -->
   <script is:inline>
     (function (r) {
       try {
-        var get = function (k) {
-          try {
-            return JSON.parse(localStorage.getItem('macb:' + k) || 'null');
-          } catch (e) {
-            return null;
-          }
-        };
-        var p = get('prefs') || {};
+        var p = {};
+        try {
+          p = JSON.parse(localStorage.getItem('macb:prefs') || 'null') || {};
+        } catch (e) {}
         var c = r.classList;
+        var asks = function (q) {
+          return window.matchMedia(q).matches;
+        };
         if (document.documentElement.getAttribute('data-theme') === 'dark') {
           c.remove('t-mind');
           c.add('t-soul');
         }
         if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
-        if ((p.motion && p.motion !== 'full') || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-          c.add('no-anim');
-        else {
-          c.add('is-signing');
-          // La subida al cielo corre al llegar, salvo al cambiar de idioma desde Créditos.
-          var lang = false;
-          try {
-            lang = sessionStorage.getItem('macb:skyLang') === '1';
-          } catch (e) {}
-          if (!lang) c.add('is-intro');
-        }
+        var hc = p.hc === undefined ? asks('(prefers-contrast: more)') : p.hc;
+        if (hc) c.add('hc');
+        var motion = p.motion || (asks('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full');
+        if (motion === 'full' && !hc && p.fx3d !== false && window.WebGL2RenderingContext) c.add('is-boot');
       } catch (e) {}
     })(document.currentScript.parentElement);
   </script>

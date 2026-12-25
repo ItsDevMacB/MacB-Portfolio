@@ -26,16 +26,17 @@ import {
   type Theme,
 } from './lib/prefs';
 import { bindAnchors, smooth } from './lib/smooth';
-import { resetAscent, runAscent } from './lib/ascent';
 import { guardViewTransitions, handoff } from './lib/corner-handoff';
 import { privacyReturn } from './lib/privacy-return';
 import { createPeel } from './lib/peel';
 import { initSplash } from './lib/splash/splash';
 import { createEraser } from './lib/eraser';
 import type { Ask } from './lib/faq/ask';
+import { hearts } from './lib/hearts';
 import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
 import { hideSignature, writeSignature } from './lib/signature';
+import { openDoor } from './lib/sky/door';
 import { bookFits, deskShown, REST } from './lib/work/fit';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
@@ -55,8 +56,6 @@ function initHome(root: HTMLElement) {
     return el;
   };
   const say = announcer($('[data-live]'));
-  /** En `astro dev` o `wrangler dev`: el corazón se anima y el total se lee, pero nunca se suma de verdad. */
-  const isLocal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.hostname.endsWith('.local');
 
   /** Posiciones de los stickers movidos. El número sube cuando una sección cambia de distribución: las viejas ya no sirven. */
   const STK_KEY = 'stk5';
@@ -68,9 +67,6 @@ function initHome(root: HTMLElement) {
     lamp: Boolean(root.querySelector('.hero-lamp.is-on')),
     // «lamp1»: ya tocó la lámpara alguna vez; el garabato que invita a tocarla ya no aparece.
     lampTried: load('lamp1', false),
-    // «heart1»: el corazón ya se mandó al contador universal desde este navegador (no se puede quitar).
-    // En local siempre arranca sin corazón, para poder probarlo cuantas veces haga falta.
-    liked: isLocal ? false : load('heart1', false),
     hintDismissed: false,
     wiping: false,
   };
@@ -1542,19 +1538,26 @@ function initHome(root: HTMLElement) {
   }
 
   // ---------------------------------------------------------------- Globo del footer: subir al cielo (Créditos)
-  // Clic normal con movimiento completo: el globo sube y la página se va al cielo antes de abrir Créditos.
-  // Con teclas (nueva pestaña) o sin movimiento, el enlace funciona como siempre.
+  // La página cae como una hoja y Créditos se abre encima, sin recargar (lib/sky/trip.ts). Lo que se cambie allá arriba se pone acá.
   const footBalloon = $<HTMLAnchorElement>('a.foot-balloon');
-  footBalloon?.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !moves(state.prefs))
-      return;
-    e.preventDefault();
-    runAscent(footBalloon, root);
-  });
-  // «Atrás» desde Créditos restaura la home tal como se fue (bfcache): se quita el velo.
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted) resetAscent(root);
-  });
+  if (footBalloon) {
+    const packTrip = openDoor({
+      root,
+      balloon: footBalloon,
+      mood: () => ({ theme: state.theme, isCalm: !moves(state.prefs) }),
+      hold: (isHeld) => (isHeld ? smooth.stop() : smooth.start()),
+      wear({ theme, isCalm }) {
+        if (theme !== state.theme) {
+          state.theme = theme;
+          applyTheme(root, theme);
+          syncTheme();
+        }
+        if (isCalm === moves(state.prefs)) setPrefs({ motion: isCalm ? 'paused' : 'full' });
+      },
+      refit: () => ScrollTrigger.refresh(),
+    });
+    whenNear(footBalloon, packTrip);
+  }
 
   // ---------------------------------------------------------------- «Mi rincón»: levantar la esquina del footer
   // Clic normal con movimiento completo: la hoja se despega por completo (scripts/lib/peel.ts), debajo queda el
@@ -1607,10 +1610,7 @@ function initHome(root: HTMLElement) {
   }
 
   // ---------------------------------------------------------------- Corazón (contador universal)
-  // El total vive en el Worker (/api/hearts). No es en vivo: se pide una sola vez, cuando el footer
-  // se acerca, y al recargar se ve el valor más reciente. Cada navegador manda un corazón una sola
-  // vez; el servidor además cuenta una vez por conexión al día y limita los intentos por minuto.
-  const HEART_API = '/api/hearts';
+  // La cuenta y si ya se dio están en lib/hearts.ts, que comparte con Créditos; aquí va cómo se ve en el footer.
   const heartBtn = must('.heart');
   const heartFx = must('.heart .heart-fx');
   const heartPaper = must<SVGGElement>('.heart .h-paper');
@@ -1619,17 +1619,17 @@ function initHome(root: HTMLElement) {
   const heartW = must('[data-heart-w]');
   const heartLabel = must('[data-heart-label]');
   const numFmt = new Intl.NumberFormat(document.documentElement.lang || 'es');
-  const heart = { count: null as number | null, sending: false, requested: false };
 
-  function renderCount(animate: boolean) {
-    const n = heart.count;
-    heartCount.classList.toggle('is-ready', n != null);
-    if (n == null) return;
+  function renderCount() {
+    const n = hearts.count;
+    if (n === null) return;
+    const isFirst = !heartCount.classList.contains('is-ready');
+    heartCount.classList.add('is-ready');
     const write = () => {
       heartN.textContent = numFmt.format(n);
       heartW.textContent = n === 1 ? T.one : T.many;
     };
-    if (!animate || !moves(state.prefs)) return write();
+    if (isFirst || !moves(state.prefs)) return write();
     // Rueda de número: el anterior sube y se va, el nuevo llega desde abajo (con un poco de desenfoque).
     gsap
       .timeline()
@@ -1643,9 +1643,9 @@ function initHome(root: HTMLElement) {
   }
 
   function syncLike(animate = false) {
-    heartBtn.setAttribute('aria-pressed', String(state.liked));
-    heartBtn.setAttribute('aria-label', state.liked ? T.loved : T.heartLabel);
-    const text = state.liked ? T.loved : T.like;
+    heartBtn.setAttribute('aria-pressed', String(hearts.given));
+    heartBtn.setAttribute('aria-label', hearts.given ? T.loved : T.heartLabel);
+    const text = hearts.given ? T.loved : T.like;
     if (heartLabel.textContent === text) return;
     if (!animate || !moves(state.prefs)) {
       heartLabel.textContent = text;
@@ -1672,28 +1672,14 @@ function initHome(root: HTMLElement) {
       );
   }
 
-  async function fetchHearts() {
-    if (heart.requested) return;
-    heart.requested = true;
-    try {
-      const r = await fetch(HEART_API, { headers: { Accept: 'application/json' } });
-      if (!r.ok) throw new Error(String(r.status));
-      const { count } = (await r.json()) as { count: number };
-      // Si el clic llegó antes que la respuesta, no se pisa la suma local.
-      if (heart.count == null) heart.count = count;
-    } catch {
-      // Sin respuesta (sin red o el Worker caído): se muestra 0 antes que dejar el hueco vacío.
-      heart.count ??= 0;
-    }
-    renderCount(false);
-  }
+  hearts.watch((change) => (change === 'given' ? syncLike(true) : renderCount()));
 
   // Pedir el total solo cuando el footer está por verse: nada de red al cargar la página.
   const heartIo = new IntersectionObserver(
     (entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         heartIo.disconnect();
-        fetchHearts();
+        void hearts.ask();
       }
     },
     { rootMargin: '600px 0px' },
@@ -1776,45 +1762,11 @@ function initHome(root: HTMLElement) {
     }
   }
 
-  async function sendHeart() {
-    if (state.liked) {
-      // Ya se contó: solo un latido de cariño, sin red.
-      heartPop(false);
-      return;
-    }
-    if (heart.sending) return;
-    heart.sending = true;
-    state.liked = true;
-    if (!isLocal) save('heart1', true);
-    heartPop(true);
-    syncLike(true);
-    say(T.lovedSaid);
-    // Suma optimista; luego se toma el total real del servidor.
-    if (heart.count != null) {
-      heart.count += 1;
-      renderCount(true);
-    }
-    if (isLocal) {
-      // Solo se ve la suma en pantalla: el contador real no cambia y al recargar vuelve al total publicado.
-      heart.sending = false;
-      return;
-    }
-    try {
-      const r = await fetch(HEART_API, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ heart: 1 }),
-      });
-      const data = (await r.json().catch(() => null)) as { count?: number } | null;
-      if (typeof data?.count === 'number' && data.count !== heart.count) {
-        heart.count = data.count;
-        renderCount(true);
-      }
-    } catch {
-      /* sin red: el corazón queda guardado en este navegador */
-    } finally {
-      heart.sending = false;
-    }
+  function sendHeart() {
+    const isNew = hearts.give();
+    // Si ya se había dado, es solo un latido de cariño.
+    heartPop(isNew);
+    if (isNew) say(T.lovedSaid);
   }
 
   // ---------------------------------------------------------------- Clics (delegados)
@@ -1874,7 +1826,7 @@ function initHome(root: HTMLElement) {
       case 'copyDiscord':
         return copyText('devmacb', 'discord');
       case 'toggleLike':
-        return void sendHeart();
+        return sendHeart();
       case 'pref':
         return setPrefs(
           arg === 'motion' ? { motion: value as Prefs['motion'] } : { scale: Number(value) as Prefs['scale'] },

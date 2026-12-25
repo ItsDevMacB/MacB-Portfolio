@@ -69,6 +69,11 @@ const v = buildHomeView(lang);
           c.add('ph-hero');
         }
         if (ses('turn') != null && motion === 'full') c.add('is-turning');
+        // Baja de Créditos (scripts/lib/sky/sky.ts): la página empieza adentro de la nube y se despeja sola (macb.css, .is-landing).
+        if (ses('sky-down') === '1') {
+          sessionStorage.removeItem('macb:sky-down');
+          if (motion === 'full') c.add('is-landing');
+        }
         // Vuelve de Mi rincón sin bfcache: la capa del despegue cubre desde el primer pintado y home.ts acuesta la hoja.
         if (ses('corner-back') === '1' && motion === 'full' && ses('splash') === '1') c.add('is-uncorner');
       } catch (e) {}
@@ -146,8 +151,6 @@ const v = buildHomeView(lang);
   <div class="wipe" aria-hidden="true">
     <div class="wipe-sheet"></div>
   </div>
-  <!-- Velo de cielo al tocar el globo del footer (scripts/lib/ascent.ts): la cámara sube hasta una nube. -->
-  <div class="ascent" aria-hidden="true"></div>
   <div class="sr-only" aria-live="polite" data-live></div>
 </div>
 

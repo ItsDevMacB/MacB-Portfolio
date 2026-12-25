@@ -559,24 +559,35 @@ const es = {
 
   credits: {
     title: 'Créditos — MacB',
+    description:
+      'Quién hizo este portafolio, a quién le doy las gracias y el disco que lo inspiró: Balloonerism, de Mac Miller.',
     back: 'volver',
-    langGroup: 'Idioma',
-    themeLabel: 'Cambiar tema',
-    a11y: 'Accesibilidad',
     opt: 'Pausar movimiento',
     heading: 'Créditos',
     signAlt: 'Firma de MacB',
-    a: [
-      ['Diseño y código', 'MacB'],
-      ['Gracias a', 'mi familia, mis amigos y mi novia'],
-      ['Hecho con', 'Astro, GSAP, Lenis y WebGL'],
-      ['Inspirado en', 'Balloonerism, de Mac Miller'],
+    // El orden es el de la pantalla: el de en medio va justo debajo del título.
+    roll: [
+      { id: 'us', role: 'Diseño y código', name: 'MacB y Claude' },
+      { id: 'love', role: 'Gracias a', name: 'mi familia, mis amigos y mi novia' },
+      { id: 'mac', role: 'En memoria de', name: 'Malcolm James McCormick' },
+      { id: 'album', role: 'Inspirado en', name: 'Balloonerism, de Mac Miller' },
+      { id: 'art', role: 'Pintura del globo', name: 'Alim Smith' },
     ],
-    b: [
-      ['Pintura del globo', 'Alim Smith'],
-      ['En memoria de', 'Malcolm James McCormick (1992–2018)'],
-      ['Y a ti', 'por mirar mi trabajo'],
-    ],
+    quote: ['“The best is yet to come”', '— Mac Miller'],
+    poke: 'Darle un empujón al globo',
+    pet: 'Saludar a Claude Code',
+    music: 'Poner música',
+    musicOff: 'Quitar la música',
+    // Si no cabe en un renglón, se parte aquí.
+    bye: ['Y gracias a ti,', 'por apreciar mi trabajo.'],
+    ask: '¿Te gustó? Infla el corazón.',
+    heart: 'Inflar el corazón',
+    rightsShort: 'Arte y música © sus dueños.',
+    rightsAll: 'Todos los derechos reservados.',
+    rightsMore: 'Saber más',
+    rights:
+      'El globo es la pintura de Alim Smith para la portada de Balloonerism (Warner Records, 2025). Suena un fragmento instrumental de «5 Dollar Pony Rides», de Mac Miller, Thundercat, Ronald Bruner Jr. y Kintaro (© y ℗ Mac Miller’s Estate; Warner Records y REMember Music). Todo es de sus respectivos dueños: aquí está solo como homenaje.',
+    made: 'Hecho con Astro, GSAP, Lenis y WebGL. Mapa de la Luna: NASA.',
   },
 };
 
@@ -1120,24 +1131,33 @@ const en: UI = {
 
   credits: {
     title: 'Credits — MacB',
+    description:
+      'Who made this portfolio, who I’m thankful for, and the album that inspired it: Balloonerism, by Mac Miller.',
     back: 'back',
-    langGroup: 'Language',
-    themeLabel: 'Switch theme',
-    a11y: 'Accessibility',
     opt: 'Pause motion',
     heading: 'Credits',
     signAlt: 'MacB’s signature',
-    a: [
-      ['Design & code', 'MacB'],
-      ['Thanks to', 'my family, my friends and my girlfriend'],
-      ['Built with', 'Astro, GSAP, Lenis and WebGL'],
-      ['Inspired by', 'Mac Miller’s Balloonerism'],
+    roll: [
+      { id: 'us', role: 'Design and code', name: 'MacB and Claude' },
+      { id: 'love', role: 'Thanks to', name: 'my family, friends and girlfriend' },
+      { id: 'mac', role: 'In memory of', name: 'Malcolm James McCormick' },
+      { id: 'album', role: 'Inspired by', name: 'Balloonerism, by Mac Miller' },
+      { id: 'art', role: 'Balloon painting', name: 'Alim Smith' },
     ],
-    b: [
-      ['Balloon painting', 'Alim Smith'],
-      ['In memory of', 'Malcolm James McCormick (1992–2018)'],
-      ['And you', 'for looking at my work'],
-    ],
+    quote: ['“The best is yet to come”', '— Mac Miller'],
+    poke: 'Give the balloon a nudge',
+    pet: 'Say hi to Claude Code',
+    music: 'Play music',
+    musicOff: 'Stop the music',
+    bye: ['And thank you,', 'for appreciating my work.'],
+    ask: 'Liked it? Inflate the heart.',
+    heart: 'Inflate the heart',
+    rightsShort: 'Art, music © their owners.',
+    rightsAll: 'All rights reserved.',
+    rightsMore: 'Learn more',
+    rights:
+      'The balloon is Alim Smith’s painting for the cover of Balloonerism (Warner Records, 2025). The music is an instrumental excerpt of “5 Dollar Pony Rides”, by Mac Miller, Thundercat, Ronald Bruner Jr. and Kintaro (© and ℗ Mac Miller’s Estate; Warner Records and REMember Music). It all belongs to its respective owners: it’s here only as a tribute.',
+    made: 'Built with Astro, GSAP, Lenis and WebGL. Moon map: NASA.',
   },
 };
 
