@@ -1,0 +1,54 @@
+/* ==========================================================================
+   La mascota de Claude Code (credits/Clawd.astro), chiquita, junto a «MacB y Claude»
+   El botón mide lo que la mascota de pie; su lienzo es más grande y se sale por todos lados, sin estorbar al puntero.
+   scripts/lib/clawd/pet.ts lo mide a pixel entero y decide qué se dibuja.
+   ========================================================================== */
+.sky-pet {
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 21.34px;
+  margin: 0 0 0 0.34em;
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+  vertical-align: -0.12em;
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.sky-pet.is-held {
+  cursor: grabbing;
+}
+/* Mide como una letra; para el dedo, bastante más. */
+.sky-pet::after {
+  content: '';
+  position: absolute;
+  inset: -14px -10px;
+}
+.sky-pet canvas {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.clawd {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #d97757;
+}
+.cw-eyes {
+  fill: #20110a;
+}
+.sky-pet.is-drawn .clawd {
+  display: none;
+}
+/* Cuando anda fuera de su lugar pasa por encima de todo lo demás. */
+.sky-row.is-out {
+  position: relative;
+  z-index: 5;
+}
