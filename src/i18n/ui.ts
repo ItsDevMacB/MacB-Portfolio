@@ -349,6 +349,9 @@ const es = {
     // Remitente en dos renglones, como se escribe en un sobre.
     from: 'De: Brandon Martinez',
     fromPlace: 'Puebla, MX',
+    // En el matasellos, junto con la fecha y la hora de Puebla.
+    airMail: 'Correo aéreo',
+    throwPlane: 'Lanzar el avión de papel',
     discord: 'devmacb',
     discordCopied: 'Usuario copiado',
     discordLabel: 'Discord: devmacb, copiar usuario',
@@ -908,6 +911,8 @@ const en: UI = {
     channels: 'Channels',
     from: 'From: Brandon Martinez',
     fromPlace: 'Puebla, MX',
+    airMail: 'Air mail',
+    throwPlane: 'Throw the paper plane',
     discord: 'devmacb',
     discordCopied: 'Username copied',
     discordLabel: 'Discord: devmacb, copy username',

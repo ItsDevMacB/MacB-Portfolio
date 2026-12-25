@@ -1,0 +1,520 @@
+/* ==========================================================================
+   Contacto, «Correo aéreo» · la carta, sus timbres y el matasellos (Mail.astro)
+   Papel de correo aéreo: frío, liso y con la orilla impresa en rayas rojas y azules. El pie va metido en la bolsa del sobre
+   (--env-lap, en mail.css), así que lo escrito termina antes; por la boca en V solo asoma la firma.
+   ========================================================================== */
+.letter {
+  --lt-c: #f7f6f0;
+  --lt-red: #c8323b;
+  --lt-blue: #2f5da8;
+  --lt-ink: #22407a;
+  --lt-band: clamp(9px, 1.2cqi, 13px);
+  --lt-side: clamp(24px, 4.7cqi, 58px);
+  --lt-gap: clamp(16px, 1.9cqi, 22px);
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template: 'stamp date' auto 'h post' auto 'mail post' auto 'btns post' auto 'sign sign' 0 / minmax(0, 1fr) auto;
+  gap: var(--lt-gap) clamp(20px, 3.6cqi, 48px);
+  width: 95.4%;
+  margin: 0 auto;
+  padding: calc(var(--lt-band) + clamp(24px, 2.5cqi, 32px)) var(--lt-side) var(--env-lap);
+  color: #1b1a18;
+  rotate: -0.6deg;
+  background:
+    url(../assets/macb/bench/mail-letter.avif) 0 0 / 100% 100%,
+    var(--env-tex) 0 0 / 384px 384px,
+    var(--lt-c);
+  background-blend-mode: hard-light, soft-light, normal;
+  box-shadow:
+    -1px 1px 2px rgba(var(--env-shade), 0.3),
+    -10px 14px 20px -8px rgba(var(--env-shade), 0.3),
+    -26px 34px 48px -16px rgba(var(--env-shade), 0.26);
+}
+.t-soul .letter {
+  --lt-c: #e4dece;
+  --lt-red: #b92d38;
+  --lt-blue: #2a5296;
+}
+/* La orilla de correo aéreo. La máscara deja solo el marco y le quita tinta donde el papel no la agarró. */
+.letter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: var(--lt-band);
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--lt-red) 0 13px,
+    transparent 13px 22px,
+    var(--lt-blue) 22px 35px,
+    transparent 35px 44px
+  );
+  -webkit-mask:
+    url(../assets/macb/bench/ink-mask.webp) 0 0 / 256px,
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: source-in, xor;
+  mask:
+    url(../assets/macb/bench/ink-mask.webp) 0 0 / 256px,
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: intersect, exclude;
+}
+
+/* ---------- Encabezado: sello de goma y fecha a mano ---------- */
+.lt-stamp {
+  grid-area: stamp;
+  place-self: center start;
+  max-width: 23ch;
+  margin: 0;
+  padding: 6px 12px;
+  border: 2.5px solid #2e7d5b;
+  border-radius: 6px;
+  rotate: -3deg;
+  color: #256a4c;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: calc(var(--k) * 16px);
+  line-height: 1.24;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.lt-date {
+  grid-area: date;
+  place-self: center end;
+  margin: 0;
+  color: var(--lt-ink);
+}
+
+/* ---------- Título ---------- */
+.letter .cc-h {
+  grid-area: h;
+  align-self: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1em 0.4em;
+  margin: 0;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: clamp(2rem, 1.2rem + 2cqi, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.lt-q {
+  font-size: clamp(1.8rem, 1.1rem + 1.8cqi, 2.8rem);
+}
+/* «Escríbeme.» en rojo y encerrado con crayón. */
+.lt-cta {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.12em;
+  color: var(--lt-red);
+  rotate: -2deg;
+  font-size: clamp(2.6rem, 1.4rem + 3cqi, 4.8rem);
+}
+.lt-ring {
+  position: absolute;
+  left: -8%;
+  top: -22%;
+  width: 116%;
+  height: 146%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lt-ring path {
+  fill: none;
+  stroke: var(--lt-red);
+  stroke-width: 5.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: var(--ring, 0);
+}
+
+/* ---------- Correo y botones ---------- */
+.cc-mail {
+  grid-area: mail;
+  justify-self: start;
+  position: relative;
+  color: #1b1a18;
+  text-decoration: none;
+  font-family: var(--ff-d);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 1rem + 2.6cqi, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+/* En una sola línea mide 31 px: el área para el dedo crece sin mover nada. */
+.cc-mail::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+.cc-mail span {
+  background: linear-gradient(transparent 80%, var(--mus) 80%, var(--mus) 93%, transparent 93%);
+}
+.cc-mail:hover span {
+  background: linear-gradient(transparent 60%, var(--mus) 60%, var(--mus) 93%, transparent 93%);
+}
+.cc-btns {
+  grid-area: btns;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.cc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 22px;
+  border: 2px solid #1b1a18;
+  border-radius: 10px;
+  background: transparent;
+  color: #1b1a18;
+  font-family: var(--ff-t);
+  font-weight: 700;
+  font-size: calc(var(--k) * 18px);
+  text-decoration: none;
+  cursor: pointer;
+  transition: translate 0.2s var(--ease-out);
+}
+.cc-btn.solid {
+  background: #1b1a18;
+  color: #f4efe2;
+  box-shadow: -3px 4px 0 rgba(27, 26, 24, 0.22);
+}
+.cc-btn:hover {
+  translate: 0 -2px;
+}
+.cc-btn:active {
+  translate: 0 1px;
+}
+.cc-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Timbres ----------
+   .soc2 es el área del enlace y no se mueve; .soc-face es el timbre, pegado de su esquina de arriba a la derecha: al pasar el
+   cursor se despega de la contraria. Ancho y alto son múltiplos de --hole para que la perforación quede pareja en las esquinas. */
+.lt-post {
+  grid-area: post;
+  position: relative;
+  align-self: center;
+}
+.cc-socials {
+  --hole: calc(var(--k) * 10px);
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 12px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cc-socials li {
+  filter: drop-shadow(-1px 1px 1px rgba(27, 26, 24, 0.34)) drop-shadow(-3px 5px 5px rgba(27, 26, 24, 0.16));
+}
+.soc2 {
+  position: relative;
+  display: block;
+  width: calc(var(--hole) * 13);
+  height: calc(var(--hole) * 15);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1b1a18;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+  font-size: calc(var(--k) * 16px);
+  line-height: 1.12;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.soc-face {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  padding: calc(var(--hole) * 1.5) calc(var(--hole) * 1.4) calc(var(--hole) * 1.35);
+  rotate: var(--r, -1.5deg);
+  transform-origin: 100% 0;
+  transition: transform 0.35s var(--ease-out);
+}
+/* El papel perforado y, encima, el campo de color impreso. */
+.soc-face::before,
+.soc-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.soc-face::before {
+  padding: calc(var(--hole) / 2);
+  background: #fdfbf5;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle, transparent 31%, #000 34%) calc(var(--hole) / -2) calc(var(--hole) / -2) / var(--hole)
+      var(--hole);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle, transparent 31%, #000 34%) calc(var(--hole) / -2) calc(var(--hole) / -2) / var(--hole)
+      var(--hole);
+}
+.soc-face::after {
+  inset: calc(var(--hole) * 1.05);
+  background: linear-gradient(200deg, rgba(255, 255, 255, 0.34), transparent 55%), var(--pap, #e8dfc8);
+}
+.soc-name {
+  display: grid;
+  place-items: center;
+  min-height: 2.24em;
+}
+/* El logo va impreso, no pegado: sin el troquel blanco de los stickers. */
+.soc2 .soc-art {
+  width: calc(var(--hole) * 7.2);
+  rotate: none;
+}
+.soc2 .soc-art .sk-cut {
+  display: none;
+}
+.cc-socials li:nth-child(1) {
+  --pap: #a9c6e3;
+  --r: -1.6deg;
+}
+.cc-socials li:nth-child(2) {
+  --pap: #e9dfc6;
+  --r: 1.4deg;
+}
+.cc-socials li:nth-child(3) {
+  --pap: #f2bfa6;
+  --r: 0.9deg;
+}
+.cc-socials li:nth-child(4) {
+  --pap: #f0d46a;
+  --r: -2deg;
+}
+@media (hover: hover) and (pointer: fine) {
+  .soc2:hover .soc-face {
+    transform: perspective(420px) rotate3d(0.64, 0.77, 0, -17deg);
+  }
+}
+.soc2:active .soc-face {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+
+/* ---------- Matasellos ---------- */
+.lt-mark {
+  position: absolute;
+  left: -118px;
+  top: -36px;
+  width: 356px;
+  overflow: visible;
+  rotate: -7deg;
+  pointer-events: none;
+  fill: none;
+  stroke: #262a33;
+  stroke-width: 2.4;
+  opacity: 0.82;
+}
+.lt-mark text {
+  fill: #262a33;
+  stroke: none;
+  text-anchor: middle;
+  text-transform: uppercase;
+  font-family: var(--ff-t);
+  font-variation-settings: 'MONO' 1;
+  font-weight: 700;
+}
+.lt-arc {
+  font-size: 13.5px;
+  letter-spacing: 0.12em;
+}
+.lt-day {
+  font-size: 13px;
+}
+
+/* ---------- Firma: asoma por la boca de la bolsa ---------- */
+.lt-sign {
+  grid-area: sign;
+  justify-self: center;
+  margin: 0;
+  color: var(--lt-ink);
+  font-size: clamp(1.7rem, 1.2rem + 1.5cqi, 2.6rem);
+  line-height: 1;
+  rotate: -4deg;
+  translate: 0 -4px;
+}
+
+/* «Write to me.» es más ancho que «Escríbeme.»: va en un renglón y un poco más chico. */
+@container macb (min-width: 861px) {
+  :lang(en) .lt-cta {
+    font-size: clamp(2.6rem, 1.4rem + 2.4cqi, 4rem);
+    white-space: nowrap;
+  }
+}
+
+.lt-sign span {
+  display: inline-block;
+}
+
+/* ---------- Pantallas angostas ---------- */
+@container macb (max-width: 860px) {
+  .letter {
+    grid-template: 'stamp date' auto 'h h' auto 'mail mail' auto 'btns btns' auto 'post post' auto 'sign sign' 0 / minmax(
+        0,
+        1fr
+      ) auto;
+  }
+  .lt-post {
+    justify-self: center;
+    margin-top: 26px;
+  }
+  .cc-socials {
+    grid-template-columns: repeat(4, auto);
+  }
+}
+@container macb (max-width: 700px) {
+  .letter {
+    grid-template: 'date' auto 'stamp' auto 'h' auto 'mail' auto 'btns' auto 'post' auto 'sign' 0 / minmax(0, 1fr);
+    width: 100%;
+    rotate: 0deg;
+  }
+  .lt-date {
+    justify-self: start;
+  }
+  .cc-socials {
+    grid-template-columns: repeat(2, auto);
+  }
+  .lt-mark {
+    left: -28px;
+    width: 312px;
+  }
+}
+/* Celular: «Escríbeme.» mide ≈ 6.6 × su tamaño. El tamaño sale del ancho de la carta para que la palabra y su óvalo queden adentro. */
+@container macb (max-width: 480px) {
+  .lt-cta {
+    font-size: clamp(1.9rem, calc((100cqi - 116px) / 6.6), 2.6rem);
+  }
+  .lt-ring {
+    left: -5%;
+    width: 110%;
+  }
+  :lang(en) .lt-cta {
+    font-size: clamp(1.5rem, calc((100cqi - 116px) / 8.2), 2.6rem);
+    white-space: nowrap;
+  }
+}
+
+/* ---------- Texto más grande: los timbres se reacomodan y el aro se ciñe a la palabra ---------- */
+@container macb (max-width: 1100px) {
+  .lt-mark {
+    left: -80px;
+    width: 312px;
+  }
+}
+:is(.k125, .k150) .lt-ring {
+  left: -4%;
+  top: -12%;
+  width: 108%;
+  height: 130%;
+}
+@container macb (max-width: 860px) {
+  :is(.k125, .k150) .letter .cc-socials {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+@container macb (max-width: 700px) {
+  .lt-mark {
+    left: -28px;
+  }
+}
+/* En celular con letra grande cada timbre va acostado, uno por renglón. */
+@container macb (max-width: 480px) {
+  :is(.k125, .k150) .lt-post {
+    justify-self: stretch;
+  }
+  :is(.k125, .k150) .letter .cc-socials {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :is(.k125, .k150) .letter .soc2 {
+    width: 100%;
+    height: calc(var(--hole) * 7);
+  }
+  :is(.k125, .k150) .letter .soc-face {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 10px;
+    padding: calc(var(--hole) * 1.2);
+  }
+  :is(.k125, .k150) .letter .soc-art {
+    width: calc(var(--hole) * 4.4);
+  }
+  :is(.k125, .k150) .letter .soc-name {
+    min-height: 0;
+    overflow-wrap: anywhere;
+  }
+  :is(.k125, .k150) .letter .lt-mark {
+    display: none;
+  }
+}
+
+/* ---------- Preferencias ---------- */
+.m-reduced :is(.soc-face, .cc-btn) {
+  transition: none;
+}
+.no-tex .letter .bn-ink {
+  -webkit-mask: none;
+  mask: none;
+}
+/* Sin tinta dispareja queda solo la máscara que ahueca el marco. */
+:is(.no-tex, .hc) .letter::before {
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.hc .letter {
+  --lt-c: #ffffff;
+  --lt-red: #a3001b;
+  --lt-ink: #10295a;
+  background: var(--lt-c);
+}
+.hc .lt-stamp {
+  border-color: #1c5a3f;
+  color: #1c5a3f;
+}
+.hc .letter .bn-ink {
+  -webkit-mask: none;
+  mask: none;
+}
+.hc .lt-mark {
+  display: none;
+}
+.hc .soc-face::before {
+  -webkit-mask: none;
+  mask: none;
+  background: #ffffff;
+  border: 2px solid #000;
+}
+.hc .soc-face::after {
+  background: none;
+}
