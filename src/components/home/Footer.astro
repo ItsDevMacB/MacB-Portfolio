@@ -144,8 +144,8 @@ const HEART =
               </g>
             </svg>
           </div>
-          {/* El globo sale por la última letra y se queda flotando junto a la firma: al tocarlo se va al cielo y abre Créditos
-              (scripts/lib/ascent.ts). Créditos está en «próximamente» (data/features.ts): sigue ahí, pero no es un enlace. */}
+          {/* El globo sale por la última letra y se queda flotando junto a la firma: al tocarlo sube al cielo y abre Créditos
+              (scripts/lib/sky). Si Créditos vuelve a estar en «próximamente» (data/features.ts), sigue ahí, pero no es un enlace. */}
           <Balloon
             class:list={['foot-balloon', { 'is-soon': !v.creditsLive }]}
             href={v.creditsLive ? v.href.credits : undefined}

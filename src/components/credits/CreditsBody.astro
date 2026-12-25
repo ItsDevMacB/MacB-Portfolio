@@ -1,9 +1,16 @@
 ---
-// Contenido de Créditos: arriba, sobre el cielo azul, la cita, el título, la lista y la firma; abajo, el mar
-// de nubes (WebGL, scripts/lib/clouds.ts) con tu globo y el hombrecito flotando. La subida atravesando
-// nubes se dibuja en .sk-intro (scripts/credits.ts).
-import { SIGNATURE, signatureAttrs } from '../../data/logo';
-import Balloon from '../macb/Balloon.astro';
+// El cielo de Créditos, acomodado como la maqueta de Mac: los créditos arriba, el globo solo en medio, la frase abajo y la firma en su
+// esquina, todo en una pantalla. Las letras son texto de la página en las dos versiones; con movimiento, un lienzo (scripts/lib/sky)
+// pinta detrás el cielo, las nubes y el globo. La home usa este mismo marcado para subir sin cambiar de página (scripts/lib/sky/trip.ts).
+import head from '../../assets/macb/sky/head.avif';
+import full from '../../assets/macb/sky/heart.webp';
+import pale from '../../assets/macb/sky/heart-pale.webp';
+import man from '../../assets/macb/sky/man.webp';
+import ride from '../../assets/macb/sky/ride.ogg?url';
+import rideAac from '../../assets/macb/sky/ride.m4a?url';
+import { SIGNATURE } from '../../data/logo';
+import Clawd from './Clawd.astro';
+import SkyTools from './SkyTools.astro';
 import type { CreditsView } from './view';
 
 interface Props {
@@ -11,106 +18,127 @@ interface Props {
 }
 
 const { v } = Astro.props;
+const { t, heart } = v;
 ---
 
-<div class="sk-page">
-  <div class="sk-night" aria-hidden="true">
-    <span class="sk-moon"></span>
-    <span class="sk-stars s1"></span>
-    <span class="sk-stars s2"></span>
-  </div>
-  <div class="pg-top">
-    <a class="sk-back" href={v.href.home}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M19 12H5M11 6l-6 6 6 6"></path>
+<div class="sky-still" aria-hidden="true"></div>
+<canvas class="sky-view" aria-hidden="true"></canvas>
+<p class="sky-said" role="status"></p>
+<div class="sky-page">
+  <header class="sky-bar">
+    <a class="sky-back" href={v.href.home} data-act="back">
+      <svg class="sky-string" viewBox="0 0 40 60" aria-hidden="true">
+        <path d="M22 45C10 38 7 20 15 -6M22 45C27 30 24 14 19 -6"></path>
       </svg>
-      {v.t.back}
+      <span class="sky-tag">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.3 4.2C11.7 9.4 12.4 14.2 12 19.6M5.8 13.7C8.2 15.4 10.3 17.4 12 19.8 13.5 17.2 15.6 15 18.3 13.3"></path>
+        </svg>
+        <span>{t.back}</span>
+      </span>
     </a>
-    <div class="pg-tools">
-      <div class="pg-seg" role="group" aria-label={v.t.langGroup}>
-        <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es}>
-          ES
-        </a>
-        <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en}>
-          EN
-        </a>
+    <SkyTools v={v} />
+  </header>
+
+  <main class="sky-main">
+    <h1 class="sky-title" tabindex="-1">
+      {t.heading}
+    </h1>
+    <dl class="sky-roll">
+      {t.roll.map(({ id, role, name }, i) => (
+        <div class="sky-row" style={`--i:${i}`}>
+          <dt>{role}</dt>
+          <dd>
+            {name}
+            {id === 'us' && (
+              <button type="button" class="sky-pet" aria-label={t.pet}>
+                <Clawd />
+              </button>
+            )}
+            {id === 'album' && (
+              <button
+                type="button"
+                class="sky-disc"
+                aria-pressed="false"
+                aria-label={t.music}
+                data-t={JSON.stringify([t.music, t.musicOff])}
+                data-src={JSON.stringify([ride, rideAac])}
+                data-act="music"
+              >
+                <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                  <g class="sky-vinyl">
+                    <circle class="d-wax" cx="16" cy="16" r="15" />
+                    <circle class="d-groove" cx="16" cy="16" r="11.6" />
+                    <circle class="d-groove" cx="16" cy="16" r="9.4" />
+                    <path class="d-shine" d="M6.2 11.4A11.6 11.6 0 0 1 12.6 5M25.8 20.6A11.6 11.6 0 0 1 19.4 27" />
+                    <circle class="d-label" cx="16" cy="16" r="6.6" />
+                  </g>
+                  <path class="d-play" d="M14.2 12.9 19.4 16l-5.2 3.1z" />
+                  <circle class="d-hole" cx="16" cy="16" r="1.5" />
+                </svg>
+              </button>
+            )}
+          </dd>
+        </div>
+      ))}
+    </dl>
+    <div class="sky-room" aria-hidden="true">
+      <i class="sky-moon"></i>
+      <div class="sky-balloon">
+        <img class="sky-man" src={man.src} width={man.width} height={man.height} alt="" decoding="async" />
+        <img class="sky-head" src={head.src} width={head.width} height={head.height} alt="" decoding="async" />
       </div>
-      <button type="button" class="pg-tgl" aria-pressed={v.soulP} aria-label={v.t.themeLabel} data-act={v.togTheme}>
-        <span class="knob">
-          <svg class="only-mind" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path>
-          </svg>
-          <svg class="only-soul" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path>
-          </svg>
-        </span>
-      </button>
+    </div>
+    <blockquote class="sky-quote" lang="en" data-ink=".45 1.9">
+      <p>{t.quote[0]}</p>
+      <cite>{t.quote[1]}</cite>
+    </blockquote>
+  </main>
+
+  <button type="button" class="sky-poke" aria-label={t.poke} data-act="poke" hidden></button>
+
+  <footer class="sky-foot">
+    <details class="sky-card">
+      <summary data-ink=".9 1.2">
+        {t.rightsShort} <span class="sky-all">{t.rightsAll}</span> <u>{t.rightsMore}</u>
+      </summary>
+      <div class="sky-fine">
+        <p>{t.rights}</p>
+        <p>{t.made}</p>
+      </div>
+    </details>
+    <div class="sky-bye">
+      <p data-ink="1.5 1.3">
+        <span>{t.bye[0]}</span> <span>{t.bye[1]}</span>
+      </p>
+      <p class="sky-ask" data-ink="2.4 1.1" hidden>
+        {heart.ask}
+      </p>
+    </div>
+    <div class="sky-sign">
+      {/* El corazón del footer, aquí hecho globo (scripts/lib/sky/like.ts). Sin JavaScript no hay a quién mandárselo. */}
       <button
         type="button"
-        class="pg-circ"
-        aria-label={v.t.a11y}
-        aria-expanded="false"
-        aria-controls="a11y-pop"
-        data-act={v.togPop}
+        class="sky-heart"
+        aria-pressed="false"
+        aria-label={heart.off}
+        data-act="heart"
+        data-t={JSON.stringify(heart)}
+        hidden
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle>
-          <path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path>
+        <svg class="sky-line" viewBox="0 0 20 30" aria-hidden="true">
+          <path d="M10 0C5 7 14 15 10 25M10 25C6.4 24.2 5 28 8.2 28.6 11.4 29 12.4 26 10 25M10 25C12 26.4 14 27.6 15.6 27.2"></path>
         </svg>
+        <span class="sky-lift">
+          <img src={pale.src} width={pale.width} height={pale.height} alt="" decoding="async" />
+          <img class="is-full" src={full.src} width={full.width} height={full.height} alt="" decoding="async" />
+        </span>
       </button>
-      <div class="pg-pop" id="a11y-pop" hidden>
-        <button type="button" class="pg-sw" role="switch" aria-checked={v.optP} data-act={v.togOpt}>
-          <span class="track" aria-hidden="true">
-            <i></i>
-          </span>
-          {v.t.opt}
-        </button>
-      </div>
-    </div>
-  </div>
-  <main class="sk-main">
-    <blockquote class="sk-quote" lang="en">
-      <p>“The best is yet to come”</p>
-      <cite>— Mac Miller</cite>
-    </blockquote>
-    <h1 class="sk-title">{v.t.title}</h1>
-    <div class="sk-cols">
-      <dl class="sk-list">
-        {v.colA.map((r) => (
-          <Fragment>
-            <div class="sk-row">
-              <dt>{r.k}</dt>
-              <dd>{r.v}</dd>
-            </div>
-          </Fragment>
+      <svg viewBox={SIGNATURE.vb} role="img" aria-label={t.signAlt} data-ink="2.4">
+        {SIGNATURE.d.map((d, i) => (
+          <path d={d} pathLength="1" style={`--n:${i};--from:${SIGNATURE.reverse.includes(i) ? -1 : 1}`}></path>
         ))}
-      </dl>
-      <dl class="sk-list">
-        {v.colB.map((r) => (
-          <Fragment>
-            <div class="sk-row">
-              <dt>{r.k}</dt>
-              <dd>{r.v}</dd>
-            </div>
-          </Fragment>
-        ))}
-      </dl>
+      </svg>
     </div>
-    <svg class="sk-sign" viewBox={SIGNATURE.vb} role="img" aria-label={v.t.signAlt}>
-      {SIGNATURE.d.map((d, i) => (
-        <path class="sg" d={d} {...signatureAttrs(i)}></path>
-      ))}
-    </svg>
-  </main>
-  <div class="sk-sea" aria-hidden="true">
-    <canvas class="sk-band" id={v.ids.band}></canvas>
-    <!-- Sin WebGL2, scripts/credits.ts pone aquí la imagen de respaldo (.sk-band-fallback). -->
-    <div class="sk-balloon" id={v.ids.balloon}>
-      <div class="sk-bob">
-        <Balloon man class="sk-mb" />
-      </div>
-    </div>
-  </div>
+  </footer>
 </div>
-<canvas class="sk-intro" id={v.ids.intro} aria-hidden="true"></canvas>

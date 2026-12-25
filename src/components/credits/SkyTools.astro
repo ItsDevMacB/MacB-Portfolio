@@ -1,0 +1,124 @@
+---
+// Las herramientas de Créditos: los mismos botones de la barra de la home (home/Nav.astro) en un pedazo de esa barra. Con ALMA el papel
+// se oscurece, como allá. Lo que hacen está en scripts/lib/sky/panel.ts.
+import type { CreditsView } from './view';
+
+interface Props {
+  v: CreditsView;
+}
+
+const { v } = Astro.props;
+const { t, nav } = v;
+---
+
+<div class="sky-strip">
+  <div class="nav-paper" aria-hidden="true">
+    <i></i>
+  </div>
+  <div class="nav-tools">
+    <div class="seg seg-lang" role="group" aria-label={nav.langGroup}>
+      <a href={v.href.es} hreflang="es" lang="es" aria-current={v.current.es}>
+        ES
+      </a>
+      <a href={v.href.en} hreflang="en" lang="en" aria-current={v.current.en}>
+        EN
+      </a>
+    </div>
+    <div class="seg seg-theme" role="group" aria-label={nav.themeGroup}>
+      <span class="tw-stars" aria-hidden="true">
+        <i></i>
+        <i></i>
+      </span>
+      <button type="button" aria-pressed="true" aria-label={nav.mindLabel} data-act="mind">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4.2"></circle>
+          <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path>
+        </svg>
+        <span class="lbl">{nav.mind}</span>
+      </button>
+      <button type="button" aria-pressed="false" aria-label={nav.soulLabel} data-act="soul">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path>
+        </svg>
+        <span class="lbl">{nav.soul}</span>
+      </button>
+    </div>
+    <button
+      type="button"
+      class="icon-btn theme-icon"
+      aria-label={nav.toSoul}
+      data-from-mind={nav.toSoul}
+      data-from-soul={nav.toMind}
+      data-act="theme"
+    >
+      <svg
+        class="only-mind"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M15.5 4.2a8 8 0 1 0 4.3 11.1a6.6 6.6 0 0 1-4.3-11.1z"></path>
+      </svg>
+      <svg
+        class="only-soul"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M5.2 18.8l1.7-1.7M17.1 6.9l1.7-1.7"></path>
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="icon-btn tool-a11y"
+      aria-label={nav.a11y}
+      aria-expanded="false"
+      aria-controls="sky-pop"
+      data-act="pop"
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="4.6" r="1.9" fill="currentColor" stroke="none"></circle>
+        <path d="M4.5 8.6c4.6 1.2 10.4 1.2 15 0M12 9.9v4.8M12 14.7l-3.4 6.3M12 14.7l3.4 6.3"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="pg-pop" id="sky-pop" hidden>
+    <button type="button" class="pg-sw" role="switch" aria-checked="false" data-act="calm">
+      <span class="track" aria-hidden="true">
+        <i></i>
+      </span>
+      {t.opt}
+    </button>
+  </div>
+</div>

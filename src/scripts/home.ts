@@ -26,7 +26,6 @@ import {
   type Theme,
 } from './lib/prefs';
 import { bindAnchors, smooth } from './lib/smooth';
-import { resetAscent, runAscent } from './lib/ascent';
 import { guardViewTransitions, handoff } from './lib/corner-handoff';
 import { privacyReturn } from './lib/privacy-return';
 import { createPeel } from './lib/peel';
@@ -37,6 +36,7 @@ import { hearts } from './lib/hearts';
 import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
 import { hideSignature, writeSignature } from './lib/signature';
+import { openDoor } from './lib/sky/door';
 import { bookFits, deskShown, REST } from './lib/work/fit';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
@@ -1538,19 +1538,26 @@ function initHome(root: HTMLElement) {
   }
 
   // ---------------------------------------------------------------- Globo del footer: subir al cielo (Créditos)
-  // Clic normal con movimiento completo: el globo sube y la página se va al cielo antes de abrir Créditos.
-  // Con teclas (nueva pestaña) o sin movimiento, el enlace funciona como siempre.
+  // La página cae como una hoja y Créditos se abre encima, sin recargar (lib/sky/trip.ts). Lo que se cambie allá arriba se pone acá.
   const footBalloon = $<HTMLAnchorElement>('a.foot-balloon');
-  footBalloon?.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !moves(state.prefs))
-      return;
-    e.preventDefault();
-    runAscent(footBalloon, root);
-  });
-  // «Atrás» desde Créditos restaura la home tal como se fue (bfcache): se quita el velo.
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted) resetAscent(root);
-  });
+  if (footBalloon) {
+    const packTrip = openDoor({
+      root,
+      balloon: footBalloon,
+      mood: () => ({ theme: state.theme, isCalm: !moves(state.prefs) }),
+      hold: (isHeld) => (isHeld ? smooth.stop() : smooth.start()),
+      wear({ theme, isCalm }) {
+        if (theme !== state.theme) {
+          state.theme = theme;
+          applyTheme(root, theme);
+          syncTheme();
+        }
+        if (isCalm === moves(state.prefs)) setPrefs({ motion: isCalm ? 'paused' : 'full' });
+      },
+      refit: () => ScrollTrigger.refresh(),
+    });
+    whenNear(footBalloon, packTrip);
+  }
 
   // ---------------------------------------------------------------- «Mi rincón»: levantar la esquina del footer
   // Clic normal con movimiento completo: la hoja se despega por completo (scripts/lib/peel.ts), debajo queda el

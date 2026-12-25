@@ -3566,54 +3566,39 @@ p {
   translate: none;
 }
 
-/* ---------- Globo de MacB (components/macb/Balloon.astro) ---------- */
-.mb-balloon {
-  overflow: visible;
-}
-.mb-fill,
-.mb-man path {
-  fill: var(--mb-fill, #fff);
-}
-.mb-hole {
-  fill: var(--mb-hole, transparent);
-}
-.mb-string {
-  fill: none;
-  stroke: var(--mb-fill, #fff);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-/* ---------- «Subir al cielo» (scripts/lib/ascent.ts) ----------
-   200vh de alto: entra desde arriba con su degradado y termina con la mitad de arriba —el color de dentro de
-   una nube— cubriendo la pantalla; Créditos arranca exactamente con ese color. */
-.ascent {
+/* ---------- Al bajar de Créditos por su página (scripts/lib/sky/sky.ts) ----------
+   La home empieza adentro de la nube: la niebla se despeja al centro y lo que queda en las orillas se abre hacia afuera. */
+.is-landing::before,
+.is-landing::after {
+  --fog: #c4d4ee;
+  content: '';
   position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 200vh;
-  z-index: 70;
+  inset: 0;
+  z-index: 95;
   pointer-events: none;
-  visibility: hidden;
-  background: linear-gradient(
-    180deg,
-    #eef3fa 0 50%,
-    #dce7f6 64%,
-    #a9c4ea 84%,
-    rgba(110, 149, 210, 0.6) 93%,
-    rgba(110, 149, 210, 0) 100%
-  );
+  background: var(--fog);
+  animation: lift-fog 0.7s 0.1s ease-in-out both;
 }
-.t-soul .ascent {
-  background: linear-gradient(
-    180deg,
-    #2a3550 0 50%,
-    #26314b 64%,
-    #1f3462 84%,
-    rgba(19, 38, 80, 0.6) 93%,
-    rgba(19, 38, 80, 0) 100%
-  );
+.is-landing::after {
+  background: radial-gradient(circle at 50% 46%, transparent 12%, var(--fog) 62%);
+  animation: part-fog 1.35s 0.1s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+.is-landing.t-soul::before,
+.is-landing.t-soul::after {
+  --fog: #4e6198;
+}
+@keyframes lift-fog {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes part-fog {
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+    visibility: hidden;
+  }
 }
 
 /* ===================== Goma que borra (scripts/lib/eraser.ts) ===================== */
