@@ -1,0 +1,47 @@
+---
+// El sobre de Contacto, visto por la solapa. De atrás hacia adelante: el fondo, la solapa abierta con su forro, la carta (Mail.astro),
+// la bolsa con el remitente y el lacre partido. `env-out` (la cara de afuera de la solapa), el lacre entero y las moronas solo salen
+// en la escena (scripts/lib/mail/scene.ts), que además dibuja la solapa en WebGL. Los renders son de docs/tools/bench/mail.py.
+import type { ImageMetadata } from 'astro';
+import seal from '../../assets/macb/bench/seal.avif';
+import seal2 from '../../assets/macb/bench/seal@2x.avif';
+import half from '../../assets/macb/bench/seal-b.avif';
+import half2 from '../../assets/macb/bench/seal-b@2x.avif';
+
+interface Props {
+  from: string;
+  place: string;
+}
+
+const { from, place } = Astro.props;
+const wax = (one: ImageMetadata, two: ImageMetadata) => ({
+  src: one.src,
+  srcset: `${one.src} 1x, ${two.src} 2x`,
+  width: one.width,
+  height: one.height,
+  alt: '',
+  loading: 'lazy' as const,
+  decoding: 'async' as const,
+});
+---
+
+<div class="env" aria-hidden="true">
+  <i class="env-back"></i>
+  <div class="env-flap">
+    <i class="env-in"></i>
+    <i class="env-out"></i>
+  </div>
+  <i class="env-hug"></i>
+  <div class="env-front">
+    <p class="env-from note">
+      {from}
+      <br />
+      {place}
+    </p>
+  </div>
+  <img class="env-seal is-half" {...wax(half, half2)} />
+  <img class="env-seal is-whole" {...wax(seal, seal2)} />
+  {[0, 1, 2, 3, 4, 5].map((k) => (
+    <i class="env-bit" style={`--bit:${k}`}></i>
+  ))}
+</div>

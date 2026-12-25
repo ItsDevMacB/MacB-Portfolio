@@ -442,123 +442,31 @@ function initHome(root: HTMLElement) {
     });
   }
 
-  /**
-   * Contacto: la sección se fija y el scroll abre el sobre. Primero salta el lacre, la solapa gira hacia
-   * arriba (al pasar la mitad queda detrás de la carta) y la carta sube y crece hasta quedar afuera, con el
-   * pie metido en el bolsillo; el sobre baja un poco (otra capa). Solo en pantallas donde cabe la escena;
-   * en celular, con texto más grande o sin movimiento, la carta ya está afuera (CSS).
-   */
+  /** Contacto: si carta y sobre caben bajo el menú, la sección se fija; la escena (lib/mail) se carga al acercarse. */
   function initContact() {
     const contact = must('#contact');
     const stage = must('#contact .mail-stage');
-    // Si carta y sobre no caben bajo el menú, el escenario entero se reduce lo justo; si tendría que quedar
-    // demasiado pequeño, no hay escena y la carta queda afuera, estática (como en celular).
-    const room = window.innerHeight - 64 - 28;
-    const fit = Math.min(1, room / stage.offsetHeight);
-    if (window.innerWidth <= 700 || fit < 0.72 || state.prefs.scale >= 125) return () => undefined;
+    const fit = Math.min(1, (window.innerHeight - 98 - 12) / stage.offsetHeight);
+    if (window.innerWidth <= 700 || fit < 0.78 || state.prefs.scale >= 125) return () => undefined;
+    contact.dataset.fit = fit.toFixed(3);
     contact.classList.add('is-scene');
-    stage.style.scale = fit < 1 ? fit.toFixed(3) : '';
-    const letter = must('#contact .letter');
-    const env = must('#contact .env');
-    const flap = must('#contact .env-flap');
-    const seal = must('#contact .env-seal');
-    // Las piezas del sobre se mueven por separado: un transform en .env lo volvería un contexto de apilamiento
-    // y la carta ya no podría quedar entre la parte de atrás y el bolsillo.
-    const parts = [must('#contact .env-back'), must('#contact .env-front'), flap, seal];
-    // Al empezar, el sobre está centrado (sube la mitad de lo que ocupa la carta) y la carta está adentro,
-    // a la mitad de su tamaño, con su borde de arriba justo bajo el borde del sobre.
-    const lift = () => -env.offsetTop / 2;
-    const inside = () => env.offsetTop / 2 + env.offsetHeight * 0.08 - letter.offsetTop;
-    const tl = gsap.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: {
-        trigger: contact,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-      },
-    });
-    tl.fromTo(parts, { y: lift }, { y: 16, duration: 0.5, ease: 'power1.inOut' }, 0.3)
-      .fromTo(
-        seal,
-        { autoAlpha: 1, scale: 1, rotation: 0 },
-        { autoAlpha: 0, scale: 1.35, rotation: -24, duration: 0.12, ease: 'power2.in' },
-        0.04,
-      )
-      .fromTo(
-        flap,
-        { rotationX: 180, transformPerspective: 1400, zIndex: 4 },
-        { rotationX: 0, duration: 0.26, ease: 'power2.inOut' },
-        0.06,
-      )
-      .set(flap, { zIndex: 1 }, 0.19)
-      // Escala inicial: la carta cabe completa dentro del sobre (en una columna es más alta).
-      .fromTo(
-        letter,
-        {
-          y: inside,
-          scale: () => Math.min(0.4, (env.offsetHeight * 0.82) / letter.offsetHeight),
-          transformOrigin: '50% 0%',
-        },
-        { y: 0, scale: 1, duration: 0.5, ease: 'power2.out' },
-        0.3,
-      )
-      .fromTo(
-        $$('.cc-socials li', letter),
-        { scale: 0.6, rotation: -12, autoAlpha: 0 },
-        { scale: 1, rotation: 0, autoAlpha: 1, stagger: 0.03, duration: 0.08, ease: 'back.out(2.4)' },
-        0.72,
-      )
-      .fromTo('.lt-sign', { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.08 }, 0.84)
-      // «Escríbeme.» queda encerrado con un círculo a mano.
-      .fromTo('.lt-ring path', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.12, ease: 'power1.inOut' }, 0.8)
-      .set({}, {}, 1);
-
-    // Los lados: la estampilla, el matasellos, los sobrecitos y el garabato llegan desde fuera y luego flotan
-    // a distinta velocidad (capas). Un avión de papel cruza la escena dejando su estela mientras sale la carta.
-    const side = $$('.md-stamp, .md-postmark, .md-env, .md-squig', contact);
-    const plane = must('#contact .md-plane');
-    tl.fromTo(
-      side,
-      { autoAlpha: 0, y: 90, x: (i) => (i % 2 ? 60 : -60) },
-      { autoAlpha: 1, y: 0, x: 0, stagger: 0.025, duration: 0.14, ease: 'power3.out' },
-      0.02,
-    )
-      .to(
-        side,
-        { y: (i) => -40 - (i % 3) * 30, rotation: (i) => (i % 2 ? '+=8' : '-=8'), duration: 0.8, ease: 'none' },
-        0.2,
-      )
-      .fromTo('#md-path', { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.55 }, 0.28)
-      .to('#md-path', { drawSVG: '100% 100%', duration: 0.14 }, 0.84);
-    // El avión es lo único que usa MotionPath (9 KB): el plugin se carga al acercarse y el vuelo se suma al recorrido.
-    gsap.set(plane, { autoAlpha: 0 });
-    // Con el teclado se llega a los botones aunque la carta siga en el sobre: entonces se saca completa.
-    const onFocus = (): void => {
-      const st = tl.scrollTrigger;
-      if (st && st.progress < 0.9) smooth.scrollTo(st.end, true);
-    };
-    letter.addEventListener('focusin', onFocus);
     let alive = true;
+    let clean: (() => void) | null = null;
     const forget = whenNear(contact, () => {
-      void import('gsap/MotionPathPlugin').then(({ MotionPathPlugin }) => {
-        if (!alive) return;
-        gsap.registerPlugin(MotionPathPlugin);
-        const motionPath = { path: '#md-path', align: '#md-path', alignOrigin: [0.5, 0.5], autoRotate: true };
-        tl.to(plane, { autoAlpha: 1, duration: 0.02 }, 0.28).to(plane, { motionPath, duration: 0.55 }, 0.28);
-      });
+      import('./lib/mail/scene')
+        .then(({ startMail }) => {
+          if (alive) clean = startMail(contact);
+        })
+        .catch(() => {
+          contact.classList.remove('is-scene');
+          ScrollTrigger.refresh();
+        });
     });
     return () => {
       alive = false;
       forget();
-      letter.removeEventListener('focusin', onFocus);
+      clean?.();
       contact.classList.remove('is-scene');
-      stage.style.scale = '';
-      gsap.set(
-        [letter, ...parts, ...$$('.cc-socials li', letter), '.lt-sign', '.lt-ring path', '#md-path', plane, ...side],
-        { clearProps: 'all' },
-      );
     };
   }
 
@@ -1619,6 +1527,7 @@ function initHome(root: HTMLElement) {
     const show = (ok: boolean) => {
       if (label) label.textContent = ok ? (kind === 'email' ? T.copied : T.discordCopied) : T.fail;
       if (ok) say(kind === 'email' ? T.copiedSaid : T.discordSaid);
+      if (ok && kind === 'email') root.querySelector('#contact')?.dispatchEvent(new Event('mail:sent'));
       window.clearTimeout(copyTimer);
       copyTimer = window.setTimeout(() => {
         if (label) label.textContent = idle;
@@ -2095,6 +2004,14 @@ function initHome(root: HTMLElement) {
       time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     }
     $$('[data-time]').forEach((el) => (el.textContent = time));
+    // El matasellos de Contacto lleva la fecha de hoy en Puebla.
+    const day = new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en-US' : 'es-MX', {
+      timeZone: 'America/Mexico_City',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date());
+    $$('[data-day]').forEach((el) => (el.textContent = day));
   };
   clock();
   window.setInterval(clock, 15000);
