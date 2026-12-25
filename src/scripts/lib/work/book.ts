@@ -12,13 +12,14 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { smooth } from '../smooth';
+import { makeBand } from './band';
 import { makeBeads } from './beads';
 import { renderCurl, type Curl } from './curl';
 import { buildDesk } from './desk';
 import { deskShown, REST } from './fit';
 import { makePencil } from './pencil';
-import { makeBand, makeMarker, makePawn } from './props';
-import { all, FLIPS, HOLD, tilts, type Prop } from './shared';
+import { makeMarker, makePawn } from './props';
+import { all, BAND, FLIPS, tilts, type Prop } from './shared';
 import { buildSheet, type SheetTimes } from './sheet';
 
 /**
@@ -189,8 +190,8 @@ function mountBook(work: HTMLElement): () => void {
 
   // ---------------------------------------------------------------- Pestañas
   let current = -1;
-  const pageAt = (p: number) =>
-    p < FLIPS[0][0] + 0.05 ? 0 : p < FLIPS[1][0] + 0.05 ? 1 : p < FLIPS[2][0] + 0.05 ? 2 : 3;
+  /** La hoja que se ve: cambia a media vuelta. */
+  const pageAt = (p: number) => FLIPS.filter(([a, b]) => p >= (a + b) / 2).length;
   const syncTabs = (p: number) => {
     const i = pageAt(p);
     if (i === current) return;
@@ -213,7 +214,7 @@ function mountBook(work: HTMLElement): () => void {
     pages[0].style.zIndex = p > FLIPS[0][0] ? '10' : '';
     props.forEach((prop) => prop.render(p));
     // Si bajas antes de que termine de llegar, llega más rápido (nunca se abre en el aire).
-    if (intro.progress() < 1 && p > HOLD * 0.4) intro.timeScale(3.5).play();
+    if (intro.progress() < 1 && p > BAND[0]) intro.timeScale(3.5).play();
   };
 
   // El ScrollTrigger se crea al final, con el timeline ya armado (sus callbacks lo usan).
@@ -255,8 +256,8 @@ function mountBook(work: HTMLElement): () => void {
 
   // ---------------------------------------------------------------- Cada hoja se arma en capas
   const times = pages.slice(1).map((pg, k) => buildSheet(tl, face(pg), FLIPS[k][1] - 0.022));
-  // La liga se suelta justo antes de que suba la tapa.
-  add(makeBand(pages[0], HOLD * 0.42, HOLD * 0.96));
+  // La liga se quita justo antes de que suba la tapa.
+  add(makeBand(pages[0], pad.querySelector<HTMLCanvasElement>('.pad-band'), ...BAND));
   addProps(
     pages,
     times,
@@ -306,10 +307,11 @@ function mountBook(work: HTMLElement): () => void {
   measure();
   render(tl.progress());
 
-  // ---------------------------------------------------------------- Nunca a media vuelta
-  // Si el scroll se detiene con una hoja a medio girar, termina el giro. Espera un respiro (un trackpad lento hace
+  // ---------------------------------------------------------------- Nunca a medias
+  // Si el scroll se detiene con una hoja a medio girar, termina el giro; con la liga a medio jalar, la suelta o la regresa. Espera un respiro (un trackpad lento hace
   // pausas cortas) y sigue la intención: bajando basta con haber levantado un 30 % de la hoja para pasarla;
-  // subiendo, con haberla regresado un 30 %.
+  // subiendo, con haberla regresado un 30 %. La liga es corta: con un solo paso de rueda ya se suelta.
+  const HALFWAY = [[...BAND, 0.1], ...FLIPS.map(([a, b]) => [a, b, 0.3])];
   let settleT = 0;
   const cancelSettle = () => window.clearTimeout(settleT);
   const settle = () => {
@@ -317,10 +319,10 @@ function mountBook(work: HTMLElement): () => void {
     settleT = window.setTimeout(() => {
       if (!st.isActive) return;
       const p = st.progress;
-      for (const [a, b] of FLIPS) {
+      for (const [a, b, enough] of HALFWAY) {
         if (p > a + 0.004 && p < b - 0.004) {
           const f = (p - a) / (b - a);
-          const forward = st.direction > 0 ? f > 0.3 : f > 0.7;
+          const forward = st.direction > 0 ? f > enough : f > 1 - enough;
           smooth.scrollTo(st.start + (st.end - st.start) * (forward ? b : a));
           return;
         }

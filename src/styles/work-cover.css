@@ -184,7 +184,7 @@
     url(../assets/macb/bench/corner-r@2x.avif) 2x
   );
 }
-/* Liga tejida, en dos mitades que se doblan en «V» al jalarla. */
+/* Liga tejida, quieta. Con la escena la sustituye el lienzo `.pad-band`, que mide lo mismo y la jala con el scroll. */
 .cv-band {
   position: absolute;
   z-index: 3;
@@ -193,12 +193,6 @@
   bottom: 0;
   width: 28px;
   pointer-events: none;
-}
-.cv-band i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.1%;
   background:
     linear-gradient(90deg, rgb(0 0 0 / 0.5), rgb(0 0 0 / 0) 26%, rgb(255 255 255 / 0.12) 66%, rgb(0 0 0 / 0.24)),
     url(../assets/macb/bench/elastic.avif) 0 0 / 28px 24px,
@@ -207,13 +201,12 @@
     -2px 1px 1px rgb(20 8 2 / 0.6),
     -7px 5px 7px -1px rgb(20 8 2 / 0.46);
 }
-.cv-band i:first-child {
+/* Va encima de las hojas y debajo de las argollas. Sale de la tapa por la derecha y por abajo: por eso no vive dentro de ella. */
+.pad-band {
+  position: absolute;
+  z-index: 29;
   top: 0;
-  transform-origin: 50% 0;
-}
-.cv-band i:last-child {
-  bottom: 0;
-  transform-origin: 50% 100%;
+  pointer-events: none;
 }
 /* Portaetiquetas: el marco de latón va en el borde y la tarjeta queda metida debajo de él. */
 .cv-label {
