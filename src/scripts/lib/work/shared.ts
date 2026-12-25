@@ -1,7 +1,9 @@
 // Lo que comparten las piezas de la agenda (book.ts).
 
-/** La agenda cerrada y quieta al inicio del recorrido (mientras termina de llegar). */
-export const HOLD = 0.06;
+/** La agenda cerrada al inicio del recorrido: termina de llegar, se le quita la liga y hasta entonces sube la tapa. */
+export const HOLD = 0.078;
+/** Cuándo se jala la liga y cuándo ya quedó atrás. */
+export const BAND = [0.021, 0.0745] as const;
 /** Vueltas de hoja en el recorrido (0…1): tapa, Sociograma y NoteTify. La última hoja (3K) no se voltea. */
 export const FLIPS = [
   [HOLD, 0.15],

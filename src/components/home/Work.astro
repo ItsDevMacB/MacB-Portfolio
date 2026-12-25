@@ -23,6 +23,7 @@ import bolt from '../../assets/macb/bench/pin-bolt.avif';
 import bolt2x from '../../assets/macb/bench/pin-bolt@2x.avif';
 import clip from '../../assets/macb/bench/clip.avif';
 import clip2x from '../../assets/macb/bench/clip@2x.avif';
+import elastic from '../../assets/macb/bench/elastic.avif';
 import marker from '../../assets/macb/bench/marker.avif';
 import marker2x from '../../assets/macb/bench/marker@2x.avif';
 import markerShadow from '../../assets/macb/bench/marker-shadow.avif';
@@ -222,6 +223,7 @@ const titleSocio = w.socio.name.split(' ');
           <span class="pad-ribbon" aria-hidden="true"></span>
           <span class="pad-block" aria-hidden="true"></span>
           <WorkCover v={v} />
+          <canvas class="pad-band" data-weave={elastic.src} aria-hidden="true"></canvas>
 
           <!-- ============ Sociograma UTP · papel cuadriculado, menta y vino ============ -->
           <article class="pg pg-socio" data-pg="1" id={v.ids.w1} aria-labelledby={v.ids.t1}>

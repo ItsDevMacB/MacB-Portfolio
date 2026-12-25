@@ -1,44 +1,10 @@
-// Objetos de la agenda que hacen su trabajo con el scroll: la liga que se suelta antes de abrir, el marcatextos que llena la barra de
-// NoteTify y el peón que recorre el mapa de 3K. Cada uno sale entero del avance: al subir, se deshace.
+// Objetos de la agenda que hacen su trabajo con el scroll: el marcatextos que llena la barra de NoteTify y el peón que recorre el mapa
+// de 3K. Cada uno sale entero del avance: al subir, se deshace. (La liga va aparte: band.ts.)
 import gsap from 'gsap';
 import { all, clamp01, offsetIn, type Prop } from './shared';
 
 const part = (t: number, from: number, to: number): number => clamp01((t - from) / (to - from));
 const px = (v: number): string => `${v.toFixed(1)}px`;
-
-/** La liga se jala de en medio hacia la orilla, se zafa y se va por atrás de la libreta. */
-export function makeBand(cover: HTMLElement, from: number, to: number): Prop | null {
-  const band = cover.querySelector<HTMLElement>('.cv-band');
-  const [top, low] = band ? all(band, 'i') : [];
-  if (!band || !top || !low) return null;
-  const grip = gsap.parseEase('power2.inOut');
-  const snap = gsap.parseEase('power3.in');
-  const loose = from + (to - from) * 0.62;
-  let gap = 0;
-  let half = 1;
-  return {
-    measure: () => {
-      gap = cover.offsetWidth - band.offsetLeft;
-      half = band.offsetHeight / 2 || 1;
-    },
-    render: (t) => {
-      const pull = grip(part(t, from, loose));
-      const slip = snap(part(t, loose, to));
-      const lean = Math.atan2(gap * 0.82 * pull * (1 - slip), half);
-      const x = px(gap * 1.12 * slip);
-      // Estirada se adelgaza.
-      const thin = (1 - 0.16 * pull * (1 - slip)).toFixed(3);
-      top.style.transform = `translateX(${x}) skewX(${lean.toFixed(4)}rad) scaleX(${thin})`;
-      low.style.transform = `translateX(${x}) skewX(${(-lean).toFixed(4)}rad) scaleX(${thin})`;
-      band.style.visibility = slip >= 1 ? 'hidden' : '';
-    },
-    reset: () => {
-      band.style.visibility = '';
-      top.style.transform = '';
-      low.style.transform = '';
-    },
-  };
-}
 
 /** La punta del marcatextos dentro de su render, en partes de su caja. */
 const NIB = { x: 0.087, y: 0.106 };

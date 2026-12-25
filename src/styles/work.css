@@ -1405,6 +1405,7 @@
     .pad-block,
     .pad-gutter,
     .pad-ribbon,
+    .pad-band,
     .pad-wire,
     .pg-rev,
     .pg-roll,
@@ -1703,7 +1704,7 @@
 .hc .cv-open {
   color: #000;
 }
-.hc .cv-band {
+.hc :is(.cv-band, .pad-band) {
   display: none;
 }
 .hc :is(.cv-seam, .pg-curl, .pg-lift, .pg-castbox, .wd-pencil) {

@@ -1704,7 +1704,7 @@ function initHome(root: HTMLElement) {
   const HEART_API = '/api/hearts';
   const heartBtn = must('.heart');
   const heartFx = must('.heart .heart-fx');
-  const heartSvg = must<SVGSVGElement>('.heart svg');
+  const heartPaper = must<SVGGElement>('.heart .h-paper');
   const heartCount = must('[data-heart-count]');
   const heartN = must('[data-heart-n]');
   const heartW = must('[data-heart-w]');
@@ -1829,23 +1829,40 @@ function initHome(root: HTMLElement) {
     }
   }
 
+  /** El latido en curso: otro toque sigue desde donde va, para que no brinque. */
+  let beat: gsap.core.Timeline | undefined;
   function heartPop(first: boolean) {
     if (!moves(state.prefs)) return;
-    const fill = $$('.h-fill, .h-scrib', heartSvg);
+    // Si todavía viene cayendo, primero que llegue a su hueco.
+    if (beat && beat.time() < (beat.labels.lands ?? 0)) return;
+    beat?.kill();
+    // Se mueve el corazón de papel; el hueco es de la hoja y se queda quieto.
+    const about = { transformOrigin: '50% 60%' };
     const tl = gsap.timeline();
-    // Anticipación (se encoge), golpe (se pasa) y asentado, como un latido.
-    tl.to(heartSvg, { scale: 0.78, duration: 0.1, ease: 'power2.out', transformOrigin: '50% 60%' })
-      .to(heartSvg, { scale: first ? 1.22 : 1.1, rotation: first ? -6 : 0, duration: 0.2, ease: 'back.out(3)' })
-      .to(heartSvg, { scale: 1, rotation: 0, duration: 0.5, ease: 'elastic.out(1, 0.45)', clearProps: 'transform' });
+    beat = tl;
     if (first) {
+      // De donde estaba suelto se levanta (crece y la sombra se aleja), cae en su hueco, se aplasta tantito y se asienta.
+      const lift = 0.16;
+      const fall = { duration: 0.2, ease: 'power2.in' };
       tl.fromTo(
-        fill,
-        { scale: 0.3, opacity: 0, transformOrigin: '50% 60%' },
-        { scale: 1, opacity: 1, duration: 0.32, ease: 'back.out(2)', clearProps: 'all' },
-        0.08,
-      );
-      tl.call(() => heartBurst(12, 92), [], 0.12);
+        heartPaper,
+        { scale: 1, rotation: 0, y: 0, ...about },
+        { scale: 1.42, rotation: -8, y: -12, duration: lift, ease: 'power2.out' },
+      )
+        .to(heartPaper, { scale: 0.94, rotation: 2, y: 0, ...fall })
+        .fromTo(
+          $$('.h-fill', heartPaper),
+          { filter: 'drop-shadow(-20px 30px 10px rgb(28 13 4 / 0.3))' },
+          { filter: 'drop-shadow(-3px 5px 3px rgb(28 13 4 / 0.55))', ...fall, clearProps: 'filter' },
+          lift,
+        )
+        .addLabel('lands')
+        .to(heartPaper, { scale: 1, rotation: 0, duration: 0.5, ease: 'elastic.out(1, 0.45)', clearProps: 'all' });
+      tl.call(() => heartBurst(12, 92), [], lift + fall.duration - 0.02);
     } else {
+      tl.to(heartPaper, { scale: 0.82, rotation: 0, duration: 0.1, ease: 'power2.out', ...about })
+        .to(heartPaper, { scale: 1.1, duration: 0.2, ease: 'back.out(3)' })
+        .to(heartPaper, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.45)', clearProps: 'all' });
       tl.call(() => heartBurst(5, 60), [], 0.1);
     }
   }

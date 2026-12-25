@@ -43,11 +43,8 @@ const { cover } = Astro.props.v.t.w;
     </p>
     <i class="cv-corner is-l"></i>
     <i class="cv-corner is-r"></i>
-    <!-- La liga va en dos mitades: así se dobla en «V» cuando se jala de en medio (scripts/lib/work/props.ts, makeBand). -->
-    <span class="cv-band">
-      <i></i>
-      <i></i>
-    </span>
+    <!-- La liga quieta. La que se jala con el scroll va en el lienzo `.pad-band` (scripts/lib/work/band.ts). -->
+    <span class="cv-band"></span>
     <span class="pg-dim"></span>
   </div>
   <div class="pg-face pg-rev"></div>

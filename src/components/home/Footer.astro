@@ -56,36 +56,61 @@ const HEART =
             data-act={v.toggleLike}
           >
             <span class="heart-fx" aria-hidden="true"></span>
-            <svg viewBox="-12 -14 124 118" aria-hidden="true">
+            <i class="h-view" aria-hidden="true"></i>
+            <svg viewBox="-12 -14 124 118" preserveAspectRatio="none" aria-hidden="true">
               <defs>
-                <linearGradient id="ht-sky" x1="0" y1="0" x2="0" y2="1">
-                  <stop class="ht-a" offset="0"></stop>
-                  <stop class="ht-b" offset="1"></stop>
-                </linearGradient>
                 <linearGradient id="ht-red" x1="0.8" y1="0" x2="0.2" y2="1">
                   <stop offset="0" stop-color="#EE4C69"></stop>
                   <stop offset=".5" stop-color="#D6284A"></stop>
                   <stop offset="1" stop-color="#A8163A"></stop>
                 </linearGradient>
-                <clipPath id="ht-clip">
-                  <path d={HEART}></path>
+                {/* Recorta el paisaje: el mismo trazo, medido contra la caja del botón y un pelo más chico, para que no asome por la orilla. */}
+                <clipPath id="ht-cut" clipPathUnits="objectBoundingBox">
+                  <path
+                    d={HEART}
+                    transform={`scale(${1 / 124} ${1 / 118}) translate(62 60) scale(0.984) translate(-50 -46)`}
+                  ></path>
                 </clipPath>
+                {/* El grosor de la hoja, igual que en las letras (FootWord.astro): canto en sombra arriba y a la derecha, luz abajo y a la izquierda. */}
+                <filter id="ht-depth" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+                  <feOffset in="SourceAlpha" dx="-5.4" dy="7.2" result="o1"></feOffset>
+                  <feGaussianBlur in="o1" stdDeviation="3.8" result="b1"></feGaussianBlur>
+                  <feComposite in="SourceAlpha" in2="b1" operator="out" result="s1"></feComposite>
+                  <feFlood flood-color="#1c0d04" flood-opacity="0.72"></feFlood>
+                  <feComposite in2="s1" operator="in" result="shade"></feComposite>
+                  <feOffset in="SourceAlpha" dx="-2.2" dy="2.9" result="o2"></feOffset>
+                  <feComposite in="SourceAlpha" in2="o2" operator="out" result="s2"></feComposite>
+                  <feFlood class="ft-ink-dark"></feFlood>
+                  <feComposite in2="s2" operator="in" result="dark"></feComposite>
+                  <feOffset in="SourceAlpha" dx="2.4" dy="-3" result="o3"></feOffset>
+                  <feComposite in="SourceAlpha" in2="o3" operator="out" result="s3"></feComposite>
+                  <feFlood class="ft-ink-lite"></feFlood>
+                  <feComposite in2="s3" operator="in" result="lite"></feComposite>
+                  <feMerge>
+                    <feMergeNode in="shade"></feMergeNode>
+                    <feMergeNode in="dark"></feMergeNode>
+                    <feMergeNode in="lite"></feMergeNode>
+                  </feMerge>
+                </filter>
               </defs>
               <g class="h-burst" fill="none" stroke="#F4EFE2" stroke-width="4" stroke-linecap="round">
                 <path d="M50 -10 V-2 M90 2 L84 8 M10 2 L16 8 M106 36 H98 M-6 36 H2"></path>
               </g>
-              {/* El hueco: lo que se ve atrás y la sombra que la orilla echa adentro. */}
-              <path class="h-base" d={HEART}></path>
-              <g class="h-line" clip-path="url(#ht-clip)">
-                <path class="h-dim" d={HEART} transform="translate(5 -7)"></path>
-                <path class="h-lit" d={HEART}></path>
+              <path d={HEART} filter="url(#ht-depth)"></path>
+              {/* El corazón de papel: espera suelto y chueco sobre su hueco (h-loose, en CSS) y el clic lo acomoda (h-paper, en home.ts). */}
+              <g class="h-loose">
+                <g class="h-paper">
+                  <path class="h-fill" d={HEART}></path>
+                  <path
+                    class="h-scrib"
+                    d="M24 30 L42 20 M20 44 L60 24 M26 58 L72 32 M38 68 L78 44 M52 76 L72 62"
+                  ></path>
+                </g>
               </g>
-              <path class="h-fill" d={HEART}></path>
-              <path class="h-scrib" d="M24 30 L42 20 M20 44 L60 24 M26 58 L72 32 M38 68 L78 44 M52 76 L72 62"></path>
             </svg>
           </button>
           <div class="heart-text">
-            <p class="heart-label" data-heart-label aria-live="polite">
+            <p class="heart-label" data-heart-label aria-live="polite" data-act={v.toggleLike}>
               {v.t.f.like}
             </p>
             <p class="heart-count" data-heart-count aria-live="polite">

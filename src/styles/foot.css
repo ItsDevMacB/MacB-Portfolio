@@ -178,7 +178,8 @@
   display: none;
 }
 
-/* ---------- Las ventanitas ---------- */
+/* ---------- Las ventanitas ----------
+   Cuelgan de su doblez y se pueden llevar a su hueco con la mano (scripts/lib/foot/hands.ts): al soltarlas, se caen. */
 .ft-flaps,
 .ft-leaf {
   position: absolute;
@@ -197,59 +198,101 @@
   transform-origin: 50% 100%;
   transform: rotateX(var(--a));
 }
-.ft-word.is-settled .ft-leaf {
-  animation: ftSway 5.4s ease-in-out infinite alternate;
+/* En reposo se mecen. El vaivén arranca y se detiene donde va: nunca brinca, y la letra que se está moviendo se queda con el suyo. */
+.ft-word.is-live .ft-leaf {
+  will-change: transform;
+  animation: ftSway 10.8s infinite paused;
 }
-.ft-word.is-settled .ft-flap:nth-child(2n) .ft-leaf {
-  animation-duration: 6.6s;
-  animation-delay: -2.1s;
+.ft-word.is-live .ft-flap:nth-child(2n) .ft-leaf {
+  animation-duration: 13.2s;
+  animation-direction: reverse;
 }
-.ft-word.is-settled .ft-flap:nth-child(3n) .ft-leaf {
-  animation-duration: 4.7s;
-  animation-delay: -3.4s;
+.ft-word.is-live .ft-flap:nth-child(3n) .ft-leaf {
+  animation-duration: 9.4s;
+}
+.ft-word.is-settled .ft-flap:not(.is-awake) .ft-leaf {
+  animation-play-state: running;
 }
 @keyframes ftSway {
-  from {
-    rotate: x -1.8deg;
+  0% {
+    rotate: x 0deg;
+    animation-timing-function: cubic-bezier(0.61, 1, 0.88, 1);
   }
-  to {
+  25% {
     rotate: x 1.8deg;
+    animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+  }
+  75% {
+    rotate: x -1.8deg;
+    animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+  }
+  100% {
+    rotate: x 0deg;
   }
 }
-.foot.is-away .ft-word.is-settled .ft-flap .ft-leaf {
-  animation: none;
+.foot.is-away .ft-word .ft-flap .ft-leaf {
+  animation-play-state: paused;
 }
-.ft-word.is-live :is(.ft-leaf, .ft-cast, .ft-fly, .ft-view) {
+.ft-word.is-live :is(.ft-cast, .ft-fly, .ft-view) {
   will-change: transform;
 }
+/* La mano: se siente en toda la hoja, y el cursor avisa dónde hay letra que tomar. */
+.foot-in.can-grab {
+  cursor: grab;
+}
+.foot-in.is-grabbing {
+  cursor: grabbing;
+}
+.ft-word.is-live {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .ft-front,
+.ft-edge,
 .ft-back {
   position: absolute;
   inset: 0;
+}
+.ft-front,
+.ft-back {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 .ft-front,
+.ft-edge,
 .ft-back > i,
-.ft-cast > i {
+.ft-cast > i::before {
   -webkit-mask: var(--m) center / 100% 100% no-repeat;
   mask: var(--m) center / 100% 100% no-repeat;
 }
-/* Por enfrente es la misma hoja; al levantarse le da la espalda a la lámpara. */
+/* Por enfrente es la misma hoja; al levantarse le da la espalda a la lámpara. De noche ya es oscura: se apaga menos y le pega el foco. */
 .ft-front {
-  --shade: 40 14 2;
+  --gleam: 0.3;
+  --dusk: 0.7;
   background:
-    linear-gradient(rgb(var(--shade) / var(--dim, 0)), rgb(var(--shade) / var(--dim, 0))), var(--kraft),
+    linear-gradient(rgb(255 238 208 / calc(var(--gleam) * var(--dim, 0))), rgb(255 238 208 / 0) 62%), var(--kraft),
     var(--rip-paper);
   background-blend-mode: normal, soft-light, normal;
+  filter: brightness(calc(1 - var(--dusk) * var(--dim, 0)));
 }
 .t-soul .ft-front {
-  --shade: 7 6 9;
+  --gleam: 0.42;
+  --dusk: 0.2;
 }
-/* El reverso es el mismo pedazo que salió del hueco: cuelga de cabeza, unido por donde se dobló. El canto claro es el grosor del papel. */
+/* El canto del cartón: la misma letra un poco más adentro. Solo asoma por la orilla que da hacia quien mira. */
+.ft-edge {
+  --rim: #d9b083;
+  transform: translateZ(-1.5px);
+  background: var(--rim);
+}
+.t-soul .ft-edge {
+  --rim: #94877b;
+}
+/* El reverso es el mismo pedazo que salió del hueco: cuelga de cabeza, unido por donde se dobló. */
 .ft-back {
-  transform: rotateX(180deg);
-  filter: drop-shadow(0 -2px 0 #fbf0d8) drop-shadow(0 -3px 2px rgb(30 10 2 / 0.4));
+  transform: translateZ(-3px) rotateX(180deg);
 }
 .ft-back > i {
   position: absolute;
@@ -260,15 +303,22 @@
     var(--print), var(--fine), var(--pap);
   background-blend-mode: normal, normal, soft-light, normal;
 }
+/* Su sombra: la misma letra acostada en la hoja, unida por el doblez. La luz viene de arriba a la derecha: se corre a la izquierda y hacia
+   abajo. El desenfoque va adentro, en el dibujo: así al moverse no se vuelve a calcular ni se le nota la costura. */
 .ft-cast {
   position: absolute;
   inset: 0;
   transform-origin: 50% 100%;
-  transform: translate(-22px, 18px) scaleY(-0.74);
-  opacity: 0.42;
-  filter: blur(7px);
+  transform: matrix(1, 0, calc(-0.3 * sin(var(--a))), calc(cos(var(--a)) + 0.22 * sin(var(--a))), 0, 0);
+  opacity: 0.43;
 }
 .ft-cast > i {
+  position: absolute;
+  inset: 0;
+  filter: blur(7px);
+}
+.ft-cast > i::before {
+  content: '';
   position: absolute;
   inset: 0;
   background: #1c0a02;
@@ -348,42 +398,62 @@
   scale: 0.93;
 }
 .heart svg {
+  position: relative;
+  display: block;
   width: 100%;
   height: 100%;
   overflow: visible;
 }
-/* Vacío es un hueco en la hoja, como las letras: atrás está el cielo. */
-.ht-a {
-  stop-color: #ffe48d;
+/* Vacío es un hueco en la hoja, como las letras: atrás está el mismo paisaje (el volcán de día, la catedral de noche). */
+.h-view {
+  position: absolute;
+  inset: 0;
+  background: #ffe48d
+    image-set(url(../assets/macb/bench/vista-day.avif) 1x, url(../assets/macb/bench/vista-day@2x.avif) 2x) 23.8% 53% /
+    281% auto no-repeat;
+  clip-path: url(#ht-cut);
 }
-.ht-b {
-  stop-color: #8fc6e4;
+.t-soul .h-view {
+  background: #5b7cc0
+    image-set(url(../assets/macb/bench/vista-night.avif) 1x, url(../assets/macb/bench/vista-night@2x.avif) 2x) 19.7%
+    84% / 390% auto no-repeat;
 }
-.t-soul .ht-a {
-  stop-color: #4a68b4;
+/* El corazón de papel. Sin picar está suelto sobre su hueco, chueco y latiendo: se ve que falta acomodarlo. */
+.h-loose {
+  transform-box: view-box;
+  transform-origin: 62px 60px;
+  transition:
+    translate 0.24s var(--ease-out),
+    rotate 0.24s var(--ease-out);
 }
-.t-soul .ht-b {
-  stop-color: #1f2d5e;
+.heart:not([aria-pressed='true']) .h-loose {
+  translate: 13px -11px;
+  rotate: 15deg;
+  animation: hCall 2.8s ease-in-out infinite;
 }
-.heart .h-base {
-  fill: url(#ht-sky);
+.heart:not([aria-pressed='true']) .h-fill {
+  filter: drop-shadow(-8px 12px 5px rgb(28 13 4 / 0.45));
 }
-.heart .h-line {
-  fill: none;
+/* Dos golpes y descanso, como un latido. */
+@keyframes hCall {
+  0%,
+  44%,
+  100% {
+    scale: 1;
+  }
+  10% {
+    scale: 1.1;
+  }
+  20% {
+    scale: 1.01;
+  }
+  30% {
+    scale: 1.07;
+  }
 }
-.heart .h-dim {
-  stroke: rgb(28 13 4 / 0.62);
-  stroke-width: 15;
-  filter: blur(2.4px);
+:is(.m-reduced, .m-paused) .h-loose {
+  animation: none !important;
 }
-.heart .h-lit {
-  stroke: #f0c698;
-  stroke-width: 4;
-}
-.t-soul .heart .h-lit {
-  stroke: #8d8177;
-}
-/* Lleno: el corazón de papel que faltaba. */
 .heart .h-fill {
   fill: url(#ht-red);
   stroke: #fff4e4;
@@ -396,21 +466,15 @@
   stroke-width: 3.4;
   stroke-linecap: round;
 }
-.heart .h-fill,
-.heart .h-scrib,
+.heart .h-scrib {
+  opacity: 0.5;
+}
 .heart .h-burst {
   opacity: 0;
-  transition: opacity 0.25s;
-}
-.heart[aria-pressed='true'] :is(.h-fill, .h-scrib) {
-  opacity: 1;
-}
-.heart[aria-pressed='true'] .h-scrib {
-  opacity: 0.5;
 }
 .heart[aria-pressed='true'] .h-burst {
   opacity: 1;
-  animation: hBurst 0.7s var(--ease-out) both;
+  animation: hBurst 0.7s var(--ease-out) 0.2s both;
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -428,11 +492,13 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .heart svg {
-    transition: scale 0.2s var(--ease-out);
+  .heart-row:hover .heart:not([aria-pressed='true'], :active) {
+    scale: 1.08;
   }
-  .heart:not([aria-pressed='true']):hover svg {
-    scale: 1.06;
+  /* Con el mouse encima (del corazón o de su letrero) se endereza y se asoma a su lugar: enseña qué va a pasar. */
+  .heart-row:hover .heart:not([aria-pressed='true']) .h-loose {
+    translate: 5px -5px;
+    rotate: 5deg;
   }
 }
 .heart-text {
@@ -457,6 +523,10 @@
   line-height: 1.25;
   text-wrap: balance;
   rotate: -2deg;
+}
+/* Picarle al letrero también deja el corazón. */
+.heart[aria-pressed='false'] + .heart-text .heart-label {
+  cursor: pointer;
 }
 /* Contador universal: se pide al servidor al acercarse al footer. Mientras llega, tres puntitos. */
 .heart-count {
@@ -1016,8 +1086,9 @@ p.tr-tab {
     width: var(--wt);
   }
   .ft-front,
+  .ft-edge,
   .ft-back > i,
-  .ft-cast > i {
+  .ft-cast > i::before {
     -webkit-mask-image: var(--mt);
     mask-image: var(--mt);
   }
