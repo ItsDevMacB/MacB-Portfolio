@@ -1,0 +1,239 @@
+/* ==========================================================================
+   El cielo pintado de Créditos y cómo se entra y se sale de él
+   Aquí van las dos versiones del fondo (la quieta, con imágenes, y la viva, con el lienzo), la entrada de las letras, el arranque dentro
+   de la nube y la capa que se abre encima de la home. El acomodo de lo que se lee está en sky.css, que se carga después y le dice por
+   pantalla hasta dónde llegan los créditos (--read) y la frase (--base).
+   ========================================================================== */
+
+/* ---------- El cielo quieto ---------- */
+.sky-still {
+  /* Lo que mide el banco de nubes completo: crece con la pantalla igual que en la versión viva (lib/sky/clouds.ts). */
+  --bank: max(89cqi + 142svh, 256svh);
+  /* Hasta dónde llega la frase, desde abajo: el mar de nubes se asoma por arriba de ella. */
+  --base: 148px;
+  /* Hasta dónde llegan los créditos, desde arriba, y cuánto queda ahí de las nubes. */
+  --read: calc(var(--k) * 146px);
+  --faint: 0.24;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* El azul hondo baja por lo menos hasta donde terminan los créditos: en una pantalla bajita el 28 % se queda a media lista. */
+  background: linear-gradient(
+    180deg,
+    var(--sky-top) max(28%, var(--read)),
+    var(--sky-haze) max(72%, var(--read) + 12svh),
+    var(--sky-low) max(94%, var(--read) + 24svh)
+  );
+}
+.sky-still::before,
+.sky-still::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-position:
+    calc(20.6cqi - var(--bank) * 0.0586) calc(38.6svh - var(--bank) * 0.0488),
+    calc(98.5cqi - var(--bank) * 0.121) calc(var(--bank) * -0.112),
+    var(--bank-x, 50%) calc(100% + var(--bank) * 0.0375 - max(0px, var(--base) - var(--bank) * 0.05));
+  background-size:
+    calc(var(--bank) * 0.1172) auto,
+    calc(var(--bank) * 0.242) auto,
+    var(--bank) auto;
+  mask: linear-gradient(180deg, rgb(0 0 0 / var(--faint)) var(--read), #000 calc(var(--read) + 9svh));
+  transition: opacity 0.6s;
+}
+.sky-still::before {
+  background-image:
+    url(../assets/macb/sky/still-tuft-day.avif), url(../assets/macb/sky/still-tuft-day.avif),
+    url(../assets/macb/sky/still-day.avif);
+}
+.sky-still::after {
+  background-image:
+    url(../assets/macb/sky/still-tuft-night.avif), url(../assets/macb/sky/still-tuft-night.avif),
+    url(../assets/macb/sky/still-night.avif);
+  opacity: 0;
+}
+.t-soul .sky-still::before {
+  opacity: 0;
+}
+.t-soul .sky-still::after {
+  opacity: 1;
+}
+
+/* Las mismas estrellas en toda la noche, en un mosaico; se apagan hacia las nubes. */
+.t-soul .sky-still {
+  --dot: transparent 1.4px;
+  background:
+    linear-gradient(180deg, transparent 40%, var(--sky-low) 92%),
+    radial-gradient(circle at 34px 152px, #e6eeff 0.5px, var(--dot)) 0 0 / 311px 263px,
+    radial-gradient(circle at 121px 201px, #b9c8f5 0.6px, var(--dot)) 0 0 / 283px 337px,
+    radial-gradient(circle at 243px 96px, #ffffff 0.7px, var(--dot)) 0 0 / 421px 373px,
+    radial-gradient(circle at 88px 124px, #93a5dd 0.5px, var(--dot)) 0 0 / 239px 181px,
+    radial-gradient(circle at 71px 39px, #dfe8ff 0.4px, var(--dot)) 0 0 / 197px 229px,
+    radial-gradient(circle at 60px 60px, #8b9dd6 0.5px, var(--dot)) 0 0 / 167px 149px,
+    linear-gradient(180deg, var(--sky-top) 54%, var(--sky-low));
+}
+
+/* ---------- Versión viva ---------- */
+.sky-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+.is-live .sky-view {
+  visibility: inherit;
+}
+.is-live :is(.sky-still, .sky-balloon, .sky-moon) {
+  visibility: hidden;
+}
+html:has(.sky.is-boot) {
+  overflow: hidden;
+}
+.sky-poke {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.sky-poke:active {
+  cursor: grabbing;
+}
+/* Las letras llegan con el globo, una tras otra, y se van todas juntas y más rápido. */
+.is-live :is(.sky-title, .sky-row, .sky-card, .sky-back, .sky-strip) {
+  opacity: 0;
+  transition:
+    opacity 0.24s ease-out,
+    translate 0.24s ease-out,
+    rotate 0.7s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+/* El aviso no sube: el lienzo lo pinta en su lugar definitivo. */
+.is-live :is(.sky-title, .sky-row) {
+  translate: 0 9px;
+}
+.is-live :is(.sky-back, .sky-strip) {
+  translate: 0 -34px;
+}
+.is-live.is-up :is(.sky-title, .sky-row, .sky-card, .sky-back, .sky-strip) {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 0.6s ease-out var(--wait, 0s),
+    translate 0.9s var(--ease-out) var(--wait, 0s),
+    rotate 0.7s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.is-live .sky-row {
+  --wait: calc(0.12s + var(--i) * 0.07s);
+}
+.is-live .sky-card {
+  --wait: 0.75s;
+}
+/* La frase se descubre de izquierda a derecha, al paso de quien la escribe. Cuando la pinta el lienzo (.is-ink), él la va escribiendo. */
+@property --write {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 130%;
+}
+.is-live:not(.is-ink) .sky-quote {
+  --write: 0%;
+  opacity: 0;
+  mask: linear-gradient(90deg, #000 calc(var(--write) - 26%), transparent var(--write));
+  transition:
+    opacity 0.24s ease-out,
+    --write 0s 0.24s;
+}
+.is-live.is-up:not(.is-ink) .sky-quote {
+  --write: 130%;
+  opacity: 1;
+  transition:
+    opacity 0.2s ease-out 0.45s,
+    --write 1.9s cubic-bezier(0.4, 0.1, 0.4, 1) 0.45s;
+}
+/* La firma se traza; la rúbrica está guardada al revés y empieza por la otra punta (--from). */
+.is-live:not(.is-ink) .sky-sign path {
+  stroke-dasharray: 1.02 2;
+  stroke-dashoffset: calc(var(--from) * 1.03);
+  opacity: 0;
+  transition:
+    opacity 0.2s ease-out,
+    stroke-dashoffset 0s 0.24s;
+}
+.is-live.is-up:not(.is-ink) .sky-sign path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    opacity 0.01s linear calc(1.2s + var(--n) * 0.24s),
+    stroke-dashoffset 0.55s cubic-bezier(0.45, 0.1, 0.4, 1) calc(1.2s + var(--n) * 0.24s);
+}
+
+/* ---------- Arranque: dentro de la nube ---------- */
+.sky.is-boot::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: var(--sky-cloud);
+  /* Si el código nunca llega, la nube se quita sola y queda la versión quieta. */
+  animation: skyClear 0.6s 6s forwards;
+}
+.sky.is-boot.is-ready::after {
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+  transition: opacity 0.35s;
+}
+@keyframes skyClear {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+/* ---------- El viaje desde la home (scripts/lib/sky/trip.ts) ----------
+   Créditos se abre en una capa encima de la home, que sigue debajo. Al salir, lo único que se ve en la capa es el globo pintado: con el
+   fundido, el de papel se vuelve pintura. */
+.sky-over {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  /* Lo mismo que FADE en trip.ts. */
+  transition:
+    opacity 0.32s,
+    visibility 0s 0.32s;
+}
+.sky-over.is-on {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.32s;
+}
+/* El lienzo tiene un hueco con la forma de la hoja: por ahí se ve caer la página de verdad. */
+.sky-over .sky.is-live {
+  background: none;
+}
+html:has(.sky-over.is-on) {
+  overflow: hidden;
+}
+/* Entre las nubes el lienzo ya tapa todo. Con un fondo liso detrás, el navegador lo sabe y deja de dibujar la home. */
+.sky-over.is-shut .sky.is-live {
+  background: var(--sky-top);
+}
+/* El globo de papel, mientras el pintado anda en el aire. */
+.foot-balloon.is-aloft .fb-float {
+  opacity: 0;
+  animation-play-state: paused;
+  transition: opacity 0.2s 0.1s;
+}

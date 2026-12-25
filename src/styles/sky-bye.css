@@ -1,0 +1,452 @@
+/* ==========================================================================
+   Créditos: el cierre (CreditsBody.astro, .sky-foot)
+   Como al final de una carta: las gracias a quien mira y la firma. De la firma está amarrado un globito de corazón, igual que el globo
+   grande de la mano del hombrecito: espera a medio inflar, y el toque lo infla (scripts/lib/sky/like.ts). Es el corazón del footer: si ya
+   se dio allá, aquí llega inflado (scripts/lib/hearts.ts). Va después de sky.css.
+   ========================================================================== */
+.sky-bye {
+  margin-left: auto;
+  padding: 4px 0;
+  text-align: right;
+  font-family: var(--ff-h);
+  font-variation-settings:
+    'INFM' 0,
+    'BNCE' 0;
+  font-weight: 540;
+  font-size: calc(var(--k) * 17px);
+  line-height: 1.35;
+  text-shadow: var(--outline);
+}
+.sky-bye p {
+  margin: 0;
+}
+.sky-bye span {
+  display: inline-block;
+}
+.sky-ask {
+  font-weight: 440;
+  font-size: calc(var(--k) * 16px);
+}
+/* Para quien escucha la página: el corazón ya se mandó. */
+.sky-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- La firma, y de ella el globito ---------- */
+.sky-sign {
+  position: relative;
+  flex: none;
+  width: clamp(84px, 6.4cqi, 116px);
+}
+.sky-sign > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: none;
+  stroke: var(--sky-pale);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1.5px var(--sky-deep)) drop-shadow(0 0 4px var(--sky-deep));
+}
+.is-ink .sky-sign > svg {
+  stroke: transparent;
+  filter: none;
+}
+.sky-heart {
+  /* El globito mide --heart de ancho; el hilo, --line. El nudo va amarrado a la punta de la B. */
+  --heart: max(calc(var(--k) * 52px), clamp(56px, 3.8cqi, 72px));
+  --line: calc(var(--heart) * 0.46);
+  --lean: 0deg;
+  position: absolute;
+  left: 83%;
+  bottom: calc(100% - 7px);
+  width: var(--heart);
+  height: calc(var(--heart) * 0.94 + var(--line));
+  margin-left: calc(var(--heart) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #4a1822;
+  font-family: var(--ff-h);
+  font-variation-settings:
+    'INFM' 40,
+    'BNCE' 10;
+  font-weight: 680;
+  font-size: calc(var(--k) * 16px);
+  line-height: 1;
+  cursor: pointer;
+  /* Todo se mece desde donde está amarrado. */
+  transform-origin: 50% 100%;
+  rotate: calc(var(--lean) - 5deg);
+  transition: rotate 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.sky-lift {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  transform-origin: 50% 96%;
+  /* Le falta aire: más chico y más abajo. */
+  translate: 0 calc(var(--line) * 0.36);
+  scale: 0.8;
+  transition:
+    translate 0.9s cubic-bezier(0.3, 1.5, 0.5, 1),
+    scale 0.3s var(--ease-out);
+}
+.sky-lift img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(-1px 2px 2px rgb(8 24 60 / 0.28));
+}
+.sky-lift .is-full {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+/* Los corazones que lleva, impresos en el látex. */
+.sky-lift::after {
+  content: attr(data-n);
+  position: absolute;
+  inset: 26% 0 auto;
+  text-align: center;
+}
+.sky-line {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--line) * 0.68);
+  height: calc(var(--line) + 3px);
+  margin-left: calc(var(--line) * -0.34);
+  overflow: visible;
+  fill: none;
+  stroke: var(--sky-pale);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1.5px var(--sky-deep));
+}
+.sky-line path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Ya dado: inflado, rojo y con el hilo tirante ---------- */
+.sky-heart[aria-pressed='true'] {
+  color: #ffffff;
+  text-shadow:
+    0 0 2px #7d1a2d,
+    0 0 4px #7d1a2d,
+    0 0 7px #7d1a2d;
+  rotate: var(--lean);
+}
+/* El número pasa a blanco cuando el látex ya está rojo. */
+.sky-heart[aria-pressed='true'] .sky-lift::after {
+  transition:
+    color 0.25s 0.45s,
+    text-shadow 0.25s 0.45s;
+}
+.sky-heart[aria-pressed='true'] .sky-lift {
+  translate: 0 0;
+  scale: 1;
+}
+.sky-heart[aria-pressed='true'] .is-full {
+  opacity: 1;
+  transition: opacity 0.75s cubic-bezier(0.5, 0, 0.8, 0.5);
+}
+.t-soul .sky-lift img {
+  filter: brightness(0.86) saturate(0.94) drop-shadow(-1px 2px 2px rgb(2 6 24 / 0.4));
+}
+@media (hover: hover) and (pointer: fine) {
+  .sky-heart:hover .sky-lift {
+    scale: 0.88;
+  }
+  .sky-heart[aria-pressed='true']:hover .sky-lift {
+    scale: 1.05;
+  }
+}
+.sky-heart:active .sky-lift {
+  scale: 0.75;
+}
+.sky-heart[aria-pressed='true']:active .sky-lift {
+  scale: 0.94;
+}
+.sky2.sky .sky-heart:focus-visible {
+  border-radius: 14px;
+  outline-color: var(--sky-pale);
+  box-shadow: 0 0 0 3px var(--sky-deep);
+}
+
+/* ---------- Con el cielo vivo ---------- */
+.is-live .sky-heart {
+  opacity: 0;
+  transition:
+    opacity 0.24s ease-out,
+    rotate 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+/* Llega al final, cuando la firma ya está escrita. */
+.is-live.is-up .sky-heart {
+  opacity: 1;
+  transition:
+    opacity 0.5s ease-out 3.4s,
+    rotate 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.is-live:not(.is-calm) .sky-heart {
+  animation: skySway 6.5s ease-in-out infinite alternate;
+}
+@keyframes skySway {
+  from {
+    transform: rotate(-3.4deg);
+  }
+  to {
+    transform: rotate(4.2deg);
+  }
+}
+/* Mientras nadie lo infla, cada rato hace por inflarse solo. */
+.is-live:not(.is-calm) .sky-heart[aria-pressed='false'] .sky-lift > img {
+  transform-origin: 50% 96%;
+  animation: skyPuff 6s ease-in-out infinite;
+}
+@keyframes skyPuff {
+  0%,
+  76%,
+  100% {
+    transform: none;
+  }
+  82% {
+    transform: scale(1.09);
+  }
+  86% {
+    transform: scale(1.03);
+  }
+  92% {
+    transform: scale(1.13);
+  }
+}
+.sky-bit {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- Donde no sobra lugar ---------- */
+@container sky (max-width: 70em) {
+  .sky-ask {
+    display: none;
+  }
+  .sky-bye {
+    max-width: 14em;
+  }
+}
+/* Celular: las gracias van arriba del aviso, y el globito queda junto a ellas. */
+@container sky (max-width: 34.95em) {
+  .sky-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+    padding-top: 4px;
+  }
+  .sky-bye {
+    display: grid;
+    align-content: center;
+    grid-area: 1 / 1;
+    max-width: none;
+    /* Arriba de la firma tiene que caber el globito sin pisar la frase. */
+    min-height: calc(var(--k) * 68px);
+    margin: 0;
+    text-align: left;
+  }
+  .sky-card {
+    grid-area: 2 / 1;
+  }
+  .sky-sign {
+    grid-area: 2 / 2;
+    width: 72px;
+    margin-right: 6px;
+  }
+  /* La firma está casi en la orilla: el globito se ladea hacia adentro. */
+  .sky-heart {
+    --lean: -7deg;
+  }
+}
+@container sky (max-width: 23.7em) {
+  .sky-sign {
+    width: 66px;
+  }
+  /* Con «Imagen © sus dueños» basta; la frase completa sigue en «Saber más». */
+  .sky-all {
+    display: none;
+  }
+}
+
+/* Acostado y bajo: un solo renglón abajo (aviso corto, gracias, corazón y firma), sin nada flotando sobre la frase. */
+@media (max-height: 560px) and (min-width: 560px) and (orientation: landscape) {
+  .sky2.sky .sky-all {
+    display: none;
+  }
+}
+@media (max-height: 400px) and (min-width: 560px) and (orientation: landscape) {
+  .sky2.sky .sky-foot {
+    align-items: center;
+    gap: 10px;
+  }
+  .sky2.sky .sky-bye {
+    max-width: none;
+    margin-inline: auto 0;
+    padding: 0;
+    line-height: 1.2;
+  }
+  .sky2.sky .sky-sign {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 58px;
+    margin-left: 40px;
+  }
+  .sky2.sky .sky-heart {
+    --heart: 40px;
+    --line: 12px;
+    --lean: -9deg;
+    left: -22px;
+    bottom: -2px;
+  }
+}
+
+/* Las dos pantallas más chicas (320 × 480 de pie y 568 × 320 acostado): todo un poco más junto, para que no haya scroll. */
+@media (max-height: 500px) and (max-width: 340px) {
+  .sky2.sky .sky-page {
+    grid-template-rows: auto auto auto minmax(48px, 1fr) auto auto;
+  }
+  .sky2.sky .sky-back {
+    margin-top: 6px;
+  }
+  .sky2.sky .sky-room {
+    margin: 2px 0;
+  }
+  .sky2.sky .sky-quote {
+    font-size: max(var(--kb), 17px);
+    line-height: 1.15;
+  }
+  .sky2.sky .sky-quote cite {
+    font-size: var(--kb);
+  }
+  .sky2.sky .sky-bye {
+    min-height: 48px;
+    line-height: 1.2;
+  }
+  .sky2.sky .sky-heart {
+    --heart: 40px;
+    --line: 12px;
+  }
+  .sky2.sky .sky-foot {
+    padding-bottom: 6px;
+  }
+}
+@media (max-height: 340px) and (min-width: 560px) and (orientation: landscape) {
+  .sky2.sky .sky-page {
+    grid-template-rows: auto auto minmax(62px, 1fr) auto auto;
+  }
+  .sky2.sky .sky-foot {
+    padding-bottom: 4px;
+  }
+}
+
+/* El disco de la música (scripts/lib/sky/music.ts), junto al nombre del álbum. Gira mientras suena. */
+.sky-disc {
+  position: relative;
+  display: inline-block;
+  width: max(calc(var(--k) * 22px), 1.3em);
+  aspect-ratio: 1;
+  margin: 0 0 0 0.4em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+  vertical-align: -0.28em;
+  cursor: pointer;
+  text-shadow: none;
+}
+/* Para el dedo, más grande que el disco. */
+.sky-disc::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+}
+.sky-disc svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  filter: drop-shadow(-0.6px 1px 1px rgb(8 16 44 / 0.45));
+  transition: scale 160ms ease-out;
+}
+.sky-disc:active svg {
+  scale: 0.92;
+}
+.sky-vinyl {
+  transform-origin: 16px 16px;
+}
+.d-wax {
+  fill: #15131c;
+}
+.d-groove {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.5;
+  opacity: 0.14;
+}
+.d-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.45;
+}
+.d-label {
+  fill: #f4ead4;
+}
+.d-play {
+  fill: #15131c;
+}
+.d-hole {
+  fill: #f4ead4;
+  opacity: 0;
+}
+/* Sonando: la etiqueta se pone roja, el triángulo se vuelve el agujero del disco y da vueltas. */
+.sky-disc[aria-pressed='true'] .d-label {
+  fill: #c0303f;
+}
+.sky-disc[aria-pressed='true'] .d-play {
+  opacity: 0;
+}
+.sky-disc[aria-pressed='true'] .d-hole {
+  opacity: 1;
+}
+.sky-disc[aria-pressed='true'] .sky-vinyl {
+  animation: skySpin 1.8s linear infinite;
+}
+.is-calm .sky-disc[aria-pressed='true'] .sky-vinyl {
+  animation: none;
+}
+@keyframes skySpin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (forced-colors: active) {
+  .d-wax {
+    fill: CanvasText;
+  }
+  .d-label {
+    fill: Canvas;
+  }
+  .d-play {
+    fill: CanvasText;
+  }
+}
