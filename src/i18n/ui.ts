@@ -137,7 +137,7 @@ const es = {
     foodSr: 'Me encantan el ramen, el sushi, el mole de olla, los sopes, la lasaña y los tacos.',
     photoAlt: 'Retrato de Brandon Martinez hecho con recortes de papel',
     portraitBtn: 'Cambiar las tintas del retrato',
-    portraitHint: 'Click!',
+    portraitHint: 'Clic!',
     // Testimonios (Testimonials.astro + testimonials.css): Omar = hoja de manga, Mauricio = la etiqueta de su lata, Carlos = su consola.
     q1: 'Una persona capaz y que trabaja con profesionalidad, además de ser alguien muy creativo… y **buen líder**.',
     q2: 'Te tomas el tiempo suficiente para **planear** lo que realizarás, sueles tener ideas muy buenas y eres bueno con el diseño.',
