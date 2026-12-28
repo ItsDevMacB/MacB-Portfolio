@@ -377,7 +377,7 @@ const es = {
   privacy: {
     title: 'Aviso de privacidad — MacB',
     description:
-      'Aviso de privacidad de itsmacb.dev: qué datos se tratan, para qué, quién interviene, cuánto tiempo se guardan y cómo ejercer tus derechos. Sin cookies.',
+      'Aviso de privacidad de macb-portfolio.itsmacb-dev.workers.dev: qué datos se tratan, para qué, quién interviene, cuánto tiempo se guardan y cómo ejercer tus derechos. Sin cookies.',
     back: 'volver',
     langGroup: 'Idioma',
     themeLabel: 'Cambiar tema',
@@ -403,7 +403,7 @@ const es = {
         id: 'responsable',
         h: 'Quién es el responsable',
         blocks: [
-          'Brandon Martinez («MacB»), desarrollador front-end con domicilio en San Francisco Ocotlán, municipio de Coronango, Puebla, México, es el responsable de los datos personales que se tratan en itsmacb.dev. Para cualquier asunto relacionado con este aviso, escríbeme a {mail}.',
+          'Brandon Martinez («MacB»), desarrollador front-end con domicilio en San Francisco Ocotlán, municipio de Coronango, Puebla, México, es el responsable de los datos personales que se tratan en macb-portfolio.itsmacb-dev.workers.dev. Para cualquier asunto relacionado con este aviso, escríbeme a {mail}.',
         ],
       },
       {
@@ -935,7 +935,7 @@ const en: UI = {
   privacy: {
     title: 'Privacy notice — MacB',
     description:
-      'Privacy notice for itsmacb.dev: what data is processed, why, who else is involved, how long it is kept and how to exercise your rights. No cookies.',
+      'Privacy notice for macb-portfolio.itsmacb-dev.workers.dev: what data is processed, why, who else is involved, how long it is kept and how to exercise your rights. No cookies.',
     back: 'back',
     langGroup: 'Language',
     themeLabel: 'Switch theme',
@@ -961,7 +961,7 @@ const en: UI = {
         id: 'controller',
         h: 'Who is responsible',
         blocks: [
-          'Brandon Martinez (“MacB”), a front-end developer based in San Francisco Ocotlán, Coronango, Puebla, Mexico, is the controller of the personal data processed on itsmacb.dev. For anything related to this notice, write to {mail}.',
+          'Brandon Martinez (“MacB”), a front-end developer based in San Francisco Ocotlán, Coronango, Puebla, Mexico, is the controller of the personal data processed on macb-portfolio.itsmacb-dev.workers.dev. For anything related to this notice, write to {mail}.',
         ],
       },
       {

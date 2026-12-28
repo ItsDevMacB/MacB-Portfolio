@@ -694,7 +694,7 @@ const GLOSSARY: [string, string][] = [
   ['?ref=', 'Agrega ?ref=cv (o ?ref=linkedin-perfil, etc.) a tus enlaces y aparecerán como «Campaña o enlace marcado».'],
   ['p75', 'El valor por debajo del cual queda el 75 % de las visitas. Es lo que Google usa para calificar la velocidad.'],
   ['Clic de frustración', 'Tres clics rápidos en el mismo punto sobre algo que no es un botón ni un enlace.'],
-  ['Tus visitas', 'No cuentan en los navegadores donde abriste itsmacb.dev/?yo=1 (con ?yo=0 vuelven a contar).'],
+  ['Tus visitas', 'No cuentan en los navegadores donde abriste macb-portfolio.itsmacb-dev.workers.dev/?yo=1 (con ?yo=0 vuelven a contar).'],
   ['Retraso', 'Los datos tardan alrededor de un minuto en aparecer. Se borran solos a los 3 meses.'],
 ];
 
@@ -735,7 +735,7 @@ export async function panel(request: Request, env: PanelEnv): Promise<Response> 
   const now = new Date().toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Mexico_City' });
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Panel · MacB</title><style>${CSS}</style></head><body><div class="wrap">
-<header><h1>Panel de MacB<small>Cómo usan itsmacb.dev en ${esc(rangeName)} · actualizado ${esc(now)}</small></h1><nav aria-label="Rango de días">${nav}</nav></header>
+<header><h1>Panel de MacB<small>Cómo usan macb-portfolio.itsmacb-dev.workers.dev en ${esc(rangeName)} · actualizado ${esc(now)}</small></h1><nav aria-label="Rango de días">${nav}</nav></header>
 ${banner}<div class="kpis">${top.html}</div>${body}
 <details><summary>¿Qué significa cada término?</summary><dl>${GLOSSARY.map(([t, d]) => `<dt>${esc(t)}</dt><dd>${esc(d)}</dd>`).join('')}</dl></details>
 <footer>Datos anónimos de Workers Analytics Engine, sin cookies. A mucho volumen Cloudflare muestrea (los números se vuelven estimaciones). Se guardan 3 meses.</footer>

@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 // https://astro.build/config
 export default defineConfig({
   // Dominio de producción: con él el Layout agrega las etiquetas hreflang entre /es y /en.
-  site: 'https://itsmacb.dev',
+  site: 'https://macb-portfolio.itsmacb-dev.workers.dev',
 
   // Español en la raíz (/), inglés bajo /en/. Textos en src/i18n/ui.ts, rutas en src/i18n/utils.ts.
   i18n: {
@@ -30,7 +30,7 @@ export default defineConfig({
     server: {
       proxy: {
         '/api/hearts': {
-          target: 'https://itsmacb.dev',
+          target: 'https://macb-portfolio.itsmacb-dev.workers.dev',
           changeOrigin: true,
           bypass: (req) => (req.method === 'GET' ? undefined : false),
         },

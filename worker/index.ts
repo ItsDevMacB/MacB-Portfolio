@@ -29,7 +29,7 @@ interface Env extends PanelEnv {
 const DAY = 24 * 60 * 60 * 1000;
 const BURST_WINDOW = 60 * 1000;
 const BURST_MAX = 6;
-const ALLOWED_ORIGINS = new Set(['https://itsmacb.dev', 'https://www.itsmacb.dev']);
+const ALLOWED_ORIGINS = new Set(['https://macb-portfolio.itsmacb-dev.workers.dev']);
 /** En `wrangler dev` el propio Worker corre en localhost: solo ahí se acepta un origen local. */
 const allowedOrigin = (origin: string, self: URL) =>
   ALLOWED_ORIGINS.has(origin) || (self.hostname === 'localhost' && origin === self.origin);
