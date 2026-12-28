@@ -4,7 +4,7 @@
 //   que les agrega país, región y red, y los guarda 3 meses en Workers Analytics Engine.
 // - Nada se guarda en el equipo para rastrear: el id de cada página cargada vive solo en memoria.
 // - No mide si el navegador manda Global Privacy Control o Do Not Track, si la persona lo apagó en
-//   /privacidad/ (`macb:noTrack`), en navegadores automatizados ni fuera de itsmacb.dev.
+//   /privacidad/ (`macb:noTrack`), en navegadores automatizados ni fuera del sitio publicado.
 //   `?yo=1` apaga la medición en el navegador de Mac; `?yo=0` la vuelve a encender.
 // - `localStorage['macb:trackDebug']=true` imprime los lotes en la consola en vez de mandarlos (sirve en local).
 import { loadPrefs, loadTheme } from './prefs';
@@ -15,7 +15,7 @@ type Ev = [type: string, zone: string, target: string, detail: string, value: nu
 const ENDPOINT = '/api/e';
 const MAX_QUEUE = 25;
 const FLUSH_MS = 15000;
-const PROD = /(^|\.)itsmacb\.dev$/.test(location.hostname);
+const PROD = location.hostname === 'macb-portfolio.itsmacb-dev.workers.dev';
 
 const nav = navigator as Navigator & { globalPrivacyControl?: boolean; webdriver?: boolean };
 
@@ -124,14 +124,16 @@ function flushNow() {
   }
   const blob = new Blob([body], { type: 'text/plain' });
   if (!navigator.sendBeacon?.(ENDPOINT, blob)) {
-    fetch(ENDPOINT, { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(() => {});
+    fetch(ENDPOINT, { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(
+      () => {},
+    );
   }
 }
 
 // ------------------------------------------------------------------ Zonas: en qué parte de la página pasó
 /** Nombre estable (igual en ES y EN): data-zone, o la clase de la sección / nav / diálogo más cercano. */
 function zoneOf(node: Node | null): string {
-  let el = node instanceof Element ? node : node?.parentElement ?? null;
+  let el = node instanceof Element ? node : (node?.parentElement ?? null);
   let section = '';
   while (el && el !== document.body) {
     if (el instanceof HTMLElement && el.dataset.zone) return el.dataset.zone;
@@ -152,7 +154,10 @@ function targetOf(el: Element): string {
     try {
       const u = new URL(el.href);
       if (u.hostname !== location.hostname) return 'out:' + u.hostname.replace(/^www\./, '');
-      return (u.pathname === location.pathname ? '' : u.pathname) + (u.hash || (u.pathname === location.pathname ? '#top' : ''));
+      return (
+        (u.pathname === location.pathname ? '' : u.pathname) +
+        (u.hash || (u.pathname === location.pathname ? '#top' : ''))
+      );
     } catch {
       return 'link';
     }
@@ -160,7 +165,9 @@ function targetOf(el: Element): string {
   const h = el as HTMLElement;
   const key = h.dataset?.act || h.id || h.getAttribute('aria-controls') || '';
   const name = clip(h.getAttribute('aria-label') || h.textContent, 30);
-  return [el.tagName.toLowerCase() + (h.classList?.[0] ? '.' + h.classList[0] : ''), key, name].filter(Boolean).join(' ');
+  return [el.tagName.toLowerCase() + (h.classList?.[0] ? '.' + h.classList[0] : ''), key, name]
+    .filter(Boolean)
+    .join(' ');
 }
 
 // ------------------------------------------------------------------ Clics, clics de frustración y copias
@@ -174,7 +181,8 @@ function onClick(e: MouseEvent) {
     const target = targetOf(el);
     // El estado nuevo (switch, toggle, acordeón) se lee después de que la página reaccione al clic.
     window.setTimeout(() => {
-      const st = el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed') ?? el.getAttribute('aria-expanded') ?? '';
+      const st =
+        el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed') ?? el.getAttribute('aria-expanded') ?? '';
       push('click', zone, target, st);
     }, 0);
     return;
@@ -186,7 +194,12 @@ function onClick(e: MouseEvent) {
     rage.t = now;
     if (rage.n === 3) {
       const t = e.target as Element;
-      push('rage', zoneOf(t), t.tagName.toLowerCase() + (t.classList?.[0] ? '.' + t.classList[0] : ''), clip(t.textContent, 40));
+      push(
+        'rage',
+        zoneOf(t),
+        t.tagName.toLowerCase() + (t.classList?.[0] ? '.' + t.classList[0] : ''),
+        clip(t.textContent, 40),
+      );
     }
   } else rage = { x: e.clientX, y: e.clientY, t: now, n: 1 };
 }
@@ -227,7 +240,9 @@ const milestones = [25, 50, 75, 90, 100];
 let sentDepth = 0;
 
 function watchSections() {
-  const els = document.querySelectorAll('#main > section, #main > article, #main section[data-zone], footer, [data-zone]');
+  const els = document.querySelectorAll(
+    '#main > section, #main > article, #main section[data-zone], footer, [data-zone]',
+  );
   if (!els.length || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver(
     (entries) => {
@@ -347,7 +362,9 @@ function start() {
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   window.addEventListener('macb:save', onSave);
   window.addEventListener('error', (e) => onError(e.message, `${e.filename}:${e.lineno}`));
-  window.addEventListener('unhandledrejection', (e) => onError(String((e.reason as Error)?.message ?? e.reason), 'promise'));
+  window.addEventListener('unhandledrejection', (e) =>
+    onError(String((e.reason as Error)?.message ?? e.reason), 'promise'),
+  );
   if (!watching) watchSections();
   watchVitals();
   document.addEventListener('visibilitychange', () => {
