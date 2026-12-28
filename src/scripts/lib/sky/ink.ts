@@ -2,21 +2,13 @@
 // cada letra sabe qué nube tiene detrás y cambia de color con ella. El texto de la página sigue en su lugar, transparente: es el que se
 // lee en voz alta, se selecciona y se toca. Lo que lleva tinta se marca con data-ink="cuándo empieza y cuánto tarda", en segundos.
 import { SIGNATURE } from '../../../data/logo';
+import { fontOf, runsOf, type Run } from '../runs';
 import { WRITING } from './shaders';
 
 export interface InkSheet {
   canvas: HTMLCanvasElement;
   /** Renglón del lienzo en el que empieza, en pixeles de la pantalla. */
   top: number;
-}
-
-/** Un pedazo de texto que cabe en un renglón, tal como lo acomodó la página. */
-interface Run {
-  text: string;
-  left: number;
-  right: number;
-  top: number;
-  holder: Element;
 }
 
 type Pen = CanvasRenderingContext2D;
@@ -41,44 +33,19 @@ function spanOf(el: Element): Span {
   return [start, seconds];
 }
 
-/** Recorre las letras y las junta por renglón. Los espacios que la página no pinta no miden nada y se saltan. */
-function runsOf(el: Element): Run[] {
-  const runs: Run[] = [];
-  const range = document.createRange();
-  const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  while (texts.nextNode()) {
-    const node = texts.currentNode as Text;
-    const holder = node.parentElement ?? el;
-    let line: Run | null = null;
-    for (let i = 0; i < node.length; i += 1) {
-      range.setStart(node, i);
-      range.setEnd(node, i + 1);
-      const box = range.getClientRects()[0];
-      if (!box?.width) continue;
-      if (!line || Math.abs(line.top - box.top) > 2) {
-        line = { text: '', left: box.left, right: box.right, top: box.top, holder };
-        runs.push(line);
-      }
-      line.text += /\s/.test(node.data[i]) ? ' ' : node.data[i];
-      line.right = box.right;
-    }
-  }
-  return runs;
-}
-
 function write(pen: Pen, el: Element, runs: readonly Run[], dpr: number): void {
   const [start, seconds] = spanOf(el);
   const total = runs.reduce((sum, run) => sum + run.right - run.left, 0);
   let done = 0;
   for (const { text, left, right, top, holder } of runs) {
-    const { fontStyle, fontWeight, fontSize, fontFamily } = getComputedStyle(holder);
-    const isFine = parseFloat(fontSize) < BIG;
+    const { font, size } = fontOf(holder);
+    const isFine = size < BIG;
     const width = right - left;
     const ink = pen.createLinearGradient(0, 0, width, 0);
     ink.addColorStop(0, tone(start + (seconds * done) / total, isFine));
     done += width;
     ink.addColorStop(1, tone(start + (seconds * done) / total, isFine));
-    pen.font = `${fontStyle} ${fontWeight} ${fontSize} ${fontFamily}`;
+    pen.font = font;
     pen.fillStyle = ink;
     const { width: drawn, fontBoundingBoxAscent } = pen.measureText(text);
     const base = top + Math.round(fontBoundingBoxAscent);

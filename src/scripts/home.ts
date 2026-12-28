@@ -25,10 +25,8 @@ import {
   type Prefs,
   type Theme,
 } from './lib/prefs';
-import { bindAnchors, smooth } from './lib/smooth';
-import { guardViewTransitions, handoff } from './lib/corner-handoff';
+import { bindAnchors, goToAnchor, smooth } from './lib/smooth';
 import { privacyReturn } from './lib/privacy-return';
-import { createPeel } from './lib/peel';
 import { initSplash } from './lib/splash/splash';
 import { createEraser } from './lib/eraser';
 import type { Ask } from './lib/faq/ask';
@@ -36,7 +34,9 @@ import { hearts } from './lib/hearts';
 import { impact, playSticker } from './lib/sticker-fx';
 import { load, save, session } from './lib/storage';
 import { hideSignature, writeSignature } from './lib/signature';
-import { openDoor } from './lib/sky/door';
+import type { Home } from './lib/door';
+import { openCornerDoor } from './lib/corner/door';
+import { openSkyDoor } from './lib/sky/door';
 import { bookFits, deskShown, REST } from './lib/work/fit';
 
 gsap.registerPlugin(ScrollTrigger, DrawSVGPlugin);
@@ -911,24 +911,6 @@ function initHome(root: HTMLElement) {
     ]);
   }
 
-  /** Llega de Mi rincón sin bfcache: la capa ya cubre (is-uncorner); se baja al footer y la hoja se acuesta. */
-  function arriveFromCorner() {
-    const back = handoff.takeBack();
-    if (!root.classList.contains('is-uncorner')) return;
-    if (!back || !peel || !moves(state.prefs)) {
-      root.classList.remove('is-uncorner');
-      return;
-    }
-    // La capa ya cubre. Cuando la página termina de medirse se baja al fondo: la esquina de la hoja tiene que quedar
-    // en la esquina de la pantalla.
-    void laidOut().then(() => {
-      ScrollTrigger.refresh();
-      // Nativo: Lenis se entera por el evento de scroll (su límite puede estar desactualizado).
-      window.scrollTo(0, document.documentElement.scrollHeight);
-      return peel.lay();
-    });
-  }
-
   // Ida y vuelta a Privacidad: «Volver» regresa al mismo punto del footer (lib/privacy-return.ts).
   const PRIVACY_PATH = /\/(privacidad|privacy)\/?$/;
   const privacyLinks = $$<HTMLAnchorElement>('a[href]').filter(
@@ -1537,77 +1519,37 @@ function initHome(root: HTMLElement) {
     else show(false);
   }
 
-  // ---------------------------------------------------------------- Globo del footer: subir al cielo (Créditos)
-  // La página cae como una hoja y Créditos se abre encima, sin recargar (lib/sky/trip.ts). Lo que se cambie allá arriba se pone acá.
-  const footBalloon = $<HTMLAnchorElement>('a.foot-balloon');
-  if (footBalloon) {
-    const packTrip = openDoor({
-      root,
-      balloon: footBalloon,
-      mood: () => ({ theme: state.theme, isCalm: !moves(state.prefs) }),
-      hold: (isHeld) => (isHeld ? smooth.stop() : smooth.start()),
-      wear({ theme, isCalm }) {
-        if (theme !== state.theme) {
-          state.theme = theme;
-          applyTheme(root, theme);
-          syncTheme();
-        }
-        if (isCalm === moves(state.prefs)) setPrefs({ motion: isCalm ? 'paused' : 'full' });
-      },
-      refit: () => ScrollTrigger.refresh(),
-    });
-    whenNear(footBalloon, packTrip);
-  }
-
-  // ---------------------------------------------------------------- «Mi rincón»: levantar la esquina del footer
-  // Clic normal con movimiento completo: la hoja se despega por completo (scripts/lib/peel.ts), debajo queda el
-  // escritorio armado y entonces se navega; Mi rincón arranca con ese mismo cuadro. Sin movimiento, con teclas o clic
-  // medio, el enlace funciona como siempre. «Atrás» desde Mi rincón: del bfcache la home vuelve con la capa cubriendo
-  // y la hoja se acuesta; sin bfcache, Mi rincón deja `corner-back` y la home arranca cubierta (is-uncorner).
-  const cornerLink = $<HTMLAnchorElement>('a.corner-link');
-  const peel = cornerLink ? createPeel(root, cornerLink) : null;
-  if (cornerLink && peel) {
-    guardViewTransitions(new URL(cornerLink.href, location.href).pathname);
-    cornerLink.addEventListener('click', (e) => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (!moves(state.prefs) || state.phase !== 'hero') {
-        // Sin despegue: igual la home queda en el historial para que «volver» use history.back().
-        handoff.markHome();
-        return;
+  // ---------------------------------------------------------------- Las puertas del footer: Créditos y Mi rincón
+  // Se abren encima de la página, sin recargar: con el globo se sube al cielo (lib/sky/trip.ts) y al levantar la esquina aparece el
+  // escritorio de Mac (lib/corner/trip.ts). Lo que se cambie allá se pone acá.
+  const lent: Home = {
+    root,
+    mood: () => ({ theme: state.theme, isCalm: !moves(state.prefs) }),
+    hold: (isHeld) => (isHeld ? smooth.stop() : smooth.start()),
+    wear({ theme, isCalm }) {
+      // Aunque el tema sea el mismo, el color de la barra del navegador allá era otro.
+      applyTheme(root, theme);
+      if (theme !== state.theme) {
+        state.theme = theme;
+        syncTheme();
       }
-      e.preventDefault();
-      peel.lift(() => {
-        handoff.markArrival();
-        location.assign(cornerLink.href);
-      });
-    });
-    // Cuando el footer se acerca (~1 pantalla) la escena de abajo se rinde oculta y se precarga la ruta.
-    const foot = $('.foot');
-    if (foot && moves(state.prefs) && 'IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
-        (entries) => {
-          if (!entries.some((en) => en.isIntersecting)) return;
-          io.disconnect();
-          peel.warm();
-        },
-        { rootMargin: '0px 0px 100% 0px' },
-      );
-      io.observe(foot);
-    }
-    window.addEventListener('pageshow', (e) => {
-      if (!e.persisted) return;
-      // Volvió del bfcache tal como se fue: la marca `corner-back` que haya dejado Mi rincón ya no hace falta.
-      handoff.takeBack();
-      if (peel.covering) void peel.lay();
-    });
-    // Gancho de depuración: /?pkseek=0.5 congela el despegue a mitad de camino (capturas y revisión de cuadros).
-    const seek = new URLSearchParams(location.search).get('pkseek');
-    if (seek != null)
-      window.setTimeout(() => {
-        smooth.scrollTo(document.documentElement.scrollHeight, true);
-        peel.seek(Number(seek) || 0);
-      }, 1200);
-  }
+      if (isCalm === moves(state.prefs)) setPrefs({ motion: isCalm ? 'paused' : 'full' });
+    },
+    refit: () => ScrollTrigger.refresh(),
+    toEnd: () =>
+      new Promise((done) => {
+        const end = document.documentElement.scrollHeight - window.innerHeight;
+        if (end - window.scrollY < 2) return done();
+        smooth.scrollTo(end, false, { duration: 0.35, easing: gsap.parseEase('power2.inOut'), done });
+        // Si la persona mueve la rueda a medio camino, Lenis no avisa.
+        window.setTimeout(done, 500);
+      }),
+    goTo: (hash) => goToAnchor(hash.slice(1)),
+  };
+  const footBalloon = $<HTMLAnchorElement>('a.foot-balloon');
+  if (footBalloon) whenNear(footBalloon, openSkyDoor(lent, footBalloon));
+  const footCorner = $<HTMLAnchorElement>('a.corner-link');
+  if (footCorner) whenNear(footCorner, openCornerDoor(lent, footCorner));
 
   // ---------------------------------------------------------------- Corazón (contador universal)
   // La cuenta y si ya se dio están en lib/hearts.ts, que comparte con Créditos; aquí va cómo se ve en el footer.
@@ -1977,6 +1919,5 @@ function initHome(root: HTMLElement) {
   setupMotion();
   if (splash) splash.load();
   else heroShown(false);
-  arriveFromCorner();
   arriveFromPrivacy();
 }

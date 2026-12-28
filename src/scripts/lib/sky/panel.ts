@@ -1,5 +1,5 @@
-// Lo que funciona igual en las dos versiones del cielo: tema, menú de accesibilidad, pausar el movimiento y cambiar de idioma en el
-// mismo lugar, sin recargar.
+// La barra de Créditos y de Mi rincón, que funciona igual en su versión viva y en la quieta: tema, menú de accesibilidad, pausar el
+// movimiento y cambiar de idioma en el mismo lugar, sin recargar.
 import { isPlainClick } from '../plain-click';
 import { applyTheme, loadPrefs, savePrefs, saveTheme, type Theme } from '../prefs';
 
@@ -21,17 +21,23 @@ export interface PanelHost {
   onCalm: (isCalm: boolean) => void;
   /** Los textos ya están en el otro idioma. */
   onWords: () => void;
-  /** Botones de la escena: volver, la mascota y el corazón. */
+  /** Botones de la escena: volver, la mascota, el corazón… */
   onAct: (act: string, e: MouseEvent) => void;
 }
 
-const COLORS: Readonly<Record<Theme, string>> = { mind: '#2E5CA1', soul: '#06091D' };
-/** Lo que cambia de un idioma a otro, además del texto. */
-const WORDS = ['aria-label', 'href', 'aria-current', 'data-from-mind', 'data-from-soul', 'data-t'] as const;
+/** Color de la barra del navegador en cada tema. */
+export type Tint = Readonly<Record<Theme, string>>;
 
-/** La barra del navegador se pinta como el cielo. */
-export function tintBrowser(theme: Theme): void {
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', COLORS[theme]);
+const SKY: Tint = { mind: '#2E5CA1', soul: '#06091D' };
+/** Lo que cambia de un idioma a otro, además del texto. */
+const WORDS = [
+  ...['aria-label', 'href', 'aria-current', 'alt', 'title', 'id', 'aria-controls', 'aria-labelledby'],
+  ...['data-from-mind', 'data-from-soul', 'data-t'],
+] as const;
+
+/** La barra del navegador se pinta como lo que hay hasta arriba de la página. */
+export function tintBrowser(theme: Theme, tint = SKY): void {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tint[theme]);
 }
 
 /** Las dos versiones salen de la misma plantilla, así que se recorren a la par y solo se cambian las palabras. */
@@ -41,7 +47,7 @@ function translate(from: Node, to: Node): void {
     return;
   }
   if (!(from instanceof Element) || !(to instanceof Element)) return;
-  if (from.childNodes.length !== to.childNodes.length) throw new Error('Las dos versiones de Créditos no coinciden');
+  if (from.childNodes.length !== to.childNodes.length) throw new Error('Las dos versiones de la página no coinciden');
   for (const name of WORDS) {
     const value = from.getAttribute(name);
     if (value === null) to.removeAttribute(name);
@@ -57,10 +63,10 @@ export async function bring(href: string): Promise<Document> {
   return new DOMParser().parseFromString(await file.text(), 'text/html');
 }
 
-async function speak(page: HTMLElement, link: HTMLAnchorElement): Promise<void> {
+async function speak(page: HTMLElement, sel: string, link: HTMLAnchorElement): Promise<void> {
   const other = await bring(link.href);
-  const next = other.querySelector('.sky-page');
-  if (!next) throw new Error('La otra versión no trae los créditos');
+  const next = other.querySelector(sel);
+  if (!next) throw new Error(`La otra versión no trae ${sel}`);
   const { href, hreflang } = link;
   translate(document.importNode(next, true), page);
   document.documentElement.lang = hreflang;
@@ -68,10 +74,11 @@ async function speak(page: HTMLElement, link: HTMLAnchorElement): Promise<void> 
   history.replaceState(history.state, '', href);
 }
 
-export function bindPanel(root: HTMLElement, start: Mood, host: PanelHost): Panel {
+/** `sel` = lo que se traduce al cambiar de idioma. */
+export function bindPanel(root: HTMLElement, start: Mood, host: PanelHost, sel = '.sky-page'): Panel {
   const $ = <E extends Element = HTMLElement>(sel: string) => root.querySelector<E>(sel);
-  const page = $('.sky-page');
-  const pop = $('#sky-pop');
+  const page = $(sel);
+  const pop = $('.pg-pop');
   const popBtn = $('[data-act="pop"]');
   const card = $<HTMLDetailsElement>('.sky-card');
   const icon = $('[data-act="theme"]');
@@ -110,7 +117,7 @@ export function bindPanel(root: HTMLElement, start: Mood, host: PanelHost): Pane
     if (!page || !isPlainClick(e)) return;
     e.preventDefault();
     if (link.hasAttribute('aria-current')) return;
-    speak(page, link).then(
+    speak(page, sel, link).then(
       () => {
         sync();
         host.onWords();
@@ -136,7 +143,7 @@ export function bindPanel(root: HTMLElement, start: Mood, host: PanelHost): Pane
 
   root.addEventListener('click', (e) => {
     const target = e.target as Element;
-    if (!target.closest('#sky-pop, [data-act="pop"]')) setPop(false);
+    if (!target.closest('.pg-pop, [data-act="pop"]')) setPop(false);
     if (card?.open && !target.closest('.sky-card')) card.open = false;
     const lang = target.closest<HTMLAnchorElement>('a[hreflang]');
     if (lang) return switchLang(e, lang);

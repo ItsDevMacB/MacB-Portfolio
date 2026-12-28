@@ -38,17 +38,6 @@ export type StickerKind = (typeof STICKER_KINDS)[number];
 export type BaseKind = (typeof BASE_KINDS)[number];
 export type MacKind = (typeof MAC_KINDS)[number];
 
-/** Stickers de My Corner: [id, tipo, giro en grados]. Posiciones en styles/paginas.css. */
-export const CORNER_STICKERS: readonly (readonly [string, StickerKind, number])[] = [
-  ['mc-swimming', 'swimming', -5],
-  ['mc-circles', 'circles', 6],
-  ['mc-divine', 'divine', -7],
-  ['mc-cabeza', 'cabeza', 5],
-  ['mc-vinil', 'vinil', -4],
-  ['mc-cafe', 'cafe', -8],
-  ['mc-estrellita', 'estrellita', 10],
-];
-
 /** Stickers de Privacidad: [id, tipo, giro en grados]. Posiciones en styles/paginas.css. */
 export const PRIVACY_STICKERS: readonly (readonly [string, StickerKind, number])[] = [
   ['pv-dedos', 'dedos', -6],

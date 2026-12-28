@@ -2,33 +2,23 @@
 // globo sube entre las nubes y Créditos se abre encima; al volver, la hoja sube hasta quedar en su lugar. La home nunca se desarma:
 // sigue debajo, detenida. El avance lo lleva show.ts y la cuenta está en flight.ts; aquí van la hoja, la dirección y el foco.
 // Con menos movimiento, alto contraste o sin WebGL, Créditos aparece encima con un fundido.
+import bar from '../../../styles/page-bar.css?inline';
 import bye from '../../../styles/sky-bye.css?inline';
 import clawd from '../../../styles/clawd.css?inline';
 import layout from '../../../styles/sky.css?inline';
 import scene from '../../../styles/sky-scene.css?inline';
+import type { Home, Trip } from '../door';
+import { bringLayer, createGuard, createSteps, wait, whenStill } from '../layer';
 import { isPlainClick } from '../plain-click';
 import { INSIDE, type Pose } from './flight';
 import { createPageSheet } from './page-sheet';
-import { bring, tintBrowser, type Mood } from './panel';
+import { tintBrowser, type Mood } from './panel';
 import { MOOD_SECONDS } from './show';
 import { mountSky, throughCloud, type Sky } from './sky';
 
-export interface Home {
-  root: HTMLElement;
+export interface SkyHome extends Home {
   /** El globo del footer: su enlace dice qué Créditos abrir. */
   balloon: HTMLAnchorElement;
-  mood(): Mood;
-  /** Detiene el scroll suave, o lo suelta. */
-  hold(isHeld: boolean): void;
-  /** Se pone al día con lo que se haya cambiado allá arriba. */
-  wear(mood: Mood): void;
-  /** La ventana cambió con la hoja en el aire: hay que volver a medir las escenas. */
-  refit(): void;
-}
-
-export interface Trip {
-  /** Tocaron el globo. */
-  go(): void;
 }
 
 /** Preferencias que cambian cómo se ve Créditos. */
@@ -39,57 +29,6 @@ const PLUMP = 1.14;
 const FADE = 320;
 /** Cambiar el tema de la home cuesta un tirón: se hace cuando acá arriba ya terminó de anochecer. */
 const CHORES = MOOD_SECONDS * 1000 + 400;
-/** Sin scroll por este rato, ya se puede alistar la tarjeta sin que se note. */
-const STILL = 350;
-/** Si el historial no contesta en este rato, se sigue sin él. */
-const LOST = 600;
-
-const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
-
-/** Espera a que la persona deje de bajar. */
-function whenStill(): Promise<void> {
-  return new Promise((done) => {
-    const off = new AbortController();
-    const rest = (): number =>
-      window.setTimeout(() => {
-        off.abort();
-        done();
-      }, STILL);
-    let timer = rest();
-    window.addEventListener(
-      'scroll',
-      () => {
-        window.clearTimeout(timer);
-        timer = rest();
-      },
-      { passive: true, signal: off.signal },
-    );
-  });
-}
-
-/** Los estilos de Créditos llegan como texto, con este archivo: importados a secas, Astro los pondría en la home desde el principio. */
-function addStyles(): void {
-  const style = document.createElement('style');
-  style.textContent = [scene, layout, bye, clawd].join('\n');
-  document.head.append(style);
-}
-
-/** Trae la página de Créditos y la guarda en una capa encima de todo, sin mostrarla. */
-async function bringLayer(href: string): Promise<{ over: HTMLElement; root: HTMLElement; title: string }> {
-  const page = await bring(href);
-  const found = page.querySelector<HTMLElement>('.sky');
-  if (!found) throw new Error('La página de Créditos no trae el cielo');
-  const root = document.importNode(found, true);
-  root.querySelectorAll('script').forEach((script) => script.remove());
-  const over = document.createElement('div');
-  over.className = 'sky-over';
-  over.append(root);
-  // La estela del cursor es de la home: aquí arriba no tiene que dibujar.
-  over.addEventListener('pointermove', (e) => e.stopPropagation(), { passive: true });
-  addStyles();
-  document.body.append(over);
-  return { over, root, title: page.title };
-}
 
 /** Dónde está la cara del globo de papel, con todo y su vaivén. Si el footer no está a la vista, el globo entra y sale por abajo. */
 function poseOf(balloon: HTMLElement): Pose {
@@ -105,29 +44,9 @@ function poseOf(balloon: HTMLElement): Pose {
   };
 }
 
-/**
- * Mientras Créditos está encima, la home no existe para el teclado ni para el lector de pantalla: si el foco se mete ahí, regresa a la capa.
- * Con `inert` el navegador vuelve a pintar sus más de cuatro mil elementos, y se sentía un tirón al llegar y otro al irse.
- */
-function createGuard(root: HTMLElement, over: HTMLElement): (isOn: boolean) => void {
-  let isGuarding = false;
-  root.addEventListener('focusin', ({ relatedTarget }) => {
-    if (!isGuarding) return;
-    const all = [...over.querySelectorAll<HTMLElement>('a[href], button, summary')];
-    const stops = all.filter((stop) => stop.checkVisibility({ visibilityProperty: true }));
-    // De regreso desde lo primero de la capa se sigue con lo último; si viene de fuera de la página, con lo primero.
-    const isBackwards = relatedTarget instanceof Node && over.contains(relatedTarget);
-    stops.at(isBackwards ? -1 : 0)?.focus();
-  });
-  return (isOn) => {
-    isGuarding = isOn;
-    root.ariaHidden = isOn ? 'true' : null;
-  };
-}
-
-export async function createTrip(home: Home): Promise<Trip> {
+export async function createTrip(home: SkyHome): Promise<Trip> {
   const { root, balloon } = home;
-  const { over, root: page, title } = await bringLayer(balloon.href);
+  const { over, page, title } = await bringLayer(balloon.href, '.sky', 'sky-over', [bar, scene, layout, bye, clawd]);
   const [back, heading, foot] = [
     page.querySelector<HTMLAnchorElement>('.sky-back'),
     page.querySelector<HTMLElement>('.sky-title'),
@@ -146,8 +65,7 @@ export async function createTrip(home: Home): Promise<Trip> {
   let chores = 0;
   /** Cambió la ventana en pleno vuelo: lo que la home haya medido entonces no sirve. */
   let isStale = false;
-  /** La dirección ya es otra vez la de la home. */
-  let stepped: (() => void) | null = null;
+  const steps = createSteps();
 
   const sky: Sky = mountSky(page, home.mood(), {
     from() {
@@ -234,7 +152,9 @@ export async function createTrip(home: Home): Promise<Trip> {
     isFlying = flies;
     if (flies) await sky.fly(0);
     else sheet.mend();
-    if (mine === turn) await stepBack();
+    // Volver es «atrás» en el historial. El navegador se detiene un instante al hacerlo y luego pone la página donde se acuerda que iba: por
+    // eso se hace ya aterrizado, con todo quieto y la capa todavía encima.
+    if (mine === turn && history.state?.sky) await steps.back();
     if (mine !== turn) return;
     keepPlace();
     isFlying = false;
@@ -251,18 +171,6 @@ export async function createTrip(home: Home): Promise<Trip> {
     isStale = false;
   }
 
-  /**
-   * Volver es «atrás» en el historial. El navegador se detiene un instante al hacerlo y luego pone la página donde se acuerda que iba: por
-   * eso se hace ya aterrizado, con todo quieto y la capa todavía encima.
-   */
-  async function stepBack(): Promise<void> {
-    if (!history.state?.sky) return;
-    const isThere = new Promise<void>((done) => (stepped = () => requestAnimationFrame(() => done())));
-    history.back();
-    await Promise.race([isThere, wait(LOST)]);
-    stepped = null;
-  }
-
   /** Cambió el idioma allá arriba: la home de abajo ya no es la suya. */
   async function leave(href: string, flies: boolean): Promise<void> {
     if (!flies) return location.replace(href);
@@ -271,8 +179,7 @@ export async function createTrip(home: Home): Promise<Trip> {
 
   window.addEventListener('popstate', () => {
     if (history.state?.sky) void rise();
-    else if (stepped) stepped();
-    else void land();
+    else if (!steps.isMine()) void land();
   });
   window.addEventListener('resize', () => {
     if (isFlying) isStale = true;

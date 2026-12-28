@@ -1,4 +1,4 @@
-// Textos largos de Mi rincón (la carta, el arte del tendedero y lo que se ve en la pantalla de la laptop).
+// Textos largos de Mi rincón (la carta, el arte que cuelga frente a la cortina y lo que dice la terminal de la laptop).
 // BORRADOR: escritos con la voz de Mac a partir de lo que ya dice el sitio (Quién soy, Preguntas, Créditos). Mac los
 // va a reescribir: aquí no se inventan fechas, métricas ni hechos. Lo que no sale del sitio está marcado con «(borrador)».
 // Microcopy (botones, etiquetas, anuncios): i18n/ui.ts → corner.
@@ -37,7 +37,7 @@ export const LETTER: Both<{
       {
         p: [
           'Lo que me mueve es simple: me gusta que las cosas se sientan bien. Que un botón responda, que una página respire, que alguien sonría sin saber bien por qué. Por eso planeo tanto y por eso pulo tanto.',
-          'A lo que aspiro: a ser un diseñador que programa (o un programador que diseña; todavía no decido cuál suena mejor), en un equipo que cuide los detalles tanto como yo y donde haya espacio para proponer. Quiero aprender de gente que sabe más que yo y, algún día, enseñarle a alguien lo que hoy estoy aprendiendo.',
+          'A lo que aspiro: a ser Creative Designer algún día. Hoy lo mío es el front-end, y todavía me falta mucho por aprender. Quiero estar en un equipo que cuide los detalles tanto como yo y donde haya espacio para proponer. Aprender de gente que sabe más que yo y, después, enseñarle a alguien lo que hoy estoy aprendiendo.',
         ],
       },
       {
@@ -67,7 +67,7 @@ export const LETTER: Both<{
       {
         p: [
           'What drives me is simple: I like things to feel right. A button that responds, a page that breathes, someone smiling without quite knowing why. That’s why I plan so much, and that’s why I polish so much.',
-          'What I’m aiming for: to be a designer who codes (or a developer who designs; I still can’t decide which sounds better), on a team that cares about details as much as I do, with room to pitch ideas. I want to learn from people who know more than me and, someday, teach someone what I’m learning today.',
+          'What I’m aiming for: to be a Creative Designer someday. Right now my thing is front-end, and I still have a lot to learn. I want to be on a team that cares about details as much as I do, with room to pitch ideas. To learn from people who know more than me and, later on, teach someone what I’m learning today.',
         ],
       },
       {
@@ -86,9 +86,9 @@ export const LETTER: Both<{
   },
 };
 
-/* ------------------------------------------------------------------ Mi arte (tendedero)
-   El orden de este arreglo es el orden en que cuelgan en el hilo del escritorio Y el de la galería (una sola fuente).
-   Al frente la pieza; atrás, su texto (palabras de Mac). Las piezas con `swap` tienen dos versiones que se cruzan. */
+/* ------------------------------------------------------------------ Mi arte
+   El orden de este arreglo es el orden en que cuelgan del cordón Y el de la función del proyector (una sola fuente). La historia de
+   cada pieza son palabras de Mac. Las piezas con `swap` tienen dos versiones que se cruzan. */
 export type ArtImage = 'atardecer' | 'nubes' | 'raizRoja' | 'raizVerde' | 'luz' | 'espinas' | 'circles';
 
 export interface ArtSwap {
@@ -100,7 +100,7 @@ export interface ArtSwap {
   label: Both<string>;
   /** Nombre de cada versión, en el orden [primera, segunda]. */
   names: readonly [Both<string>, Both<string>];
-  /** Color de cada versión (punto del botón y halo detrás de la pieza), en RGB «r g b». */
+  /** Color de cada versión (el punto de su botón), en RGB «r g b». */
   colors: readonly [string, string];
 }
 
@@ -110,9 +110,9 @@ export interface ArtPiece {
   title: Both<string>;
   /** Texto alternativo de la imagen. */
   desc: Both<string>;
-  /** Nota corta sobre la pieza (p. ej. su inspiración), arriba del texto. */
+  /** Nota corta sobre la pieza (p. ej. su inspiración), debajo del título. */
   note?: Both<string>;
-  /** El texto de la pieza: estrofas separadas por línea en blanco; cada salto de línea se respeta. Sin texto: «Próximamente». */
+  /** El texto de la pieza: estrofas separadas por línea en blanco; cada salto de línea se respeta. */
   story?: Both<string>;
   swap?: ArtSwap;
 }
@@ -202,119 +202,103 @@ export const ART: readonly ArtPiece[] = [
   },
 ];
 
-/* ------------------------------------------------------------------ Lo que uso (pantalla de la laptop)
-   Cada línea es una lista de fragmentos [tipo, texto] para colorear la sintaxis:
-   c = comentario · k = palabra clave · n = nombre · p = propiedad · s = texto entre comillas · h = título · x = el resto.
-   Herramientas: Preguntas (Figma; HTML, CSS, JavaScript, Tailwind, Astro; GSAP; Git y GitHub) y Créditos (Lenis, WebGL);
-   TypeScript y Cloudflare son con lo que está hecho este sitio. Editores: (borrador). */
-export type Tok = readonly [kind: 'c' | 'k' | 'n' | 'p' | 's' | 'h' | 'x', text: string];
-export interface CodeFile {
+/* ------------------------------------------------------------------ Lo que uso (la terminal de la laptop)
+   Tres pestañas, cada una con su comando. Cada renglón es [de qué se trata, qué es, nota]. Lo que aparece aquí ya está en Preguntas,
+   Créditos o en docs/CAMBIOS-PERFIL.md; «editor» sigue como (borrador). */
+export type Row = readonly [key: string, value: string, note?: string];
+export interface TermTab {
+  /** Lo que dice la pestaña y lo que se escribió para abrirla. */
   name: string;
-  lang: string;
-  lines: readonly (readonly Tok[])[];
+  cmd: string;
+  /** Encabezado de lo que imprime. */
+  title: string;
+  rows: readonly Row[];
 }
 
-const list = (items: string[]): Tok[] =>
-  items.flatMap((s, i) => [['s', `'${s}'`] as Tok, ...(i < items.length - 1 ? [['x', ', '] as Tok] : [])]);
-const entry = (key: string, items: string[], note?: string): Tok[] => [
-  ['x', '  '],
-  ['p', key],
-  ['x', ': ['],
-  ...list(items),
-  ['x', '],'],
-  ...(note ? [['c', ` // ${note}`] as Tok] : []),
-];
-
-export const STACK: Both<readonly CodeFile[]> = {
+export const TERMINAL: Both<readonly [TermTab, TermTab, TermTab]> = {
   es: [
     {
-      name: 'stack.ts',
-      lang: 'TypeScript',
-      lines: [
-        [['c', '// lo que uso para diseñar y construir (y lo que más disfruto)']],
-        [
-          ['k', 'export const '],
-          ['n', 'stack'],
-          ['x', ' = {'],
-        ],
-        entry('diseño', ['Figma']),
-        entry('código', ['HTML', 'CSS', 'JavaScript', 'TypeScript']),
-        entry('construir', ['Astro', 'Tailwind CSS']),
-        entry('movimiento', ['GSAP', 'ScrollTrigger', 'Lenis'], 'mi parte favorita'),
-        entry("'3d'", ['WebGL'], 'las nubes de Créditos'),
-        entry('editor', ['WebStorm', 'VS Code']),
-        entry('versiones', ['Git', 'GitHub']),
-        entry('nube', ['Cloudflare']),
-        [['x', '};']],
+      name: 'lo que uso',
+      cmd: 'fastfetch',
+      title: 'brandon@macb',
+      rows: [
+        ['sistema', 'CachyOS y Windows 11', 'casi medio año en Linux'],
+        ['diseño', 'Figma'],
+        ['código', 'HTML, CSS, JavaScript, TypeScript'],
+        ['construir', 'Astro, Tailwind CSS'],
+        ['movimiento', 'GSAP, ScrollTrigger, Lenis', 'mi parte favorita'],
+        ['3d', 'WebGL', 'las nubes de Créditos y este cuarto'],
+        ['ia', 'Claude Code, MCP, agentes'],
+        ['editor', 'WebStorm, VS Code'],
+        ['versiones', 'Git, GitHub'],
+        ['nube', 'Cloudflare'],
       ],
     },
     {
       name: 'proceso.md',
-      lang: 'Markdown',
-      lines: [
-        [['h', '# cómo trabajo']],
-        [],
-        [['k', '1. '], ['p', 'planear    '], ['x', 'antes de mover un pixel']],
-        [['k', '2. '], ['p', 'bocetar    '], ['x', 'muchas ideas pegadas con cinta']],
-        [['k', '3. '], ['p', 'diseñar    '], ['x', 'en Figma']],
-        [['k', '4. '], ['p', 'programar  '], ['x', 'y animar']],
-        [['k', '5. '], ['p', 'pulir      '], ['x', 'esto nunca termina']],
+      cmd: 'cat proceso.md',
+      title: 'cómo trabajo',
+      rows: [
+        ['definir', 'qué se busca y para quién'],
+        ['investigar', 'la competencia, las tecnologías y qué lo haría distinto'],
+        ['aterrizar', 'en un documento, un tablero o mi libreta'],
+        ['construir', 'con IA, revisando todo'],
+        ['pulir', 'hasta que se siente bien al usarlo'],
       ],
     },
     {
       name: 'ahora.txt',
-      lang: 'Texto',
-      lines: [
-        [['p', 'aprendiendo   '], ['x', 'inglés, todos los días']],
-        [['p', 'buscando      '], ['x', 'un equipo de tiempo completo']],
-        [['p', 'inspiración   '], ['x', 'Balloonerism, de Mac Miller']],
-        [['p', 'tiempo libre  '], ['x', '3K Estudio, con amigos']],
+      cmd: 'cat ahora.txt',
+      title: 'en qué ando',
+      rows: [
+        ['aprendiendo', 'a orquestar agentes de IA'],
+        ['buscando', 'equipo o proyecto, front-end y back-end'],
+        ['después', 'ciberseguridad'],
+        ['inspiración', 'Balloonerism, de Mac Miller'],
+        ['tiempo libre', '3K Estudio, con amigos'],
       ],
     },
   ],
   en: [
     {
-      name: 'stack.ts',
-      lang: 'TypeScript',
-      lines: [
-        [['c', '// what I use to design and build (and what I enjoy the most)']],
-        [
-          ['k', 'export const '],
-          ['n', 'stack'],
-          ['x', ' = {'],
-        ],
-        entry('design', ['Figma']),
-        entry('code', ['HTML', 'CSS', 'JavaScript', 'TypeScript']),
-        entry('build', ['Astro', 'Tailwind CSS']),
-        entry('motion', ['GSAP', 'ScrollTrigger', 'Lenis'], 'my favorite part'),
-        entry("'3d'", ['WebGL'], 'the clouds in Credits'),
-        entry('editor', ['WebStorm', 'VS Code']),
-        entry('versions', ['Git', 'GitHub']),
-        entry('cloud', ['Cloudflare']),
-        [['x', '};']],
+      name: 'what I use',
+      cmd: 'fastfetch',
+      title: 'brandon@macb',
+      rows: [
+        ['system', 'CachyOS and Windows 11', 'almost half a year on Linux'],
+        ['design', 'Figma'],
+        ['code', 'HTML, CSS, JavaScript, TypeScript'],
+        ['build', 'Astro, Tailwind CSS'],
+        ['motion', 'GSAP, ScrollTrigger, Lenis', 'my favorite part'],
+        ['3d', 'WebGL', 'the clouds in Credits and this room'],
+        ['ai', 'Claude Code, MCP, agents'],
+        ['editor', 'WebStorm, VS Code'],
+        ['versions', 'Git, GitHub'],
+        ['cloud', 'Cloudflare'],
       ],
     },
     {
       name: 'process.md',
-      lang: 'Markdown',
-      lines: [
-        [['h', '# how I work']],
-        [],
-        [['k', '1. '], ['p', 'plan     '], ['x', 'before moving a single pixel']],
-        [['k', '2. '], ['p', 'sketch   '], ['x', 'lots of ideas taped together']],
-        [['k', '3. '], ['p', 'design   '], ['x', 'in Figma']],
-        [['k', '4. '], ['p', 'code     '], ['x', 'and animate']],
-        [['k', '5. '], ['p', 'polish   '], ['x', 'this never ends']],
+      cmd: 'cat process.md',
+      title: 'how I work',
+      rows: [
+        ['define', 'what it’s for and who it’s for'],
+        ['research', 'the competition, the tech and what would set it apart'],
+        ['ground it', 'in a document, a board or my notebook'],
+        ['build', 'with AI, reviewing everything'],
+        ['polish', 'until it feels right to use'],
       ],
     },
     {
       name: 'now.txt',
-      lang: 'Text',
-      lines: [
-        [['p', 'learning     '], ['x', 'English, every day']],
-        [['p', 'looking for  '], ['x', 'a full-time team']],
-        [['p', 'inspired by  '], ['x', 'Balloonerism, by Mac Miller']],
-        [['p', 'free time    '], ['x', '3K Estudio, with friends']],
+      cmd: 'cat now.txt',
+      title: 'what I’m up to',
+      rows: [
+        ['learning', 'to orchestrate AI agents'],
+        ['looking for', 'a team or a project, front-end and back-end'],
+        ['up next', 'cybersecurity'],
+        ['inspired by', 'Balloonerism, by Mac Miller'],
+        ['free time', '3K Estudio, with friends'],
       ],
     },
   ],

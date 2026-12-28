@@ -1,0 +1,616 @@
+/* ==========================================================================
+   Mi rincón: el escritorio de Mac (CornerBody.astro; el movimiento, en scripts/lib/corner)
+   Todo pasa en una pantalla: el cuarto atrás y, encima, la barra, tres etiquetas y las vistas que se abren desde sus cosas. Son tres
+   versiones con el mismo marcado:
+   · viva (.is-awake): un lienzo pinta el cuarto; el título es de papel, en 3D, y el <h1> queda para quien lo escucha;
+   · quieta (.is-js): la foto del mismo cuarto. Es la de quien pidió menos movimiento, alto contraste o «Efectos 3D» apagados;
+   · sin JavaScript: la foto arriba y las tres vistas de corrido.
+   Dónde va cada etiqueta lo calcula scripts/lib/corner/spots.ts con la misma cámara. La carta, la laptop y la función tienen su propio
+   archivo (corner-letter.css, corner-screen.css, corner-show.css). Luz arriba a la derecha.
+   ========================================================================== */
+
+.corner.rn {
+  /* Detrás de la barra casi siempre hay cortina: el ojillo deja ver ese color. */
+  --bar-shade: 46 26 12;
+  --bar-hole: #c9b594;
+  --sky-pale: #ffffff;
+  --sky-deep: #1b1a18;
+  --edge: clamp(14px, 2.2cqi, 36px);
+  --pen: #23304f;
+  --slip: #f8f1df;
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  min-height: 100dvh;
+  overflow: clip;
+  background: #a5825b;
+  color: #1b1a18;
+  font-size: calc(var(--k) * 16px);
+  line-height: 1.4;
+  container: sky / inline-size;
+}
+.corner.rn.t-soul {
+  --bar-hole: #6d5f55;
+  --slip: #ece1c8;
+  background: #1b1310;
+}
+/* Con JavaScript todo cabe en una pantalla: lo que se mueve es la cámara. */
+.corner.rn.is-js {
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+/* ---------- El cuarto ---------- */
+.rn-still,
+.rn-scene {
+  position: absolute;
+  inset: 0;
+}
+.rn-still {
+  overflow: hidden;
+}
+/* La foto abarca todo lo que la cámara puede llegar a ver; se recorta igual que ella (rig.ts, layoutFor). */
+.rn-still::before,
+.rn-still::after {
+  --shot: max(100vw, min(156.25vw, 250vh));
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--shot);
+  height: calc(var(--shot) / 1.8737);
+  translate: -50% -50%;
+  background: center / 100% 100% no-repeat;
+}
+.rn-still::after {
+  opacity: 0;
+}
+.rn:is(.t-mind, .is-rich) .rn-still::before {
+  background-image: url(../assets/macb/corner/still/desk-wide-mind.avif);
+}
+.rn:is(.t-soul, .is-rich) .rn-still::after {
+  background-image: url(../assets/macb/corner/still/desk-wide-soul.avif);
+}
+.rn.t-soul .rn-still::after {
+  opacity: 1;
+}
+.rn.is-rich .rn-still::after {
+  transition: opacity 0.6s;
+}
+@media (max-aspect-ratio: 6/5) {
+  .rn-still::before,
+  .rn-still::after {
+    width: 120vh;
+    height: 100vh;
+  }
+  .rn:is(.t-mind, .is-rich) .rn-still::before {
+    background-image: url(../assets/macb/corner/still/desk-tablet-mind.avif);
+  }
+  .rn:is(.t-soul, .is-rich) .rn-still::after {
+    background-image: url(../assets/macb/corner/still/desk-tablet-soul.avif);
+  }
+}
+@media (max-aspect-ratio: 1/2) {
+  .rn-still::before,
+  .rn-still::after {
+    --shot: max(100vh, min(115.6vh, 231.25vw));
+    width: calc(var(--shot) / 2);
+    height: var(--shot);
+  }
+  .rn:is(.t-mind, .is-rich) .rn-still::before {
+    background-image: url(../assets/macb/corner/still/desk-phone-mind.avif);
+  }
+  .rn:is(.t-soul, .is-rich) .rn-still::after {
+    background-image: url(../assets/macb/corner/still/desk-phone-soul.avif);
+  }
+}
+.rn-scene {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: none;
+}
+.rn.is-ready .rn-scene {
+  opacity: 1;
+  transition: opacity 0.25s;
+}
+/* Lo que se puede tocar en el cuarto. */
+.rn-scene.is-hot {
+  cursor: pointer;
+}
+.rn-scene.is-cloth {
+  cursor: grab;
+}
+.rn-scene.is-cloth:active {
+  cursor: grabbing;
+}
+
+.rn-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* ---------- La página ---------- */
+.rn-page {
+  position: relative;
+  z-index: 1;
+}
+.rn.is-js .rn-page {
+  position: absolute;
+  inset: 0;
+  /* Entre las cosas de la página se toca el cuarto. */
+  pointer-events: none;
+}
+.rn-bar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0 var(--edge);
+}
+.rn-bar > *,
+.rn-main :is(a, button, .rn-view.is-open) {
+  pointer-events: auto;
+}
+/* Con dos clases: la regla general de paginas.css pesa lo mismo que una y va después. */
+.rn .rn-main :focus-visible {
+  outline: 3px solid #1b1a18;
+  outline-offset: 3px;
+}
+/* En dos tonos: se distingue de la madera de día y de la pared a oscuras. */
+.rn .rn-main button.rn-tag:focus-visible {
+  box-shadow: 0 0 0 8px #fffaf0;
+}
+
+/* Tiritas de papel cortadas a mano: etiquetas, botones y la frase. La sombra va afuera del recorte. */
+.rn-tag,
+.rn-sub {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 17px 8px;
+  border: 0;
+  background: none;
+  color: #1b1a18;
+  font-family: var(--ff-h);
+  font-variation-settings:
+    'INFM' 60,
+    'BNCE' 10;
+  font-weight: 640;
+  font-size: max(19px, var(--kb));
+  line-height: 1.12;
+  text-align: center;
+  filter: drop-shadow(-2px 3px 2.5px rgb(var(--bar-shade) / 0.4));
+}
+.rn-tag::before,
+.rn-sub::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(
+    1px 7%,
+    22% 2px,
+    47% 0,
+    78% 2.5px,
+    calc(100% - 2px) 0,
+    100% 46%,
+    calc(100% - 3px) calc(100% - 2px),
+    66% 100%,
+    31% calc(100% - 2.5px),
+    3px 100%,
+    0 58%
+  );
+  background: var(--sheen), var(--fine), var(--slip);
+  background-blend-mode: normal, soft-light, normal;
+}
+.rn-tag svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+button.rn-tag {
+  cursor: pointer;
+  transition: rotate 0.35s var(--ease-out);
+}
+button.rn-tag:disabled {
+  visibility: hidden;
+}
+button.rn-tag:active {
+  scale: 0.97;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.rn-tag:hover {
+    rotate: -2deg;
+  }
+}
+
+/* ---------- El escritorio: título, frase y etiquetas ---------- */
+.rn-title {
+  margin: 0;
+  font-family: var(--ff-d);
+  font-stretch: 118%;
+  font-weight: 900;
+  line-height: 1;
+  color: #161412;
+}
+.rn-title span {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0.16em 0.3em 0.2em;
+  rotate: 2deg;
+  filter: drop-shadow(-3px 5px 5px rgb(var(--bar-shade) / 0.45));
+}
+.rn-title span + span {
+  --slip: #edb51f;
+  margin-top: 0.06em;
+  rotate: -2deg;
+}
+.rn-title span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(
+    1% 5%,
+    13% 0,
+    29% 3%,
+    46% 1%,
+    63% 4%,
+    82% 0,
+    99% 3%,
+    100% 28%,
+    98.5% 55%,
+    100% 97%,
+    81% 96%,
+    60% 100%,
+    38% 97%,
+    19% 100%,
+    2% 96%,
+    0 61%,
+    1.5% 34%
+  );
+  background: var(--sheen), var(--fine), var(--slip);
+  background-blend-mode: normal, soft-light, normal;
+}
+.rn .rn-main .rn-title:focus-visible {
+  outline: none;
+}
+.rn .rn-main .rn-title:focus-visible span {
+  outline: 3px solid #1b1a18;
+  outline-offset: 2px;
+}
+
+/* Con JavaScript cada cosa cuelga de su punto del cuarto. */
+.rn.is-js :is(.rn-title, .rn-sub, .rn-spot, .rn-lamp) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+}
+.rn.is-in .rn-desk :is(.rn-title, .rn-sub, .rn-spot, .rn-lamp) {
+  opacity: 1;
+  transition: opacity 0.35s calc(var(--i, 0) * 90ms);
+}
+.rn.is-js .rn-title {
+  /* Lo mide spots.ts: el ancho del título de papel del cuarto. */
+  width: var(--wide, 320px);
+  font-size: calc(var(--wide, 320px) * 0.19);
+}
+.rn.is-js .rn-title span {
+  display: table;
+}
+.rn.is-js .rn-title span + span {
+  margin-left: 0.12em;
+}
+.rn.is-js .rn-sub {
+  width: max-content;
+  max-width: calc(var(--k) * 244px);
+  rotate: 1.4deg;
+  text-wrap: balance;
+}
+/* En la versión viva el título ya está en el cuarto: aquí queda para el teclado y para quien lo escucha. */
+.rn.is-awake .rn-title span {
+  opacity: 0;
+}
+.rn.is-awake .rn-title:focus-visible span {
+  outline: none;
+}
+
+.rn-spots {
+  display: contents;
+}
+.rn-spot {
+  --i: 1;
+  color: #1b1a18;
+  text-decoration: none;
+}
+.rn-spot:nth-child(2) {
+  --i: 2;
+}
+.rn-spot:nth-child(3) {
+  --i: 3;
+}
+.rn.is-js .rn-spot {
+  width: 0;
+  height: 0;
+}
+.rn.is-js .rn-spot .rn-tag {
+  position: absolute;
+  white-space: nowrap;
+  transition: rotate 0.5s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.rn-arrow {
+  position: absolute;
+  width: 58px;
+  height: 58px;
+  overflow: visible;
+  fill: none;
+  stroke: #fffaf0;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px rgb(20 8 2 / 0.8)) drop-shadow(-1px 2px 2px rgb(20 8 2 / 0.6));
+  pointer-events: none;
+}
+/* De la punta de la flecha (el punto que se toca) a su etiqueta. */
+.rn-spot[data-open='art'] {
+  --turn: 1.6deg;
+}
+.rn-spot[data-open='art'] .rn-tag {
+  left: -6px;
+  top: 58px;
+}
+.rn-spot[data-open='art'] .rn-arrow {
+  left: -16px;
+  top: 4px;
+}
+.rn-spot[data-open='stack'] {
+  --turn: -1.8deg;
+}
+.rn-spot[data-open='stack'] .rn-tag {
+  left: -52px;
+  top: 58px;
+}
+.rn-spot[data-open='stack'] .rn-arrow {
+  left: -14px;
+  top: 2px;
+}
+.rn-spot[data-open='letter'] {
+  --turn: 2deg;
+}
+.rn-spot[data-open='letter'] .rn-tag {
+  right: -70px;
+  bottom: 60px;
+}
+.rn-spot[data-open='letter'] .rn-arrow {
+  left: -30px;
+  bottom: 2px;
+}
+.rn-spot .rn-tag {
+  rotate: var(--turn);
+}
+.rn-spot:is(.is-hot, :hover) .rn-tag {
+  rotate: calc(var(--turn) * -1.6);
+}
+/* Al apuntarle, la flecha se vuelve a dibujar. */
+.rn-spot:is(.is-hot, :hover) .rn-arrow path {
+  stroke-dasharray: 1;
+  animation: rn-draw 0.42s var(--ease-io) backwards;
+}
+.rn-spot:is(.is-hot, :hover) .rn-arrow path + path {
+  animation-duration: 0.24s;
+  animation-delay: 0.32s;
+}
+@keyframes rn-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.rn.is-calm .rn-arrow path {
+  animation: none !important;
+}
+.rn .rn-main .rn-spot:focus-visible {
+  outline: none;
+}
+.rn-spot:focus-visible .rn-tag {
+  outline: 3px solid #1b1a18;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px #fffaf0;
+}
+
+/* La barra de luz se toca donde está. */
+.rn-lamp {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.rn .rn-main .rn-lamp:focus-visible {
+  outline-color: #fffaf0;
+  box-shadow: 0 0 0 8px #1b1a18;
+}
+
+/* Con una vista abierta el escritorio ya no se toca. */
+.rn.is-viewing .rn-desk {
+  visibility: hidden;
+}
+
+/* ---------- Las vistas ---------- */
+.rn.is-js .rn-view {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  visibility: hidden;
+}
+.rn.is-js .rn-view.is-open {
+  visibility: visible;
+}
+.rn .rn-main .rn-view:focus-visible {
+  outline: none;
+}
+.rn-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.rn-count {
+  margin: 0;
+  font-family: var(--ff-h);
+  font-weight: 600;
+  font-size: max(19px, var(--kb));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+/* La quieta abre y cierra con un fundido. */
+.rn.is-js:not(.is-awake) .rn-view {
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.rn.is-js:not(.is-awake) .rn-view.is-open {
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+
+/* ---------- Por pantalla ---------- */
+@media (max-aspect-ratio: 6/5) {
+  /* La frase va en el piso, del otro lado de la carta. */
+  .rn.is-js .rn-sub {
+    left: var(--edge);
+    top: auto;
+    bottom: 16px;
+    rotate: -1.2deg;
+  }
+  /* Aquí la carta queda abajo: su etiqueta va en el piso y la flecha sube. */
+  .rn-spot[data-open='letter'] .rn-tag {
+    right: -40px;
+    top: 56px;
+    bottom: auto;
+  }
+  .rn-spot[data-open='letter'] .rn-arrow {
+    left: -36px;
+    top: 2px;
+    bottom: auto;
+    rotate: 200deg;
+  }
+}
+/* Los dos papeles del piso, uno junto al otro. */
+@container sky (max-width: 25.9em) {
+  .rn.is-js .rn-sub {
+    max-width: calc(var(--k) * 168px);
+    padding-inline: 10px;
+  }
+  .rn-for {
+    display: none;
+  }
+  /* «escritorio» ya no cabe junto a los botones: queda la flecha. Con letra grande tampoco cabe la frase junto a la carta: queda la
+     etiqueta, que es la que se toca. Los dos textos siguen ahí para quien los escucha. */
+  .rn.is-viewing .sky-tag > span,
+  .rn.is-js:is(.k125, .k150) .rn-sub {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  .rn-arrow {
+    width: 42px;
+    height: 42px;
+  }
+  .rn.is-js .rn-sub {
+    display: none;
+  }
+  .rn-spot[data-open='art'] .rn-tag {
+    top: 40px;
+  }
+  .rn-spot[data-open='stack'] .rn-tag {
+    top: 40px;
+  }
+  .rn-spot[data-open='letter'] .rn-tag {
+    bottom: 42px;
+  }
+}
+
+/* ---------- Alto contraste ---------- */
+.rn.hc :is(.rn-tag, .rn-sub) {
+  padding: 6px 15px;
+  border: 3px solid #000;
+  background: #fff;
+  color: #000;
+  filter: none;
+}
+.rn.hc :is(.rn-tag, .rn-sub, .rn-title span)::before {
+  display: none;
+}
+.rn.hc .rn-title span {
+  border: 3px solid #000;
+  background: #fff;
+  color: #000;
+  filter: none;
+}
+.rn.hc .rn-title span + span {
+  background: #ffd83d;
+}
+.rn.hc .rn-arrow {
+  stroke: #fff;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+}
+
+/* ---------- Sin JavaScript: todo de corrido ---------- */
+.rn:not(.is-js) .rn-still {
+  height: 78vh;
+}
+.rn:not(.is-js) .rn-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px var(--edge) 60px;
+}
+.rn:not(.is-js) .rn-desk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px 22px;
+  min-height: calc(78vh - 100px);
+}
+.rn:not(.is-js) .rn-title {
+  width: 100%;
+  font-size: clamp(40px, 8cqi, 84px);
+}
+.rn:not(.is-js) .rn-spots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+}
+/* Aquí son una fila de ligas: sin el corrimiento que las acomoda junto a su cosa. */
+.rn:not(.is-js) .rn-spots .rn-tag {
+  inset: auto;
+}
+.rn:not(.is-js) :is(.rn-arrow, .rn-steps, .sky-strip) {
+  display: none;
+}
+.rn:not(.is-js) .rn-view {
+  position: relative;
+  margin-top: 48px;
+}

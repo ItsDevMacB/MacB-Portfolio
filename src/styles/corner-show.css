@@ -1,0 +1,348 @@
+/* ==========================================================================
+   Mi arte: la función del proyector en Mi rincón (CornerArt.astro; scripts/lib/corner/show.ts)
+   La pared a oscuras, la pieza en grande y su historia a un lado. En la versión viva el lienzo proyecta justo sobre .sh-frame (ahí la
+   <img> queda transparente); en la quieta se ve la imagen y abajo, la foto de la mesa a contraluz.
+   ========================================================================== */
+
+.rn-show {
+  --light: #f1e9d8;
+  --dim: #c6bdae;
+  color: var(--light);
+}
+.rn.is-js .rn-show {
+  background:
+    radial-gradient(ellipse 60% 70% at 38% 44%, rgb(190 170 140 / 0.17), transparent 72%),
+    linear-gradient(#141317, #0b0a0d);
+}
+.rn.is-awake .rn-show {
+  background: none;
+}
+/* De lado se cambia de obra (flick.ts). La historia se recorre aparte y necesita decirlo también. */
+.rn.is-js :is(.rn-show, .sh-card) {
+  touch-action: pan-y pinch-zoom;
+}
+.sh-reel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rn.is-js .sh-piece {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4cqi, 72px);
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 78px calc(var(--edge) + 2.5cqi) max(118px, 16vh);
+  visibility: hidden;
+}
+.rn.is-js .rn-show.is-open .sh-piece[data-at='now'] {
+  visibility: visible;
+}
+/* Con lugar fijo: la flecha de «hay más» comparte celda con la historia y, si no, la empujaría a otra fila. */
+.rn.is-js .sh-frame {
+  grid-area: 1 / 1;
+}
+.rn.is-js .sh-card {
+  grid-area: 1 / 2;
+}
+/* La pieza ocupa lo que le deje su forma: de alto o de ancho. */
+.sh-frame {
+  position: relative;
+  justify-self: end;
+  width: min(100%, (100svh - 78px - max(118px, 16vh)) * var(--ar));
+  aspect-ratio: var(--ar);
+}
+.sh-frame img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sh-frame .is-other {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.sh-piece.is-swapped .sh-frame .is-other {
+  opacity: 1;
+}
+/* La luz que sale de la pieza y tiñe la pared, en la quieta. */
+.rn.is-js:not(.is-awake) .sh-frame {
+  box-shadow: 0 0 90px 10px rgb(255 226 190 / 0.12);
+}
+.rn.is-awake .sh-frame img {
+  opacity: 0 !important;
+}
+
+/* ---------- La historia ---------- */
+.sh-card {
+  max-width: 30em;
+  max-height: 100%;
+  /* Aire para que el contorno del foco de los botones no se recorte. */
+  margin-inline: -8px;
+  padding: 0 8px 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(241 233 216 / 0.3) transparent;
+  text-shadow:
+    0 0 6px #0b0a0d,
+    0 0 14px #0b0a0d;
+}
+.sh-card h3 {
+  margin: 0 0 0.3em;
+  font-family: var(--ff-d);
+  font-stretch: 104%;
+  font-weight: 800;
+  font-size: clamp(27px, 3cqi, 44px);
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.sh-note {
+  margin: 0 0 1em;
+  color: var(--dim);
+  font-size: calc(var(--k) * 16px);
+}
+.sh-story {
+  font-family: var(--ff-h);
+  font-variation-settings:
+    'INFM' 40,
+    'BNCE' 6;
+  font-weight: 440;
+  font-size: max(19px, var(--kb));
+  line-height: 1.44;
+}
+.sh-story p {
+  margin: 0 0 0.8em;
+  text-wrap: pretty;
+}
+.rn.is-legible .sh-story {
+  font-family: var(--ff-t);
+}
+
+/* Si no cabe, se recorre: mientras quede texto abajo se desvanece y una flecha lo avisa (reel.ts). */
+.sh-piece.has-more .sh-card {
+  mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+}
+.sh-piece.has-more::after {
+  content: '';
+  grid-area: 1 / 2;
+  place-self: end center;
+  width: 12px;
+  height: 12px;
+  border: solid var(--light);
+  border-width: 0 2.6px 2.6px 0;
+  translate: 0 18px;
+  rotate: 45deg;
+  pointer-events: none;
+}
+.rn-show.is-changing .sh-piece::after {
+  opacity: 0;
+}
+.rn .rn-main .rn-show :is(.sh-card, .sh-swap button):focus-visible {
+  outline-color: var(--light);
+}
+/* El desvanecido recorta también el contorno del foco: con teclado basta la flecha. */
+.sh-piece .sh-card:focus-visible {
+  mask-image: none;
+}
+
+/* ---------- Las dos versiones de una pieza: dos micas de color ---------- */
+.sh-swap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 1.1em;
+}
+.sh-swap button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 6px 15px 6px 11px;
+  border: 1.5px solid rgb(241 233 216 / 0.34);
+  border-radius: 4px;
+  background: rgb(11 10 13 / 0.6);
+  color: var(--light);
+  font-weight: 600;
+  font-size: calc(var(--k) * 16px);
+  cursor: pointer;
+}
+.sh-swap button::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: inset -2px 3px 5px rgb(0 0 0 / 0.35);
+}
+.sh-swap button[aria-pressed='true'] {
+  border-color: var(--light);
+  background: var(--light);
+  color: #141317;
+  text-shadow: none;
+}
+
+/* ---------- Abajo: la mesa a contraluz, la pista y los botones ---------- */
+.sh-table {
+  position: absolute;
+  bottom: 0;
+  left: min(0px, (100cqi - 78vh) * 0.42);
+  z-index: 1;
+  width: max(100cqi, 78vh);
+  aspect-ratio: 2400 / 500;
+  background: url(../assets/macb/corner/room/front.avif) center bottom / 100% 100%;
+  pointer-events: none;
+}
+.rn.is-awake .sh-table {
+  display: none;
+}
+.sh-of {
+  display: none;
+}
+.rn-show .rn-steps {
+  position: absolute;
+  /* A la izquierda de la taza, que ocupa el último décimo de la mesa. */
+  right: 11cqi;
+  bottom: 24px;
+  z-index: 4;
+}
+.rn-show .rn-count {
+  min-width: 4.4em;
+  text-align: center;
+  text-shadow: 0 0 6px #0b0a0d;
+}
+.sh-hand {
+  position: absolute;
+  /* En lo libre de la mesa, entre el proyector y el capibara. */
+  left: 13.4cqi;
+  bottom: 33px;
+  z-index: 3;
+  width: 28.6cqi;
+  margin: 0;
+  font-family: var(--ff-h);
+  font-size: max(19px, var(--kb));
+  text-align: center;
+  text-shadow:
+    0 0 3px #0b0a0d,
+    0 0 6px #0b0a0d,
+    0 0 14px #0b0a0d;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.rn-show.is-hinting .sh-hand {
+  opacity: 1;
+}
+
+/* Entre una pieza y otra el texto se quita y vuelve con la luz. */
+.rn.is-js .sh-card {
+  transition: opacity 0.3s;
+}
+.rn.is-js .rn-show.is-changing .sh-card {
+  opacity: 0;
+  transition-duration: 0.14s;
+}
+
+/* ---------- Por pantalla ---------- */
+@media (max-aspect-ratio: 1/1) {
+  .rn.is-js .sh-piece {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, auto);
+    align-content: center;
+    align-items: start;
+    gap: 18px;
+    padding: 74px var(--edge) 112px;
+  }
+  .sh-frame {
+    justify-self: center;
+    width: min(100%, 36svh * var(--ar));
+  }
+  .rn.is-js .sh-card {
+    display: flex;
+    flex-direction: column;
+    grid-area: 2 / 1;
+    justify-self: center;
+    width: 100%;
+  }
+  .sh-piece.has-more::after {
+    grid-area: 2 / 1;
+    translate: 0 -1px;
+  }
+  /* Lo que cambia la foto va junto a ella, no al final de la historia. */
+  .rn.is-js .sh-swap {
+    order: -1;
+    margin: 0 0 16px;
+  }
+  .rn-show .rn-steps {
+    left: 0;
+    right: 0;
+    bottom: 18px;
+  }
+  .sh-hand {
+    left: 0;
+    bottom: 74px;
+    width: 100%;
+  }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .rn.is-js .sh-piece {
+    padding: 60px calc(var(--edge) + 1cqi) 66px;
+  }
+  .sh-frame {
+    width: min(100%, (100svh - 126px) * var(--ar));
+  }
+  .rn-show .rn-steps {
+    bottom: 10px;
+  }
+  .sh-hand {
+    display: none;
+  }
+}
+
+/* ---------- Alto contraste ---------- */
+.rn.hc .rn-show {
+  --light: #fff;
+  --dim: #fff;
+  background: #000;
+}
+.rn.hc .sh-table {
+  display: none;
+}
+.rn.hc .sh-swap button {
+  border-color: #fff;
+  background: #000;
+}
+.rn.hc .sh-swap button[aria-pressed='true'] {
+  background: #fff;
+  color: #000;
+}
+
+/* ---------- Sin JavaScript ---------- */
+.rn:not(.is-js) .rn-show {
+  padding: 34px var(--edge) 20px;
+  border-radius: 8px;
+  background: #121116;
+}
+.rn:not(.is-js) .sh-piece {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 46px;
+}
+.rn:not(.is-js) .sh-frame {
+  justify-self: center;
+  width: min(100%, 78vh * var(--ar));
+}
+.rn:not(.is-js) :is(.sh-table, .sh-hand, .sh-swap) {
+  display: none;
+}
+.rn:not(.is-js) .sh-card {
+  max-height: none;
+  overflow: visible;
+}
