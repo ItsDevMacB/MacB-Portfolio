@@ -1,42 +1,33 @@
-// Valores con los que se renderiza Mi rincón en el servidor (estado inicial) y textos que necesita el script.
-import { CORNER_STICKERS } from '../../data/stickers';
+// Lo que necesita Mi rincón para armarse en el servidor: los textos de su idioma, a dónde lleva cada enlace y cómo se llama cada vista.
 import type { Lang } from '../../i18n/ui';
 import { langLinks, routes, useTranslations } from '../../i18n/utils';
-import { stickerViews } from '../../lib/sticker-view';
+import { navWords } from '../credits/view';
 
-/** Hash de cada vista, en el idioma de la página (#carta / #letter…). */
+export type ViewKey = 'letter' | 'stack' | 'art';
+
+/** Con qué nombre se abre cada vista desde la dirección (#carta, #letter…). */
 export const VIEW_IDS = {
   es: { letter: 'carta', stack: 'lo-que-uso', art: 'arte' },
   en: { letter: 'letter', stack: 'what-i-use', art: 'art' },
-} as const satisfies Record<Lang, Record<'letter' | 'stack' | 'art', string>>;
-
-export type ViewKey = 'desk' | keyof (typeof VIEW_IDS)['es'];
+} as const satisfies Record<Lang, Record<ViewKey, string>>;
 
 export function buildCornerView(lang: Lang) {
-  const ui = useTranslations(lang);
-  const t = ui.corner;
+  const words = useTranslations(lang);
   const links = langLinks('corner', lang);
+  const { back, toDesk, atDesk, sheet, of } = words.corner;
+  const ids = VIEW_IDS[lang];
   return {
     lang,
-    t,
+    ids,
+    t: words.corner,
+    signAlt: words.f.signAlt,
+    nav: navWords(words),
     ...links,
-    stk: stickerViews(ui, CORNER_STICKERS),
     href: { ...links.href, home: routes.home[lang] },
-    ids: VIEW_IDS[lang],
-    client: {
-      lang,
-      home: routes.home[lang],
-      ids: VIEW_IDS[lang],
-      other: { es: VIEW_IDS.es, en: VIEW_IDS.en },
-      back: t.back,
-      toDesk: t.toDesk,
-      lampOn: t.lampOn,
-      lampOff: t.lampOff,
-      closed: t.closed,
-      forYou: t.forYou,
-    },
+    /** Lo que el script dice o busca; cambia con el idioma. */
+    client: { lang, ids, back, toDesk, atDesk, sheet, of },
   };
 }
 
 export type CornerView = ReturnType<typeof buildCornerView>;
-export type CornerStrings = CornerView['client'];
+export type CornerWords = CornerView['client'];

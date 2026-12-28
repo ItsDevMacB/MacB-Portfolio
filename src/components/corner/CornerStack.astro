@@ -1,27 +1,33 @@
 ---
-// Lo que uso: la cámara entra a la pantalla de la laptop y se abre un editor con tres archivos (stack.ts,
-// proceso.md, ahora.txt) escritos con su estilo. Pestañas con el patrón de ARIA (flechas para cambiar).
-// El fondo es el mismo fondo de pantalla de la laptop, nítido a pantalla completa: al terminar el acercamiento
-// releva a la escena ampliada. Textos: data/corner.ts (STACK). Comportamiento: scripts/corner.ts.
-import { STACK } from '../../data/corner';
-import { ui, type Lang } from '../../i18n/ui';
+// Lo que uso: la terminal de su laptop, con el globo de la marca hecho de letras. En la versión viva esta misma sección va pegada al
+// vidrio de la laptop mientras la cámara se acerca (scripts/lib/corner/laptop.ts), y a lo lejos la pinta desk-screen.ts. Textos:
+// data/corner.ts (TERMINAL). Estilos: styles/corner-screen.css.
+import { ASCII_BALLOON } from '../../data/ascii-balloon';
+import { TERMINAL } from '../../data/corner';
 import type { CornerImages } from './images';
+import type { CornerView } from './view';
 
 interface Props {
-  lang: Lang;
-  id: string;
+  v: CornerView;
   img: CornerImages;
 }
 
-const { lang, id, img } = Astro.props;
-const t = ui[lang].corner;
-const files = STACK[lang];
+const { v, img } = Astro.props;
+const { t, lang, ids } = v;
+const tabs = TERMINAL[lang];
+/** Va como texto y no como marcado: aquí cada espacio cuenta, y las sangrías del archivo también se imprimirían. */
+const balloon = ASCII_BALLOON.map((line, n) => {
+  const dabs = line.map(({ tone, text }) => `<span class="is-${tone}">${text}</span>`);
+  return `<span class="tm-row" style="--r:${n}">${dabs.join('')}</span>`;
+}).join('');
 ---
 
-<section class="rn-view rn-screen" id={id} data-view="stack" aria-labelledby="rn-stack-h" tabindex="-1">
-  <h2 class="sr-only" id="rn-stack-h">{t.stackLabel}</h2>
+<section class="rn-view rn-stack" id={ids.stack} data-view="stack" aria-labelledby="tm-h" tabindex="-1">
+  <h2 class="sr-only" id="tm-h">
+    {t.stackLabel}
+  </h2>
   <img
-    class="rn-screen-bg"
+    class="tm-wall"
     src={img.screen.src}
     srcset={img.screen.srcset}
     sizes="100vw"
@@ -31,41 +37,83 @@ const files = STACK[lang];
     loading="lazy"
     decoding="async"
   />
-  <div class="rn-win">
-    <div class="rn-win-tabs" role="tablist" aria-label={t.files}>
-      {
-        files.map((f, i) => (
+  <div class="tm-bar" aria-hidden="true">
+    <span class="tm-os">
+      <svg viewBox="0 0 16 20">
+        <path d="M8 1C4.2 1 2 3.8 2 7c0 3.4 2.9 6.6 6 7 3.1-.4 6-3.6 6-7 0-3.2-2.2-6-6-6ZM6.7 14.6l2.6 0L8 13.4ZM8 14.8c-1.4 1.4 1 2.6 0 4.4"></path>
+      </svg>
+      macb
+    </span>
+    <span class="tm-clock" data-clock>
+      --:--
+    </span>
+    <svg class="tm-tray" viewBox="0 0 66 18">
+      <path d="M2 7.4C6.6 3 13.4 3 18 7.4M5.2 10.8c2.8-2.6 6.8-2.6 9.6 0M8.6 14.2c.9-.8 1.9-.8 2.8 0"></path>
+      <path d="M38 4.5h20a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H38a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2ZM63 7.6v2.8"></path>
+      <path class="is-solid" d="M38.4 6.9h14v4.2h-14Z"></path>
+    </svg>
+  </div>
+  <div class="tm-win">
+    <div class="tm-top">
+      <div class="tm-tabs" role="tablist" aria-label={t.tabsLabel}>
+        {tabs.map(({ name }, i) => (
           <button
             type="button"
-            class="rn-win-tab"
             role="tab"
-            id={`rn-tab-${i}`}
-            aria-controls={`rn-file-${i}`}
+            id={`tm-tab-${i}`}
+            aria-controls={`tm-${i}`}
             aria-selected={i === 0 ? 'true' : 'false'}
             tabindex={i === 0 ? 0 : -1}
-            data-lang={f.lang}
           >
-            {f.name}
+            {name}
           </button>
-        ))
-      }
+        ))}
+      </div>
     </div>
-    {
-      files.map((f, i) => (
-        <div class="rn-code" role="tabpanel" id={`rn-file-${i}`} aria-labelledby={`rn-tab-${i}`} tabindex="0" hidden={i !== 0}>
-          <ol class="rn-lines">
-            {f.lines.map((line) => (
-              <li>
-                {line.length ? line.map(([k, s]) => <span class={`tk-${k}`}>{s}</span>) : <span class="tk-x"> </span>}
-              </li>
-            ))}
-          </ol>
+    {tabs.map(({ cmd, title, rows }, i) => (
+      <div class="tm-body" role="tabpanel" id={`tm-${i}`} aria-labelledby={`tm-tab-${i}`} tabindex="0">
+        <p class="tm-line">
+          <span class="tm-prompt" aria-hidden="true">
+            ~ ❯
+          </span>
+          <code class="tm-cmd" style={`--n:${cmd.length}`}>
+            {cmd}
+          </code>
+        </p>
+        <div class="tm-out">
+          {i === 0 && <pre class="tm-globe" aria-hidden="true" set:html={balloon} />}
+          <div class="tm-info">
+            <h3>{title}</h3>
+            <dl>
+              {rows.map(([key, value, note]) => (
+                <div>
+                  <dt>{key}</dt>
+                  <dd>
+                    {value}
+                    {note && <small>{note}</small>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {i === 0 && (
+              <p class="tm-inks" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </p>
+            )}
+          </div>
         </div>
-      ))
-    }
-    <div class="rn-win-bar">
-      <span class="rn-win-lang">{files[0].lang}</span>
-      <span class="rn-win-st">{t.status.map((x) => <span>{x}</span>)}</span>
-    </div>
+        <p class="tm-line tm-idle" aria-hidden="true">
+          <span class="tm-prompt">~ ❯</span>
+          <i class="tm-caret" />
+        </p>
+      </div>
+    ))}
   </div>
 </section>

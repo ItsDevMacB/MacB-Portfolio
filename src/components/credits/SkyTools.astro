@@ -1,14 +1,18 @@
 ---
-// Las herramientas de Créditos: los mismos botones de la barra de la home (home/Nav.astro) en un pedazo de esa barra. Con ALMA el papel
-// se oscurece, como allá. Lo que hacen está en scripts/lib/sky/panel.ts.
+// Las herramientas de Créditos y de Mi rincón: los mismos botones de la barra de la home (home/Nav.astro) en un pedazo de esa barra. Con
+// ALMA el papel se oscurece, como allá. Lo que hacen está en scripts/lib/sky/panel.ts; los estilos, en styles/page-bar.css.
 import type { CreditsView } from './view';
 
 interface Props {
-  v: CreditsView;
+  v: Pick<CreditsView, 'nav' | 'href' | 'current'>;
+  /** Lo que se puede prender en el menú de accesibilidad: qué hace y cómo se llama. */
+  switches: readonly (readonly [act: string, label: string])[];
+  /** Las dos páginas pueden estar a la vez en la home: cada menú lleva su nombre. */
+  id: string;
 }
 
-const { v } = Astro.props;
-const { t, nav } = v;
+const { v, switches, id } = Astro.props;
+const { nav } = v;
 ---
 
 <div class="sky-strip">
@@ -96,7 +100,7 @@ const { t, nav } = v;
       class="icon-btn tool-a11y"
       aria-label={nav.a11y}
       aria-expanded="false"
-      aria-controls="sky-pop"
+      aria-controls={id}
       data-act="pop"
     >
       <svg
@@ -113,12 +117,14 @@ const { t, nav } = v;
       </svg>
     </button>
   </div>
-  <div class="pg-pop" id="sky-pop" hidden>
-    <button type="button" class="pg-sw" role="switch" aria-checked="false" data-act="calm">
-      <span class="track" aria-hidden="true">
-        <i></i>
-      </span>
-      {t.opt}
-    </button>
+  <div class="pg-pop" id={id} hidden>
+    {switches.map(([act, label]) => (
+      <button type="button" class="pg-sw" role="switch" aria-checked="false" data-act={act}>
+        <span class="track" aria-hidden="true">
+          <i />
+        </span>
+        {label}
+      </button>
+    ))}
   </div>
 </div>

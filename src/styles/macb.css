@@ -2321,11 +2321,11 @@ p {
     width 0.3s var(--ease-out),
     height 0.3s var(--ease-out);
 }
-/* ---------- Solapa «mi rincón»: una esquina doblada que deja ver la madera del escritorio ----------
-   Capas (Footer.astro): .cl-page = la madera de la mesa de Mi rincón (rincon.css, --rn-wood anclada abajo a la derecha:
-   es el mismo pedazo de madera que la capa del despegue y que la esquina de la mesa) con la sombra del canto de la
-   hoja; la hoja levantada es peel.css/peel.ts. .cl-fold lleva la sombra y .cl-flap es la esquina doblada, el
-   revés del papel: un triángulo con el pliegue apenas arqueado, la punta suave y los bordes libres un poco
+/* ---------- Solapa «mi rincón»: una esquina doblada que deja ver el escritorio de Mac ----------
+   Capas (Footer.astro): .cl-page = el escritorio visto desde arriba, con la carta «Hola :)» (sale del cuarto 3D con
+   docs/tools/shots/room-stills.mjs y mide en alto de pantalla: es el mismo cuadro que se descubre cuando la hoja se
+   despega, scripts/lib/corner/trip.ts) y la sombra del canto de la hoja. .cl-fold lleva la sombra y .cl-flap es la
+   esquina doblada, el revés del papel: un triángulo con el pliegue apenas arqueado, la punta suave y los bordes libres un poco
    irregulares. El pliegue se marca con un degradado lineal (línea oscura y penumbra, sin filos de luz).
    Los recortes van en porcentajes, así escalan con los tamaños de la solapa de más abajo. */
 .corner-link {
@@ -2371,12 +2371,24 @@ p {
     0% 100%,
     100% 100%
   );
-  /* La madera cuelga de la esquina inferior derecha, igual que la mesa: no se mueve al crecer la esquina. */
-  background: var(--rn-wood);
-  background-size: var(--rn-wood-size);
-  background-position: right bottom;
+  /* Cuelga de la esquina inferior derecha: no se mueve al crecer la esquina. */
+  background: #a9713a var(--peek, url(../assets/macb/corner/still/peek-flat-mind.avif)) no-repeat right bottom /
+    var(--peek-size, 36vh);
 }
-/* El canto de la hoja de arriba da sombra a la madera, pegada al pliegue. */
+.t-soul .cl-page {
+  --peek: url(../assets/macb/corner/still/peek-flat-soul.avif);
+  background-color: #3a2412;
+}
+@media (max-aspect-ratio: 6/5) {
+  .cl-page {
+    --peek: url(../assets/macb/corner/still/peek-tall-mind.avif);
+    --peek-size: 26vh;
+  }
+  .t-soul .cl-page {
+    --peek: url(../assets/macb/corner/still/peek-tall-soul.avif);
+  }
+}
+/* El canto de la hoja de arriba da sombra a la mesa, pegada al pliegue. */
 .cl-page::after {
   content: '';
   position: absolute;
@@ -2470,7 +2482,10 @@ p {
 .t-soul .cl-flap {
   filter: brightness(0.88);
 }
-/* Alto contraste: reverso liso y blanco; la madera ya llega plana (--rn-wood) y sin sombra suave. */
+/* Alto contraste: reverso liso y blanco, y la madera plana, sin foto ni sombra suave. */
+.hc .cl-page {
+  --peek: none;
+}
 .hc .cl-flap {
   background: #ffffff;
 }
@@ -3599,6 +3614,21 @@ p {
     transform: scale(2.2);
     visibility: hidden;
   }
+}
+
+/* ---------- Al volver de Mi rincón por su página (scripts/corner.ts) ----------
+   Allá cayó una hoja en blanco sobre el escritorio: aquí la home sale de ese mismo papel. */
+.is-inked::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  background: #efe7d6;
+  animation: lift-fog 0.45s 0.08s ease-out both;
+}
+.is-inked.t-soul::before {
+  background: #1f1a18;
 }
 
 /* ===================== Goma que borra (scripts/lib/eraser.ts) ===================== */

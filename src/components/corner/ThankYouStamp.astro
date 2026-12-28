@@ -1,12 +1,12 @@
 ---
-// Sello «i love life, THANK YOU.» al final de la hoja de My corner: tinta roja sobre el papel, con el pájaro
-// posado en la «U». Es un dibujo vectorial propio (data/stamp.ts), no una imagen. Estilos: «Sello» en styles/paginas.css;
-// la animación de estampado la arma scripts/corner.ts.
+// Sello «i love life, THANK YOU.» al final de la carta de Mi rincón: tinta roja sobre el papel, con el pájaro posado en la «U». Es un
+// dibujo vectorial propio (data/stamp.ts), no una imagen. Estilos: «El sello» en styles/corner-letter.css; se estampa cuando termina la
+// firma (scripts/lib/corner/letter.ts).
 import { THANK_STAMP as S } from '../../data/stamp';
 ---
 
-<figure class="nb-stamp">
-  <svg class="ty-svg" viewBox={S.vb} role="img" aria-label="I love life, thank you." lang="en" focusable="false">
+<figure class="ca-stamp">
+  <svg class="ca-ink" viewBox={S.vb} role="img" aria-label="I love life, thank you." lang="en" focusable="false">
     <g class="ty-fill">
       {S.love.map((d) => (
         <path d={d} />

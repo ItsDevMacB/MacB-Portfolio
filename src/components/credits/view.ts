@@ -1,18 +1,29 @@
 // Lo que necesita Créditos para armarse en el servidor: los textos de su idioma y a dónde lleva cada enlace.
-import type { Lang } from '../../i18n/ui';
+import type { Lang, UI } from '../../i18n/ui';
 import { langLinks, routes, useTranslations } from '../../i18n/utils';
+
+/** Los nombres de los botones de la barra: los mismos que en la home. */
+export const navWords = ({ langGroup, themeGroup, mind, soul, mindLabel, soulLabel, toMind, toSoul, a11y }: UI) => ({
+  langGroup,
+  themeGroup,
+  mind,
+  soul,
+  mindLabel,
+  soulLabel,
+  toMind,
+  toSoul,
+  a11y,
+});
 
 export function buildCreditsView(lang: Lang) {
   const links = langLinks('credits', lang);
   const t = useTranslations(lang);
-  const { langGroup, themeGroup, mind, soul, mindLabel, soulLabel, toMind, toSoul, a11y } = t;
   const { loved: on, lovedSaid: said, one, many } = t.f;
   return {
     t: t.credits,
     /** Lo que dice el corazón antes y después de darlo. Da las gracias con las mismas palabras que el del footer: es el mismo. */
     heart: { ask: t.credits.ask, off: t.credits.heart, on, said, one, many },
-    /** Los mismos nombres que en la barra de la home. */
-    nav: { langGroup, themeGroup, mind, soul, mindLabel, soulLabel, toMind, toSoul, a11y },
+    nav: navWords(t),
     ...links,
     href: { ...links.href, home: routes.home[lang] },
   };

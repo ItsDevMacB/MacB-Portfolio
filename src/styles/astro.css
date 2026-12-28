@@ -71,10 +71,10 @@ html:has(.macb.sb.t-soul) {
 html:has(.macb.ph-splash),
 html:has(.macb.ph-leaving),
 html:has(.macb dialog[open]),
-html:has(.rincon.is-js) {
+html:has(body > .corner.is-js) {
   overflow: hidden;
 }
-html:has(.rincon.is-js) body {
+html:has(body > .corner.is-js) body {
   overscroll-behavior: none;
 }
 .macb.ph-hero .splash {
