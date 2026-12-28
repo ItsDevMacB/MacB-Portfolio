@@ -1,0 +1,120 @@
+---
+// La bolsita de stickers con los otros cursos. El cartón engrapado es el botón; adentro se ven los logos amontonados y, al abrirla,
+// cada uno brinca a su lugar y se pega (lib/creds/pack.ts). Los de adentro son copias: la lista de verdad es la de abajo.
+import { Image } from 'astro:assets';
+import film from '../../assets/macb/bench/film.webp';
+import { CERT_STICKERS, type CertSticker } from '../../data/cert-logos';
+import type { HomeView } from '../../lib/home-view';
+import '../../styles/bench.css';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+/** Cómo están amontonados: centro en % de la bolsita y giro. Los primeros cinco quedan enfrente. */
+const PILE = [
+  [11, 63, 9],
+  [30, 68, -7],
+  [49.5, 64, 5],
+  [69, 69, -11],
+  [88.5, 63, 8],
+  [20.5, 35, -13],
+  [40, 32, 10],
+  [59.5, 34, -6],
+  [79, 33, 14],
+] as const;
+/** Giro de cada uno ya pegado: a mano nunca quedan derechos. */
+const LEAN = [-1.6, 1.2, -0.7, 1.8, -1.3, 1.4, -1.1, 0.8, -1.5] as const;
+
+const all = v.certsMore.flatMap((g) => g.items);
+const place = ({ size, drop = 0 }: CertSticker) =>
+  `translate(${50 - size / 2} ${50 - size / 2 + drop}) scale(${size / 24})`;
+---
+
+<div class="creds-pack">
+  <svg class="ck-sheet" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="ck-gloss" x1="0.86" y1="0.04" x2="0.2" y2="0.96">
+        <stop offset="0" stop-color="#fff" stop-opacity="0.5"></stop>
+        <stop offset="0.3" stop-color="#fff" stop-opacity="0.16"></stop>
+        <stop offset="0.31" stop-color="#fff" stop-opacity="0"></stop>
+        <stop offset="0.72" stop-color="#000" stop-opacity="0"></stop>
+        <stop offset="1" stop-color="#000" stop-opacity="0.22"></stop>
+      </linearGradient>
+    </defs>
+    {(Object.entries(CERT_STICKERS) as [string, CertSticker][]).map(([id, s]) => (
+      <symbol id={`ck-${id}`} viewBox="-6 -6 112 112">
+        <path class="ck-rim" d={s.shape} />
+        <path d={s.shape} fill={s.spot} stroke={s.spot} stroke-width="3" stroke-linejoin="round" />
+        <g transform={place(s)}>
+          {s.solid ? (
+            <path d={s.d} fill={s.mark} />
+          ) : (
+            <path
+              d={s.d}
+              fill="none"
+              stroke={s.mark}
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          )}
+        </g>
+        <path d={s.shape} fill="url(#ck-gloss)" />
+      </symbol>
+    ))}
+  </svg>
+
+  <button type="button" class="bag" aria-expanded={v.certsExp} aria-controls={v.ids.certs} data-act={v.toggleCerts}>
+    <span class="bag-card">
+      <span class="bag-face bn-sheet">
+        <span class="bag-name">{v.pack.name}</span>
+        <span class="bag-verb">
+          <span class="bag-side">{v.pack.open}</span>
+          <span class="bag-side is-back">{v.pack.close}</span>
+        </span>
+      </span>
+      <i class="bag-staple" aria-hidden="true"></i>
+      <i class="bag-staple" aria-hidden="true"></i>
+    </span>
+    <span class="bag-body" aria-hidden="true">
+      {PILE.map(([x, y, r], i) => (
+        <span class="bag-item" style={`--x: ${x}%; --y: ${y}%; --r: ${r}`} data-i={i}>
+          <svg viewBox="0 0 112 112">
+            <use href={`#ck-${all[i].logo}`} width="112" height="112" />
+          </svg>
+        </span>
+      ))}
+      <Image class="bag-film" src={film} alt="" widths={[560, 1120]} sizes="560px" loading="lazy" />
+    </span>
+  </button>
+
+  <div id={v.ids.certs} class="ck-list" hidden>
+    {v.certsMore.map((g) => (
+      <section class="ck-group" aria-labelledby={g.id}>
+        <h3 id={g.id} class="ck-head">
+          <span class="ck-tape bn-sheet">{g.group}</span>
+        </h3>
+        <ol>
+          {g.items.map((it) => {
+            const s = CERT_STICKERS[it.logo];
+            return (
+              <li class="ck" style={`--r: ${LEAN[it.i]}; --paper: ${s.paper}; --on: ${s.ink}`} data-i={it.i}>
+                <span class="ck-label">
+                  <span class="ck-name">{it.n}</span>
+                  <span class="ck-by">{it.meta}</span>
+                </span>
+                <span class="ck-badge" aria-hidden="true">
+                  <svg viewBox="0 0 112 112">
+                    <use href={`#ck-${it.logo}`} width="112" height="112" />
+                  </svg>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    ))}
+  </div>
+</div>

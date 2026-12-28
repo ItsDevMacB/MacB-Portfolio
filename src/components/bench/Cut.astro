@@ -1,0 +1,27 @@
+---
+// Paso de Hero a Quién soy: envuelve el hero para que unas tijeras le corten la tira de abajo mientras scrolleas
+// (scripts/lib/bench/cut.ts, estilos en bench.css). La sección que sigue va inmediatamente después de este bloque y pone el
+// tapete que se ve cuando cae la tira (About.astro).
+// Sin JavaScript, sin movimiento o con texto grande queda el hero de siempre.
+import Prop from './Prop.astro';
+import '../../styles/bench.css';
+
+const BLADE = '(max-width: 700px) 300px, 42vw';
+---
+
+<div class="cut-track">
+  <div class="cut-stage">
+    <div class="cut-under" aria-hidden="true">
+      <i class="cut-lip"></i>
+      <Prop piece="scissors-b" class="cut-blade" sizes={BLADE} />
+    </div>
+    <div class="cut-sheet">
+      <slot />
+      <i class="cut-dash" aria-hidden="true"></i>
+      <i class="cut-core" aria-hidden="true"></i>
+    </div>
+    <div class="cut-over" aria-hidden="true">
+      <Prop piece="scissors-a" class="cut-blade" sizes={BLADE} />
+    </div>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+---
+// La mascota de Claude Code. El lienzo es donde vive (scripts/lib/clawd/pet.ts); el dibujo de abajo es el que se ve mientras tanto,
+// en su retícula de 12 × 8.
+const LEGS = [2, 4, 7, 9];
+---
+
+<canvas width="0" height="0" aria-hidden="true"></canvas>
+<svg class="clawd" viewBox="0 0 12 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+  {LEGS.map((x) => (
+    <rect x={x} y="5" width="1" height="3" />
+  ))}
+  <rect x="0" y="2" width="3" height="2"></rect>
+  <rect x="9" y="2" width="3" height="2"></rect>
+  <rect x="2" y="0" width="8" height="6"></rect>
+  <g class="cw-eyes">
+    <rect x="3" y="1" width="1" height="1"></rect>
+    <rect x="8" y="1" width="1" height="1"></rect>
+  </g>
+</svg>

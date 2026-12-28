@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Contacto, «Correo aéreo» · el sobre, el lacre, el avión y la escena fija (Mail.astro, MailEnvelope.astro)
+   La carta y sus timbres están en letter.css. Aquí queda cómo termina todo: la solapa abierta, la carta afuera con el pie
+   metido en la bolsa y el avión sobre el sobre. Con movimiento, lib/mail/scene.ts va del sobre cerrado a este acomodo.
+   Las medidas del sobre van en % de su ancho o de su alto: las curvas salen de docs/tools/bench/mail_paper.py.
+   ========================================================================== */
+.contact {
+  --env-c: #2f5da8;
+  --env-deep: #1b3868;
+  --env-ink: #f6eeda;
+  --env-lining: url(../assets/macb/bench/mail-sun.svg);
+  --env-tex: image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x);
+  --env-shade: 27, 26, 24;
+  /* Proporción del sobre y qué tanto se mete la carta, en % del ancho del sobre. */
+  --env-ratio: 1060 / 297;
+  --env-lap: 14.6%;
+  position: relative;
+  z-index: 3;
+  margin-top: clamp(80px, 9cqi, 130px);
+  /* Al llegar por un ancla, la carta empieza bajo el menú fijo. */
+  scroll-margin-top: 76px;
+}
+.t-soul .contact {
+  --env-c: #27508f;
+  --env-deep: #14284c;
+  --env-ink: #efe6cf;
+  --env-lining: url(../assets/macb/bench/mail-night.svg);
+  --env-shade: 0, 0, 0;
+}
+.no-tex .contact {
+  --env-tex: none;
+}
+.mail-pin {
+  position: relative;
+}
+.mail-stage {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  width: min(100%, 1060px);
+  margin: 0 auto;
+}
+
+/* ---------- El sobre ---------- */
+.env {
+  /* La boca de la bolsa (la V por donde sale la carta) y la solapa cerrada, con la punta abajo. */
+  --env-mouth: polygon(
+    0 0,
+    42.45% 42.42%,
+    44.97% 39.01%,
+    45.81% 37.98%,
+    46.65% 37.15%,
+    47.49% 36.52%,
+    48.32% 36.07%,
+    49.16% 35.8%,
+    50% 35.71%,
+    50.84% 35.8%,
+    51.68% 36.07%,
+    52.51% 36.52%,
+    53.35% 37.15%,
+    54.19% 37.98%,
+    55.03% 39.01%,
+    57.55% 42.42%,
+    100% 0,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    5px 100%,
+    0 calc(100% - 5px)
+  );
+  --env-tip: polygon(
+    0 0,
+    100% 0,
+    53.31% 96.85%,
+    52.64% 98.06%,
+    51.98% 98.98%,
+    51.32% 99.63%,
+    50.66% 100%,
+    49.34% 100%,
+    48.68% 99.63%,
+    48.02% 98.98%,
+    47.36% 98.06%,
+    46.69% 96.85%
+  );
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--env-ratio);
+  margin-top: calc(-1 * var(--env-lap));
+}
+.env-back,
+.env-front,
+.env-in,
+.env-out,
+.env-hug {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+/* Papel del sobre: luz (hard-light) sobre textura (soft-light) sobre el color. */
+.env-back,
+.env-front,
+.env-out,
+.env-in::before {
+  background:
+    var(--light, none) 0 0 / 100% 100%,
+    var(--env-tex) 0 0 / 384px 384px,
+    var(--env-c);
+  background-blend-mode: hard-light, soft-light, normal;
+}
+.env-back {
+  z-index: 1;
+  border-radius: 5px;
+  background-color: var(--env-deep);
+  box-shadow:
+    -1px 2px 3px rgba(var(--env-shade), 0.4),
+    -14px 22px 26px -8px rgba(var(--env-shade), 0.42),
+    -34px 46px 60px -14px rgba(var(--env-shade), 0.28);
+}
+/* Lo que la bolsa le tapa de luz a la carta, justo en la boca. */
+.env-hug {
+  z-index: 3;
+  inset: -7px 0 0;
+  opacity: 0.34;
+  filter: blur(5px);
+}
+.env-hug::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--env-shade));
+  clip-path: var(--env-mouth);
+}
+.env-front {
+  --light: url(../assets/macb/bench/mail-pocket.avif);
+  z-index: 3;
+  clip-path: var(--env-mouth);
+}
+.env-flap {
+  position: absolute;
+  inset: auto 0 100%;
+  z-index: 1;
+  height: 72.73%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(-2px 3px 2px rgba(var(--env-shade), 0.3)) drop-shadow(-12px 16px 14px rgba(var(--env-shade), 0.3));
+}
+/* Por dentro (abierta, o sea de cabeza): el margen del pegamento y, encima, el forro impreso. */
+.env-in {
+  scale: 1 -1;
+  clip-path: var(--env-tip);
+}
+.env-in::before,
+.env-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.env-in::before {
+  --light: url(../assets/macb/bench/mail-flap.avif);
+}
+/* La máscara es el mismo dibujo: así la textura no pinta el margen. */
+.env-in::after {
+  scale: 1 -1;
+  background:
+    var(--env-tex) 0 0 / 384px 384px,
+    var(--env-lining) 0 0 / 100% 100%;
+  background-blend-mode: soft-light, normal;
+  -webkit-mask: var(--env-lining) 0 0 / 100% 100%;
+  mask: var(--env-lining) 0 0 / 100% 100%;
+}
+.env-out {
+  --light: url(../assets/macb/bench/mail-flap.avif);
+  display: none;
+}
+.env-from {
+  position: absolute;
+  left: 4.8%;
+  bottom: 11%;
+  margin: 0;
+  color: var(--env-ink);
+  rotate: -2.4deg;
+  line-height: 1.24;
+  font-size: max(clamp(1.05rem, 0.9rem + 0.5cqi, 1.45rem), var(--kb));
+}
+
+/* ---------- Lacre (docs/tools/bench/mail.py) ----------
+   Los renders comparten cuadro: encimados, dan el lacre entero. La grieta cae justo en la orilla de la solapa. */
+.env-seal {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 67.3%;
+  width: 15.4%;
+  height: auto;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.env-seal.is-whole {
+  z-index: 5;
+}
+.env-seal.is-whole,
+.env-bit {
+  display: none;
+}
+.env-bit {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 72%;
+  width: 31px;
+  height: 31px;
+  margin: -15px 0 0 -15px;
+  background: url(../assets/macb/bench/seal-bits.avif) calc(var(--bit) * 20%) 0 / 600% 100%;
+}
+
+/* El medio lacre que se va con la solapa (lo pone scene.ts). */
+.env-wax {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 0;
+  background-size: 400% 400%;
+  pointer-events: none;
+}
+.env-out {
+  scale: 1 -1;
+  clip-path: var(--env-tip);
+}
+
+/* ---------- Avión ---------- */
+.mail-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mail-trail path {
+  fill: none;
+  stroke: var(--text2);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.62;
+  visibility: hidden;
+}
+.mail-plane {
+  position: absolute;
+  z-index: 4;
+  right: 6%;
+  bottom: -2%;
+  width: 24%;
+  aspect-ratio: 1;
+}
+.mail-plane img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mail-throw {
+  position: absolute;
+  inset: 18% 12%;
+  padding: 0;
+  border: 0;
+  border-radius: 40px;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.mail-throw:active {
+  cursor: grabbing;
+}
+
+/* ---------- La escena fija ----------
+   El contenedor mide varias pantallas y el escritorio queda quieto mientras se recorre (fit.ts decide si cabe). */
+.contact.is-scene {
+  height: 230cqh;
+}
+.contact.is-scene .mail-pin {
+  position: sticky;
+  top: 0;
+  height: 100cqh;
+  padding-top: 98px;
+}
+
+/* ---------- Pantallas angostas ---------- */
+@container macb (max-width: 700px) {
+  .contact {
+    --env-ratio: 1000 / 540;
+    --env-lap: 22%;
+    margin-top: 70px;
+  }
+  .env-seal {
+    width: 21%;
+    top: 45%;
+  }
+  .env-from {
+    left: 6%;
+    bottom: 6%;
+  }
+  /* El avión se posa sobre la boca del sobre, sin tapar el remitente. */
+  .mail-plane {
+    right: -2px;
+    bottom: -30px;
+    width: 30%;
+  }
+}
+
+/* ---------- Alto contraste ---------- */
+.hc .env-front,
+.hc .env-back,
+.hc .env-in::before {
+  --light: none;
+  --env-tex: none;
+}
+.hc .contact {
+  --env-c: #173a73;
+  --env-ink: #ffffff;
+}
+.hc .env-back {
+  outline: 2px solid var(--text);
+}

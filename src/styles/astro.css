@@ -71,10 +71,10 @@ html:has(.macb.sb.t-soul) {
 html:has(.macb.ph-splash),
 html:has(.macb.ph-leaving),
 html:has(.macb dialog[open]),
-html:has(.rincon.is-js) {
+html:has(body > .corner.is-js) {
   overflow: hidden;
 }
-html:has(.rincon.is-js) body {
+html:has(body > .corner.is-js) body {
   overscroll-behavior: none;
 }
 .macb.ph-hero .splash {
@@ -226,20 +226,6 @@ dialog.panel[open]::backdrop {
 .seg a[aria-current='page'] {
   background: var(--text);
   color: var(--surface);
-}
-.splash .seg a {
-  color: #fff;
-  font-size: max(19px, var(--kb));
-  font-weight: 700;
-}
-.splash .seg a[aria-current='page'] {
-  background: #fff;
-  color: #1b1a18;
-}
-@container macb (max-width: 700px) {
-  .splash .seg a {
-    font-size: calc(var(--k) * 17px);
-  }
 }
 .pg-seg a {
   display: inline-grid;

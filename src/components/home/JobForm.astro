@@ -1,0 +1,123 @@
+---
+// Solicitud de empleo: la hoja amarilla de papelería que todo reclutador conoce, con lo que se pregunta antes de contratar. Todo se lee
+// sin picar nada. Una pluma la va llenando con el scroll (scripts/lib/faq/form.ts); sin escena ya está escrita y la pluma descansa abajo.
+import type { HomeView } from '../../lib/home-view';
+import { SIGNATURE, signatureAttrs } from '../../data/logo';
+import pen from '../../assets/macb/bench/pen.avif';
+import pen2x from '../../assets/macb/bench/pen@2x.avif';
+import penShadow from '../../assets/macb/bench/pen-shadow.avif';
+import photo from '../../assets/macb/bench/id-photo.avif';
+import photo2x from '../../assets/macb/bench/id-photo@2x.avif';
+import tackBlue from '../../assets/macb/bench/tack-blue.avif';
+import tackRed from '../../assets/macb/bench/tack-red.avif';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+const f = v.t.faq.form;
+
+/** Orden de la hoja. Los renglones a mano van palabra por palabra: la pluma nunca deja una a medias. */
+const cells = [
+  { key: 'name', label: f.name[0], text: f.name[1] },
+  { key: 'role', label: f.role[0], text: f.role[1] },
+  { key: 'start', label: f.start[0], text: f.start[1] },
+  { key: 'type', label: f.type[0], picks: f.type.slice(1) },
+  { key: 'mode', label: f.mode[0], picks: f.mode.slice(1) },
+  { key: 'pay', label: f.pay[0], text: f.pay[1] },
+  { key: 'langs', label: f.langs[0], text: f.langs[1] },
+  { key: 'tools', label: f.tools[0], text: f.tools[1] },
+  { key: 'home', label: f.home[0], text: f.home[1] },
+];
+const words = (text: string): string[] => text.split(' ');
+---
+
+<article class="jf" id="faq-form" aria-labelledby="faq-form-title">
+  <i class="jf-sheet bn-sheet" aria-hidden="true"></i>
+  <img class="jf-tack is-a" src={tackRed.src} alt="" width="86" height="86" loading="lazy" decoding="async" />
+  <img class="jf-tack is-b" src={tackBlue.src} alt="" width="86" height="86" loading="lazy" decoding="async" />
+  <header class="jf-head">
+    <h3 id="faq-form-title">{f.title}</h3>
+    <p>{f.hint}</p>
+  </header>
+  <span class="jf-photo" aria-hidden="true">
+    <img
+      src={photo.src}
+      srcset={`${photo.src} 1x, ${photo2x.src} 2x`}
+      alt=""
+      width="250"
+      height="300"
+      loading="lazy"
+      decoding="async"
+    />
+    <i class="jf-staple"></i>
+  </span>
+  <dl class="jf-grid">
+    {cells.map((c) => (
+      <div class={`jf-cell jf-cell--${c.key}`}>
+        <dt>{c.label}</dt>
+        <dd>
+          {c.text &&
+            words(c.text).map((w) => (
+              <Fragment>
+                <span class="jf-w">{w}</span>{' '}
+              </Fragment>
+            ))}
+          {c.picks && (
+            <ul class="jf-picks">
+              {c.picks.map((p) => (
+                <li>
+                  <span class="jf-box" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 3.5C9 8.6 15 15 21 21.5" pathLength="1"></path>
+                      <path d="M20.5 2.5C15 8 8.5 15.5 3 21" pathLength="1"></path>
+                    </svg>
+                  </span>
+                  {p}
+                </li>
+              ))}
+            </ul>
+          )}
+        </dd>
+      </div>
+    ))}
+    <div class="jf-cell jf-cell--notes">
+      <dt>{f.notes[0]}</dt>
+      <dd>
+        {words(f.notes[1]).map((w) => (
+          <Fragment>
+            <span class="jf-w">{w}</span>{' '}
+          </Fragment>
+        ))}
+        <a class="jf-w jf-go" href={`#${v.ids.contact}`}>
+          {f.notes[2]}
+        </a>
+      </dd>
+    </div>
+    <div class="jf-cell jf-cell--sign">
+      <dt>{f.sign[0]}</dt>
+      <dd>
+        <svg class="jf-sign" viewBox={SIGNATURE.vb} role="img" aria-label={f.sign[1]}>
+          {SIGNATURE.d.map((d, i) => (
+            <path d={d} {...signatureAttrs(i)}></path>
+          ))}
+        </svg>
+      </dd>
+    </div>
+  </dl>
+  <span class="jf-stamp" aria-hidden="true">
+    <span class="bn-ink">{f.stamp}</span>
+  </span>
+  <span class="jf-pen" aria-hidden="true">
+    <img class="jf-pen-sh" src={penShadow.src} alt="" loading="lazy" decoding="async" />
+    <img
+      class="jf-pen-b"
+      src={pen.src}
+      srcset={`${pen.src} 1x, ${pen2x.src} 2x`}
+      alt=""
+      loading="lazy"
+      decoding="async"
+    />
+  </span>
+</article>

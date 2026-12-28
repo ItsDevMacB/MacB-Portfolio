@@ -1,0 +1,63 @@
+---
+// Las preguntas que no caben en una solicitud, en notas dobladas. La respuesta corta siempre se lee; al picarle, la nota se desdobla
+// como acordeón y sale el detalle (scripts/lib/faq/notes.ts). Solo hay una abierta a la vez, así el tablero no cambia de tamaño.
+import type { HomeView } from '../../lib/home-view';
+import tackBlue from '../../assets/macb/bench/tack-blue.avif';
+import tackGold from '../../assets/macb/bench/tack-gold.avif';
+import tackRed from '../../assets/macb/bench/tack-red.avif';
+import Marked from '../macb/Marked.astro';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+
+/** El papel y la tachuela de cada nota. */
+const PAPERS = [
+  ['card', tackRed],
+  ['mint', tackGold],
+  ['coral', tackBlue],
+  ['grid', tackRed],
+] as const;
+---
+
+<ul class="nf-list" id="faq-notes">
+  {v.t.faq.notes.map(([ask, short, more], i) => {
+    const [paper, tack] = PAPERS[i % PAPERS.length];
+    const first = i === 0;
+    return (
+      <li class={`nf nf--${paper}`}>
+        <div class="nf-top">
+          <img class="nf-tack" src={tack.src} alt="" width="86" height="86" loading="lazy" decoding="async" />
+          <h3 class="nf-h">
+            <button
+              type="button"
+              class="nf-btn"
+              id={`faq-q${i}`}
+              aria-expanded={first ? 'true' : 'false'}
+              aria-controls={`faq-a${i}`}
+              data-act={`faq:${i}`}
+            >
+              <span class="nf-q">{ask}</span>
+              <svg class="nf-ico" viewBox="0 0 34 34" aria-hidden="true">
+                <path d="M17 3C26 2 32 9 31 18S24 32 15 31 2 24 3 15 9 4 18 3"></path>
+                <path d="M10 14.5C13 17 15 19 17 21.5C19 18.5 21.5 16 24.5 14"></path>
+              </svg>
+            </button>
+          </h3>
+          <p class="nf-short">
+            <Marked text={short} />
+          </p>
+        </div>
+        <div class="nf-more" id={`faq-a${i}`} role="region" aria-labelledby={`faq-q${i}`} hidden={!first}>
+          <div class="nf-leaf">
+            <p>
+              <Marked text={more} />
+            </p>
+          </div>
+        </div>
+      </li>
+    );
+  })}
+</ul>

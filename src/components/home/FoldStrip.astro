@@ -1,0 +1,128 @@
+---
+// «¿Cómo trabajas?» en una tira de papel plegada: el mismo botón pasa de nota a boceto, a vector, a código y a botón de verdad. Un
+// cursor de cartón la jala con el scroll y al final le da clic (scripts/lib/faq/strip.ts). Los pasos son una lista ordenada normal y el
+// último botón es el enlace a la carta, el mismo de la barra. Sin escena, la tira ya está abierta.
+import type { HomeView } from '../../lib/home-view';
+import cursor from '../../assets/macb/bench/cursor.avif';
+import cursor2x from '../../assets/macb/bench/cursor@2x.avif';
+import cursorShadow from '../../assets/macb/bench/cursor-shadow.avif';
+import sketch from '../../assets/macb/bench/step-sketch.avif';
+import sketch2x from '../../assets/macb/bench/step-sketch@2x.avif';
+import tack from '../../assets/macb/bench/tack-blue.avif';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+const { how } = v.t.faq;
+/** Los vértices del recorte de `.cta` (macb.css), en % de su caja: son los puntos de ancla del vector. */
+const NODES = [
+  [1, 3],
+  [30, 0],
+  [62, 2],
+  [99, 0],
+  [100, 52],
+  [98.5, 100],
+  [60, 97.5],
+  [28, 100],
+  [0, 97],
+  [1.5, 50],
+];
+const KINDS = ['plan', 'draft', 'vector', 'code', 'done'];
+---
+
+<section class="lp" id="faq-strip" aria-labelledby="faq-how">
+  <div class="lp-ask">
+    <img class="lp-tack" src={tack.src} alt="" width="86" height="86" loading="lazy" decoding="async" />
+    <h3 id="faq-how">{how.title}</h3>
+    <p>{how.hint}</p>
+  </div>
+  <div class="lp-run">
+    <i class="lp-shade" aria-hidden="true"></i>
+    <ol class="lp-strip">
+      {how.steps.map(([name, text], i) => (
+        <li class={`lp-face is-${KINDS[i]}`}>
+          {i === 0 && (
+            <div class="lp-art lp-memo" aria-hidden="true">
+              {how.memo.map(([ask, answer]) => (
+                <p>
+                  <b>{ask}</b> {answer}
+                </p>
+              ))}
+            </div>
+          )}
+          {i === 1 && (
+            <div class="lp-art" aria-hidden="true">
+              <img
+                src={sketch.src}
+                srcset={`${sketch.src} 1x, ${sketch2x.src} 2x`}
+                alt=""
+                width="190"
+                height="110"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+          )}
+          {i === 2 && (
+            <div class="lp-art" aria-hidden="true">
+              <span class="lp-vec">
+                <i></i>
+                {v.t.cta}
+                {NODES.map(([x, y]) => (
+                  <b style={`left:${x}%;top:${y}%`}></b>
+                ))}
+              </span>
+              <span class="lp-tag only-mind">#2F5DA8</span>
+              <span class="lp-tag only-soul">#6F9BE0</span>
+            </div>
+          )}
+          {i === 3 && (
+            <div class="lp-art lp-code" aria-hidden="true">
+              <p>
+                <b>&lt;a</b> <i>class</i>=<em>"cta"</em>
+              </p>
+              <p>
+                {' '}
+                <i>href</i>=<em>"#{v.ids.contact}"</em>
+                <b>&gt;</b>
+              </p>
+              <p> {v.t.cta}</p>
+              <p>
+                <b>&lt;/a&gt;</b>
+              </p>
+            </div>
+          )}
+          {i === 4 && (
+            <div class="lp-art">
+              <a class="cta lp-cta" href={`#${v.ids.contact}`} aria-label={v.t.ctaLabel}>
+                <span class="dot" aria-hidden="true"></span>
+                {v.t.cta}
+              </a>
+            </div>
+          )}
+          <div class="lp-txt">
+            <strong>{name}</strong>
+            <span>{text}</span>
+          </div>
+          <i class="lp-lit" aria-hidden="true"></i>
+        </li>
+      ))}
+    </ol>
+    <span class="lp-hand" aria-hidden="true">
+      <img class="lp-hand-sh" src={cursorShadow.src} alt="" loading="lazy" decoding="async" />
+      <img
+        class="lp-hand-b"
+        src={cursor.src}
+        srcset={`${cursor.src} 1x, ${cursor2x.src} 2x`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <svg class="lp-tick" viewBox="0 0 60 60">
+        <path d="M6 32H20M13 13L23 23M32 6V20"></path>
+      </svg>
+    </span>
+  </div>
+</section>

@@ -1,0 +1,151 @@
+---
+// Contacto, «Correo aéreo»: al bajar truena el lacre, la solapa se abre y enseña su forro, sale la carta, se pegan los timbres, el
+// matasellos los cancela y un avión hecho con la misma hoja aterriza en el sobre (scripts/lib/mail, se carga al acercarse). Aquí está
+// cómo queda todo al final: así se ve en celular, con texto grande, sin movimiento y sin JavaScript. Estilos: mail.css y letter.css.
+import type { HomeView } from '../../lib/home-view';
+import type { SocialName } from '../../data/social';
+import SocialIcon from '../macb/SocialIcon.astro';
+import Worn from '../bench/Worn.astro';
+import MailEnvelope from './MailEnvelope.astro';
+import plane from '../../assets/macb/bench/mail-plane.avif';
+import plane2 from '../../assets/macb/bench/mail-plane@2x.avif';
+import '../../styles/mail.css';
+import '../../styles/letter.css';
+
+interface Props {
+  v: HomeView;
+}
+
+const { v } = Astro.props;
+const c = v.t.c;
+const MAIL = 'mailto:itsmacb.dev@gmail.com';
+const LINKS: readonly { name: SocialName; label: string; href: string }[] = [
+  { name: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/devbrandon-martinez/' },
+  { name: 'github', label: 'GitHub', href: 'https://github.com/ItsDevMacB' },
+  { name: 'instagram', label: '@itsmac_b', href: 'https://www.instagram.com/itsmac_b/' },
+];
+/** La fecha del matasellos: aquí la del día en que se publicó; home.ts pone la de hoy en Puebla. */
+const today = new Intl.DateTimeFormat(v.lang === 'en' ? 'en-US' : 'es-MX', {
+  timeZone: 'America/Mexico_City',
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+}).format(new Date());
+---
+
+<div class="contact" id={v.ids.contact} data-scene-end>
+  <Worn where="mail" />
+  <div class="mail-pin">
+    <svg class="mail-trail" aria-hidden="true"></svg>
+    <div class="mail-stage">
+      <div class="mail-slot">
+        <article class="letter">
+          <p class="lt-stamp">{v.t.available}</p>
+          <p class="lt-date note">
+            {c.local} <span data-time>{v.time}</span> {c.localUnit}
+          </p>
+          <h3 class="cc-h">
+            <span class="lt-q">
+              {c.t1} {c.t2}
+            </span>{' '}
+            <span class="lt-cta">
+              {c.t3}
+              <svg class="lt-ring bn-ink" viewBox="0 0 320 110" preserveAspectRatio="none" aria-hidden="true">
+                <path
+                  pathLength="1"
+                  d="M44 30C110 6 250 4 296 34 330 58 292 96 190 102 90 108 16 92 14 62 12 36 70 20 150 16"
+                ></path>
+              </svg>
+            </span>
+          </h3>
+          <a class="cc-mail" href={MAIL}>
+            <span>itsmacb.dev</span>
+            <wbr />
+            <span>@gmail.com</span>
+          </a>
+          <div class="cc-btns">
+            <button type="button" class="cc-btn solid" data-act={v.copyEmail}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="8" y="8" width="11" height="12" rx="2"></rect>
+                <path d="M5 15V5a1 1 0 0 1 1-1h9"></path>
+              </svg>
+              <span data-label>{v.copyEmailTxt}</span>
+            </button>
+            <a class="cc-btn" href={MAIL}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                <path d="M3.5 6.5l8.5 6 8.5-6"></path>
+              </svg>
+              {c.open}
+            </a>
+          </div>
+          <div class="lt-post">
+            <ul class="cc-socials">
+              {LINKS.map(({ name, label, href }) => (
+                <li>
+                  <a class="soc2" href={href} target="_blank" rel="noopener">
+                    <span class="soc-face">
+                      <SocialIcon name={name} />
+                      <span class="soc-name">{label}</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+              <li>
+                <button type="button" class="soc2" data-act={v.copyDiscord}>
+                  <span class="soc-face">
+                    <SocialIcon name="discord" />
+                    <span class="soc-name" data-label>
+                      {v.discordTxt}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+            <svg class="lt-mark bn-ink" viewBox="0 0 356 152" aria-hidden="true">
+              <defs>
+                <path id="lt-arc-up" d="M22 76a54 54 0 0 1 108 0"></path>
+                <path id="lt-arc-low" d="M13 76a63 63 0 0 0 126 0"></path>
+              </defs>
+              <circle cx="76" cy="76" r="72"></circle>
+              <circle cx="76" cy="76" r="47"></circle>
+              <text class="lt-arc">
+                <textPath href="#lt-arc-up" startOffset="50%">
+                  {c.fromPlace}
+                </textPath>
+              </text>
+              <text class="lt-arc">
+                <textPath href="#lt-arc-low" startOffset="50%">
+                  {c.airMail}
+                </textPath>
+              </text>
+              <text class="lt-day" x="76" y="74" data-day>
+                {today}
+              </text>
+              <text class="lt-day" x="76" y="93" data-time>
+                {v.time}
+              </text>
+              <path d="M144 28q18-13 36 0t36 0 36 0 36 0 36 0M150 52q18-13 36 0t36 0 36 0 36 0 36 0M151 76q18-13 36 0t36 0 36 0 36 0 36 0M150 100q18-13 36 0t36 0 36 0 36 0 36 0M144 124q18-13 36 0t36 0 36 0 36 0 36 0"></path>
+            </svg>
+          </div>
+          <p class="lt-sign note" aria-hidden="true">
+            <span>— MacB</span>
+          </p>
+        </article>
+      </div>
+      <MailEnvelope from={c.from} place={c.fromPlace} />
+      <div class="mail-plane">
+        <img
+          src={plane.src}
+          srcset={`${plane.src} 1x, ${plane2.src} 2x`}
+          width={plane.width}
+          height={plane.height}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <button type="button" class="mail-throw" aria-label={c.throwPlane} hidden></button>
+      </div>
+    </div>
+  </div>
+</div>

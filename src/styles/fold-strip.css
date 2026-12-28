@@ -1,0 +1,578 @@
+/* ==========================================================================
+   Preguntas · tira plegada de «¿Cómo trabajas?» (FoldStrip.astro, scripts/lib/faq/strip.ts)
+   En escritorio va de lado; más angosto, hacia abajo. Aquí está el final: la tira abierta y el cursor sobre el botón. La escena la
+   dobla como acordeón y le escribe `transform` a cada cara.
+   ========================================================================== */
+
+.lp {
+  container: lp / inline-size;
+  position: relative;
+  color: #1b1a18;
+}
+
+/* ---------- La nota con la pregunta ---------- */
+.lp-ask {
+  position: relative;
+  z-index: 1;
+  max-width: 330px;
+  padding: 20px 18px 18px;
+  background:
+    image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x) 0 0 / 384px,
+    #fdf6e3;
+  background-blend-mode: soft-light;
+  box-shadow: var(--pinned);
+  rotate: -1.2deg;
+}
+.lp-tack {
+  position: absolute;
+  top: -48px;
+  left: calc(50% - 40px);
+  width: 86px;
+  height: 86px;
+  max-width: none;
+  pointer-events: none;
+}
+.lp-ask h3 {
+  margin: 0;
+  font-family: var(--ff-d);
+  font-weight: 900;
+  font-size: max(1.75rem, var(--kb));
+  line-height: 1;
+  letter-spacing: -0.015em;
+}
+.lp-ask p {
+  margin: 9px 0 0;
+  font-family: var(--ff-h);
+  font-weight: 500;
+  font-size: max(1.12rem, var(--kb));
+  line-height: 1.32;
+  color: #22407a;
+}
+
+/* ---------- La tira ---------- */
+.lp-run {
+  position: relative;
+  margin-top: 14px;
+}
+.lp-strip {
+  --across: 0;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+  perspective: 1300px;
+  perspective-origin: 50% 30%;
+}
+/* La sombra de toda la tira en el corcho; se encoge con ella. */
+.lp-shade {
+  position: absolute;
+  inset: 5px 5px -8px -8px;
+  background: rgb(44 24 8 / 0.5);
+  filter: blur(7px);
+  transform-origin: 0 0;
+}
+.lp-face {
+  --tone: #fdf6e3;
+  --flag: #d6284a;
+  --print: none;
+  counter-increment: paso;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--art, 172px) minmax(0, 1fr);
+  align-items: center;
+  min-height: 108px;
+  background:
+    image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x) 0 0 / 384px,
+    var(--print),
+    var(--tone);
+  background-blend-mode: soft-light, normal, normal;
+  transform-origin: 50% 0;
+  backface-visibility: hidden;
+}
+.lp.is-live .lp-face {
+  will-change: transform;
+}
+/* «Let's connect» es más largo que «Conectemos». */
+.lp:lang(en) {
+  --art: 184px;
+}
+.lp-face.is-plan {
+  --print: repeating-linear-gradient(transparent 0 23px, rgb(60 110 180 / 0.3) 23px 24px);
+}
+.lp-face.is-draft {
+  --tone: #f4efe0;
+  --flag: #2f5da8;
+  --print:
+    repeating-linear-gradient(90deg, rgb(70 120 150 / 0.2) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(rgb(70 120 150 / 0.2) 0 1px, transparent 1px 14px);
+  background:
+    image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x) 0 0 / 384px,
+    var(--print),
+    var(--tone);
+  background-blend-mode: soft-light, normal, normal, normal;
+}
+.lp-face.is-vector {
+  --tone: #fffdf8;
+  --flag: #eab41f;
+  --print: radial-gradient(circle at 7px 7px, rgb(27 26 24 / 0.2) 1px, transparent 1.4px) 0 0 / 14px 14px;
+}
+.lp-face.is-code {
+  --tone: #2a2725;
+  --flag: #2f8f6c;
+}
+.lp-face.is-done {
+  --tone: #f0c32e;
+  --flag: #e2703a;
+  --print: repeating-conic-gradient(from 4deg at 50% 38%, rgb(255 246 205 / 0.42) 0 9deg, transparent 9deg 18deg);
+}
+/* La luz de cada doblez: las caras que suben le dan la espalda a la lámpara; las que bajan la miran. Abierta queda la marca. */
+.lp-lit {
+  position: absolute;
+  inset: 0;
+  opacity: 0.26;
+  background: linear-gradient(rgb(255 252 240 / 0) 40%, rgb(255 252 240 / 0.75));
+  pointer-events: none;
+}
+.lp-face:nth-child(even) > .lp-lit {
+  background: linear-gradient(rgb(30 16 6 / 0.85), rgb(30 16 6 / 0.45) 60%, rgb(30 16 6 / 0.6));
+}
+
+/* ---------- Lo impreso en cada cara ---------- */
+.lp-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-width: 0;
+}
+.lp-art > img {
+  display: block;
+  width: min(92%, 190px);
+  height: auto;
+}
+.lp-txt {
+  position: relative;
+  padding: 12px 8px 13px;
+}
+.lp-txt strong {
+  display: block;
+  font-family: var(--ff-d);
+  font-weight: 850;
+  font-size: max(1.2rem, var(--kb));
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.lp-txt strong::before {
+  content: counter(paso);
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  margin-right: 0.38em;
+  border-radius: 50%;
+  background: var(--flag);
+  color: #fff;
+  font-size: 0.86em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.lp-face.is-vector .lp-txt strong::before {
+  color: #1b1a18;
+}
+.lp-txt span {
+  display: block;
+  margin-top: 5px;
+  font-family: var(--ff-h);
+  font-weight: 500;
+  font-size: max(1.0625rem, var(--kb));
+  line-height: 1.24;
+  text-wrap: pretty;
+  color: #33302b;
+}
+.lp-face.is-code .lp-txt,
+.lp-face.is-code .lp-txt span {
+  color: #f1e9d6;
+}
+.lp-face.is-done .lp-txt span {
+  text-wrap: balance;
+  color: #1b1a18;
+}
+
+/* 1 · Nota rápida: qué y para qué. */
+.lp-memo {
+  display: block;
+  align-content: center;
+  justify-items: normal;
+  padding: 8px 2px 0 14px;
+  color: #22407a;
+}
+.lp-memo p {
+  margin: 0;
+  font-family: var(--ff-h);
+  font-weight: 500;
+  font-size: 1.0625rem;
+  line-height: 24px;
+}
+.lp-memo b {
+  font-weight: 750;
+  text-decoration: underline 2px #d6284a;
+  text-underline-offset: 3px;
+}
+/* 3 · El vector: el recorte de `.cta` sin materiales, con sus puntos de ancla y la caja de la selección. */
+.lp-vec {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 15px 0 12px;
+  outline: 1.5px solid #1f7ae0;
+  outline-offset: 7px;
+  color: var(--sheet);
+  font-weight: 700;
+  font-size: 1rem;
+  white-space: nowrap;
+}
+.t-soul .lp-vec {
+  color: var(--ink);
+}
+.lp-vec::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--acc);
+  clip-path: polygon(1% 3%, 30% 0, 62% 2%, 99% 0, 100% 52%, 98.5% 100%, 60% 97.5%, 28% 100%, 0 97%, 1.5% 50%);
+}
+.lp-vec i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #3fa7a0;
+  box-shadow: 0 0 0 2.5px #fff;
+}
+.lp-vec b {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid #1f7ae0;
+  background: #fff;
+  translate: -50% -50%;
+}
+.lp-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  padding: 1px 7px 2px;
+  border-radius: 4px;
+  background: #12579f;
+  color: #fff;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.2;
+  translate: -50% 0;
+}
+/* 4 · El código de verdad del botón de la barra. */
+.lp-code {
+  display: block;
+  align-content: center;
+  justify-items: normal;
+  padding: 6px 0 0 14px;
+  color: #f1e9d6;
+}
+.lp-code p {
+  margin: 0;
+  font-weight: 500;
+  font-size: 1rem;
+  font-variation-settings: 'MONO' 1;
+  line-height: 1.32;
+  letter-spacing: -0.045em;
+  white-space: pre;
+}
+.lp-code b {
+  font-weight: 600;
+  color: #ffb3a2;
+}
+.lp-code i {
+  font-style: normal;
+  color: #f0c32e;
+}
+.lp-code em {
+  font-style: normal;
+  color: #9fd3b4;
+}
+/* 5 · El botón terminado: es el mismo componente de la barra. */
+.lp-cta {
+  padding: 0 14px 0 12px;
+  font-size: max(1rem, calc(var(--k) * 16px));
+  white-space: nowrap;
+}
+.lp.is-tapped .lp-cta {
+  rotate: -1.6deg;
+  translate: 0 2px;
+  filter: drop-shadow(0 1px 1px rgb(27 26 24 / 0.35));
+  transition-duration: 0.08s;
+}
+
+/* ---------- El cursor de cartón ---------- */
+.lp-hand {
+  --up: 0.34;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  width: 78px;
+  aspect-ratio: 252 / 340;
+  transform-origin: 9% 10%;
+  pointer-events: none;
+}
+.lp:not(.is-live) .lp-hand {
+  inset: auto auto -56px 58px;
+}
+.lp-hand img {
+  position: absolute;
+  max-width: none;
+}
+.lp-hand-b {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lp-hand-sh {
+  inset: -14.8% -20%;
+  width: 140%;
+  height: 129.6%;
+  opacity: 0.95;
+  transform: translate(calc(var(--up) * -22px), calc(var(--up) * 30px));
+}
+/* Las tres rayitas del clic, del lado contrario a la palabra. Hacia abajo no caben. */
+.lp-tick {
+  display: none;
+  position: absolute;
+  left: -2%;
+  top: -29%;
+  width: 56%;
+  rotate: 90deg;
+  aspect-ratio: 1;
+  fill: none;
+  stroke: #1b1a18;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.lp-tick path {
+  stroke-dasharray: 15;
+}
+.lp.is-live .lp-tick path {
+  stroke-dashoffset: 15;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.18s var(--ease-out),
+    opacity 0s 0.18s;
+}
+.lp.is-live.is-clicked .lp-tick path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 0.24s var(--ease-out),
+    opacity 0s;
+}
+
+/* ---------- Celular: el número va pegado en la orilla, como pestaña, y el renglón queda libre para el nombre ---------- */
+@container lp (max-width: 344px) {
+  .lp-txt {
+    position: static;
+  }
+  .lp-txt strong::before {
+    position: absolute;
+    left: -10px;
+    top: 10px;
+    margin: 0;
+    box-shadow: -1px 2px 3px rgb(44 24 8 / 0.5);
+  }
+  .lp-code {
+    padding-left: 17px;
+  }
+}
+@container macb (max-width: 1259px) {
+  .lp-vec {
+    padding: 0 11px 0 10px;
+    outline-offset: 5px;
+  }
+}
+.lp:lang(en) .lp-vec {
+  padding: 0 11px 0 10px;
+  outline-offset: 5px;
+}
+
+/* ---------- Columna angosta o texto grande: el dibujo arriba y el texto abajo ---------- */
+@container lp (max-width: 299px) {
+  .lp-face {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 92px auto;
+  }
+  .lp-face.is-vector .lp-art {
+    padding-bottom: 24px;
+  }
+  .lp-txt {
+    padding: 2px 16px 14px;
+  }
+  .lp-face.is-done .lp-txt {
+    padding-right: 70px;
+  }
+  .lp-hand {
+    width: 64px;
+  }
+  .lp:not(.is-live) .lp-hand {
+    inset: auto auto 12px calc(100% - 56px);
+  }
+}
+@container lp (max-width: 620px) {
+  :is(.k125, .k150) .lp-face {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 100px auto;
+  }
+  :is(.k125, .k150) .lp-face.is-vector .lp-art {
+    padding-bottom: 24px;
+  }
+  :is(.k125, .k150) .lp-txt {
+    padding: 2px 16px 16px;
+  }
+  :is(.k125, .k150) .lp-face.is-done .lp-txt {
+    padding-right: 70px;
+  }
+  :is(.k125, .k150) .lp-hand {
+    width: 64px;
+  }
+}
+
+/* ---------- De lado: escritorio ---------- */
+@container macb (min-width: 1260px) {
+  .lp {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    align-items: end;
+  }
+  .lp-ask {
+    max-width: none;
+    margin-bottom: 14px;
+  }
+  .lp-run {
+    margin: 0;
+  }
+  .lp-strip {
+    --across: 1;
+    --face: min(206px, (100cqi - 232px) / 5);
+    grid-template-columns: repeat(5, var(--face));
+    grid-auto-rows: auto;
+    width: max-content;
+  }
+  .lp-shade {
+    right: auto;
+    width: calc(5 * min(206px, (100cqi - 232px) / 5));
+  }
+  .lp-face {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 116px 1fr;
+    align-items: start;
+    min-height: 226px;
+    transform-origin: 0 50%;
+  }
+  .lp-txt {
+    padding: 8px 12px 14px 15px;
+  }
+  /* El cursor descansa a la derecha: el renglón se corta antes. */
+  .lp-face.is-done .lp-txt {
+    padding: 8px 46px 8px 15px;
+  }
+  .lp-lit {
+    background: linear-gradient(90deg, rgb(30 16 6 / 0.42), rgb(30 16 6 / 0.62));
+  }
+  .lp-face:nth-child(even) > .lp-lit {
+    background: linear-gradient(90deg, rgb(255 252 240 / 0.8), rgb(255 252 240 / 0.12) 70%);
+  }
+  .lp-hand {
+    width: 112px;
+  }
+  .lp-tick {
+    display: block;
+  }
+  .lp:not(.is-live) .lp-hand {
+    inset: 70px auto auto calc(4.79 * min(206px, (100cqi - 232px) / 5));
+  }
+}
+
+/* Con la tira justa (1260–1380 px) el renglón del `href` y «Let's connect» no caben en su cara: se ajustan. */
+@container macb (min-width: 1260px) and (max-width: 1380px) {
+  .lp-code {
+    padding-left: 6px;
+  }
+  .lp-code p {
+    font-size: 0.9rem;
+  }
+  .lp-txt {
+    padding-inline: 10px 6px;
+  }
+  .lp-face.is-done .lp-txt {
+    padding-right: 26px;
+  }
+  .lp:lang(en) .lp-vec {
+    gap: 6px;
+    height: 38px;
+    padding: 0 8px 0 7px;
+    outline-offset: 4px;
+    font-size: 0.86rem;
+  }
+  .lp:lang(en) .lp-cta {
+    gap: 6px;
+    padding: 0 8px;
+    letter-spacing: -0.03em;
+  }
+}
+
+/* ---------- Temas y preferencias ---------- */
+/* La luz del doblez no lava el botón en ALMA: el dibujo va por encima. */
+.t-soul :is(.lp-face.is-vector, .lp-face.is-done) .lp-art {
+  z-index: 1;
+}
+
+.t-soul :is(.lp-ask, .lp-hand-b) {
+  filter: brightness(0.86);
+}
+.t-soul .lp-face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgb(20 14 12 / 0.16);
+  pointer-events: none;
+}
+.no-tex :is(.lp-ask, .lp-face) {
+  background: var(--tone, #fffaf0);
+}
+.hc :is(.lp-ask, .lp-face) {
+  background: #fff;
+  border: 2px solid #000;
+  box-shadow: none;
+}
+.hc .lp-face.is-code {
+  background: #000;
+}
+.hc :is(.lp-ask p, .lp-face:not(.is-code) .lp-txt span, .lp-memo) {
+  color: #000;
+}
+.hc .lp-face.is-code .lp-txt span {
+  color: #fff;
+}
+.hc .lp .lp-face .lp-txt strong::before {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 0 0 2px #fff;
+}
+.hc :is(.lp-tack, .lp-lit, .lp-shade) {
+  display: none;
+}

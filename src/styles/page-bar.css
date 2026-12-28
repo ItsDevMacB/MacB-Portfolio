@@ -1,0 +1,183 @@
+/* ==========================================================================
+   La barra de Créditos y de Mi rincón: a la izquierda, una etiqueta colgada para volver; a la derecha, un pedazo de la barra de la home
+   con sus mismos botones (components/credits/SkyTools.astro, scripts/lib/sky/panel.ts)
+   Va antes que los estilos de cada página. Cada una le dice de qué color es lo que hay detrás: --bar-shade es la sombra (r g b) y
+   --bar-hole, lo que se ve por el ojillo. Los topes de ancho van en em del contenedor `sky`: crecen con «Texto más grande».
+   ========================================================================== */
+.sky2,
+.corner {
+  --fine: image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x) 0 0 /
+    384px;
+  --sheen: linear-gradient(212deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 46%, rgb(20 40 80 / 0.12));
+}
+
+/* ---------- La etiqueta para volver ---------- */
+.sky-back {
+  position: relative;
+  display: block;
+  margin-top: 16px;
+  color: #1b1a18;
+  text-decoration: none;
+  transform-origin: 16px -30px;
+  rotate: -2.2deg;
+  filter: drop-shadow(-3px 5px 4px rgb(var(--bar-shade, 8 24 60) / 0.3));
+  transition: rotate 0.7s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.sky-tag {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 17px 8px 36px;
+  /* Etiqueta de equipaje: las dos puntas de la izquierda cortadas y su ojillo. */
+  clip-path: polygon(14px 0, 100% 1.5px, calc(100% - 1.5px) 100%, 13px calc(100% - 1px), 0 calc(100% - 14px), 1px 13px);
+  background:
+    radial-gradient(
+      circle at 20px 50%,
+      var(--bar-hole, #2a4d86) 0 4.4px,
+      #a9926a 5px 6px,
+      #cdb78e 6.4px 8.4px,
+      rgb(90 66 30 / 0.4) 9px,
+      transparent 10.4px
+    ),
+    var(--sheen), var(--fine), #f8f1df;
+  background-blend-mode: normal, normal, soft-light, normal;
+  font-family: var(--ff-h);
+  font-variation-settings:
+    'INFM' 60,
+    'BNCE' 14;
+  font-weight: 640;
+  font-size: calc(var(--k) * 18px);
+  line-height: 1;
+}
+.sky-tag svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 0.35s var(--ease-out);
+}
+/* El hilo del que cuelga: sale del borde de la pantalla y pasa por el ojillo. */
+.sky-string {
+  position: absolute;
+  z-index: 1;
+  left: -2px;
+  top: -23px;
+  width: 40px;
+  height: 60px;
+  overflow: visible;
+  fill: none;
+  stroke: #e9dcbd;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sky-back:hover {
+    rotate: 1.4deg;
+  }
+  .sky-back:hover .sky-tag svg {
+    translate: 0 4px;
+  }
+}
+.sky-back:active {
+  rotate: 2.4deg;
+}
+/* El foco va en dos tonos: se distingue del cielo de noche y también de una nube. */
+:is(.sky2, .corner) .sky-back:focus-visible {
+  outline-color: var(--sky-pale);
+  box-shadow: 0 0 0 3px var(--sky-deep);
+}
+
+/* ---------- Las herramientas: un pedazo de la barra de la home, con sus mismos botones ---------- */
+.sky-strip {
+  position: relative;
+  padding: 9px 13px 12px;
+  color: var(--text);
+  filter: drop-shadow(-3px 5px 5px rgb(var(--bar-shade, 8 24 60) / 0.28));
+}
+.sky-strip .nav-paper {
+  --rip-h: 30px;
+  --rip-x: -310px;
+  inset: -6px 0 -10px;
+  /* Cortado a tijera por los lados: la orilla rasgada de abajo es la misma de la barra. */
+  clip-path: polygon(0 0, 100% 0, calc(100% - 3px) 34%, calc(100% - 1px) 100%, 4px 100%, 1px 60%);
+}
+.sky-strip .nav-paper::before {
+  display: none;
+}
+.sky-strip .nav-tools {
+  position: relative;
+}
+.sky-strip .theme-icon {
+  display: none;
+}
+:is(.sky2, .corner) .pg-pop {
+  top: calc(100% + 4px);
+  right: 8px;
+  border-color: var(--line);
+  background:
+    var(--grain) 0 0 / 256px 256px,
+    var(--surface);
+  color: var(--text);
+}
+:is(.sky2, .corner) .pg-sw {
+  color: inherit;
+}
+:is(.sky2, .corner).t-soul .pg-sw[aria-checked='true'] .track {
+  background: #5f8fe0;
+}
+:is(.sky2, .corner) .sky-strip :focus-visible {
+  outline-color: var(--text);
+}
+
+/* ---------- Por pantalla ---------- */
+@container sky (max-width: 70em) {
+  .sky-strip .lbl {
+    display: none;
+  }
+}
+@container sky (max-width: 53.75em) {
+  .sky-strip .seg-theme {
+    display: none;
+  }
+  .sky-strip .theme-icon {
+    display: inline-grid;
+  }
+}
+@container sky (max-width: 34.95em) {
+  .sky-back {
+    margin-top: 12px;
+  }
+  .sky-strip {
+    padding: 6px 7px 9px 10px;
+  }
+  .sky-strip .nav-tools {
+    gap: 2px;
+  }
+}
+@container sky (max-width: 21.5em) {
+  /* Aquí no cabe la palabra: queda la etiqueta con su flecha, y el nombre completo para quien lo escucha. */
+  .sky-tag > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-height: 560px) and (min-width: 560px) and (orientation: landscape) {
+  .sky-back {
+    margin-top: 8px;
+  }
+  .sky-strip {
+    padding: 4px 9px 7px 11px;
+  }
+}
+.hc .sky-tag {
+  background: #ffffff;
+}

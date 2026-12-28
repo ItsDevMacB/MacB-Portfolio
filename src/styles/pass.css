@@ -1,0 +1,341 @@
+/* ==========================================================================
+   El gafete del primer lugar (pass-): cuelga de su cinta, pegada a la hoja. El péndulo lo mueve src/scripts/lib/creds/pass.ts;
+   aquí cuelga derecho. Los colores vienen de .creds (creds.css).
+   ========================================================================== */
+.pass {
+  --strap-h: clamp(92px, 9vw, 150px);
+  grid-area: 1 / 9 / span 3 / span 4;
+  position: relative;
+  z-index: 7;
+  justify-self: center;
+  align-self: start;
+  width: min(100%, 318px);
+  padding-top: 6px;
+}
+.pass-tape {
+  left: 50%;
+  top: -8px;
+  z-index: 6;
+  translate: -50% 0;
+}
+.pass-swing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+}
+/* Lo que cuelga de la cinta gira además por su cuenta, desde el broche. */
+.pass-hang {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  transform-origin: 50% 8px;
+}
+.m-full .pass-swing {
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+.pass.is-held :is(.pass-swing, .pass-cta) {
+  cursor: grabbing;
+}
+.pass.is-awake :is(.pass-swing, .pass-hang) {
+  will-change: transform;
+}
+
+.pass-strap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  /* La impresión termina completa en el broche; el inicio cortado queda debajo de la cinta. */
+  align-items: flex-end;
+  width: 42px;
+  height: var(--strap-h);
+  padding-bottom: 9px;
+  overflow: hidden;
+  transform-origin: 50% 0;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.24), transparent 13% 87%, rgb(0 0 0 / 0.2)),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+    linear-gradient(70deg, transparent 20%, rgb(255 255 255 / 0.13) 58%, transparent 84%), var(--cob);
+  color: var(--sheet);
+  box-shadow: -4px 6px 7px rgb(var(--shade) / 0.14);
+}
+.pass-strap span {
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 42px;
+  letter-spacing: 0.14em;
+  font-variation-settings: 'MONO' 1;
+}
+.pass-clip {
+  position: relative;
+  z-index: 2;
+  width: 30px;
+  height: 34px;
+  margin-top: -4px;
+  border-radius: 6px 6px 10px 10px;
+  background: linear-gradient(90deg, #8d8a84, #ece8df 42%, #a29e97 70%, #cfcac1);
+  box-shadow: -1px 2px 2px rgb(var(--shade) / 0.36);
+}
+/* El gancho baja hasta la ranura de la funda y ahí se mete. */
+.pass-clip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  width: 16px;
+  height: 30px;
+  translate: -50% 0;
+  border: 3px solid #a29e97;
+  border-width: 0 3px;
+  border-image: linear-gradient(90deg, #8d8a84, #ece8df 45%, #a29e97) 1;
+  filter: drop-shadow(-1px 1.5px 1px rgb(var(--shade) / 0.4));
+}
+
+/* La funda de plástico y, adentro, la tarjeta. */
+.pass-card {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border-radius: 22px;
+  background: linear-gradient(200deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.2));
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.75),
+    -1px 1.5px 1px rgb(var(--shade) / 0.2),
+    -9px 16px 28px rgb(var(--shade) / 0.17);
+}
+/* Al jalarlo se despega de la hoja: crece apenas desde la ranura y su sombra se aleja. */
+.m-full .pass-card {
+  transform-origin: 50% 20px;
+  transition: scale 200ms var(--ease-out);
+}
+.pass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: -24px 40px 44px rgb(var(--shade) / calc(var(--far) * 0.8));
+  opacity: 0;
+  transition: opacity 200ms var(--ease-out);
+}
+.pass.is-held .pass-card {
+  scale: 1.02;
+}
+.pass.is-held .pass-card::before {
+  opacity: 1;
+}
+.t-soul .pass-card {
+  background: linear-gradient(200deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.08));
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.35),
+    -1px 2px 2px rgb(0 0 0 / 0.55),
+    -9px 20px 34px rgb(0 0 0 / 0.5);
+}
+.pass-slot {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  z-index: 3;
+  width: 64px;
+  height: 12px;
+  translate: -50% 0;
+  border-radius: 99px;
+  background: var(--bg);
+  box-shadow: inset -1px 2px 3px rgb(0 0 0 / 0.28);
+}
+.pass-face {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 22px 18px;
+  border-radius: 14px;
+  background: var(--grain) 0 0 / 260px 260px var(--gold);
+  color: var(--ink);
+}
+.pass-kicker {
+  align-self: flex-start;
+  max-width: 80%;
+  padding: 4px 10px;
+  background: var(--ink);
+  color: var(--mus);
+  font-weight: 600;
+  font-size: calc(var(--k) * 1rem);
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variation-settings: 'MONO' 1;
+}
+.pass-place {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+  font-family: var(--ff-d);
+  line-height: 0.8;
+}
+.pass-place b {
+  font-weight: 900;
+  font-stretch: 130%;
+  font-size: clamp(4.75rem, 3rem + 3.6vw, 6.75rem);
+  letter-spacing: -0.035em;
+}
+.pass-place span {
+  margin-top: 6px;
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: clamp(2.25rem, 1.6rem + 1.4vw, 3rem);
+  letter-spacing: -0.02em;
+}
+.pass-rule {
+  margin: 20px 0 14px;
+  border-top: 2px dashed rgb(27 26 24 / 0.42);
+}
+.pass-what {
+  font-family: var(--ff-d);
+  font-weight: 750;
+  font-stretch: 95%;
+  font-size: max(1.375rem, var(--kb));
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.pass-project {
+  margin-top: 8px;
+  font-weight: 500;
+  font-size: calc(var(--k) * 1rem);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variation-settings: 'MONO' 1;
+}
+.pass-bars {
+  --bars-dir: 90deg;
+  height: 34px;
+  margin-top: 18px;
+  opacity: 0.88;
+}
+.pass-cta {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--sheet);
+  font-weight: 600;
+  font-size: calc(var(--k) * 1.0625rem);
+  line-height: 1.2;
+  text-decoration: none;
+  transition: scale 140ms var(--ease-out);
+}
+.m-full .pass:not(.is-held) .pass-cta:active {
+  scale: 0.975;
+}
+.pass-cta svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: translate 200ms var(--ease-out);
+}
+@media (hover: hover) {
+  .pass-cta:hover svg {
+    translate: 5px 0;
+  }
+}
+.macb .pass-cta:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px var(--sheet);
+}
+/* El reflejo de la lámpara en la funda: se recorre al columpiarse. */
+.pass-gloss {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.pass-gloss i {
+  position: absolute;
+  inset: 0 -45%;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgb(255 255 255 / 0.24) 39%,
+    rgb(255 255 255 / 0.07) 44%,
+    rgb(255 255 255 / 0.13) 47%,
+    transparent 52%
+  );
+}
+.pass-star {
+  position: absolute;
+  z-index: 5;
+  top: 28px;
+  right: -38px;
+  width: 122px;
+  rotate: 14deg;
+  pointer-events: none;
+}
+.pass-star .stk-art {
+  width: 100%;
+}
+.t-soul .pass-star {
+  filter: drop-shadow(0 0 12px rgb(240 195 46 / 0.45));
+}
+
+/* ---------- Preferencias ---------- */
+.no-tex .pass-strap {
+  background: var(--cob);
+}
+.no-tex .pass-face {
+  background: var(--gold);
+}
+.hc .pass-face {
+  border: 2px solid var(--line);
+}
+.hc .pass-gloss {
+  display: none;
+}
+
+/* ---------- Pantallas angostas ---------- */
+/* Aquí el gafete llega casi hasta la orilla: la estrella se mete para no salirse de la pantalla. */
+@container macb (min-width: 1024px) and (max-width: 1160px) {
+  .pass-star {
+    right: -8px;
+  }
+}
+@container macb (max-width: 1023px) {
+  .pass {
+    order: 1;
+    align-self: center;
+  }
+}
+@container macb (max-width: 640px) {
+  .pass {
+    width: min(100%, 300px);
+  }
+  .pass-star {
+    right: -22px;
+    width: 100px;
+  }
+}
+@container macb (max-width: 380px) {
+  .pass-star {
+    right: -2px;
+  }
+}

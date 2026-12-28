@@ -1,0 +1,26 @@
+---
+// Tapete de corte: la mesa que queda bajo las hojas. Una unidad mide 22 px y cada 5 va una línea gruesa (bench.css).
+interface Props {
+  class?: string;
+}
+
+const { class: cls } = Astro.props;
+const U = 22;
+const ROW = U * 15;
+const FOOT = U * 35;
+const marks = Array.from({ length: 26 }, (_, i) => i * 5);
+/** Guías de 45° y 60° que salen de un punto de la orilla de abajo. */
+const guides = [5, 45].map((x) => `M${x * U} ${FOOT}L${(x + 35) * U} 0M${x * U} ${FOOT}L${(x + 20.2) * U} 0`).join('');
+const ticks = marks.flatMap((n) => [1, 2, 3, 4].map((k) => `M${(n + k) * U} ${ROW}v7`)).join('');
+---
+
+<div class:list={['bn-mat', cls]} aria-hidden="true">
+  <svg class="bn-rule" focusable="false">
+    {marks.map((n) => (
+      <text x={n * U + 6} y={ROW - 7}>
+        {n}
+      </text>
+    ))}
+    <path d={`M0 ${ROW}H${U * 150}${guides}${ticks}`}></path>
+  </svg>
+</div>

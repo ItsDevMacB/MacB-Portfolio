@@ -3,9 +3,10 @@
 // El HTML sale del servidor con el aspecto por defecto; scripts/home.ts le da vida.
 import type { Lang } from '../../i18n/ui';
 import { buildHomeView } from '../../lib/home-view';
-import CornerScene from '../corner/CornerScene.astro';
+import Cut from '../bench/Cut.astro';
 import A11yPanel from './A11yPanel.astro';
 import About from './About.astro';
+import Creds from './Creds.astro';
 import Faq from './Faq.astro';
 import Footer from './Footer.astro';
 import Hero from './Hero.astro';
@@ -58,14 +59,25 @@ const v = buildHomeView(lang);
         if (p.hc != null ? p.hc : mq('(prefers-contrast: more)')) c.add('hc');
         if (p.scale === 125 || p.scale === 150) c.add('k' + p.scale);
         if (p.textures === false) c.add('no-tex');
+        if (p.fx3d === false) c.add('no-3d');
         if (p.classicSb) c.add('sb');
+        // El splash se dibuja en vivo (WebGL) o con su escena fija: se decide antes de pintar para que no cambie a la vista.
+        if (motion === 'full' && p.fx3d !== false && !c.contains('hc')) c.add('th-live');
         if (ses('splash') === '1') {
           c.remove('ph-splash');
           c.add('ph-hero');
         }
         if (ses('turn') != null && motion === 'full') c.add('is-turning');
-        // Vuelve de Mi rincón sin bfcache: la capa del despegue cubre desde el primer pintado y home.ts acuesta la hoja.
-        if (ses('corner-back') === '1' && motion === 'full' && ses('splash') === '1') c.add('is-uncorner');
+        // Baja de Créditos (scripts/lib/sky/sky.ts): la página empieza adentro de la nube y se despeja sola (macb.css, .is-landing).
+        if (ses('sky-down') === '1') {
+          sessionStorage.removeItem('macb:sky-down');
+          if (motion === 'full') c.add('is-landing');
+        }
+        // Vuelve de Mi rincón por su página (scripts/corner.ts): la home sale de la hoja en blanco que cayó allá (.is-inked).
+        if (ses('corner-down') === '1') {
+          sessionStorage.removeItem('macb:corner-down');
+          if (motion === 'full') c.add('is-inked');
+        }
       } catch (e) {}
     })(document.currentScript.parentElement);
   </script>
@@ -81,26 +93,6 @@ const v = buildHomeView(lang);
   <div class="turn" aria-hidden="true">
     <div class="turn-sheet"></div>
   </div>
-  <!-- «Levantar la esquina» (scripts/lib/peel.ts, estilos en peel.css): al tocar «mi rincón» la hoja del footer se
-       despega por completo. Abajo, el escritorio ya armado (la misma escena de Mi rincón); el rollo y el reverso del
-       papel se mueven solo con transform. Decorativo: aria-hidden, y la escena va inert. También va arriba: al volver
-       de Mi rincón sin bfcache cubre desde el primer pintado (is-uncorner) y no debe asomar el hero. -->
-  {v.cornerLive && (
-  <div class="pk" aria-hidden="true">
-    <div class="pk-under-win">
-      <div class="pk-under">
-        <CornerScene lang={lang} decor />
-      </div>
-      <i class="pk-cast"></i>
-    </div>
-    <i class="pk-roll"></i>
-    <div class="pk-flap-win">
-      <div class="pk-flap"><i class="pk-flap-shade"></i></div>
-    </div>
-  </div>
-  )}
-  <!-- Marca para <link rel="expect"> (Layout.astro): al volver de Mi rincón, el primer pintado espera hasta aquí. -->
-  <i id="pk-end" hidden></i>
 
   <!-- Línea de progreso: un plumón la va pintando en el borde de arriba. -->
   <div class="progress" aria-hidden="true">
@@ -117,8 +109,11 @@ const v = buildHomeView(lang);
 
   <div class="scroller">
     <main id="main">
-      <Hero v={v} />
+      <Cut>
+        <Hero v={v} />
+      </Cut>
       <About v={v} />
+      <Creds v={v} />
       <Moment v={v} />
       <Work v={v} />
       <Faq v={v} />
@@ -136,8 +131,6 @@ const v = buildHomeView(lang);
   <div class="wipe" aria-hidden="true">
     <div class="wipe-sheet"></div>
   </div>
-  <!-- Velo de cielo al tocar el globo del footer (scripts/lib/ascent.ts): la cámara sube hasta una nube. -->
-  <div class="ascent" aria-hidden="true"></div>
   <div class="sr-only" aria-live="polite" data-live></div>
 </div>
 
@@ -149,6 +142,35 @@ const v = buildHomeView(lang);
     }
     html {
       overflow: auto !important;
+    }
+    /* Las tijeras no pueden cortar: la hoja sigue de largo. */
+    .macb .cut-track,
+    .macb .cut-stage {
+      position: static;
+      height: auto;
+    }
+    .macb :is(.cut-under, .cut-over, .cut-core, .cut-dash) {
+      display: none;
+    }
+    .macb .cut-track + .about {
+      margin-top: 0;
+    }
+    .macb .about > .ab-mat {
+      top: 0;
+    }
+    /* Nadie arma el retrato: se ve ya pegado y a color. */
+    .macb .pt .pt-img {
+      display: block !important;
+    }
+    .macb .pt .pt-btn {
+      display: none;
+    }
+    /* El boleto queda destapado y las notas de Preguntas, abiertas. */
+    .macb :is(.sct-coat, .sct-coin, .sct-all) {
+      display: none;
+    }
+    .macb .nf-more {
+      display: block;
     }
   </style>
 </noscript>

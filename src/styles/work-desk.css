@@ -1,0 +1,431 @@
+/* ==========================================================================
+   Trabajos · el escritorio alrededor de la agenda (WorkDesk.astro, scripts/lib/work/desk.ts y pencil.ts)
+   Las piezas están quietas sobre la mesa: solo lo que cambia de estado lleva capa propia. Los renders llevan la luz
+   arriba a la derecha y su sombra pegada; lo que es de papel (cartón de botones, post-its, abanico) se hace aquí.
+   El estado sin animar es el de la tapa cerrada.
+   ========================================================================== */
+
+.wk-desk {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.wk-desk > * {
+  position: absolute;
+  display: block;
+}
+.wk-desk img {
+  display: block;
+  max-width: none;
+}
+/* El papel de la mesa: el mismo mosaico HD de las hojas. */
+.work {
+  --stock: image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x) 0 0 /
+    384px;
+}
+.wd-ring {
+  left: calc(var(--padL) - 176px);
+  bottom: -3%;
+  width: 250px;
+  aspect-ratio: 1;
+  opacity: 0.6;
+  background: url(../assets/macb/bench/stain.avif) center / contain no-repeat;
+}
+
+/* ---------- Recortes que sobran: dos montoncitos, parte bajo la agenda ---------- */
+.wd-scraps.is-l {
+  width: 190px;
+  height: 300px;
+  left: calc(var(--padL) - 150px);
+  top: calc(var(--padT) + var(--ph) - 290px);
+}
+.wd-scraps.is-r {
+  width: 230px;
+  height: 190px;
+  left: calc(var(--padR) - 30px);
+  top: calc(var(--padT) + var(--ph) - 140px);
+}
+.wd-scrap {
+  position: absolute;
+  display: block;
+  visibility: hidden;
+  rotate: var(--r);
+  filter: drop-shadow(-2px 3px 2px rgb(16 8 3 / 0.5));
+}
+.wd-scrap::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(200deg, rgb(255 255 255 / 0.2), rgb(0 0 0 / 0.12)), var(--stock), var(--c);
+  background-blend-mode: normal, soft-light, normal;
+  clip-path: var(--k);
+}
+.wd-scrap.k-a {
+  --k: polygon(0 18%, 30% 0, 100% 10%, 92% 70%, 60% 100%, 6% 84%);
+  aspect-ratio: 1.3;
+}
+.wd-scrap.k-b {
+  --k: polygon(0 0, 100% 20%, 98% 100%, 2% 76%);
+  aspect-ratio: 5;
+}
+.wd-scrap.k-c {
+  --k: polygon(0 0, 100% 40%, 20% 100%);
+  aspect-ratio: 1.1;
+}
+
+/* ---------- Cartón de botones, pines y stickers: cada pieza deja su lugar vacío ---------- */
+.wd-sheet {
+  --w: clamp(120px, calc(var(--gap) * 0.54), 180px);
+  width: var(--w);
+  aspect-ratio: 3 / 4;
+  left: calc(var(--padL) - var(--w) - 26px);
+  top: calc(var(--padT) + var(--ph) * 0.05);
+  rotate: -5deg;
+  border-radius: 3px;
+  background:
+    linear-gradient(212deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0) 46%, rgb(60 34 10 / 0.14)), var(--stock),
+    #efe5cf;
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 250 236 / 0.4),
+    -1px 1px 0 #b7a988,
+    -2px 2px 1px rgb(16 8 3 / 0.6),
+    -9px 13px 15px -3px rgb(16 8 3 / 0.55);
+}
+/* Filete impreso, como en los cartones de mercería. */
+.wd-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 4.5%;
+  border: 1.5px solid rgb(142 47 37 / 0.55);
+  border-radius: 2px;
+}
+.wd-sheet-in {
+  position: absolute;
+  inset: 9% 10% 8%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  place-items: center;
+}
+.wd-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+/* Lo que queda al quitarla: la marca más clara y los dos hoyitos del hilo. */
+.wd-slot::before {
+  content: '';
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 50%, rgb(40 20 6 / 0.7) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 64% 50%, rgb(40 20 6 / 0.7) 0 1.4px, transparent 2px), rgb(255 252 240 / 0.4);
+  box-shadow: inset 1px -1px 2px rgb(60 34 10 / 0.24);
+}
+.wd-slot.is-wide {
+  grid-column: span 2;
+}
+.wd-slot.is-wide::before {
+  width: 80%;
+  aspect-ratio: 1.3;
+  border-radius: 5px;
+  background: rgb(255 252 240 / 0.4);
+}
+.wd-dot {
+  position: relative;
+  width: 66%;
+  aspect-ratio: 1;
+}
+.wd-peel {
+  will-change: transform, opacity;
+}
+.wd-pin {
+  position: relative;
+  width: 86%;
+  height: auto;
+}
+span.wd-peel {
+  position: relative;
+  width: 84%;
+}
+span.wd-peel.is-star {
+  width: 66%;
+}
+.wd-peel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.wd-sheet .wd-clip {
+  position: absolute;
+  z-index: 2;
+  top: -15%;
+  left: 60%;
+  width: 24%;
+  height: auto;
+  rotate: 11deg;
+}
+
+/* ---------- Tijeras: dos tijeretazos antes de cada tanda de recortes ---------- */
+.wd-scissors {
+  --w: clamp(150px, calc(var(--gap) * 0.66), 214px);
+  width: var(--w);
+  aspect-ratio: 190 / 88;
+  left: calc(var(--padL) - var(--w) - 8px);
+  top: calc(var(--padT) + var(--ph) * 0.6);
+  rotate: -31deg;
+  filter: drop-shadow(-1px 2px 1px rgb(16 8 3 / 0.6)) drop-shadow(-6px 11px 8px rgb(16 8 3 / 0.5));
+}
+.wd-blade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Pegamento: llega tapado; la tapa salta al abrir la agenda ---------- */
+.wd-glue {
+  --w: clamp(62px, calc(var(--gap) * 0.24), 80px);
+  width: var(--w);
+  aspect-ratio: 74 / 196;
+  left: calc(var(--padL) - var(--w) - 84px);
+  top: calc(var(--padT) + var(--ph) * 0.32);
+  rotate: -57deg;
+}
+.wd-glue img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Block de post-its ----------
+   En cada vuelta de hoja se arranca el de arriba y en el de abajo se dibuja la marca del proyecto. */
+.wd-note {
+  --w: clamp(84px, calc(var(--gap) * 0.45 + 60px), 156px);
+  width: var(--w);
+  height: var(--w);
+  left: calc(var(--padR) + 10px);
+  top: max(84px, calc(var(--tabsT) - var(--w) - 20px));
+  rotate: 5deg;
+}
+.wd-note-sh {
+  position: absolute;
+  inset: 2% 3% 0 0;
+  box-shadow:
+    -2px 3px 3px rgb(16 8 3 / 0.55),
+    -10px 15px 16px -3px rgb(16 8 3 / 0.55);
+}
+/* El canto del block: las hojas que quedan. */
+.wd-note-block {
+  position: absolute;
+  inset: 0;
+  background: #d9b53f;
+  box-shadow:
+    -1px 1px 0 #f0d068,
+    -2px 2px 0 #c9a22f,
+    -3px 3px 0 #ecca5e,
+    -4px 4px 0 #bd9527,
+    -5px 5px 0 #e2bd4e,
+    -6px 6px 0 #a98320;
+}
+.wd-pn {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+/* Pegado por arriba; la orilla de abajo ya se levanta y agarra luz. */
+.wd-note-p {
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 2px 14px / 0 0 2px 6px;
+  background:
+    linear-gradient(rgb(110 78 0 / 0.26), rgb(110 78 0 / 0) 12%),
+    linear-gradient(196deg, rgb(255 255 255 / 0) 62%, rgb(110 78 0 / 0.2) 82%, rgb(255 250 214 / 0.62) 95%),
+    linear-gradient(212deg, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 44%), var(--stock), #f5d95f;
+  background-blend-mode: normal, normal, normal, soft-light, normal;
+}
+/* Dibujo a mano: tinta de plumón y relleno de marcador (un poco transparente: se ve el papel). */
+.wd-logo {
+  position: absolute;
+  inset: 11%;
+  width: 78%;
+  height: 78%;
+  overflow: visible;
+  fill: none;
+  stroke: #1b1a18;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wd-logo .wd-fill {
+  stroke: none;
+  opacity: 0.88;
+}
+.wd-logo .wd-node {
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+
+/* ---------- Abanico de muestras: la paleta del proyecto abierto queda arriba ---------- */
+.wd-fan {
+  --cw: clamp(32px, calc(var(--gap) * 0.12 + 26px), 52px);
+  width: var(--cw);
+  height: calc(var(--cw) * 3.9);
+  left: calc(var(--padR) + 36px);
+  top: calc(var(--tabsT) + 222px);
+  rotate: -8deg;
+}
+.wd-chip {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr 1fr 1fr 24%;
+  gap: 2px;
+  padding: 3px 3px 0;
+  border-radius: 3px 3px 9px 9px;
+  background: linear-gradient(210deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 50%), var(--stock), #f6f0e2;
+  background-blend-mode: normal, soft-light, normal;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 252 240 / 0.5),
+    -1px 1px 0 #a99c80,
+    -2px 3px 2px rgb(16 8 3 / 0.5),
+    -6px 9px 9px -2px rgb(16 8 3 / 0.42);
+  transform-origin: 50% calc(100% - var(--cw) * 0.42);
+  will-change: transform;
+}
+/* Tinta mate de imprenta: apenas agarra luz arriba. */
+.wd-chip i {
+  border-radius: 1px;
+  background:
+    linear-gradient(210deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 55%, rgb(0 0 0 / 0.12)), var(--stock), var(--c);
+  background-blend-mode: normal, soft-light, normal;
+}
+.wd-chip b {
+  background: repeating-linear-gradient(90deg, rgb(27 26 24 / 0.6) 0 1px, transparent 1px 4px) 50% 30% / 64% 22%
+    no-repeat;
+}
+.wd-rivet {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: calc(var(--cw) * 0.42);
+  width: 13px;
+  height: 13px;
+  margin: 0 0 -6.5px -6.5px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 62% 34%, #fff3d2 0 8%, rgb(255 243 210 / 0) 30%),
+    radial-gradient(circle at 50% 50%, #8a6226 0 26%, #e8c27a 34% 56%, #a87834 78%, #6b4a1c);
+  box-shadow: -1px 2px 2px rgb(16 8 3 / 0.65);
+}
+
+/* ---------- Sacapuntas y virutas ----------
+   El lápiz va aparte, encima de la agenda (.wd-pencil): aquí se saca punta y de aquí va a la hoja a trazar su boceto. */
+.wd-tools {
+  width: calc(var(--pl) * 1.45);
+  height: calc(var(--pl) * 0.55);
+  left: calc(var(--padR) + clamp(8px, calc(var(--gap) * 0.08), 26px));
+  top: calc(var(--padT) + var(--ph) - var(--pl) * 0.55 - 18px);
+}
+.wd-sharp {
+  position: absolute;
+  left: 2%;
+  top: 22%;
+  width: 26%;
+  aspect-ratio: 3.1 / 2.2;
+}
+/* El render trae aire alrededor para su sombra. */
+.wd-sharp img {
+  position: absolute;
+  left: -16%;
+  top: -22%;
+  width: 131%;
+  height: auto;
+}
+.wd-shav {
+  rotate: var(--r);
+  position: absolute;
+  width: 14%;
+  height: auto;
+  visibility: hidden;
+}
+
+/* ---------- El lápiz ----------
+   Una capa del tamaño de la escena. El script pone la punta (el origen de .wd-pc, a media altura de su orilla izquierda) y la sombra. */
+.wd-pencil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+}
+.wd-pencil.is-on {
+  visibility: visible;
+}
+.wd-pc,
+.wd-pc-sh {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--pcl);
+  height: calc(var(--pcl) * 44 / 520);
+  margin-top: calc(var(--pcl) * -22 / 520);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+/* Tres tramos del mismo render: punta (19 %), cuerpo (65 %) y casquillo con goma (16 %). Los seis renglones son su giro. */
+.wd-pc i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: image-set(url(../assets/macb/bench/pencil.avif) 1x, url(../assets/macb/bench/pencil@2x.avif) 2x) 0 0 /
+    var(--pcl) calc(var(--pcl) * 264 / 520) no-repeat;
+  transform-origin: 0 50%;
+}
+.wd-pc .pc-tip {
+  left: 0;
+  width: 19.2%;
+}
+.wd-pc .pc-body {
+  left: 19%;
+  width: 65.2%;
+  background-position-x: calc(var(--pcl) * -0.19);
+}
+.wd-pc .pc-back {
+  left: 84%;
+  width: 16%;
+  background-position-x: calc(var(--pcl) * -0.84);
+}
+.wd-pc-sh {
+  background: url(../assets/macb/bench/pencil-shadow.avif) center / 109% 209% no-repeat;
+  overflow: visible;
+}
+
+/* ---------- Temas y pantallas ---------- */
+.t-soul :is(.wd-sheet, .wd-note, .wd-fan, .wd-glue, .wd-scissors, .wd-tools, .wd-pc) {
+  filter: brightness(0.8);
+}
+.t-soul .wd-scissors {
+  filter: brightness(0.8) drop-shadow(-6px 11px 8px rgb(0 0 0 / 0.6));
+}
+/* Laptop (huecos chicos): el cartón, las tijeras y el pegamento no caben; el resto vive en la columna de las pestañas. */
+@container macb (max-width: 1640px) {
+  .wd-sheet,
+  .wd-scissors,
+  .wd-glue {
+    display: none;
+  }
+}
+@media (max-height: 700px) {
+  .wd-note {
+    display: none;
+  }
+}

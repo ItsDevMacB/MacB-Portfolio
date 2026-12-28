@@ -1,0 +1,63 @@
+---
+// El café de la portadilla de Trabajos. Con el scroll, el portavasos entra rodando de canto como moneda, se tambalea y se acuesta;
+// la taza llega y se asienta encima, el café se mece y, al calmarse, la espuma dibuja unas llaves con un corazón
+// (scripts/lib/cafe.ts, estilos en cafe.css). Sin escena ya está servido. Decorativo.
+// La loza, el café y la espuma son renders con el mismo cuadro (14.4 × 11.4 cm), para poder mover cada uno por su lado.
+import mug from '../../assets/macb/bench/mug.avif';
+import mug2 from '../../assets/macb/bench/mug@2x.avif';
+import coffee from '../../assets/macb/bench/mug-coffee.avif';
+import coffee2 from '../../assets/macb/bench/mug-coffee@2x.avif';
+import foam from '../../assets/macb/bench/mug-foam.avif';
+import foam2 from '../../assets/macb/bench/mug-foam@2x.avif';
+import shadow from '../../assets/macb/bench/mug-shadow.avif';
+import '../../styles/cafe.css';
+
+const layer = (one: typeof mug, two: typeof mug) => ({
+  src: one.src,
+  srcset: `${one.src} ${one.width}w, ${two.src} ${two.width}w`,
+  sizes: '(max-width: 700px) 170px, 252px',
+  width: one.width,
+  height: one.height,
+  alt: '',
+  loading: 'lazy' as const,
+  decoding: 'async' as const,
+});
+---
+
+<div class="wi-cafe" aria-hidden="true">
+  <i class="cf-stain"></i>
+  <i class="cf-cast"></i>
+  <span class="cf-disc">
+    <i class="cf-ply"></i>
+    <i class="cf-ply"></i>
+    <i class="cf-ply"></i>
+    <i class="cf-ply"></i>
+    <i class="cf-ply"></i>
+    <i class="cf-face"></i>
+  </span>
+  <img
+    class="cf-shadow"
+    src={shadow.src}
+    width={shadow.width}
+    height={shadow.height}
+    alt=""
+    loading="lazy"
+    decoding="async"
+  />
+  <span class="cf-mug">
+    <img {...layer(mug, mug2)} />
+    <span class="cf-well">
+      <span class="cf-pool">
+        <img {...layer(coffee, coffee2)} />
+        <i class="cf-wave"></i>
+        <i class="cf-wave"></i>
+        <img class="cf-art" {...layer(foam, foam2)} />
+        <i class="cf-glint"></i>
+      </span>
+    </span>
+    <span class="cf-steam">
+      <i></i>
+      <i></i>
+    </span>
+  </span>
+</div>

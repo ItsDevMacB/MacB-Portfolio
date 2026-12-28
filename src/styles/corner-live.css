@@ -1,0 +1,106 @@
+/* ==========================================================================
+   Mi rincón, la versión viva: el arranque, el viaje desde la home y lo que solo existe mientras la carta se dobla
+   (scripts/lib/corner: room.ts, trip.ts y letter.ts). El acomodo de siempre está en corner.css y en el archivo de cada vista.
+   ========================================================================== */
+
+/* Mientras el cuarto se prepara, el título no aparece y desaparece: lo va a pintar el lienzo. */
+.rn.is-boot :is(.rn-title, .rn-sub) {
+  opacity: 0 !important;
+}
+
+/* ---------- La hoja de la página, a medio levantar ----------
+   Donde la hoja sigue plana, el lienzo es transparente: se ve la página que está abajo (la home) o, si se llegó directo, el papel. */
+.rn.is-lifting {
+  background: #efe7d6;
+}
+.rn.is-lifting.t-soul {
+  background: #1f1a18;
+}
+.rn.is-lifting .rn-still {
+  visibility: hidden;
+}
+.rn.is-lifting .rn-bar > *,
+.rn.is-lifting .rn-main :is(a, button) {
+  pointer-events: none;
+}
+/* La barra baja cuando ya hay escritorio, y se quita antes de que caiga la hoja. */
+.rn.is-awake .rn-bar {
+  transition: translate 0.5s var(--ease-out);
+}
+.rn.is-lifting:not(.is-in) .rn-bar {
+  translate: 0 -150px;
+  transition-duration: 0.3s;
+  transition-timing-function: ease-in;
+}
+/* Irse a la home con una vista abierta: la vista se desvanece mientras llega la hoja. */
+.rn.is-fading .rn-view {
+  opacity: 0 !important;
+  transition: opacity 0.2s;
+}
+
+/* ---------- La capa que se abre encima de la home (trip.ts) ---------- */
+.rn-over {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.rn-over.is-on {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+.rn-over:not(.is-blank) .rn.is-lifting {
+  background: none;
+}
+/* Lo que se acomoda antes de salir no se tiene que ver moverse. */
+.rn-over:not(.is-on) .rn.is-awake .rn-bar {
+  transition: none;
+}
+/* Con la hoja, el relevo es de golpe: el primer cuadro ya es la esquina doblada, en el mismo lugar. */
+.rn-over.is-leaf,
+.rn-over.is-leaf.is-on {
+  transition: none;
+}
+
+/* ---------- La carta mientras se dobla ---------- */
+.ca-pile.is-folded .ca-sheet > .ca-paper {
+  /* Entre los dos dobleces queda el tercio del centro; los otros dos son las hojas que giran. */
+  clip-path: inset(33.33% 0);
+}
+/* La sombra de la hoja crece con ella. */
+.ca-cast {
+  position: absolute;
+  box-shadow:
+    -1px 2px 2px rgb(40 20 6 / 0.34),
+    -12px 20px 34px rgb(40 20 6 / 0.36);
+}
+.ca-pile.is-folded .ca-sheet {
+  transition: none;
+}
+.ca-pile.is-folded .ca-sheet:not([data-at='now']),
+.ca-pile.is-folded .ca-pola {
+  opacity: 0;
+}
+.ca-pile .ca-sheet:not([data-at='now']),
+.ca-pile .ca-pola {
+  transition:
+    translate var(--slide),
+    rotate var(--slide),
+    opacity 0.24s;
+}
+.ca-pile.is-tidy .ca-sheet:not([data-at='now']),
+.ca-pile.is-tidy .ca-pola {
+  opacity: 0;
+}
+.rn-letter .rn-steps {
+  transition: opacity 0.3s;
+}
+.rn-letter:has(.is-folded) .rn-steps {
+  opacity: 0;
+}

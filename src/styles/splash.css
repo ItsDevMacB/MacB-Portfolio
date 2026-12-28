@@ -1,0 +1,1099 @@
+/* ==========================================================================
+   Splash: el teatro de papel (components/home/Splash.astro y scripts/lib/splash/).
+   Un cartón con un hueco y, detrás, hojas recortadas. Con .th-live en la raíz lo dibuja el lienzo (.sp-gl); sin ella, la misma
+   escena va como imagen fija. .sp-stage es el hueco: de ahí toman sus medidas el HTML y el lienzo.
+   ========================================================================== */
+.splash {
+  /* Márgenes del cartón: arriba, abajo y a los lados. */
+  --st-t: 96px;
+  --st-b: 66px;
+  --st-x: 36px;
+  --sh: calc(100cqh - var(--st-t) - var(--st-b));
+  /* Escena del globo: su alto y dónde pisa el hombrecito (parte del hueco que queda debajo de sus pies). */
+  --sc-h: min(58cqh, 66cqi, 780px);
+  --fit: 1;
+  --sc: calc(var(--sc-h) * var(--fit));
+  --feet: 0.16;
+  /* Sol y luna: tamaño, distancia al borde y a qué altura cuelga el elegido y el otro (parte del alto del hueco). */
+  --orn: min(26cqh, clamp(84px, 10cqi + 54px, 260px));
+  --orn-x: 21%;
+  --on: 0.24;
+  --off: 0.13;
+  /* Del ojillo a la orilla del hueco, esquina muescada del marco y a qué distancia va su doble línea impresa. */
+  --hook: 18px;
+  --notch: 30px;
+  --rim: 18px;
+  /* Barra: el idioma va centrado mientras quepa; si no, cede. */
+  --bar: 'tl tc tr' / minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+
+  --kraft: var(--th-day);
+  --pr: var(--ink);
+  --cord: #6b4a2c;
+  --cord2: #a37c50;
+  --view: url(../assets/macb/theatre-day.webp);
+  --tex: image-set(url(../assets/macb/bench/kraft-hd.webp) 1x, url(../assets/macb/bench/kraft-hd@2x.webp) 2x);
+  --tag-tex: image-set(url(../assets/macb/bench/paper-hd.webp) 1x, url(../assets/macb/bench/paper-hd@2x.webp) 2x);
+  --spring: cubic-bezier(0.34, 1.5, 0.5, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  container: splash / size;
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .splash {
+    /* Resorte: se pasa un poco, regresa y se asienta. */
+    --spring: linear(
+      0,
+      0.096,
+      0.316,
+      0.574,
+      0.81,
+      0.99,
+      1.103,
+      1.156,
+      1.16,
+      1.135,
+      1.095,
+      1.054,
+      1.018,
+      0.993,
+      0.979,
+      0.974,
+      0.975,
+      0.98,
+      0.987,
+      0.994,
+      0.999,
+      1.002,
+      1.004,
+      1.004,
+      1.004,
+      1.003,
+      1.002,
+      1
+    );
+  }
+}
+/* De noche. A medio cambio de tema el teatro ya anocheció (.to-night) y la página todavía no. */
+:is(.t-soul .splash:not(.to-day), .splash.to-night) {
+  --kraft: var(--th-night);
+  --pr: var(--cream);
+  --cord: #a99c80;
+  --cord2: #d8ccb0;
+  --view: url(../assets/macb/theatre-night.webp);
+}
+/* Es una pantalla de paso con piezas en lugares fijos: con «Texto más grande» crece un poco (×1,12) y no el 125–150 %, que las
+   encimaría. Su --kb guarda la misma proporción: 18 px × 1,12. */
+:is(.k125, .k150) .splash {
+  --k: 1.12;
+  --kb: 20px;
+}
+
+/* ---------- Cartón ---------- */
+.splash .sp-gl {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.splash .sp-board {
+  position: absolute;
+  inset: 0;
+}
+/* Los mismos colores y la misma textura del sombreador: cuando llega el lienzo, el cambio no se nota. */
+.splash .sp-board,
+.splash .tear-paper {
+  background:
+    var(--tex) 0 0 / 512px 512px,
+    var(--kraft);
+  background-blend-mode: soft-light;
+}
+.no-tex .splash {
+  --tex: none;
+  --tag-tex: none;
+}
+.splash.has-gl .sp-board {
+  display: none;
+}
+/* Escena fija: la imagen se alinea por los pies del hombrecito (al 84 % de su alto). */
+.splash .th-view {
+  position: absolute;
+  inset: var(--st-t) var(--st-x) var(--st-b);
+  background: var(--view) 50% calc(84% + (0.16 - var(--feet)) * var(--sh)) / cover;
+  box-shadow:
+    inset 0 0 0 7px color-mix(in srgb, var(--kraft) 58%, #000),
+    inset 0 0 0 8px color-mix(in srgb, var(--kraft) 30%, #000),
+    inset 0 26px 44px 4px rgba(16, 9, 4, 0.5),
+    inset 0 0 26px 8px rgba(16, 9, 4, 0.34);
+  --bite: #0000 calc(var(--notch) - 0.4px), #000 calc(var(--notch) + 0.4px);
+  mask:
+    radial-gradient(circle at 0 0, var(--bite)) 0 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 0, var(--bite)) 100% 0 / 51% 51% no-repeat,
+    radial-gradient(circle at 0 100%, var(--bite)) 0 100% / 51% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, var(--bite)) 100% 100% / 51% 51% no-repeat;
+  transition: clip-path 0.9s var(--ease-out);
+}
+/* Donde existen las esquinas cóncavas, la sombra y el canto siguen el corte y el cartón lleva su doble línea impresa. */
+@supports (corner-shape: scoop) {
+  .splash .th-view {
+    mask: none;
+    border-radius: var(--notch);
+    corner-shape: scoop;
+  }
+  .splash .sp-board::after,
+  .splash .tear-paper::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--st-t) - var(--rim)) calc(var(--st-x) - var(--rim)) calc(var(--st-b) - var(--rim));
+    border: 3px double color-mix(in srgb, var(--pr) 46%, transparent);
+    border-radius: calc(var(--notch) + 4px);
+    corner-shape: scoop;
+  }
+}
+/* Mientras llega el lienzo el cartón está cerrado. Si al final no llega, el hueco se abre y ahí está la escena. */
+.th-live .splash .th-view {
+  background-image: none;
+  clip-path: inset(50%);
+}
+.th-live .splash :is(.sp-board, .tear-paper)::after {
+  display: none;
+}
+
+/* ---------- Salida sin lienzo: el cartón en dos mitades ---------- */
+.splash .tear {
+  position: absolute;
+  inset: -3%;
+  display: none;
+  pointer-events: none;
+}
+.splash .tear > div {
+  position: absolute;
+  inset: 0;
+}
+.splash .tear-fiber {
+  background: var(--fiber);
+}
+.splash .tear-r {
+  z-index: 1;
+}
+.splash.is-leaving:not(.has-gl) .tear {
+  display: block;
+}
+.splash.is-leaving .sp-board {
+  display: none;
+}
+/* Las mitades son 3 % más grandes por lado: se recorre lo de adentro para que caiga en el mismo lugar. */
+.splash .tear-paper {
+  background-position:
+    3cqi 3cqh,
+    0 0;
+}
+.splash .tear .th-view {
+  inset: calc(var(--st-t) + 3cqh) calc(var(--st-x) + 3cqi) calc(var(--st-b) + 3cqh);
+}
+.splash .tear-paper::after {
+  margin: 3cqh 3cqi;
+}
+
+/* ---------- Barra, pie y textos impresos en el cartón ---------- */
+.splash .splash-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.splash :is(.sp-bar, .sp-foot) {
+  position: absolute;
+  inset-inline: var(--st-x);
+  align-items: center;
+  color: var(--pr);
+  transition:
+    color 0.5s,
+    opacity 0.2s;
+}
+.splash .sp-bar {
+  top: 0;
+  height: calc(var(--st-t) - var(--hook) - 2px);
+  display: grid;
+  grid-template: var(--bar);
+  column-gap: 14px;
+}
+.splash .sp-tl {
+  grid-area: tl;
+}
+.splash .sp-tc {
+  grid-area: tc;
+  justify-self: center;
+}
+.splash .sp-tr {
+  grid-area: tr;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.splash .sp-foot {
+  bottom: 0;
+  height: calc(var(--st-b) - var(--hook));
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+.splash .sp-meta {
+  margin: 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: max(19px, var(--kb));
+  font-weight: 700;
+  font-variation-settings: 'MONO' 1;
+  letter-spacing: 0.02em;
+}
+.splash .seg {
+  border-color: currentColor;
+}
+.splash .seg a {
+  color: inherit;
+  font-size: max(19px, var(--kb));
+  font-weight: 700;
+}
+.splash .seg a + a {
+  border-left-color: currentColor;
+}
+.splash .seg a[aria-current='page'] {
+  background: var(--pr);
+  color: var(--kraft);
+}
+.splash :is(.icon-btn, .sp-a11y) {
+  color: inherit;
+}
+.splash .sp-a11y {
+  border-color: currentColor;
+}
+.splash .sp-a11y:hover {
+  background: color-mix(in srgb, var(--pr) 14%, transparent);
+}
+
+/* ---------- Escena: globo, hilo y hombrecito (scripts/lib/scene.ts y splash-scene.ts) ---------- */
+.splash .sp-stage {
+  position: absolute;
+  inset: var(--st-t) var(--st-x) var(--st-b);
+  pointer-events: none;
+}
+/* Los pies quedan justo al centro del hueco: en el dibujo están al 40.84 % del ancho y a 3.03 % de la orilla de abajo. */
+.splash .sp-logo-zone {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--feet) * var(--sh) - 0.0303 * var(--sc));
+  height: var(--sc);
+  aspect-ratio: 300 / 480;
+  translate: -40.84% 0;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.splash .sp-logo {
+  position: absolute;
+  inset: 0;
+}
+.splash .sc {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* Sin lienzo que le ponga sombra al globo, la pone el filtro (ahí casi nada se mueve). */
+.macb:not(.th-live) .splash .sc {
+  filter: drop-shadow(0 10px 12px rgba(20, 12, 6, 0.32));
+}
+.sc-crease {
+  fill: none;
+  stroke: #7d1027;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sc-shine {
+  fill: #ffe9e4;
+}
+.sc-band {
+  fill: #7d1027;
+}
+.sc-thread,
+.sc-ply {
+  fill: none;
+  stroke-linecap: round;
+}
+.sc-thread {
+  stroke: #b3203c;
+  stroke-width: 2.6;
+}
+.sc-ply {
+  stroke: #f0607c;
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+/* Recorte de tinta con su orilla de papel: así se ve sobre el cerro de día y de noche. */
+:is(.sc-man, .sp-fly-man) path {
+  fill: #1b1a18;
+  stroke: #f4efe2;
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  paint-order: stroke;
+}
+/* Movimiento completo: piezas animadas. Reducido o pausado: globo lleno e hilo tenso, quietos. */
+.macb.m-full :is(.sc-full, .sc-string-taut),
+.macb:not(.m-full) :is(.sc-body, .sc-crease, .sc-string) {
+  display: none;
+}
+.macb:not(.m-full) :is(.sc-shine, .sc-lift) {
+  transform: none;
+  opacity: 1;
+}
+/* Al continuar, el globo y el hombrecito salen del splash como copias sueltas, por encima del navbar (z 35). */
+.sp-fly,
+.sp-fly-man {
+  position: fixed;
+  z-index: 36;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.sp-fly svg,
+.sp-fly-man svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sp-fly .fl-string {
+  transform-origin: 30.1% 98.5%;
+}
+/* Al llegar es una silueta lisa: el hueco con forma de globo que trae el ícono. */
+.sp-fly .fl-flat {
+  opacity: 0;
+  fill: var(--bg);
+}
+
+/* ---------- Anillo «¿Continuar?» que sigue al puntero ----------
+   Dos capas de letras: la de abajo contrasta con el cielo; .ring-ink, recortada con la silueta del globo y el hombrecito. */
+.splash .sp-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  width: 180px;
+  height: 180px;
+  margin: -90px 0 0 -90px;
+  translate: -999px -999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.splash .sp-ring.is-on {
+  opacity: 1;
+}
+.splash .ring-in {
+  position: absolute;
+  inset: 0;
+  animation: spin 12s linear infinite;
+}
+.splash .rc {
+  position: absolute;
+  left: 50%;
+  top: 11px;
+  width: 0;
+  height: calc(50% - 11px);
+  display: flex;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  color: var(--pr);
+  font-size: 17px;
+  font-weight: 800;
+  font-variation-settings: 'MONO' 1;
+  line-height: 1;
+  white-space: pre;
+}
+/* De noche el anillo pasa por el halo claro de la luna: las letras llevan su propio fondo oscuro. */
+:is(.t-soul .splash:not(.to-day), .splash.to-night) .rc {
+  text-shadow:
+    0 0 2px #141c3d,
+    0 0 4px #141c3d,
+    0 0 7px #141c3d;
+}
+.splash .ring-ink {
+  position: absolute;
+  inset: 0;
+  mask: var(--lmask) var(--mx, -999px) var(--my, -999px) / var(--lw, 0px) var(--lh, 0px) no-repeat;
+}
+.splash .ring-ink .rc {
+  color: #f4efe2;
+}
+
+/* ---------- Sol y luna ----------
+   Tres cajas se reparten el movimiento: .tpick sube y baja; .tp-swing y .tp-kick giran alrededor del ojillo del marco, que no se
+   mueve, así que .tp-swing deshace esa altura y .tp-drop la repone por dentro. Todas con la misma curva. */
+.splash .sp-stage::before,
+.splash .sp-stage::after {
+  content: '';
+  position: absolute;
+  top: calc(-1 * var(--hook));
+  left: var(--orn-x);
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  background: radial-gradient(
+    circle,
+    #140d08 0 3.4px,
+    #7a5a2a 3.9px,
+    #f0d79c 5.4px,
+    #b98f4c 7.2px,
+    #6d4f24 8.4px,
+    #0000 8.9px
+  );
+  transition: opacity 0.2s;
+}
+.splash .sp-stage::after {
+  left: calc(100% - var(--orn-x));
+}
+.splash .sp-rigs {
+  position: absolute;
+  inset: calc(var(--st-t) - var(--hook)) 0 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.splash .sp-rigs-in {
+  position: absolute;
+  inset: var(--hook) var(--st-x) var(--st-b);
+}
+.splash .tpick {
+  --ty: 0px;
+  --pivot: calc(var(--orn) / 2 - var(--on) * var(--sh) - var(--hook));
+  position: absolute;
+  left: var(--orn-x);
+  top: calc(var(--on) * var(--sh) - var(--orn) / 2);
+  width: var(--orn);
+  margin: 0 0 0 calc(var(--orn) / -2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  pointer-events: auto;
+  translate: 0 var(--ty);
+}
+.splash .tpick--soul {
+  left: calc(100% - var(--orn-x));
+}
+.splash .tpick[aria-pressed='false'] {
+  --ty: calc((var(--off) - var(--on)) * var(--sh));
+}
+.th-live .splash .tpick:not(.is-hung) {
+  --ty: calc(-1.1 * var(--on) * var(--sh) - 1.6 * var(--orn));
+  visibility: hidden;
+}
+.splash :is(.tp-swing, .tp-kick) {
+  display: block;
+  transform-origin: 50% var(--pivot);
+}
+.splash .tp-swing {
+  translate: 0 calc(-1 * var(--ty));
+}
+.splash .tp-drop {
+  display: grid;
+  justify-items: center;
+  justify-content: center;
+  translate: 0 var(--ty);
+}
+.splash :is(.tpick, .tp-swing, .tp-drop) {
+  transition: translate 0.95s var(--spring);
+}
+.m-full .splash .tp-swing {
+  animation: tpSway 6.2s ease-in-out infinite alternate;
+}
+.m-full .splash .tpick--soul .tp-swing {
+  animation-duration: 7.4s;
+  animation-direction: alternate-reverse;
+}
+.macb:not(.m-full) .splash :is(.tpick, .tp-swing, .tp-drop, .tp-art, .tp-check, .th-view, .sp-bar, .sp-foot) {
+  transition: none;
+}
+@keyframes tpSway {
+  from {
+    rotate: -0.9deg;
+  }
+  to {
+    rotate: 0.9deg;
+  }
+}
+.splash .tp-cord {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.04 * var(--orn));
+  width: 3px;
+  height: calc(var(--on) * var(--sh) + var(--orn));
+  margin-left: -1.5px;
+  background:
+    repeating-linear-gradient(-58deg, rgba(0, 0, 0, 0.34) 0 1px, #0000 1px 3.4px),
+    linear-gradient(90deg, var(--cord2), var(--cord));
+}
+.splash .tp-orb {
+  position: relative;
+  display: block;
+  width: var(--orn);
+  aspect-ratio: 1;
+}
+.splash .tp-orb img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  user-select: none;
+}
+.splash .tp-art {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: filter 0.7s;
+}
+/* La sombra se exporta en un cuadro 1.5 veces más grande, para que quepa lo difuminado. */
+.splash .tp-shade {
+  left: -25%;
+  top: -25%;
+  width: 150%;
+  height: 150%;
+  translate: 5% 8%;
+  opacity: 0.34;
+}
+.splash .tpick--soul .tp-shade {
+  translate: -5% 8%;
+}
+.splash .tpick[aria-pressed='false'] .tp-art {
+  filter: brightness(0.74) saturate(0.82);
+}
+.splash .tpick:active .tp-art {
+  scale: 0.97;
+}
+
+/* Etiqueta de equipaje con su cordón: gira desde donde cuelga del sol o de la luna. */
+.splash .tp-tagkick {
+  --tag: #f4efe2;
+  --edge: #f4efe2;
+  position: relative;
+  display: block;
+  margin-top: -5px;
+  padding-top: 15px;
+  transform-origin: 50% 0;
+  filter: drop-shadow(0 5px 6px rgba(20, 12, 6, 0.36));
+}
+.splash .tpick--soul .tp-tagkick {
+  --tag: #2a2524;
+  --edge: #ede6d3;
+  color: #ede6d3;
+}
+.splash .tp-tagkick::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - 1px);
+  top: 0;
+  width: 2px;
+  height: 25px;
+  background: linear-gradient(90deg, var(--cord2), var(--cord));
+}
+.splash .tp-tag {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: min(150px, 1.12 * var(--orn));
+  padding: 21px 14px 10px;
+  background: var(--edge);
+  clip-path: polygon(14px 1px, calc(100% - 15px) 0, 100% 14px, calc(100% - 1px) calc(100% - 1px), 1px 100%, 0 12px);
+}
+.splash .tp-tag::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  background:
+    var(--tag-tex) 0 0 / 384px 384px,
+    var(--tag);
+  background-blend-mode: soft-light;
+  clip-path: inherit;
+}
+/* Ojal reforzado. */
+.splash .tp-tag::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 6px);
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle, #2b1d11 0 2.3px, #c39a56 2.8px 4.8px, #0000 5.4px);
+}
+.splash .tp-name {
+  font-family: var(--ff-d);
+  font-size: 25px;
+  font-weight: 900;
+  font-stretch: 118%;
+  line-height: 1;
+}
+.splash .tp-sub {
+  font-family: var(--ff-h);
+  font-size: max(17px, 0.86 * var(--kb));
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.splash .tp-check {
+  position: absolute;
+  right: -11px;
+  top: 6px;
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--cob);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0.32s var(--ease-io),
+    opacity 0.1s 0.24s;
+}
+.splash .tpick--soul .tp-check {
+  stroke: var(--musN);
+}
+.splash .tpick[aria-pressed='true'] .tp-check {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 0.32s var(--ease-io) 0.34s,
+    opacity 0s 0.34s;
+}
+/* El foco se marca en la etiqueta: doble aro, para que se vea sobre cualquier papel. */
+.splash .tpick:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.splash .tpick:focus-visible .tp-tagkick::after {
+  content: '';
+  position: absolute;
+  inset: 11px -5px -5px;
+  outline: 3px solid #1b1a18;
+  box-shadow:
+    0 0 0 3px #f4efe2 inset,
+    0 0 0 6px #f4efe2;
+}
+
+/* ---------- Porcentaje y «Continuar» ----------
+   La misma etiqueta por los dos lados: el porcentaje se voltea y del otro lado viene el botón. */
+.splash .sp-cont {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--st-b) + 14px);
+  display: grid;
+  translate: -50% 0;
+  transition: opacity 0.2s;
+}
+.splash :is(.sp-pct, .btn-continue) {
+  grid-area: 1 / 1;
+  min-height: 60px;
+}
+.splash .sp-pct {
+  display: grid;
+  place-items: center;
+  background: var(--sheet);
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 800;
+  font-variation-settings: 'MONO' 1;
+  rotate: -1.2deg;
+  filter: var(--cut-white) drop-shadow(0 3px 4px rgba(27, 26, 24, 0.3));
+}
+.splash .btn-continue {
+  padding: 8px 34px;
+  background: var(--mus);
+  font-size: max(26px, var(--kb));
+  line-height: 1.1;
+  visibility: hidden;
+}
+.splash.is-loaded .sp-pct {
+  visibility: hidden;
+}
+.splash.is-loaded .btn-continue {
+  visibility: visible;
+}
+.m-full .splash .sp-pct {
+  transition:
+    scale 0.12s cubic-bezier(0.5, 0, 0.9, 0.5),
+    visibility 0s 0.12s;
+}
+.m-full .splash.is-loaded .sp-pct {
+  scale: 1 0;
+}
+.m-full .splash.is-loaded .btn-continue {
+  animation: tpFlip 0.6s var(--spring) 0.12s both;
+}
+@keyframes tpFlip {
+  from {
+    scale: 1 0;
+  }
+}
+.splash .lbl-tap {
+  display: none;
+}
+.splash .sp-note {
+  position: absolute;
+  left: calc(100% + 16px);
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #f4efe2;
+  font-size: max(22px, var(--kb));
+  white-space: nowrap;
+  rotate: -3deg;
+  opacity: 0;
+  transition: opacity 0.3s 0.5s;
+}
+.splash.is-loaded .sp-note {
+  opacity: 1;
+}
+.splash .sp-note svg {
+  width: 58px;
+  height: 28px;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Al continuar ---------- */
+.splash.is-leaving {
+  pointer-events: none;
+}
+.splash.is-leaving :is(.sp-bar, .sp-foot, .sp-cont),
+.splash.is-leaving .sp-stage::before,
+.splash.is-leaving .sp-stage::after {
+  opacity: 0;
+}
+/* Se rompe el marco y el sol y la luna se caen con todo y cordón. */
+.splash.is-leaving .tpick {
+  translate: 0 calc(var(--ty) + 130cqh);
+  rotate: 34deg;
+  transition:
+    translate 0.8s cubic-bezier(0.5, 0, 0.88, 0.5) 0.1s,
+    rotate 0.8s ease-in 0.1s;
+}
+.splash.is-leaving .tpick--soul {
+  rotate: -34deg;
+  transition-delay: 0.18s;
+}
+.splash .tp-cord {
+  transform-origin: 50% 100%;
+  transition: scale 0.3s ease-out;
+}
+.splash.is-leaving .tp-cord {
+  scale: 1 0.35;
+}
+/* Orilla rota: la misma línea para las dos mitades; el papel se retira un poco y asoma el alma. */
+.splash .tear {
+  --rip:
+    51.4% 0, 51.5% 1.5%, 51.9% 3.1%, 51.5% 5.3%, 51.5% 6.5%, 50.9% 8.7%, 51.2% 10.2%, 51.3% 11.6%, 51% 13.8%, 50.5% 15%,
+    50.1% 17.2%, 50.7% 18.5%, 50.6% 20.3%, 50.2% 22.3%, 50.5% 24.5%, 50.8% 25.5%, 51.3% 27.3%, 51.8% 29.4%, 51.3% 31.5%,
+    51.1% 32.8%, 51.2% 34.4%, 51.6% 36.7%, 51.8% 37.5%, 52% 40%, 52.2% 41.2%, 51.9% 42.7%, 51.6% 44.4%, 50.9% 46.4%,
+    50.2% 48.6%, 50.4% 49.7%, 49.8% 51.8%, 49.9% 53.6%, 49.6% 55%, 49.6% 56.9%, 49.3% 58.2%, 49.3% 59.9%, 48.9% 61.8%,
+    48.7% 64%, 48.6% 65.4%, 48.4% 67%, 48.3% 69.1%, 48.6% 70.6%, 48.7% 72.2%, 49.2% 74.4%, 49.3% 76.1%, 49.3% 77.3%,
+    49.2% 79.4%, 49.7% 81.1%, 49.3% 83.1%, 49.3% 84.7%, 48.6% 86%, 49.3% 88.4%, 49% 89.3%, 48.6% 91.3%, 48.9% 93.4%,
+    48.5% 94.5%, 48.5% 96.5%, 48.6% 97.8%, 48.2% 100%;
+  --lip-l:
+    51.1% 0, 51.1% 1.5%, 51.5% 3.1%, 51.2% 5.3%, 51.2% 6.5%, 50.7% 8.7%, 50.7% 10.2%, 50.7% 11.6%, 50.3% 13.8%, 50% 15%,
+    49.6% 17.2%, 50.2% 18.5%, 50.1% 20.3%, 49.8% 22.3%, 50.2% 24.5%, 50.5% 25.5%, 51% 27.3%, 51.4% 29.4%, 50.9% 31.5%,
+    50.7% 32.8%, 50.8% 34.4%, 51% 36.7%, 51.2% 37.5%, 51.5% 40%, 51.8% 41.2%, 51.5% 42.7%, 51.2% 44.4%, 50.5% 46.4%,
+    49.7% 48.6%, 49.9% 49.7%, 49.3% 51.8%, 49.6% 53.6%, 49.3% 55%, 49.3% 56.9%, 49% 58.2%, 49.1% 59.9%, 48.7% 61.8%,
+    48.5% 64%, 48.3% 65.4%, 48.2% 67%, 47.9% 69.1%, 47.9% 70.6%, 48.1% 72.2%, 48.6% 74.4%, 48.7% 76.1%, 49% 77.3%,
+    49% 79.4%, 49.3% 81.1%, 48.5% 83.1%, 48.6% 84.7%, 48% 86%, 48.8% 88.4%, 48.3% 89.3%, 48.2% 91.3%, 48.3% 93.4%,
+    48% 94.5%, 47.8% 96.5%, 48% 97.8%, 47.8% 100%;
+  --lip-r:
+    52.1% 0, 52.1% 1.5%, 52.3% 3.1%, 51.8% 5.3%, 51.8% 6.5%, 51.2% 8.7%, 51.4% 10.2%, 51.6% 11.6%, 51.2% 13.8%,
+    50.8% 15%, 50.3% 17.2%, 51.1% 18.5%, 51.2% 20.3%, 50.8% 22.3%, 51% 24.5%, 51.3% 25.5%, 51.7% 27.3%, 51.9% 29.4%,
+    51.7% 31.5%, 51.8% 32.8%, 51.9% 34.4%, 52.3% 36.7%, 52.5% 37.5%, 52.5% 40%, 52.7% 41.2%, 52.3% 42.7%, 52.1% 44.4%,
+    51.5% 46.4%, 50.8% 48.6%, 50.9% 49.7%, 50.4% 51.8%, 50.4% 53.6%, 50.1% 55%, 50.2% 56.9%, 50% 58.2%, 49.8% 59.9%,
+    49.4% 61.8%, 49.2% 64%, 49.2% 65.4%, 49% 67%, 48.8% 69.1%, 48.8% 70.6%, 49.1% 72.2%, 49.7% 74.4%, 49.7% 76.1%,
+    49.8% 77.3%, 49.6% 79.4%, 50.1% 81.1%, 49.7% 83.1%, 49.6% 84.7%, 49% 86%, 49.6% 88.4%, 49.4% 89.3%, 49.3% 91.3%,
+    49.5% 93.4%, 49% 94.5%, 48.9% 96.5%, 49.2% 97.8%, 48.9% 100%;
+}
+.splash .tear-l .tear-fiber {
+  clip-path: polygon(0 0, var(--rip), 0 100%);
+}
+.splash .tear-l .tear-paper {
+  clip-path: polygon(0 0, var(--lip-l), 0 100%);
+}
+.splash .tear-r .tear-fiber {
+  clip-path: polygon(100% 0, var(--rip), 100% 100%);
+}
+.splash .tear-r .tear-paper {
+  clip-path: polygon(100% 0, var(--lip-r), 100% 100%);
+}
+
+/* Con el splash abierto lo de atrás está bloqueado: el salto al contenido llevaría el foco a donde no se ve. */
+.ph-splash .skip-link {
+  visibility: hidden;
+}
+
+/* ---------- Monitores muy grandes: el teatro crece con la ventana y sus letreros también ---------- */
+@container macb (min-width: 2300px) {
+  @media (min-height: 1200px) {
+    .splash {
+      --st-t: 124px;
+      --st-b: 88px;
+      --st-x: 48px;
+      --hook: 24px;
+      --notch: 40px;
+      --rim: 24px;
+      --sc-h: min(56cqh, 1160px);
+      --orn: min(24cqh, 420px);
+      --kb: 25px;
+    }
+    .splash .tp-tag {
+      padding: 26px 24px 14px;
+    }
+    .splash .tp-name {
+      font-size: 36px;
+    }
+    .splash .tp-sub {
+      font-size: 24px;
+    }
+    .splash .sp-note {
+      font-size: 30px;
+    }
+    .splash :is(.sp-pct, .btn-continue) {
+      min-height: 76px;
+      font-size: 34px;
+    }
+  }
+}
+
+/* ---------- Tableta vertical: la nota ya no cabe dentro del marco y los adornos se abren para dejar libre el globo ---------- */
+@container macb (max-width: 860px) {
+  .splash {
+    --orn-x: 19%;
+    --on: 0.17;
+    --off: 0.1;
+  }
+  .splash .sp-note {
+    display: none;
+  }
+}
+
+/* ---------- Celular ---------- */
+@container macb (max-width: 700px) {
+  .splash {
+    --st-t: 76px;
+    --st-b: 52px;
+    --st-x: 14px;
+    --hook: 14px;
+    --notch: 18px;
+    --rim: 9px;
+    --sc-h: min(41cqh, 92cqi, 400px);
+    --orn-x: 22.5%;
+  }
+  .splash .sp-bar {
+    column-gap: 8px;
+  }
+  .splash .sp-foot {
+    inset-inline: calc(var(--st-x) + 4px);
+  }
+  .splash :is(.sp-meta, .seg a) {
+    font-size: calc(var(--k) * 17px);
+  }
+  .splash .tp-tagkick {
+    padding-top: 11px;
+  }
+  .splash .tp-tagkick::before {
+    height: 19px;
+  }
+  .splash .tp-tag {
+    min-width: 0;
+    gap: 1px;
+    padding: 17px 9px 7px;
+  }
+  .splash .tp-tag::after {
+    top: 3px;
+  }
+  .splash .tp-name {
+    font-size: 21px;
+  }
+  .splash .tp-sub {
+    font-size: calc(var(--k) * 15px);
+  }
+  .splash .tp-check {
+    right: -9px;
+    top: 0;
+    width: 28px;
+    height: 28px;
+  }
+  .splash .sp-cont {
+    min-width: 236px;
+  }
+  .splash .btn-continue {
+    padding-inline: 20px;
+    font-size: clamp(19px, 5.9cqi, 23px);
+    white-space: nowrap;
+  }
+  .splash .lbl-desk {
+    display: none;
+  }
+  .splash .lbl-tap {
+    display: inline;
+  }
+}
+@media (orientation: portrait) {
+  .splash {
+    --view: url(../assets/macb/theatre-day-tall.webp);
+  }
+  :is(.t-soul .splash:not(.to-day), .splash.to-night) {
+    --view: url(../assets/macb/theatre-night-tall.webp);
+  }
+}
+/* Muy angosto, o angosto con texto grande: el idioma baja a un segundo renglón de la barra. */
+@container macb (max-width: 359px) {
+  .splash {
+    --st-t: 110px;
+    --bar: 'tl tr' 1fr 'tc tc' 1fr / minmax(0, 1fr) auto;
+    --orn-x: 20%;
+    --on: 0.14;
+    --off: 0.075;
+  }
+  .splash .sp-foot .sp-meta {
+    gap: 7px;
+    font-size: calc(var(--k) * 15px);
+  }
+  .splash .tp-tag {
+    padding-inline: 7px;
+  }
+  .splash .tp-name {
+    font-size: 19px;
+  }
+  .splash .tp-sub {
+    font-size: calc(var(--k) * 14px);
+  }
+}
+@container macb (max-width: 379px) {
+  :is(.k125, .k150) .splash {
+    --fit: 0.92;
+    --st-t: 112px;
+    --on: 0.15;
+    --off: 0.08;
+    --bar: 'tl tr' 1fr 'tc tc' 1fr / minmax(0, 1fr) auto;
+  }
+}
+/* Celular vertical bajo (320×568, 360×640): la escena se achica para que el sol, la luna y el botón quepan sin encimarse. */
+@media (max-height: 660px) and (max-width: 700px) and (orientation: portrait) {
+  .splash {
+    --st-b: 44px;
+    --sc-h: 33cqh;
+    --orn: 13.5cqh;
+    --feet: 0.2;
+  }
+  .splash :is(.sp-pct, .btn-continue) {
+    min-height: 50px;
+  }
+  .splash .sp-cont {
+    bottom: calc(var(--st-b) + 8px);
+  }
+}
+@media (max-height: 540px) and (max-width: 700px) and (orientation: portrait) {
+  .splash {
+    --sc-h: 30cqh;
+    --orn: 12cqh;
+    --feet: 0.22;
+  }
+  .splash .tp-sub {
+    display: none;
+  }
+}
+/* Celular horizontal o ventana muy baja: el cartón se adelgaza y «Continuar» va a caballo de la orilla de abajo. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .splash {
+    --st-t: 54px;
+    --st-b: 38px;
+    --st-x: 20px;
+    --hook: 9px;
+    --notch: 16px;
+    --rim: 9px;
+    --sc-h: 58cqh;
+    --orn: 25cqh;
+    --orn-x: 21%;
+    --on: 0.3;
+    --off: 0.23;
+  }
+  .splash .sp-foot {
+    height: var(--st-b);
+  }
+  .splash .sp-meta {
+    font-size: calc(var(--k) * 16px);
+  }
+  .splash .sp-cont {
+    bottom: 13px;
+    min-width: 0;
+  }
+  .splash .lbl-desk {
+    display: inline;
+  }
+  .splash .lbl-tap {
+    display: none;
+  }
+  .splash :is(.sp-pct, .btn-continue) {
+    min-height: 46px;
+    padding-inline: 16px;
+    font-size: 21px;
+  }
+  .splash .sp-note {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (max-width: 700px) and (orientation: landscape) {
+  .splash .sp-foot .sp-meta {
+    gap: 6px;
+    font-size: calc(var(--k) * 14px);
+    font-variation-settings: 'MONO' 0;
+    letter-spacing: 0;
+  }
+}
+
+/* ---------- Alto contraste: sin cartón ni paisaje, solo las piezas que se usan ---------- */
+.macb.hc .splash {
+  --kraft: var(--surface);
+  --pr: var(--text);
+  --tex: none;
+  --tag-tex: none;
+}
+.hc .splash .th-view {
+  display: none;
+}
+.hc .splash .tp-tagkick {
+  --tag: var(--surface);
+  --edge: var(--text);
+  color: var(--text);
+}
+.hc .splash .tp-tag,
+.hc .splash .tp-tag::before {
+  clip-path: none;
+}
+.hc .splash .sp-note {
+  color: var(--text);
+}
