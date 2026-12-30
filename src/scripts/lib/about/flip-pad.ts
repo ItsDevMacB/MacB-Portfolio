@@ -103,6 +103,9 @@ export function initFlipPads(hosts: readonly HTMLElement[], { ready }: PadOption
     if (pad.up) return;
     pad.up = true;
     for (const { word } of pad.leaves) word.textContent = pad.pages[pad.at].textContent;
+    // La hoja se acomoda antes de mostrarse: traía la posición del giro anterior (acostada atrás) y, por un cuadro, se veía la
+    // palabra de abajo y luego otra vez la de arriba.
+    draw(pad);
     show(pad, next(pad));
     pad.fly.hidden = pad.cast.hidden = false;
   }
