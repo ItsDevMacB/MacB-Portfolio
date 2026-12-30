@@ -1,9 +1,11 @@
 ---
-// Lo que uso: la terminal de su laptop, con el globo de la marca hecho de letras. En la versión viva esta misma sección va pegada al
+// Lo que uso: el escritorio de su laptop (píldoras arriba, nota adhesiva, mascota con gorra) y su terminal, con el globo de la marca hecho
+// de letras. En la versión viva esta misma sección va pegada al
 // vidrio de la laptop mientras la cámara se acerca (scripts/lib/corner/laptop.ts), y a lo lejos la pinta desk-screen.ts. Textos:
-// data/corner.ts (TERMINAL). Estilos: styles/corner-screen.css.
+// data/corner.ts (TERMINAL y STICKY). Estilos: styles/corner-screen.css.
 import { ASCII_BALLOON } from '../../data/ascii-balloon';
-import { TERMINAL } from '../../data/corner';
+import { STICKY, TERMINAL } from '../../data/corner';
+import ClawdArt from '../credits/ClawdArt.astro';
 import type { CornerImages } from './images';
 import type { CornerView } from './view';
 
@@ -15,6 +17,8 @@ interface Props {
 const { v, img } = Astro.props;
 const { t, lang, ids } = v;
 const tabs = TERMINAL[lang];
+const sticky = STICKY[lang];
+const SPACES = [1, 2, 3, 4, 5];
 /** Va como texto y no como marcado: aquí cada espacio cuenta, y las sangrías del archivo también se imprimirían. */
 const balloon = ASCII_BALLOON.map((line, n) => {
   const dabs = line.map(({ tone, text }) => `<span class="is-${tone}">${text}</span>`);
@@ -38,20 +42,36 @@ const balloon = ASCII_BALLOON.map((line, n) => {
     decoding="async"
   />
   <div class="tm-bar" aria-hidden="true">
-    <span class="tm-os">
-      <svg viewBox="0 0 16 20">
-        <path d="M8 1C4.2 1 2 3.8 2 7c0 3.4 2.9 6.6 6 7 3.1-.4 6-3.6 6-7 0-3.2-2.2-6-6-6ZM6.7 14.6l2.6 0L8 13.4ZM8 14.8c-1.4 1.4 1 2.6 0 4.4"></path>
+    <span class="tm-pill tm-apps">
+      <svg viewBox="0 0 18 18">
+        <path d="M2.5 2.5h4.6v4.6H2.5ZM2.5 10.9h4.6v4.6H2.5ZM10.9 10.9h4.6v4.6h-4.6ZM13.2 2v5.6M10.4 4.8H16"></path>
       </svg>
-      macb
     </span>
-    <span class="tm-clock" data-clock>
-      --:--
+    <span class="tm-pill tm-spaces">
+      {SPACES.map((n) => (
+        <b>{n}</b>
+      ))}
+      <span class="tm-title">~ fish</span>
     </span>
-    <svg class="tm-tray" viewBox="0 0 66 18">
-      <path d="M2 7.4C6.6 3 13.4 3 18 7.4M5.2 10.8c2.8-2.6 6.8-2.6 9.6 0M8.6 14.2c.9-.8 1.9-.8 2.8 0"></path>
-      <path d="M38 4.5h20a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H38a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2ZM63 7.6v2.8"></path>
-      <path class="is-solid" d="M38.4 6.9h14v4.2h-14Z"></path>
-    </svg>
+    <span class="tm-pill tm-when">
+      {/* Con algo escrito: term.ts lo cambia, y al cambiar de idioma las dos versiones tienen que tener los mismos nodos. */}
+      <span class="tm-day" data-day>
+        --
+      </span>
+      <svg class="tm-cat" viewBox="0 0 40 20">
+        <path d="M9 17.6C5.6 13.4 8.4 7.6 14.6 7.3L22 7.2C23.2 6.9 24 6.2 24.6 5.2L25.2 1.8 28.4 4.3H32L35 1.8 35.8 6C37.6 10.6 35.6 14 31.4 14.4M9 17.6C5.8 18.8 2.6 17.8 2.4 15.4M9 17.6H33.6C35.4 17.4 35.2 15.2 33.4 15.2H24.6M27.4 9.2H29M32.2 9.2H33.6"></path>
+      </svg>
+      <span class="tm-clock" data-clock>
+        --:--
+      </span>
+    </span>
+    <span class="tm-pill tm-tray">
+      <svg viewBox="0 0 66 18">
+        <path d="M2 7.4C6.6 3 13.4 3 18 7.4M5.2 10.8c2.8-2.6 6.8-2.6 9.6 0M8.6 14.2c.9-.8 1.9-.8 2.8 0"></path>
+        <path d="M38 4.5h20a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H38a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2ZM63 7.6v2.8"></path>
+        <path class="is-solid" d="M38.4 6.9h14v4.2h-14Z"></path>
+      </svg>
+    </span>
   </div>
   <div class="tm-win">
     <div class="tm-top">
@@ -68,9 +88,10 @@ const balloon = ASCII_BALLOON.map((line, n) => {
             {name}
           </button>
         ))}
+        <span class="tm-grip" aria-hidden="true" />
       </div>
     </div>
-    {tabs.map(({ cmd, title, rows }, i) => (
+    {tabs.map(({ cmd, title, groups }, i) => (
       <div class="tm-body" role="tabpanel" id={`tm-${i}`} aria-labelledby={`tm-tab-${i}`} tabindex="0">
         <p class="tm-line">
           <span class="tm-prompt" aria-hidden="true">
@@ -84,17 +105,26 @@ const balloon = ASCII_BALLOON.map((line, n) => {
           {i === 0 && <pre class="tm-globe" aria-hidden="true" set:html={balloon} />}
           <div class="tm-info">
             <h3>{title}</h3>
-            <dl>
-              {rows.map(([key, value, note]) => (
-                <div>
-                  <dt>{key}</dt>
-                  <dd>
-                    {value}
-                    {note && <small>{note}</small>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {groups.map(({ name, rows }) => (
+              <>
+                {name && <h4>{name}</h4>}
+                <dl>
+                  {rows.map(([key, value, full]) => (
+                    <div>
+                      <dt>{key}</dt>
+                      <dd>
+                        {full && (
+                          <span class="tm-full" aria-hidden="true">
+                            <i style={`width:${full * 100}%`} />
+                          </span>
+                        )}
+                        {value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ))}
             {i === 0 && (
               <p class="tm-inks" aria-hidden="true">
                 <i />
@@ -115,5 +145,14 @@ const balloon = ASCII_BALLOON.map((line, n) => {
         </p>
       </div>
     ))}
+  </div>
+  <p class="tm-note">
+    <i class="tm-tape" aria-hidden="true"></i>
+    <strong>{sticky.title}</strong> <span>{sticky.text}</span>
+  </p>
+  {/* La mascota que pasea (desktop.ts). Va en la plantilla: al cambiar de idioma las dos versiones tienen que coincidir nodo por nodo. */}
+  <canvas class="tm-walker" width="0" height="0" aria-hidden="true"></canvas>
+  <div class="tm-pet" aria-hidden="true">
+    <ClawdArt hasCap />
   </div>
 </section>

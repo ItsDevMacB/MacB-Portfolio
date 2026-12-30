@@ -10,6 +10,7 @@ import { layoutFor } from './rig';
 import type { Kit, Place, Room } from './room';
 import { createSheets } from './sheets';
 import { createSpots } from './spots';
+import { createDesktop } from './desktop';
 import { createTerm } from './term';
 import { createViews } from './views';
 
@@ -80,6 +81,7 @@ export function mountCorner(root: HTMLElement, start: Mood, host: CornerHost): C
 
   const sheets = createSheets(root, words);
   const term = createTerm(root);
+  createDesktop(root, () => term.poke());
   const reel = createReel(root, words, () => panel.mood.isCalm);
   const spots = createSpots(root);
   const views = createViews(root, { words, show });

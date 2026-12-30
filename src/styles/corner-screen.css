@@ -1,12 +1,19 @@
 /* ==========================================================================
    Lo que uso: la laptop de Mi rincón (CornerStack.astro; scripts/lib/corner/laptop.ts)
-   Su escritorio de Linux con el árbol de «Latido» y una terminal con tres pestañas. A lo lejos la pinta desk-screen.ts con estas mismas
+   Su escritorio de Linux: el árbol de «Latido», píldoras arriba, una nota adhesiva, la mascota y una terminal con tres pestañas. A lo lejos la pinta desk-screen.ts con estas mismas
    medidas; de cerca es esta página, pegada al vidrio de la laptop hasta que llena la ventana. Por eso siempre está acomodada.
    ========================================================================== */
 
 .rn-stack {
-  --term: rgb(17 9 9 / 0.93);
-  --rule: rgb(237 230 211 / 0.16);
+  --term: rgb(24 11 11 / 0.93);
+  --rule: rgb(255 190 180 / 0.2);
+  /* El rosa de su tema, y lo que se escribe encima. */
+  --rose: #ffb3aa;
+  --on-rose: #2a0f10;
+  /* Dónde va la barra, dónde empieza la ventana y cuánto se le deja abajo a la nota y a la mascota. */
+  --bar-y: 80px;
+  --top: calc(90px + 34px * var(--k));
+  --foot: calc(26px + 80px * var(--k));
   color: var(--cream);
   background: #170304;
   font-family: var(--ff-t);
@@ -32,66 +39,150 @@
   translate: -50% -50%;
 }
 
-/* ---------- La barra de abajo ---------- */
+/* ---------- Las píldoras de arriba: debajo de los botones de la página o, si caben, entre ellos ---------- */
 .tm-bar {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  top: var(--bar-y);
   z-index: 2;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  width: min(100% - 2 * var(--edge), 1040px * var(--k));
-  min-height: calc(var(--k) * 40px);
-  padding: 4px 16px;
-  border: 1px solid var(--rule);
-  border-radius: 10px;
-  background: var(--term);
-  font-weight: 560;
+  display: flex;
+  gap: calc(var(--k) * 7px);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   translate: -50% 0;
 }
-.tm-os {
-  display: inline-flex;
+.tm-pill {
+  display: flex;
   align-items: center;
-  gap: 9px;
+  gap: calc(var(--k) * 8px);
+  height: calc(var(--k) * 34px);
+  padding: 0 calc(var(--k) * 13px);
+  border-radius: 99px;
+  background: var(--term);
 }
-.tm-os svg {
-  width: 17px;
-  height: 21px;
-  fill: none;
-  stroke: var(--terL);
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.tm-clock {
-  font-variant-numeric: tabular-nums;
-}
-.tm-tray {
-  justify-self: end;
-  width: 66px;
-  height: 18px;
+.tm-pill svg {
+  flex: none;
+  height: calc(var(--k) * 17px);
   fill: none;
   stroke: var(--cream);
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.tm-tray .is-solid {
+.tm-pill .is-solid {
   fill: var(--cream);
   stroke: none;
+}
+.tm-apps {
+  justify-content: center;
+  width: calc(var(--k) * 34px);
+  padding: 0;
+  background: var(--rose);
+}
+.tm-apps svg {
+  stroke: var(--on-rose);
+}
+.tm-spaces {
+  gap: calc(var(--k) * 4px);
+  padding-left: calc(var(--k) * 9px);
+}
+.tm-spaces b {
+  display: grid;
+  place-items: center;
+  width: calc(var(--k) * 19px);
+  height: calc(var(--k) * 19px);
+  border-radius: 99px;
+  background: var(--mus);
+  color: var(--on-rose);
+  font-weight: 700;
+  font-size: calc(var(--k) * 14px);
+}
+.tm-spaces b:nth-child(5) {
+  width: calc(var(--k) * 34px);
+  background: var(--rose);
+}
+.tm-title {
+  margin-left: calc(var(--k) * 7px);
+}
+.tm-when {
+  border: 1.5px solid var(--rose);
+}
+.tm-day {
+  color: var(--cream2);
+}
+.tm-pill .tm-cat {
+  height: calc(var(--k) * 21px);
+}
+.tm-clock {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- La nota adhesiva y la mascota ---------- */
+.tm-note {
+  position: absolute;
+  left: calc(var(--edge) + 4px);
+  bottom: 15px;
+  margin: 0;
+  padding: calc(var(--k) * 15px) calc(var(--k) * 15px) calc(var(--k) * 9px);
+  background: var(--rose);
+  box-shadow: -3px 5px 0 rgb(40 6 8 / 0.55);
+  color: var(--on-rose);
+  font-family: var(--ff-h);
+  font-weight: 540;
+  font-size: calc(var(--k) * 17px);
+  line-height: 1.2;
+  max-width: min(100% - 2 * var(--edge), var(--k) * 270px);
+  rotate: -1.6deg;
+}
+.tm-note strong {
+  display: block;
+  font-weight: 760;
+}
+.tm-tape {
+  position: absolute;
+  left: calc(50% - 28px);
+  top: -5px;
+  width: 56px;
+  height: 13px;
+  background: #ffd6cf;
+}
+.tm-pet {
+  position: absolute;
+  right: calc(var(--edge) + 14px);
+  bottom: 0;
+  z-index: 2;
+  width: 72px;
+  pointer-events: none;
+}
+.tm-pet svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* La que pasea (desktop.ts). El dibujo quieto se queda transparente en su lugar: de él copia la pantalla que se ve de lejos. */
+.tm-walker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.rn-stack.has-walker .tm-pet svg {
+  opacity: 0;
 }
 
 /* ---------- La ventana ---------- */
 .tm-win {
   position: absolute;
   left: 50%;
-  top: calc(74px + (100% - 74px - 66px * var(--k)) * 0.45);
+  top: calc(var(--top) + (100% - var(--top) - var(--foot)) * 0.45);
   z-index: 1;
   display: flex;
   flex-direction: column;
   width: min(100% - 2 * var(--edge), 960px * var(--k));
-  max-height: calc(100% - 74px - 66px * var(--k));
+  max-height: calc(100% - var(--top) - var(--foot));
   overflow: hidden;
   border: 1px solid var(--rule);
   border-radius: 12px;
@@ -108,6 +199,22 @@
 .tm-tabs {
   display: flex;
   gap: 3px;
+}
+/* De dónde se agarra la ventana: la barra entera y, a la vista, sus puntitos. No hay botón de cerrar. */
+.tm-grip {
+  flex: 1 0 32px;
+  align-self: center;
+  height: 14px;
+  margin-left: 6px;
+  background: radial-gradient(circle, currentColor 1.5px, #0000 2px) right center / 8px 7px repeat-x;
+  opacity: 0.45;
+}
+.rn.is-js .tm-top {
+  cursor: grab;
+  touch-action: none;
+}
+.rn.is-js .tm-top:active {
+  cursor: grabbing;
 }
 .tm-tabs button {
   flex: 0 1 auto;
@@ -126,9 +233,9 @@
 }
 .tm-tabs button[aria-selected='true'] {
   border-color: var(--rule);
-  background: #150b0b;
-  color: var(--cream);
-  box-shadow: 0 1px 0 #150b0b;
+  background: #1c0e0e;
+  color: var(--rose);
+  box-shadow: 0 1px 0 #1c0e0e;
 }
 .rn .rn-main .tm-tabs button:focus-visible {
   outline-offset: -5px;
@@ -157,7 +264,7 @@
   margin: 0;
 }
 .tm-prompt {
-  color: var(--musN);
+  color: var(--rose);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -229,24 +336,47 @@
 }
 
 /* ---------- Lo que imprime ---------- */
+/* Las claves de todos los grupos comparten columna. */
 .tm-info {
   flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 22px;
   min-width: 0;
 }
+.tm-info > * {
+  grid-column: 1 / -1;
+}
+.tm-info :is(h3, dd) {
+  overflow-wrap: anywhere;
+}
 .tm-info h3 {
-  margin: 0 0 10px;
-  padding-bottom: 9px;
-  border-bottom: 1px dashed rgb(237 230 211 / 0.34);
-  color: var(--terL);
+  margin: 0 0 4px;
+  color: var(--rose);
   font: inherit;
   font-weight: 720;
   font-size: calc(var(--k) * 18px);
 }
+.tm-info h4 {
+  justify-self: start;
+  margin: 11px 0 5px;
+  padding: 1px 13px 2px;
+  border-radius: 99px;
+  background: var(--rose);
+  color: var(--on-rose);
+  font: inherit;
+  font-weight: 660;
+  line-height: 1.3;
+}
 .tm-info dl {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 5px 22px;
+  grid-template-columns: subgrid;
+  row-gap: 2px;
   margin: 0;
+}
+.tm-info h3 + dl {
+  row-gap: 6px;
+  margin-top: 8px;
 }
 .tm-info dl > div {
   display: grid;
@@ -254,50 +384,60 @@
   grid-template-columns: subgrid;
 }
 .tm-info dt {
-  color: var(--terL);
-  font-weight: 680;
+  color: var(--rose);
+  font-weight: 640;
 }
 .tm-info dd {
   margin: 0;
 }
-.tm-info small {
-  margin-left: 1.1ch;
-  color: var(--cream2);
-  font-size: inherit;
+/* Qué tan lleno está: la barrita de fastfetch. */
+.tm-full {
+  display: inline-block;
+  width: calc(var(--k) * 72px);
+  height: 4px;
+  margin-right: 12px;
+  border-radius: 2px;
+  background: #5b3634;
+  vertical-align: 0.26em;
 }
-.tm-info small::before {
-  content: '# ';
+.tm-full i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--rose);
 }
 /* Los colores de la terminal, como los imprime fastfetch. */
 .tm-inks {
   display: flex;
-  margin: 16px 0 0;
+  gap: 0.75em;
+  margin: 15px 0 0;
 }
 .tm-inks i {
-  width: 2.1em;
-  height: 1em;
-  background: #2b1716;
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  background: var(--rose);
 }
 .tm-inks i:nth-child(2) {
-  background: var(--car);
-}
-.tm-inks i:nth-child(3) {
-  background: var(--brand);
-}
-.tm-inks i:nth-child(4) {
   background: var(--mus);
 }
-.tm-inks i:nth-child(5) {
-  background: var(--turq);
-}
-.tm-inks i:nth-child(6) {
-  background: var(--cobN);
-}
-.tm-inks i:nth-child(7) {
+.tm-inks i:nth-child(3) {
   background: var(--terL);
 }
-.tm-inks i:nth-child(8) {
+.tm-inks i:nth-child(4) {
+  background: var(--carN);
+}
+.tm-inks i:nth-child(5) {
   background: var(--cream);
+}
+.tm-inks i:nth-child(6) {
+  background: var(--cream2);
+}
+.tm-inks i:nth-child(7) {
+  background: #8d6f6a;
+}
+.tm-inks i:nth-child(8) {
+  background: #5b3634;
 }
 
 /* Al cambiar de pestaña el comando se teclea y lo demás sale renglón por renglón (laptop.ts pone .is-typing). */
@@ -310,7 +450,7 @@
     clip-path: inset(0 100% 0 0);
   }
 }
-.tm-body.is-typing :is(h3, dl > div, .tm-inks, .tm-globe, .tm-idle) {
+.tm-body.is-typing :is(h3, h4, dl > div, .tm-inks, .tm-globe, .tm-idle) {
   animation: tm-print 0.01s calc(var(--at, 0) * 1ms) steps(1) backwards;
 }
 @keyframes tm-print {
@@ -327,7 +467,58 @@
   }
 }
 
+/* La mascota parpadea. */
+.rn.is-js:not(.is-calm) .rn-stack.is-open .tm-pet .cw-eyes {
+  animation: tm-wink 4.6s steps(1) infinite;
+}
+@keyframes tm-wink {
+  94% {
+    opacity: 0;
+  }
+}
+
 /* ---------- Por pantalla ---------- */
+/* Con lugar a los lados: las píldoras suben entre los botones de la página, y la nota se pega junto a la ventana, como en la suya. */
+@container sky (min-width: 78em) {
+  .rn-stack {
+    --bar-y: 15px;
+    --top: 86px;
+    --foot: 24px;
+  }
+  .tm-win {
+    width: min(100% - 2 * (var(--edge) + 206px * var(--k)), 960px * var(--k));
+  }
+  .tm-note {
+    left: var(--edge);
+    top: 104px;
+    bottom: auto;
+    width: calc(var(--k) * 186px);
+    min-height: calc(var(--k) * 112px);
+    padding: calc(var(--k) * 22px) calc(var(--k) * 12px) calc(var(--k) * 14px);
+    font-size: calc(var(--k) * 18.5px);
+    line-height: 1.3;
+    rotate: 2deg;
+  }
+  .tm-pet {
+    right: calc(var(--edge) + 44px);
+  }
+}
+@container sky (min-width: 78em) and (max-width: 96em) {
+  .tm-title {
+    display: none;
+  }
+}
+@container sky (min-width: 78em) and (max-width: 86em) {
+  .tm-day {
+    display: none;
+  }
+}
+@container sky (max-width: 42em) {
+  .tm-apps,
+  .tm-title {
+    display: none;
+  }
+}
 @container sky (max-width: 47em) {
   .tm-tabs button {
     padding: 6px 10px;
@@ -343,12 +534,17 @@
     margin-bottom: 14px;
     font-size: 10px;
   }
-  .tm-info small {
-    display: block;
-    margin-left: 0;
+  .tm-info {
+    column-gap: 14px;
   }
-  .tm-info dl {
-    gap: 6px 14px;
+}
+@container sky (max-width: 35em) {
+  .rn-stack {
+    --bar-y: 68px;
+    --top: calc(78px + 34px * var(--k));
+  }
+  .tm-day {
+    display: none;
   }
 }
 @container sky (max-width: 23.9em) {
@@ -356,17 +552,33 @@
     padding: 6px 5px;
   }
 }
+/* Aquí las tres pestañas solo caben si dejan de crecer. */
 @container sky (max-width: 21.9em) {
   .tm-tabs button {
+    min-width: min-content;
+    font-size: min(calc(var(--k) * 16px), 5cqi);
     white-space: normal;
   }
 }
 @container sky (max-width: 26em) {
-  .tm-info dl {
-    gap: 8px 0;
+  .tm-tray {
+    display: none;
+  }
+}
+@container sky (max-width: 19.6em) {
+  .tm-spaces {
+    display: none;
   }
   .tm-info dl > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .tm-info :is(dt, dd) {
+    grid-column: 1 / -1;
+  }
+}
+@container sky (max-width: 16.5em) {
+  .tm-pet {
+    display: none;
   }
 }
 @media (max-height: 760px) and (min-aspect-ratio: 6/5) {
@@ -379,8 +591,24 @@
   .tm-out {
     margin: 10px 0;
   }
+  .tm-info h4 {
+    margin: 7px 0 3px;
+  }
   .tm-info dl {
-    gap: 2px 20px;
+    row-gap: 0;
+  }
+  .tm-inks {
+    margin-top: 10px;
+  }
+}
+/* Celular acostado: apenas cabe la ventana. */
+@media (max-height: 560px) and (orientation: landscape) {
+  .rn.is-js .rn-stack {
+    --top: 74px;
+    --foot: 14px;
+  }
+  .rn.is-js :is(.tm-bar, .tm-note, .tm-pet) {
+    display: none;
   }
 }
 .is-legible .rn-stack {
@@ -397,7 +625,7 @@
 .rn.hc .tm-wall {
   display: none;
 }
-.rn.hc .rn-stack :is(.tm-tabs button, .tm-info small) {
+.rn.hc .rn-stack :is(.tm-tabs button, .tm-day) {
   color: #fff;
 }
 .rn.hc .tm-tabs button[aria-selected='true'] {
@@ -406,6 +634,13 @@
 }
 .rn.hc :is(.tm-info dt, .tm-info h3, .tm-prompt) {
   color: #ffd83d;
+}
+.rn.hc :is(.tm-info h4, .tm-note, .tm-apps, .tm-spaces b) {
+  background: #fff;
+  color: #000;
+}
+.rn.hc .tm-pill {
+  outline: 1px solid #fff;
 }
 
 /* ---------- Sin JavaScript ---------- */
@@ -422,8 +657,15 @@
   max-height: none;
   translate: none;
 }
-.rn:not(.is-js) :is(.tm-bar, .tm-top) {
+.rn:not(.is-js) :is(.tm-bar, .tm-top, .tm-pet) {
   display: none;
+}
+.rn:not(.is-js) .tm-note {
+  position: relative;
+  inset: auto;
+  width: fit-content;
+  min-height: 0;
+  margin: 24px 0 0 6px;
 }
 /* Todo va a la vista: si siguiera siendo una caja que se recorre, detendría la rueda de la página. */
 .rn:not(.is-js) .tm-body {
