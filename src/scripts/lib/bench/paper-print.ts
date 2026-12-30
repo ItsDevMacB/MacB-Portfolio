@@ -18,6 +18,8 @@ export interface PaperSkin {
 export interface PrintSpec {
   width: number;
   height: number;
+  /** Alto contra el que se acomoda lo impreso: en celular el papel sigue más abajo, donde casi nunca se ve. */
+  view: number;
   dpr: number;
   skin: PaperSkin;
   note: string;
@@ -125,12 +127,12 @@ function register(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
 export const DASH = { on: 14, off: 10, thick: 1.5 } as const;
 
 export function printFront(spec: PrintSpec): HTMLCanvasElement {
-  const { width: w, height: h, skin, note } = spec;
+  const { width: w, view: h, skin, note } = spec;
   const ctx = sheet(spec);
   const small = w < 700;
   const u = small ? 0.8 : Math.min(1.35, Math.max(0.85, w / 1440));
   ctx.fillStyle = skin.paper;
-  ctx.fillRect(0, 0, w, h);
+  ctx.fillRect(0, 0, w, spec.height);
 
   crayon(ctx, spec, 0.34, (c) => {
     c.lineWidth = 20 * u;

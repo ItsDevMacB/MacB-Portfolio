@@ -166,9 +166,6 @@
 .cut-stage {
   position: sticky;
   top: calc(-1 * var(--cut-h));
-  /* En celular, al ocultarse la barra del navegador la pantalla crece (dvh) pero la escena mide con la chica (svh): se pega abajo
-     para que no asome la sección siguiente. */
-  top: calc(100dvh - 100svh - var(--cut-h));
   z-index: 2;
   height: calc(100svh + var(--cut-h));
   pointer-events: none;
@@ -192,6 +189,25 @@
 }
 .cut-under {
   z-index: 1;
+}
+/* En celular, al ocultarse las barras del navegador la pantalla crece y la escena mide con la chica (svh): la tira baja de más
+   (--cut-extra) para que debajo no asome la sección siguiente. El corte y el scroll que dura no cambian (cut.ts). */
+.macb {
+  --cut-extra: 0px;
+}
+@supports (height: 100lvh) {
+  .macb {
+    --cut-extra: max(0px, 100lvh - 100svh);
+  }
+  @media (pointer: coarse) {
+    .macb {
+      --cut-extra: max(100lvh - 100svh, 22svh);
+    }
+  }
+}
+.cut-under,
+.cut-over {
+  height: calc(var(--cut-h) + var(--cut-extra));
 }
 /* Mientras carga la escena la tira es la misma hoja, sin cortar. */
 .cut-under:not(.is-live) {

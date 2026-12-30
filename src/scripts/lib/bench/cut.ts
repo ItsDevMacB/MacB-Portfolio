@@ -40,6 +40,7 @@ export function initCut(root: HTMLElement, { engine, note, onSnip }: CutOptions)
     return el;
   };
   const track = need('.cut-track');
+  const stage = need('.cut-stage');
   const under = need('.cut-under');
   const lip = need('.cut-lip');
   const core = need('.cut-core');
@@ -49,6 +50,7 @@ export function initCut(root: HTMLElement, { engine, note, onSnip }: CutOptions)
   const st = { p: 0 };
   let w = 0;
   let h = 0;
+  let lead = 1; // px de scroll hasta que la hoja queda fija: el alto de la tira sin lo que baja de más
   let run = 1; // px de scroll de toda la escena
   let plan: CutPlan = planCut(1, 1);
   let paper: PaperView | null = null;
@@ -83,7 +85,7 @@ export function initCut(root: HTMLElement, { engine, note, onSnip }: CutOptions)
   function print() {
     if (!paper || !w) return;
     const dpr = Math.min(MAX_DPR, window.devicePixelRatio || 1, Math.sqrt(MAX_PX / (w * h)));
-    const spec = { width: w, height: h, dpr, note, skin: readSkin(root) };
+    const spec = { width: w, height: h, view: lead, dpr, note, skin: readSkin(root) };
     paper.resize(w, h, dpr);
     paper.print(printFront(spec), printBack(spec));
     dirty = true;
@@ -94,7 +96,9 @@ export function initCut(root: HTMLElement, { engine, note, onSnip }: CutOptions)
     const height = under.clientHeight;
     run = Math.max(1, track.offsetHeight - window.innerHeight);
     plan = planCut(width, upper.offsetWidth);
-    if (width === w && height === h) return;
+    const sticks = Math.max(1, stage.offsetHeight - under.offsetTop);
+    if (width === w && height === h && sticks === lead) return;
+    lead = sticks;
     w = width;
     h = height;
     print();
@@ -102,8 +106,8 @@ export function initCut(root: HTMLElement, { engine, note, onSnip }: CutOptions)
 
   function place() {
     const s = st.p * run;
-    const enter = clamp01(s / h);
-    const q = clamp01((s - h) / (run - h));
+    const enter = clamp01(s / lead);
+    const q = clamp01((s - lead) / (run - lead));
     const out = clamp01((q - CUTTING) / (1 - CUTTING));
     const pose = out > 0 ? exitPose(plan, out) : cutPose(plan, q / CUTTING);
     const x = pose.pivot - (1 - enter) ** 2 * 320;
@@ -125,7 +129,7 @@ export function initCut(root: HTMLElement, { engine, note, onSnip }: CutOptions)
     if (!moving) sway = speed = 0;
     if (!dirty && !moving) return;
     dirty = false;
-    const q = clamp01((st.p * run - h) / (run - h));
+    const q = clamp01((st.p * run - lead) / (run - lead));
     const out = clamp01((q - CUTTING) / (1 - CUTTING));
     paper?.draw(flapPose(cutPose(plan, q / CUTTING).front, w, h, out), sway);
     // Hasta aquí la tira era un relleno del color de la hoja: ya se puede quitar sin que asome la mesa.
