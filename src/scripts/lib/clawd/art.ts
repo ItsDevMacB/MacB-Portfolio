@@ -63,6 +63,8 @@ export const PLANE: Sprite = [
 
 export const MUG: Sprite = ['wwwww..', 'wwwwwww', 'wrwrw.w', 'wrrrwww', 'wwrww..', '.www...'];
 export const BERET: Sprite = ['....q...', '.rrrrre.', 'qrrrrrre'];
+/** Su gorra, con la visera a la derecha: la trae en la laptop de Mi rincón. */
+export const CAP: Sprite = ['...rrrr......', '.rrreerrr....', 'rrrrrrrrrr...', 'qrrrrrrrrr...', 'qqqqqqqqqqqqq'];
 export const CLOUD: Sprite = [
   '....www.....',
   '..wwwwwwww..',

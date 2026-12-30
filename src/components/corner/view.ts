@@ -21,6 +21,15 @@ export function buildCornerView(lang: Lang) {
     ids,
     t: words.corner,
     signAlt: words.f.signAlt,
+    /** El corazón, el mismo del footer y de Créditos: antes y después de darlo. */
+    heart: {
+      ask: words.corner.like,
+      given: words.corner.liked,
+      label: words.credits.heart,
+      said: words.f.lovedSaid,
+      one: words.f.one,
+      many: words.f.many,
+    },
     nav: navWords(words),
     ...links,
     href: { ...links.href, home: routes.home[lang] },

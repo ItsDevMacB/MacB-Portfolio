@@ -37,12 +37,12 @@ export const LETTER: Both<{
       {
         p: [
           'Lo que me mueve es simple: me gusta que las cosas se sientan bien. Que un botón responda, que una página respire, que alguien sonría sin saber bien por qué. Por eso planeo tanto y por eso pulo tanto.',
-          'A lo que aspiro: a ser Creative Designer algún día. Hoy lo mío es el front-end, y todavía me falta mucho por aprender. Quiero estar en un equipo que cuide los detalles tanto como yo y donde haya espacio para proponer. Aprender de gente que sabe más que yo y, después, enseñarle a alguien lo que hoy estoy aprendiendo.',
+          'A lo que aspiro: a ser Creative Designer algún día. Hoy lo mío es el front-end, y todavía me falta mucho por aprender. Quiero estar en un equipo que cuide los detalles tanto como yo y donde haya espacio para proponer. Aprender de gente que sabe más que yo y, más adelante, liderar un equipo y enseñarle a alguien lo que hoy estoy aprendiendo.',
         ],
       },
       {
         p: [
-          'Del futuro no sé mucho, y está bien. Hay una frase que me acompaña: «Every effort you make shapes the rewards of your future». Me gusta pensar que todos andamos buscando nuestra luz, y que la mía tiene que ver con hacer las cosas con cuidado.',
+          'Del futuro no sé mucho, y está bien; lo que sí sé es que en 2027 empiezo con ciberseguridad. Hay una frase que me acompaña: «Every effort you make shapes the rewards of your future». Me gusta pensar que todos andamos buscando nuestra luz, y que la mía tiene que ver con hacer las cosas con cuidado.',
           'A mi familia, a mis amigos y a mi novia: gracias por aguantar mis desvelos. Y a ti, gracias por leer hasta aquí. De verdad.',
         ],
       },
@@ -67,12 +67,12 @@ export const LETTER: Both<{
       {
         p: [
           'What drives me is simple: I like things to feel right. A button that responds, a page that breathes, someone smiling without quite knowing why. That’s why I plan so much, and that’s why I polish so much.',
-          'What I’m aiming for: to be a Creative Designer someday. Right now my thing is front-end, and I still have a lot to learn. I want to be on a team that cares about details as much as I do, with room to pitch ideas. To learn from people who know more than me and, later on, teach someone what I’m learning today.',
+          'What I’m aiming for: to be a Creative Designer someday. Right now my thing is front-end, and I still have a lot to learn. I want to be on a team that cares about details as much as I do, with room to pitch ideas. To learn from people who know more than me and, later on, lead a team and teach someone what I’m learning today.',
         ],
       },
       {
         p: [
-          'I don’t know much about the future, and that’s okay. There’s a line that keeps me company: “Every effort you make shapes the rewards of your future.” I like to think we’re all out here looking for our light, and that mine has to do with making things with care.',
+          'I don’t know much about the future, and that’s okay; what I do know is that I’m starting cybersecurity in 2027. There’s a line that keeps me company: “Every effort you make shapes the rewards of your future.” I like to think we’re all out here looking for our light, and that mine has to do with making things with care.',
           'To my family, my friends and my girlfriend: thank you for putting up with my late nights. And to you: thank you for reading this far. Really.',
         ],
       },
@@ -202,60 +202,101 @@ export const ART: readonly ArtPiece[] = [
   },
 ];
 
-/* ------------------------------------------------------------------ Lo que uso (la terminal de la laptop)
-   Tres pestañas, cada una con su comando. Cada renglón es [de qué se trata, qué es, nota]. Lo que aparece aquí ya está en Preguntas,
-   Créditos o en docs/CAMBIOS-PERFIL.md; «editor» sigue como (borrador). */
-export type Row = readonly [key: string, value: string, note?: string];
+/* ------------------------------------------------------------------ Lo que uso (la laptop)
+   La terminal tiene tres pestañas, cada una con su comando, y lo que imprime va por grupos. Cada renglón es [de qué se trata, qué es,
+   qué tan lleno está]: lo último solo lo llevan los del hardware, que es inventado, como el nombre del equipo. Junto a la ventana hay una
+   nota adhesiva. */
+export type Row = readonly [key: string, value: string, full?: number];
+export interface RowGroup {
+  /** Su encabezado, en una píldora. */
+  name?: string;
+  rows: readonly Row[];
+}
 export interface TermTab {
   /** Lo que dice la pestaña y lo que se escribió para abrirla. */
   name: string;
   cmd: string;
   /** Encabezado de lo que imprime. */
   title: string;
-  rows: readonly Row[];
+  groups: readonly RowGroup[];
 }
+
+export const STICKY: Both<{ title: string; text: string }> = {
+  es: { title: 'pendiente 2027:', text: 'ciberseguridad y AI Creative Technologist' },
+  en: { title: 'to do in 2027:', text: 'cybersecurity and AI Creative Technologist' },
+};
 
 export const TERMINAL: Both<readonly [TermTab, TermTab, TermTab]> = {
   es: [
     {
       name: 'lo que uso',
       cmd: 'fastfetch',
-      title: 'brandon@macb',
-      rows: [
-        ['sistema', 'CachyOS y Windows 11', 'casi medio año en Linux'],
-        ['diseño', 'Figma'],
-        ['código', 'HTML, CSS, JavaScript, TypeScript'],
-        ['construir', 'Astro, Tailwind CSS'],
-        ['movimiento', 'GSAP, ScrollTrigger, Lenis', 'mi parte favorita'],
-        ['3d', 'WebGL', 'las nubes de Créditos y este cuarto'],
-        ['ia', 'Claude Code, MCP, agentes'],
-        ['editor', 'WebStorm, VS Code'],
-        ['versiones', 'Git, GitHub'],
-        ['nube', 'Cloudflare'],
+      title: 'devmacb@sushitrashy',
+      groups: [
+        {
+          name: 'Sistema',
+          rows: [
+            ['os', 'CachyOS (Arch)'],
+            ['también', 'Windows 11'],
+          ],
+        },
+        {
+          name: 'Escritorio',
+          rows: [
+            ['ventanas', 'mango'],
+            ['shell', 'fish'],
+            ['terminal', 'kitty'],
+          ],
+        },
+        {
+          name: 'Creo con',
+          rows: [
+            ['diseño', 'Figma'],
+            ['código', 'HTML, CSS, JavaScript, TypeScript, Bootstrap'],
+            ['ia', 'Claude Code, skills, MCP, subagentes'],
+          ],
+        },
+        {
+          name: 'Hardware',
+          rows: [
+            ['cpu', 'mi cabeza a mil', 1],
+            ['memoria', 'demasiadas ideas', 0.96],
+            ['disco', 'lleno de referencias', 0.88],
+          ],
+        },
       ],
     },
     {
       name: 'proceso.md',
       cmd: 'cat proceso.md',
       title: 'cómo trabajo',
-      rows: [
-        ['definir', 'qué se busca y para quién'],
-        ['investigar', 'la competencia, las tecnologías y qué lo haría distinto'],
-        ['aterrizar', 'en un documento, un tablero o mi libreta'],
-        ['construir', 'con IA, revisando todo'],
-        ['pulir', 'hasta que se siente bien al usarlo'],
+      groups: [
+        {
+          rows: [
+            ['investigo', 'el producto, la gente y el mercado'],
+            ['ideo', 'lluvia de ideas y moodboard, solo o en equipo'],
+            ['diseño', 'se aprueba y se documenta'],
+            ['construyo', 'con IA que dirijo y reviso'],
+            ['pulo', 'hasta que se siente bien al usarlo'],
+          ],
+        },
       ],
     },
     {
       name: 'ahora.txt',
       cmd: 'cat ahora.txt',
       title: 'en qué ando',
-      rows: [
-        ['aprendiendo', 'a orquestar agentes de IA'],
-        ['buscando', 'equipo o proyecto, front-end y back-end'],
-        ['después', 'ciberseguridad'],
-        ['inspiración', 'Balloonerism, de Mac Miller'],
-        ['tiempo libre', '3K Estudio, con amigos'],
+      groups: [
+        {
+          rows: [
+            ['aprendiendo', 'a orquestar agentes de IA'],
+            ['buscando', 'equipo o proyecto de front-end y UI/UX'],
+            ['después', 'en 2027: ciberseguridad y redes'],
+            ['a futuro', 'AI Creative Technologist'],
+            ['inspiración', 'Balloonerism, de Mac Miller'],
+            ['tiempo libre', '3K Estudio, con amigos'],
+          ],
+        },
       ],
     },
   ],
@@ -263,42 +304,72 @@ export const TERMINAL: Both<readonly [TermTab, TermTab, TermTab]> = {
     {
       name: 'what I use',
       cmd: 'fastfetch',
-      title: 'brandon@macb',
-      rows: [
-        ['system', 'CachyOS and Windows 11', 'almost half a year on Linux'],
-        ['design', 'Figma'],
-        ['code', 'HTML, CSS, JavaScript, TypeScript'],
-        ['build', 'Astro, Tailwind CSS'],
-        ['motion', 'GSAP, ScrollTrigger, Lenis', 'my favorite part'],
-        ['3d', 'WebGL', 'the clouds in Credits and this room'],
-        ['ai', 'Claude Code, MCP, agents'],
-        ['editor', 'WebStorm, VS Code'],
-        ['versions', 'Git, GitHub'],
-        ['cloud', 'Cloudflare'],
+      title: 'devmacb@sushitrashy',
+      groups: [
+        {
+          name: 'System',
+          rows: [
+            ['os', 'CachyOS (Arch)'],
+            ['also', 'Windows 11'],
+          ],
+        },
+        {
+          name: 'Desktop',
+          rows: [
+            ['wm', 'mango'],
+            ['shell', 'fish'],
+            ['terminal', 'kitty'],
+          ],
+        },
+        {
+          name: 'I build with',
+          rows: [
+            ['design', 'Figma'],
+            ['code', 'HTML, CSS, JavaScript, TypeScript, Bootstrap'],
+            ['ai', 'Claude Code, skills, MCP, subagents'],
+          ],
+        },
+        {
+          name: 'Hardware',
+          rows: [
+            ['cpu', 'my head at full speed', 1],
+            ['memory', 'too many ideas', 0.96],
+            ['disk', 'full of references', 0.88],
+          ],
+        },
       ],
     },
     {
       name: 'process.md',
       cmd: 'cat process.md',
       title: 'how I work',
-      rows: [
-        ['define', 'what it’s for and who it’s for'],
-        ['research', 'the competition, the tech and what would set it apart'],
-        ['ground it', 'in a document, a board or my notebook'],
-        ['build', 'with AI, reviewing everything'],
-        ['polish', 'until it feels right to use'],
+      groups: [
+        {
+          rows: [
+            ['research', 'the product, the people and the market'],
+            ['ideate', 'brainstorming and a moodboard, solo or as a team'],
+            ['design', 'approved and documented'],
+            ['build', 'with AI I direct and review'],
+            ['polish', 'until it feels right to use'],
+          ],
+        },
       ],
     },
     {
       name: 'now.txt',
       cmd: 'cat now.txt',
       title: 'what I’m up to',
-      rows: [
-        ['learning', 'to orchestrate AI agents'],
-        ['looking for', 'a team or a project, front-end and back-end'],
-        ['up next', 'cybersecurity'],
-        ['inspired by', 'Balloonerism, by Mac Miller'],
-        ['free time', '3K Estudio, with friends'],
+      groups: [
+        {
+          rows: [
+            ['learning', 'to orchestrate AI agents'],
+            ['looking for', 'a front-end and UI/UX team or project'],
+            ['up next', 'in 2027: cybersecurity and networking'],
+            ['someday', 'AI Creative Technologist'],
+            ['inspired by', 'Balloonerism, by Mac Miller'],
+            ['free time', '3K Estudio, with friends'],
+          ],
+        },
       ],
     },
   ],

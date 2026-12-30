@@ -25,6 +25,7 @@ import {
   type Prefs,
   type Theme,
 } from './lib/prefs';
+import { holdPlace, viewKey } from './lib/place';
 import { bindAnchors, goToAnchor, smooth } from './lib/smooth';
 import { privacyReturn } from './lib/privacy-return';
 import { initSplash } from './lib/splash/splash';
@@ -489,15 +490,19 @@ function initHome(root: HTMLElement) {
     };
   }
   // Al cambiar el tamaño de la ventana se vuelve a medir: si cambia de agenda a hojas sueltas (o al revés), se rearma.
+  // En celular, ocultar o mostrar la barra del navegador también avisa «resize», pero no cambia el ancho ni el alto base: ahí no se mide.
+  let fittedAt = viewKey();
   let fitTimer = 0;
   window.addEventListener('resize', () => {
     window.clearTimeout(fitTimer);
     fitTimer = window.setTimeout(() => {
+      const view = viewKey();
+      if (view === fittedAt) return;
+      fittedAt = view;
       if (!moves(state.prefs) || state.prefs.scale >= 125) return;
       const work = must('#work');
       const flow = work.classList.contains('is-flow');
       const fits = bookFits(work);
-      if (flow) work.classList.add('is-flow');
       // También si aparece o desaparece el escritorio alrededor de la agenda (solo se arma cuando se ve).
       if (fits === flow || (fits && deskShown(work) !== workDesk)) setupMotion();
     }, 300);
@@ -1522,10 +1527,20 @@ function initHome(root: HTMLElement) {
   // ---------------------------------------------------------------- Las puertas del footer: Créditos y Mi rincón
   // Se abren encima de la página, sin recargar: con el globo se sube al cielo (lib/sky/trip.ts) y al levantar la esquina aparece el
   // escritorio de Mac (lib/corner/trip.ts). Lo que se cambie allá se pone acá.
+  // Con Créditos o Mi rincón encima, la posición de la home la llevan ellos.
+  let isAway = false;
+  holdPlace(
+    () => [...root.querySelectorAll<HTMLElement>('main > *, .foot, #contact')],
+    () => isAway || state.phase !== 'hero',
+  );
   const lent: Home = {
     root,
     mood: () => ({ theme: state.theme, isCalm: !moves(state.prefs) }),
-    hold: (isHeld) => (isHeld ? smooth.stop() : smooth.start()),
+    hold: (isHeld) => {
+      isAway = isHeld;
+      if (isHeld) smooth.stop();
+      else smooth.start();
+    },
     wear({ theme, isCalm }) {
       // Aunque el tema sea el mismo, el color de la barra del navegador allá era otro.
       applyTheme(root, theme);

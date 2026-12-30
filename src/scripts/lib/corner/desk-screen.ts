@@ -53,10 +53,12 @@ function slab(pen: Pen, el: Element | null): void {
 function drawing(pen: Pen, svg: SVGSVGElement): void {
   if (!isSeen(svg)) return;
   const { left, top, width } = svg.getBoundingClientRect();
-  const k = width / svg.viewBox.baseVal.width;
+  const { x, y, width: across } = svg.viewBox.baseVal;
+  const k = width / across;
   pen.save();
   pen.translate(left, top);
   pen.scale(k, k);
+  pen.translate(-x, -y);
   svg.querySelectorAll('path').forEach((path) => {
     const { fill, stroke, strokeWidth } = getComputedStyle(path);
     const line = new Path2D(path.getAttribute('d') ?? '');
@@ -97,6 +99,23 @@ function inside(pen: Pen, el: Element | null, draw: (el: Element) => void): void
   pen.restore();
 }
 
+/** Lo que está chueco se mide derecho y se gira al pintarlo: las cajas que da el navegador nunca van inclinadas. */
+function tilted(pen: Pen, el: HTMLElement | null, draw: (el: HTMLElement) => void): void {
+  if (!el || !isSeen(el)) return;
+  const turn = parseFloat(getComputedStyle(el).rotate) || 0;
+  const before = el.style.rotate;
+  el.style.rotate = 'none';
+  const { left, top, width, height } = el.getBoundingClientRect();
+  const [x, y] = [left + width / 2, top + height / 2];
+  pen.save();
+  pen.translate(x, y);
+  pen.rotate((turn * Math.PI) / 180);
+  pen.translate(-x, -y);
+  draw(el);
+  pen.restore();
+  el.style.rotate = before;
+}
+
 /** La sección, tal como está acomodada en este momento. Solo sirve quieta y en su lugar: se mide sobre la página. */
 export function paintLaptop(view: HTMLElement, wall: ImageBitmap, size: Size): HTMLCanvasElement {
   const { canvas, pen } = blank(WIDE, TALL);
@@ -105,11 +124,18 @@ export function paintLaptop(view: HTMLElement, wall: ImageBitmap, size: Size): H
   const k = ((pane.w / size.w) * WIDE) / GLASS.w;
   const { left, top } = view.getBoundingClientRect();
   pen.setTransform(k, 0, 0, k, (WIDE - size.w * k) / 2 - left * k, (TALL - size.h * k) / 2 - top * k);
-  for (const sel of ['.tm-win', '.tm-top', '[aria-selected="true"]', '.tm-bar']) slab(pen, view.querySelector(sel));
-  view.querySelectorAll<SVGSVGElement>('.tm-bar svg').forEach((svg) => drawing(pen, svg));
+  tilted(pen, view.querySelector('.tm-note'), (note) => {
+    slab(pen, note);
+    slab(pen, note.querySelector('.tm-tape'));
+    words(pen, note);
+  });
+  view
+    .querySelectorAll('.tm-win, .tm-top, [aria-selected="true"], .tm-pill, .tm-spaces b')
+    .forEach((el) => slab(pen, el));
+  view.querySelectorAll<SVGSVGElement>('.tm-bar svg, .tm-pet svg').forEach((svg) => drawing(pen, svg));
   for (const el of view.querySelectorAll('.tm-bar, .tm-tabs')) words(pen, el);
   inside(pen, view.querySelector('.tm-body:not([hidden])'), (body) => {
-    body.querySelectorAll('.tm-inks i, .tm-caret').forEach((el) => slab(pen, el));
+    body.querySelectorAll('h4, .tm-full, .tm-full i, .tm-inks i, .tm-caret').forEach((el) => slab(pen, el));
     words(pen, body);
   });
   return canvas;

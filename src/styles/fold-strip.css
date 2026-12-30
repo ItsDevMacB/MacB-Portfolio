@@ -149,11 +149,6 @@
   height: 100%;
   min-width: 0;
 }
-.lp-art > img {
-  display: block;
-  width: min(92%, 190px);
-  height: auto;
-}
 .lp-txt {
   position: relative;
   padding: 12px 8px 13px;
@@ -223,6 +218,89 @@
   text-decoration: underline 2px #d6284a;
   text-underline-offset: 3px;
 }
+/* 2 · El moodboard: recortes, muestras de color y un boceto chico, encimados. */
+.lp-mood {
+  position: relative;
+  width: 164px;
+  height: 92px;
+}
+.lp-snip {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(-1px 2px 1.5px rgb(44 24 8 / 0.42));
+}
+.lp-snip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--slip);
+  clip-path: var(--snip);
+}
+.lp-snip img {
+  display: block;
+  max-width: none;
+}
+.lp-snip.is-sketch {
+  --slip: #fffefa;
+  --snip: polygon(0 3%, 100% 0, 98.5% 100%, 1.5% 97%);
+  left: 60px;
+  top: 0;
+  width: 104px;
+  height: 62px;
+  rotate: 2.4deg;
+}
+.lp-snip.is-letter {
+  --slip: #d6284a;
+  --snip: polygon(8% 0, 100% 7%, 91% 100%, 0 90%);
+  left: 2px;
+  top: 3px;
+  width: 46px;
+  height: 50px;
+  color: #fff6e6;
+  font-family: var(--ff-d);
+  font-weight: 900;
+  font-size: 34px;
+  line-height: 1;
+  rotate: -6deg;
+}
+.lp-snip.is-button {
+  --slip: #f0c32e;
+  --snip: polygon(12% 4%, 62% 0, 100% 24%, 95% 82%, 58% 100%, 6% 88%, 0 40%);
+  left: 25px;
+  top: 38px;
+  width: 54px;
+  height: 52px;
+  rotate: 7deg;
+}
+/* Tiritas de pintura, en abanico. */
+.lp-hue {
+  position: absolute;
+  left: 88px;
+  top: 59px;
+  width: 21px;
+  height: 30px;
+  border: solid #fffefa;
+  border-width: 2px 2px 8px;
+  background: var(--hue);
+  box-shadow: -1px 2px 2px rgb(44 24 8 / 0.36);
+  rotate: -9deg;
+}
+.lp-hue + .lp-hue {
+  left: 105px;
+  top: 57px;
+  rotate: -3deg;
+}
+.lp-hue + .lp-hue + .lp-hue {
+  left: 122px;
+  rotate: 4deg;
+}
+.lp-hue + .lp-hue + .lp-hue + .lp-hue {
+  left: 139px;
+  top: 60px;
+  rotate: 11deg;
+}
 /* 3 · El vector: el recorte de `.cta` sin materiales, con sus puntos de ancla y la caja de la selección. */
 .lp-vec {
   position: relative;
@@ -265,20 +343,38 @@
   background: #fff;
   translate: -50% -50%;
 }
+.lp-face.is-vector .lp-art {
+  padding-bottom: 30px;
+}
 .lp-tag {
   position: absolute;
-  left: 50%;
-  bottom: 6px;
-  padding: 1px 7px 2px;
+  left: calc(50% - 84px);
+  bottom: 7px;
+  padding: 1px 5px 2px;
   border-radius: 4px;
   background: #12579f;
   color: #fff;
   font-weight: 600;
-  font-size: 1rem;
+  font-size: 0.9rem;
   line-height: 1.2;
-  translate: -50% 0;
 }
-/* 4 · El código de verdad del botón de la barra. */
+/* El sello de hule. */
+.lp-ok {
+  position: absolute;
+  right: calc(50% - 85px);
+  bottom: 8px;
+  padding: 1px 5px 2px;
+  border: 2.5px solid currentColor;
+  border-radius: 5px;
+  color: #b01e3c;
+  font-family: var(--ff-d);
+  font-weight: 850;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  rotate: -7deg;
+  mix-blend-mode: multiply;
+}
+/* 4 · Lo que se le pide a la IA, el código del botón y la nota de quien lo revisó. */
 .lp-code {
   display: block;
   align-content: center;
@@ -306,6 +402,43 @@
 .lp-code em {
   font-style: normal;
   color: #9fd3b4;
+}
+/* La mascota de Claude Code, quieta, encima del código que se escribió con él. Su retícula es de 12 × 8. */
+.lp-logo {
+  display: block;
+  width: 36px;
+  height: 24px;
+  margin-bottom: 5px;
+}
+.lp-logo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lp-logo :is(svg, path) {
+  animation: none;
+}
+.lp-seen {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  margin: 1px 0 0 46px;
+  color: #ffd83d;
+  font-family: var(--ff-h);
+  font-weight: 700;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  rotate: -5deg;
+}
+.lp-seen svg {
+  width: 25px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* 5 · El botón terminado: es el mismo componente de la barra. */
 .lp-cta {
@@ -398,6 +531,13 @@
   .lp-code {
     padding-left: 17px;
   }
+  /* «Brainstorming» es la palabra más larga de la tira. */
+  .lp:lang(en) .lp-face.is-draft {
+    --art: 174px;
+  }
+  .lp:lang(en) .lp-face.is-draft .lp-txt span {
+    letter-spacing: -0.015em;
+  }
 }
 @container macb (max-width: 1259px) {
   .lp-vec {
@@ -414,7 +554,7 @@
 @container lp (max-width: 299px) {
   .lp-face {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 92px auto;
+    grid-template-rows: 100px auto;
   }
   .lp-face.is-vector .lp-art {
     padding-bottom: 24px;
@@ -507,6 +647,20 @@
   }
 }
 
+/* De lado y con texto grande, el número va arriba del nombre: juntos no caben. */
+@container macb (min-width: 1260px) {
+  :is(.k125, .k150) .lp-face:not(.is-done) .lp-txt {
+    padding-inline: 10px 4px;
+  }
+  :is(.k125, .k150) .lp-txt strong::before {
+    display: grid;
+    margin: 0 0 6px;
+  }
+  :is(.k125, .k150) .lp-txt span {
+    letter-spacing: -0.02em;
+  }
+}
+
 /* Con la tira justa (1260–1380 px) el renglón del `href` y «Let's connect» no caben en su cara: se ajustan. */
 @container macb (min-width: 1260px) and (max-width: 1380px) {
   .lp-code {
@@ -514,6 +668,20 @@
   }
   .lp-code p {
     font-size: 0.9rem;
+  }
+  .lp-seen {
+    margin-left: 32px;
+  }
+  .lp-mood {
+    scale: 0.92;
+  }
+  .lp-tag {
+    left: 5px;
+    font-size: 0.82rem;
+  }
+  .lp-ok {
+    right: 5px;
+    font-size: 0.84rem;
   }
   .lp-txt {
     padding-inline: 10px 6px;

@@ -448,6 +448,76 @@ button.rn-tag:active {
   box-shadow: 0 0 0 8px #1b1a18;
 }
 
+/* ---------- El corazón: colgado arriba a la derecha, como «volver» del otro lado ---------- */
+.rn .rn-like[hidden] {
+  display: none;
+}
+.rn.is-js .rn-like {
+  position: absolute;
+  top: 98px;
+  right: var(--edge);
+  rotate: 2deg;
+  opacity: 0;
+}
+.rn.is-in .rn-desk .rn-like {
+  opacity: 1;
+  transition:
+    opacity 0.35s 0.3s,
+    rotate 0.35s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rn.is-js button.rn-like:hover {
+    rotate: -2deg;
+  }
+}
+/* El hilo del que cuelga: sube por detrás de los botones de la página. */
+.rn-like .rn-like-string {
+  position: absolute;
+  left: calc(50% - 10px);
+  bottom: calc(100% - 9px);
+  z-index: -2;
+  width: 20px;
+  height: 60px;
+  stroke: #6d6459;
+  stroke-width: 1.4;
+}
+.rn-like-heart {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 30px;
+}
+.rn-like-heart img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.rn-like-heart .is-full {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.rn-like[aria-pressed='true'] .is-full {
+  opacity: 1;
+}
+.rn-like-n::after {
+  content: attr(data-n);
+}
+.rn.hc .rn-like-string {
+  display: none;
+}
+/* Donde la etiqueta entera taparía el título, quedan el corazón y la cuenta; lo que dice sigue en su aria-label. */
+@container sky (max-width: 23.9em) {
+  .rn-like .rn-like-text {
+    display: none;
+  }
+}
+@container sky (max-width: 30em) {
+  .rn:is(.k125, .k150) .rn-like-text {
+    display: none;
+  }
+}
+
 /* Con una vista abierta el escritorio ya no se toca. */
 .rn.is-viewing .rn-desk {
   visibility: hidden;

@@ -2,6 +2,8 @@
 // Mi rincón: la barra (la misma de Créditos), el escritorio con sus tres etiquetas y las vistas que se abren desde sus cosas. Detrás va el
 // escritorio de Mac: un lienzo 3D en la versión viva (scripts/lib/corner) y su foto en la quieta (.rn-still). La home usa este mismo
 // marcado para abrirlo sin cambiar de página (scripts/lib/corner/trip.ts).
+import full from '../../assets/macb/sky/heart.webp';
+import pale from '../../assets/macb/sky/heart-pale.webp';
 import SkyTools from '../credits/SkyTools.astro';
 import CornerArt from './CornerArt.astro';
 import CornerLetter from './CornerLetter.astro';
@@ -72,6 +74,25 @@ const ORDER = ['art', 'stack', 'letter'] as const satisfies readonly ViewKey[];
         ))}
       </nav>
       <button type="button" class="rn-lamp" aria-label={t.lamp} aria-pressed="false" data-act="lamp" hidden></button>
+      {/* El corazón del footer y de Créditos (scripts/lib/corner/like.ts). Sin JavaScript no hay a quién mandárselo. */}
+      <button
+        type="button"
+        class="rn-tag rn-like"
+        aria-pressed="false"
+        data-act="heart"
+        data-t={JSON.stringify(v.heart)}
+        hidden
+      >
+        <svg class="rn-like-string" viewBox="0 0 20 60" aria-hidden="true">
+          <path d="M10 60C4 44 15 26 9 -4" />
+        </svg>
+        <span class="rn-like-heart" aria-hidden="true">
+          <img src={pale.src} width={pale.width} height={pale.height} alt="" decoding="async" />
+          <img class="is-full" src={full.src} width={full.width} height={full.height} alt="" decoding="async" />
+        </span>
+        <span class="rn-like-text">{v.heart.ask}</span>
+        <b class="rn-like-n" data-n="" aria-hidden="true" />
+      </button>
     </div>
     <CornerLetter v={v} img={img} />
     <CornerStack v={v} img={img} />

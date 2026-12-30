@@ -9,6 +9,8 @@ export interface Term {
   readonly time: string;
   /** Los textos cambiaron de idioma: el reloj volvió a «--:--». */
   reread(): void;
+  /** Algo más de la pantalla cambió (movieron la ventana). */
+  poke(): void;
 }
 
 /** Cuánto tarda cada letra y cuánto espera cada renglón, en ms (corner-screen.css, tm-type). */
@@ -17,12 +19,16 @@ const LINE = 38;
 const AFTER = 120;
 const ZONE = 'America/Mexico_City';
 
+/** El día en la barra, como «lun 28 dic»: en inglés va igual, primero el número. */
+const DAY_LANG: Readonly<Record<string, string>> = { es: 'es-MX', en: 'en-GB' };
+
 const clock = new Intl.DateTimeFormat('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ZONE });
 
 export function createTerm(root: HTMLElement): Term {
   const view = root.querySelector<HTMLElement>('.rn-stack');
   const face = root.querySelector<HTMLElement>('[data-clock]');
-  if (!view || !face) throw new Error('Falta la terminal de Mi rincón');
+  const date = root.querySelector<HTMLElement>('[data-day]');
+  if (!view || !face || !date) throw new Error('Falta la terminal de Mi rincón');
   const tabs = [...view.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
   const panels = [...view.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
   let isHeld = false;
@@ -33,7 +39,7 @@ export function createTerm(root: HTMLElement): Term {
     const cmd = panel.querySelector<HTMLElement>('.tm-cmd');
     const long = cmd?.textContent?.length ?? 0;
     cmd?.style.setProperty('--n', String(long));
-    const lines = panel.querySelectorAll<HTMLElement>('.tm-globe, h3, dl > div, .tm-inks, .tm-idle');
+    const lines = panel.querySelectorAll<HTMLElement>('.tm-globe, h3, h4, dl > div, .tm-inks, .tm-idle');
     let at = long * LETTER + AFTER;
     for (const line of lines) {
       line.style.setProperty('--at', String(at));
@@ -73,10 +79,17 @@ export function createTerm(root: HTMLElement): Term {
     tabs[n].focus();
   });
 
+  function today(): string {
+    const lang = document.documentElement.lang.slice(0, 2);
+    const parts = { weekday: 'short', day: 'numeric', month: 'short', timeZone: ZONE } as const;
+    return new Intl.DateTimeFormat(DAY_LANG[lang] ?? lang, parts).format(new Date()).replace(/[,.]| de(?= )/g, '');
+  }
+
   function tick(): void {
     const now = clock.format(new Date());
-    if (face && face.textContent !== now) {
+    if (face && date && face.textContent !== now) {
       face.textContent = now;
+      date.textContent = today();
       tell();
     }
   }
@@ -93,6 +106,9 @@ export function createTerm(root: HTMLElement): Term {
     },
     get time() {
       return face.textContent ?? '';
+    },
+    poke() {
+      tell();
     },
     reread() {
       tick();

@@ -5,11 +5,13 @@ import { loadPrefs, savePrefs } from '../prefs';
 import { wait, whenStill } from '../layer';
 import { bindPanel, tintBrowser, type Mood, type Tint } from '../sky/panel';
 import { FLAT, type Fold } from './leaf';
+import { createCornerLike } from './like';
 import { createReel } from './reel';
 import { layoutFor } from './rig';
 import type { Kit, Place, Room } from './room';
 import { createSheets } from './sheets';
 import { createSpots } from './spots';
+import { createDesktop } from './desktop';
 import { createTerm } from './term';
 import { createViews } from './views';
 
@@ -80,8 +82,10 @@ export function mountCorner(root: HTMLElement, start: Mood, host: CornerHost): C
 
   const sheets = createSheets(root, words);
   const term = createTerm(root);
+  createDesktop(root, () => term.poke());
   const reel = createReel(root, words, () => panel.mood.isCalm);
   const spots = createSpots(root);
+  const like = createCornerLike(root);
   const views = createViews(root, { words, show });
 
   /** Con alto contraste (el del sitio o el del sistema) o los efectos 3D apagados se queda la versión quieta. */
@@ -257,9 +261,11 @@ export function mountCorner(root: HTMLElement, start: Mood, host: CornerHost): C
         readLegible();
         room?.reread();
         lay();
+        like.reread();
       },
       onAct(act, e) {
         if (act === 'back') return back(e);
+        if (act === 'heart') like.press(!panel.mood.isCalm);
         if (act === 'write') return host.onWrite?.(e);
         if (act === 'lamp') room?.flipLamp();
         if (act === 'legible') switchLegible();

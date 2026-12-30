@@ -189,7 +189,14 @@ const HEAD_SIZES = '(max-width: 940px) 90px, (max-width: 1650px) 10vw, 156px';
       <p class="who">
         {v.t.heroWho.map((role, i) => (
           <>
-            {i > 0 && (
+            {/* Cuatro roles van en dos renglones de dos: la línea corta deja libre el hueco hasta «baja». */}
+            {i === 2 && (
+              <>
+                <span class="sr-only">, </span>
+                <br />
+              </>
+            )}
+            {i > 0 && i !== 2 && (
               <span class="who-sep">
                 <span class="sr-only">, </span>
                 <svg viewBox="0 0 12 20" aria-hidden="true">

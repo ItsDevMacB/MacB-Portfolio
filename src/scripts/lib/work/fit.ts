@@ -15,10 +15,16 @@ export function deskShown(work: HTMLElement): boolean {
  * lienzo.) Si no cabe (celulares), Trabajos usa las hojas sueltas.
  */
 export function bookFits(work: HTMLElement): boolean {
+  const wasFlow = work.classList.contains('is-flow');
+  const y = window.scrollY;
   work.classList.remove('is-flow');
-  return [...work.querySelectorAll<HTMLElement>('.pg-in')].every((inner) => {
+  const fits = [...work.querySelectorAll<HTMLElement>('.pg-in')].every((inner) => {
     const txt = inner.querySelector<HTMLElement>('.pg-txt');
     const canvas = inner.querySelector<HTMLElement>('.pg-canvas');
     return (!txt || txt.offsetHeight <= inner.clientHeight + 1) && (!canvas || canvas.offsetWidth >= 470);
   });
+  work.classList.toggle('is-flow', wasFlow);
+  // Las dos versiones miden distinto y el navegador mueve la posición para «anclar» lo que se ve: se regresa a donde estaba.
+  if (window.scrollY !== y) window.scrollTo(0, y);
+  return fits;
 }
