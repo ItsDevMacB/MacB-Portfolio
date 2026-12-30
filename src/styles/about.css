@@ -340,6 +340,23 @@
   padding-top: 6px;
   border-top: 2px solid currentColor;
 }
+/* Calcomanía de la universidad, pegada sobre la esquina de la marca del sello. */
+.ab-utp {
+  position: absolute;
+  top: -22px;
+  left: min(226px, 100% - 76px);
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  rotate: 9deg;
+  filter: drop-shadow(-1px 2px 1px rgb(8 10 20 / 0.35)) drop-shadow(-4px 7px 7px rgb(8 10 20 / 0.25));
+}
+/* Con texto grande y pantalla angosta la marca crece hacia arriba: la calcomanía sube para no taparle letras. */
+@container macb (max-width: 400px) {
+  :is(.k125, .k150) .ab-utp {
+    top: -40px;
+  }
+}
 /* El sello de madera se queda parado junto a su marca (--stay, lo lee stamp.ts); donde no cabe, estampa y se va. */
 .ab-seal .ab-stamp {
   --stay: 1;
@@ -424,6 +441,30 @@
 }
 .ab-text .bn-tear {
   --tear: 56px;
+}
+/* La notita: lo que sigue, en un post-it chico pegado al pie de ese recorte. */
+.ab-note .ab-next {
+  width: fit-content;
+  max-width: min(100%, var(--k) * 260px);
+  margin: -4px -10px 0 auto;
+  padding: 14px 18px 16px;
+  background:
+    var(--grain) 0 0 / 220px 220px,
+    var(--pas);
+  rotate: -3.6deg;
+  font-size: max(17px, var(--kb));
+  line-height: 1.35;
+}
+.t-soul .ab-note .ab-next {
+  background-color: #86a9c4;
+}
+.ab-next :is(strong, span) {
+  display: block;
+}
+.ab-next-far {
+  margin-top: 6px;
+  border-top: 1.5px dashed rgb(27 26 24 / 0.45);
+  padding-top: 6px;
 }
 
 /* ---------- «Soy ramen lover» ---------- */

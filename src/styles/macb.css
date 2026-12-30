@@ -3001,8 +3001,15 @@ p {
 }
 .hero .stk--cafe {
   --x: 19%;
-  --y: 80%;
+  /* En pantallas bajas sube: los roles ocupan dos renglones y no debe caerles encima. */
+  --y: min(80%, 100% - var(--k) * 180px);
   --w: calc(120px * var(--ks));
+}
+/* Y entre el título y los roles no queda alto: se hace a un lado. */
+@media (min-width: 941px) and (max-height: 820px) {
+  .hero .stk--cafe {
+    --x: 12.5%;
+  }
 }
 .hero .stk--lapiz {
   /* Nunca antes de ~548 px: queda en el hueco entre los roles de la barra (.who, ≈ 435 px desde el margen) y «baja». */

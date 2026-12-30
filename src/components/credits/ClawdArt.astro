@@ -1,0 +1,33 @@
+---
+// El dibujo quieto de la mascota de Claude Code, en su retícula de 12 × 8. Lo usan Créditos (Clawd.astro, mientras llega su lienzo) y la
+// laptop de Mi rincón, donde trae gorra. Son trazos, y no rectángulos, para que desk-screen.ts también los pueda pintar.
+import { CAP, INKS, type Ink } from '../../scripts/lib/clawd/art';
+
+interface Props {
+  hasCap?: boolean;
+}
+
+const { hasCap = false } = Astro.props;
+/** De qué tamaño es cada letra de la gorra y dónde va, en celdas de la retícula. */
+const SIZE = 2 / 3;
+const [LEFT, TOP] = [8 / 3, -8 / 3];
+const at = (n: number): string => n.toFixed(3);
+const cap = CAP.flatMap((row, j) =>
+  [...row.matchAll(/([a-z])\1*/g)].map(({ 0: run, index }) => ({
+    ink: INKS[run[0] as Ink],
+    d: `M${at(LEFT + index * SIZE)} ${at(TOP + j * SIZE)}h${at(run.length * SIZE)}v${at(SIZE)}h${at(-run.length * SIZE)}Z`,
+  })),
+);
+---
+
+<svg
+  class="clawd"
+  viewBox={hasCap ? '0 -3 12 11' : '0 0 12 8'}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path fill={INKS.o} d="M2 0h8v2h2v2h-2v4h-1v-2h-1v2h-1v-2h-2v2h-1v-2h-1v2h-1v-4h-2v-2h2Z"></path>
+  <path class="cw-eyes" fill={INKS.k} d="M3 1h1v1h-1ZM8 1h1v1h-1Z"></path>
+  {hasCap && cap.map(({ ink, d }) => <path fill={ink} d={d} />)}
+</svg>

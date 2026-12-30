@@ -1,6 +1,7 @@
 ---
 // Quién soy, sobre el tapete que quedó a la vista al caer la tira del hero: el retrato que se arma con tu scroll, quién es
 // Mac y lo que dicen de él. Los certificados van en la hoja que sigue (Creds.astro).
+import utp from '../../assets/macb/about/utp.webp';
 import type { HomeView } from '../../lib/home-view';
 import Mat from '../bench/Mat.astro';
 import Prop from '../bench/Prop.astro';
@@ -64,6 +65,15 @@ const { v } = Astro.props;
                 ))}
               </span>
             </p>
+            <img
+              class="ab-utp"
+              src={utp.src}
+              alt="Universidad Tecnológica de Puebla"
+              width="80"
+              height="80"
+              loading="lazy"
+              decoding="async"
+            />
             <Prop piece="stamp" class="ab-stamp" sizes="340px" />
           </div>
           <i class="bn-tear" aria-hidden="true"></i>
@@ -82,6 +92,11 @@ const { v } = Astro.props;
               </p>
               <i class="bn-tear" aria-hidden="true"></i>
             </div>
+            <p class="ab-next">
+              <strong>{v.t.ab.next[0]}</strong>
+              <span>{v.t.ab.next[1]}</span>
+              <span class="ab-next-far">{v.t.ab.next[2]}</span>
+            </p>
           </div>
           <div class="ab-stk">
             <StickerGroup list={v.stNotes} />
