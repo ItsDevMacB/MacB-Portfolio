@@ -39,6 +39,15 @@ const BUSH = { y: 40, x: [-74, -24], z: [6, 54] } as const;
 const SIGN = { x: [-70, -22], z: [32, 60] } as const;
 /** Por encima de esta altura el aire ya llega a las fotos. */
 const LINE_Z = 42;
+/** Lo que el dedo puede errarle a algo y aun así abrirlo (px): las fotos son más chicas que una yema. */
+const REACH = 18;
+const NEAR: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0, -REACH],
+  [0, REACH],
+  [-REACH, 0],
+  [REACH, 0],
+];
 
 const inside = (v: number, [lo, hi]: readonly [number, number]): boolean => v > lo && v < hi;
 const isTyping = (el: EventTarget | null): boolean => el instanceof Element && el.matches('input, textarea, select');
@@ -60,17 +69,32 @@ export function bindHands(root: HTMLElement, canvas: HTMLCanvasElement, host: Ha
 
   const aspect = (): number => host.size().w / host.size().h;
 
-  function see(e: PointerEvent): void {
+  const pointAt = (x: number, y: number): Point => {
     const { w, h } = host.size();
-    point = { x: (e.clientX / w) * 2 - 1, y: 1 - (e.clientY / h) * 2 };
+    return { x: (x / w) * 2 - 1, y: 1 - (y / h) * 2 };
+  };
+
+  function see(e: PointerEvent): void {
+    point = pointAt(e.clientX, e.clientY);
     isOnRoom = e.target === canvas;
     hasMoved = true;
     host.wake();
   }
 
+  const under = (p: Point): Hit | null => host.touch().at(host.shot(), aspect(), p, clothEdge(host.hour.spread));
+
   function hit(): Hit | null {
-    if (!point || !isOnRoom || isHeld) return null;
-    return host.touch().at(host.shot(), aspect(), point, clothEdge(host.hour.spread));
+    return !point || !isOnRoom || isHeld ? null : under(point);
+  }
+
+  /** Abre lo que se tocó. El punto sale del clic: con el dedo, el navegador avisa que el puntero se fue antes de mandarlo. */
+  function choose({ clientX, clientY }: MouseEvent): void {
+    if (isHeld) return;
+    for (const [dx, dy] of isCoarse ? NEAR : NEAR.slice(0, 1)) {
+      const it = under(pointAt(clientX + dx, clientY + dy));
+      if (it && (it.thing === 'letter' || it.thing === 'stack' || it.thing === 'art'))
+        return host.open(it.thing, it.id);
+    }
   }
 
   function light(next: Hit | null): void {
@@ -104,14 +128,7 @@ export function bindHands(root: HTMLElement, canvas: HTMLCanvasElement, host: Ha
   canvas.addEventListener('pointerdown', press, { signal });
   canvas.addEventListener('pointerup', release, { signal });
   canvas.addEventListener('pointercancel', release, { signal });
-  canvas.addEventListener(
-    'click',
-    () => {
-      const it = hit();
-      if (it && (it.thing === 'letter' || it.thing === 'stack' || it.thing === 'art')) host.open(it.thing, it.id);
-    },
-    { signal },
-  );
+  canvas.addEventListener('click', choose, { signal });
   root.addEventListener('pointermove', see, { signal, passive: true });
   root.addEventListener(
     'pointerleave',
