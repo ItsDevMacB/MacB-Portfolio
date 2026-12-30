@@ -537,6 +537,8 @@ const es = {
     spots: { letter: 'una carta', stack: 'lo que uso', art: 'mi arte' },
     // Sigue a «una carta» donde cabe.
     forYou: 'para ti',
+    like: '¿Te gustó?',
+    liked: '¡Gracias!',
     lamp: 'Barra de luz',
     atDesk: 'De vuelta en el escritorio',
     letterLabel: 'La carta',
@@ -1105,6 +1107,8 @@ const en: UI = {
     spotsLabel: 'What’s in my corner',
     spots: { letter: 'a letter', stack: 'what I use', art: 'my art' },
     forYou: 'for you',
+    like: 'Liked it?',
+    liked: 'Thank you!',
     lamp: 'Light bar',
     atDesk: 'Back at the desk',
     letterLabel: 'The letter',
