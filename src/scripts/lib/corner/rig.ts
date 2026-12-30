@@ -120,6 +120,17 @@ export function screenShot(aspect: number, cover = 1): Shot {
   return { at: through(LID, sub(middle, [0, away, 0])), yaw: 0, pitch: rad(-LEAN), fov };
 }
 
+/** Frente a la pantalla, pero lo bastante lejos para que el vidrio caiga justo en esa caja de la ventana (zoom.ts). */
+export function framedShot(win: { w: number; h: number }, box: { x: number; y: number; w: number; h: number }): Shot {
+  const fov = rad(30);
+  const perCm = box.w / GLASS.w;
+  const away = win.h / perCm / 2 / Math.tan(fov / 2);
+  const aside = (win.w / 2 - box.x - box.w / 2) / perCm;
+  const rise = (box.y + box.h / 2 - win.h / 2) / perCm;
+  const middle: Vec3 = [aside, GLASS.front - away, GLASS.low + GLASS.h / 2 + rise];
+  return { at: through(LID, middle), yaw: 0, pitch: rad(-LEAN), fov };
+}
+
 /** Desde arriba, a `high` cm: la esquina de abajo a la derecha de la pantalla cae siempre en el mismo punto de la mesa (x, y). `tilt`, en
     grados, la recarga hacia atrás. Es lo que se asoma bajo la esquina doblada del footer: la carita de la carta. */
 function above([x, y]: readonly [number, number], high: number, tan: number, tilt: number, aspect: number): Shot {

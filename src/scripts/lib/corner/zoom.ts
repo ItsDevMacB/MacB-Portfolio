@@ -1,9 +1,9 @@
-// La laptop en pantallas chicas: se ve el mismo escritorio que en compu (1280×800), entero, y se acerca con dos dedos, con doble toque o
-// con los botones. Un dedo lo mueve. Estilos: «La pantalla entera» en styles/corner-screen.css.
+// La laptop en pantallas paradas o bajitas (celular y tablet): se ve el mismo escritorio que en compu, entero, y se acerca con dos dedos,
+// con doble toque o con los botones. Un dedo lo mueve. Estilos: «La pantalla entera» en styles/corner-screen.css.
 
-const DESK = { w: 1280, h: 800 };
-/** Por debajo de este ancho (de pie) o de este alto (acostado), la laptop se ve entera y con zoom. */
-const NARROW = 900;
+/** Mide 16:9, como el vidrio de la laptop: así llena la pantalla del cuarto. */
+export const DESK = { w: 1280, h: 720 };
+/** Por debajo de este alto (celular acostado), igual que de pie, la laptop se ve entera y con zoom. */
 const SHORT = 560;
 /** Cuánto se puede acercar, y cuánto acerca cada botón. */
 const MOST = 1.8;
@@ -27,6 +27,31 @@ const clamp = (n: number, low: number, high: number): number => Math.min(Math.ma
 const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
 const middle = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
 
+interface Room {
+  top: number;
+  w: number;
+  h: number;
+}
+
+/** Dónde cabe la pantalla: debajo de los botones de la página y sin tapar los de zoom (abajo de pie, a un lado acostado). */
+function roomFor(view: HTMLElement, bar: HTMLElement): Room {
+  const top = (view.closest('.rn')?.querySelector<HTMLElement>('.rn-bar')?.offsetHeight ?? 60) + 8;
+  const [w, h] = [view.offsetWidth, view.offsetHeight];
+  if (w > h) return { top, w: w - bar.offsetWidth - 16, h: h - top - 8 };
+  return { top, w, h: h - top - bar.offsetHeight - 16 };
+}
+const fitIn = (area: Room): number => Math.min((area.w - 16) / DESK.w, area.h / DESK.h);
+
+/** La caja donde queda la pantalla sin acercar, en px de la ventana: ahí se detiene la cámara del cuarto. `null` si no lleva zoom. */
+export function restingBox(view: HTMLElement): { x: number; y: number; w: number; h: number } | null {
+  const bar = view.querySelector<HTMLElement>('.tm-zoom');
+  if (!bar || !view.classList.contains('is-mini')) return null;
+  const area = roomFor(view, bar);
+  const s = fitIn(area);
+  const [w, h] = [DESK.w * s, DESK.h * s];
+  return { x: (area.w - w) / 2, y: area.top + (area.h - h) / 2, w, h };
+}
+
 /** `onChange` avisa que la pantalla cambió, para que la copia que se ve de lejos la vuelva a pintar. */
 export function createZoom(root: HTMLElement, onChange: () => void): void {
   const view = root.querySelector<HTMLElement>('.rn-stack');
@@ -44,14 +69,8 @@ export function createZoom(root: HTMLElement, onChange: () => void): void {
   let tap = { at: 0, x: 0, y: 0 };
   let span = 0;
 
-  /** Dónde cabe la pantalla: debajo de los botones de la página y sin tapar los de zoom (abajo de pie, a un lado acostado). */
-  function room(): { top: number; w: number; h: number } {
-    const top = (root.querySelector<HTMLElement>('.rn-bar')?.offsetHeight ?? 60) + 8;
-    const [w, h] = [view!.offsetWidth, view!.offsetHeight];
-    if (w > h) return { top, w: w - bar!.offsetWidth - 16, h: h - top - 8 };
-    return { top, w, h: h - top - bar!.offsetHeight - 16 };
-  }
-  const fit = (): number => Math.min((room().w - 16) / DESK.w, room().h / DESK.h);
+  const room = (): Room => roomFor(view!, bar!);
+  const fit = (): number => fitIn(room());
 
   function put(next: View): void {
     const area = room();
@@ -170,7 +189,7 @@ export function createZoom(root: HTMLElement, onChange: () => void): void {
   function check(): void {
     const [w, h] = [view!.offsetWidth, view!.offsetHeight];
     if (!w || !h) return;
-    const will = root.classList.contains('is-js') && ((w < NARROW && h > w) || h < SHORT);
+    const will = root.classList.contains('is-js') && (h > w || h < SHORT);
     // En celular el alto cambia cuando se esconden las barras: se conserva el zoom, solo se vuelve a acomodar.
     const size = `${will}:${w}`;
     isMini = will;
@@ -189,6 +208,8 @@ export function createZoom(root: HTMLElement, onChange: () => void): void {
   sized.observe(view);
   sized.observe(bar);
 
+  // Al llegar la cámara y antes de irse (laptop.ts), la pantalla vuelve a su lugar de reposo.
+  view.addEventListener('tm:rest', () => isMini && reset());
   // Al salir, vuelve a verse entera: así entra la próxima vez y así se pinta de lejos.
   let wasOpen = false;
   new MutationObserver(() => {
