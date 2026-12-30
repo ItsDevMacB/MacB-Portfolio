@@ -2,7 +2,6 @@
 // el resto (components/macb/Sticker.astro): rellenos en <g class="f"> (crayón) y tinta en <g class="i">
 // (temblor). Las imágenes de docs/assets-src/stickers/ fueron solo la referencia.
 // Las clases a-… marcan las piezas que anima scripts/lib/sticker-fx.ts. Sin ids: el dibujo se pinta dos veces.
-import { MAN } from '../../data/logo';
 import type { MacKind } from '../../data/stickers';
 
 export interface Art {
@@ -21,12 +20,6 @@ function capsule(x1: number, y1: number, x2: number, y2: number, r: number) {
   const nx = (-(y2 - y1) / L) * r;
   const ny = ((x2 - x1) / L) * r;
   return `M${n(x1 + nx)} ${n(y1 + ny)}L${n(x2 + nx)} ${n(y2 + ny)}A${r} ${r} 0 0 0 ${n(x2 - nx)} ${n(y2 - ny)}L${n(x1 - nx)} ${n(y1 - ny)}A${r} ${r} 0 0 0 ${n(x1 + nx)} ${n(y1 + ny)}Z`;
-}
-
-/** Escala y mueve un trazo hecho solo de comandos absolutos M/L/C (pares x y). */
-function place(d: string, s: number, tx: number, ty: number) {
-  let i = 0;
-  return d.replace(/-?\d*\.?\d+(?:e-?\d+)?/g, (m) => String(n(i++ % 2 === 0 ? +m * s + tx : +m * s + ty)));
 }
 
 /** Refleja en x (eje vertical en `axis`) un trazo de comandos absolutos M/L/C. */
@@ -216,22 +209,6 @@ const VN_MAC =
   'M84.4 75V78M84.4 76.2C85 75 86 74.8 86.8 75';
 
 // ---------------------------------------------------------------- Balloonerism
-// La cabeza-globo del cuadro: rasgos chuecos (un ojo vertical, otro de lado, la nariz al revés) y el hombrecito
-// colgado del hilo. El hombrecito es el mismo trazo del logo (data/logo.ts), escalado.
-const CB_HEAD =
-  'M42 6C22 6 9 20 9 38 9 52 18 62 28 67 33 69.6 38 71 42 71 46 71 51 69.6 56 67 66 62 75 52 75 38 75 20 62 6 42 6Z';
-const CB_HAIR =
-  'M10.4 33C11 16.4 25 6 42 6 59 6 73 16.4 73.6 33 68 22.4 58.4 17.6 49 18.4 44.6 15 39.4 15 35 18.4 25.6 17.6 15.6 23.6 10.4 33Z';
-const CB_BEARD =
-  'M17.6 52.6C22.6 63.6 33 71 42 71 51 71 61.4 63.6 66.4 52.6 60.4 60.6 52.4 63.2 47.2 63 45 58.4 39 58.4 36.8 63 31.6 63.2 23.6 60.6 17.6 52.6Z';
-const CB_NOSE =
-  'M38.2 16.4C36.4 20.4 37.2 24.6 39 30.4L39.8 46.2C40.4 49.4 43.6 49.4 44.2 46.2L45 30.4C46.8 24.6 47.6 20.4 45.8 16.4 43.8 15 40.2 15 38.2 16.4Z';
-const CB_MOUTH = 'M33.4 57.6C36.4 54.6 47.6 54.6 50.6 57.6 47.6 62.8 36.4 62.8 33.4 57.6Z';
-const CB_KNOT = 'M38.8 70.8H45.2L43.6 75H40.4Z';
-const CB_MAN_S = 0.13;
-const CB_HAND: [number, number] = [42, 88];
-const CB_MAN = place(MAN.d, CB_MAN_S, CB_HAND[0] - MAN.hand.x * CB_MAN_S, CB_HAND[1] - MAN.hand.y * CB_MAN_S);
-
 // ---------------------------------------------------------------- Labios
 const LB_UP =
   'M5 31C12 22 22 13 33 12.6 40 12.4 45 16.2 50 16.2 55 16.2 60 12.4 67 12.6 78 13 88 22 95 31 88 28.4 80 26.4 72 26.2 64 26.2 57 27.6 50 27.6 43 27.6 36 26.2 28 26.2 20 26.4 12 28.4 5 31Z';
@@ -325,22 +302,6 @@ export const MAC_ART: Record<MacKind, Art> = {
       `<g class="i"><circle cx="50" cy="50" r="42"/><circle cx="50" cy="50" r="14" style="stroke-width:2px"/><circle class="fill-ink" cx="50" cy="50" r="1.9"/>` +
       `<path d="${VN_LOVE}${VN_ALWAYS}" style="stroke:#F4EFE2;stroke-width:1.5px"/><path d="${VN_MAC}" transform="translate(-9 -2.4)" style="stroke:#F4EFE2;stroke-width:1.5px"/></g></g>` +
       `<g class="f"><path d="M23 31C29 22.4 38.6 16.6 49.6 15.6M77.6 69.4C73.4 77 66.4 82.4 58.6 84.4" fill="none" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g>`,
-  },
-  cabeza: {
-    vb: '0 0 84 106',
-    svg:
-      `<g class="a-head"><g class="f"><ellipse fill="#E9B597" cx="10" cy="42" rx="4.4" ry="7.4"/><ellipse fill="#E9B597" cx="74" cy="42" rx="4.4" ry="7.4"/><path fill="#E9B597" d="${CB_HEAD}"/><path fill="#D99A7B" d="${CB_KNOT}"/>` +
-      `<circle fill="#E58A8A" fill-opacity=".55" cx="23" cy="52" r="7"/><circle fill="#E58A8A" fill-opacity=".55" cx="61" cy="49" r="7.4"/><path fill="#8A5A3C" fill-opacity=".8" d="${CB_BEARD}"/></g>${base('#1F1A19', CB_HAIR)}<g class="f"><path fill="#3A3230" d="${CB_HAIR}"/>` +
-      `<path fill="#EFA88E" d="${CB_NOSE}"/><ellipse fill="#FFFFFF" cx="27" cy="40" rx="6.2" ry="10.4" transform="rotate(-12 27 40)"/><ellipse fill="#FFFFFF" cx="57.4" cy="33.4" rx="11.4" ry="6.2"/>` +
-      `<path fill="#C2414B" d="${CB_MOUTH}"/><path fill="#FFFFFF" d="M39.4 56.8H41.8V59.2H39.4ZM42.2 56.8H44.6V59.2H42.2Z"/></g>` +
-      `<g class="i"><ellipse cx="10" cy="42" rx="4.4" ry="7.4"/><ellipse cx="74" cy="42" rx="4.4" ry="7.4"/><path d="${CB_HEAD}"/><path d="${CB_KNOT}"/><path d="${CB_HAIR}" style="stroke-width:2px"/>` +
-      `<path d="${CB_NOSE}" style="stroke-width:2.2px"/><path d="M39.6 20.4C40.6 19.2 41.6 19.6 41.8 20.8M42.4 20.8C42.6 19.6 43.6 19.2 44.6 20.4" style="stroke-width:1.8px"/>` +
-      `<ellipse cx="27" cy="40" rx="6.2" ry="10.4" transform="rotate(-12 27 40)" style="stroke-width:2.2px"/><ellipse cx="57.4" cy="33.4" rx="11.4" ry="6.2" style="stroke-width:2.2px"/>` +
-      `<g class="a-pup"><circle cx="27.6" cy="42" r="3.8" style="fill:#7A5230;stroke-width:1.4px"/><circle class="fill-ink" cx="27.8" cy="42.2" r="1.7"/></g>` +
-      `<g class="a-pup"><circle cx="56" cy="33.6" r="4.4" style="fill:#7A5230;stroke-width:1.4px"/><circle class="fill-ink" cx="55.6" cy="33.8" r="2"/></g>` +
-      `<path d="M47 41.4C51 44.6 60 44.4 66 40.6M20.4 52.4C23.6 53.6 28.6 53 32 50.6" style="stroke-width:1.8px"/><path d="${CB_MOUTH}" style="stroke-width:2.2px"/></g></g>` +
-      `<path class="a-string" d="M42 75C40 79.6 44 83.4 42 88" fill="none" stroke="var(--stk-ink)" stroke-width="1.3" stroke-linecap="round"/>` +
-      `<g class="a-man"><g class="i"><path class="fill-ink" d="${CB_MAN}"/></g></g>`,
   },
   labios: {
     vb: '0 0 100 64',

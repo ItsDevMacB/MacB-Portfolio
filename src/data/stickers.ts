@@ -21,17 +21,7 @@ export const BASE_KINDS = [
   'mano',
   'garabato',
 ] as const;
-export const MAC_KINDS = [
-  'swimming',
-  'circles',
-  'divine',
-  'dedos',
-  'reloj',
-  'gorra',
-  'vinil',
-  'cabeza',
-  'labios',
-] as const;
+export const MAC_KINDS = ['swimming', 'circles', 'divine', 'dedos', 'reloj', 'gorra', 'vinil', 'labios'] as const;
 export const STICKER_KINDS = [...BASE_KINDS, ...MAC_KINDS] as const;
 
 export type StickerKind = (typeof STICKER_KINDS)[number];

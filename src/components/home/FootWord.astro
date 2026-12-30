@@ -5,7 +5,7 @@
 // está como texto en Footer.astro. Los contornos salen de data/thanks.ts, en dos anchos: escritorio y celular. El hueco, la letra que cuelga
 // y el punteado usan el mismo trazo, así que siempre coinciden.
 import type { HomeView } from '../../lib/home-view';
-import Sticker from '../macb/Sticker.astro';
+import BalloonHead from './BalloonHead.astro';
 import { THANKS, type CutLetter, type CutWord } from '../../data/thanks';
 
 interface Props {
@@ -52,7 +52,7 @@ const frame = [
   <div class="ft-hole">
     <i class="ft-view"></i>
     <span class="ft-fly">
-      <Sticker kind="cabeza" />
+      <BalloonHead />
     </span>
   </div>
   {KINDS.map((kind) => (

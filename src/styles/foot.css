@@ -662,7 +662,7 @@
   right: 0;
   bottom: 24px;
   display: block;
-  width: 122px;
+  width: 118px;
   color: #1b1a18;
   text-decoration: none;
 }
@@ -680,12 +680,67 @@
     rotate: 2.5deg;
   }
 }
-.foot-balloon .stk-art {
+.fb-float {
   transition: translate 0.45s var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
-  .foot-balloon:not(.is-soon):hover .stk-art {
+  .foot-balloon:not(.is-soon):hover .fb-float {
     translate: 0 -10px;
+  }
+}
+/* El globo (BalloonHead.astro): respira hacia arriba, la cabeza se mece sobre su nudo y el hombrecito se columpia a otro ritmo. */
+.bh {
+  position: relative;
+  display: block;
+  animation: bhBob 5.2s ease-in-out infinite;
+}
+.bh img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.bh-head,
+.bh-man {
+  transform-origin: 50.3% 81.2%;
+}
+.bh-head {
+  position: relative;
+  display: block;
+  animation: bhTilt 3.9s ease-in-out infinite alternate;
+}
+.bh .bh-man {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: bhSwing 1.7s ease-in-out infinite alternate;
+}
+.bh-face {
+  position: absolute;
+  left: 4.08%;
+  top: 2.9%;
+  width: 91.84%;
+  height: 75.8%;
+  pointer-events: none;
+}
+@keyframes bhBob {
+  50% {
+    translate: 0 -5%;
+  }
+}
+@keyframes bhTilt {
+  from {
+    rotate: -3.5deg;
+  }
+  to {
+    rotate: 3.5deg;
+  }
+}
+@keyframes bhSwing {
+  from {
+    rotate: 13deg;
+  }
+  to {
+    rotate: -13deg;
   }
 }
 .fb-tag {
@@ -734,12 +789,10 @@
   border-radius: 14px;
   box-shadow: 0 0 0 9px #f6f0e2;
 }
-.m-reduced .fb-float,
-.m-paused .fb-float,
-.is-frozen .fb-float {
+:is(.m-reduced, .m-paused, .is-frozen) :is(.fb-float, .bh, .bh-head, .bh .bh-man) {
   animation: none;
 }
-.m-reduced .foot-balloon .stk-art {
+.m-reduced .fb-float {
   transition: none;
 }
 
