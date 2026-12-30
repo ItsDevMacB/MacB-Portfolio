@@ -11,8 +11,10 @@ const TAP: Span = [0.93, 1];
 /** Ángulo de cada cara respecto al tablero (radianes): doblada, y abierta. El papel nunca queda liso del todo. */
 const FOLDED = 1.46;
 const REST = 0.1;
-/** Los dobleces más cerca de la mano se abren primero: cuánto espera cada par. */
+/** De lado, los dobleces más cerca de la mano se abren primero: cuánto espera cada par. */
 const LAG = 0.2;
+/** Hacia abajo, cada paso se abre cuando llega: empieza y termina cuando su orilla de arriba pasa por estas alturas de la pantalla. */
+const OPENS = { from: 0.98, to: 0.66 };
 /** Igual que `perspective` y `perspective-origin` de .lp-strip. */
 const LENS = 1300;
 const EYE: Point = { x: 0.5, y: 0.3 };
@@ -62,8 +64,10 @@ export function initStrip(section: HTMLElement): () => void {
   };
 
   function draw(): void {
-    if (!hand || !shade) return;
+    if (!strip || !hand || !shade) return;
     const pull = part(st.p, PULL);
+    const view = window.innerHeight;
+    const top = across ? 0 : strip.getBoundingClientRect().top;
     let at = 0;
     let z = 0;
     faces.forEach((face, i) => {
@@ -71,7 +75,10 @@ export function initStrip(section: HTMLElement): () => void {
       let angle: number;
       if (rises) {
         const wait = (pairs - 1 - i / 2) * LAG;
-        angle = mix(FOLDED, REST, smooth(clamp01((pull - wait) / (1 - (pairs - 1) * LAG))));
+        const open = across
+          ? clamp01((pull - wait) / (1 - (pairs - 1) * LAG))
+          : clamp01((view * OPENS.from - top - at) / (view * (OPENS.from - OPENS.to)));
+        angle = mix(FOLDED, REST, smooth(open));
       } else angle = Math.asin(Math.min(1, z / sizes[i]));
       const shift = px(at - starts[i]);
       const turn = `${(rises ? -angle : angle).toFixed(4)}rad`;

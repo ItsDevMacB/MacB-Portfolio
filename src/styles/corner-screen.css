@@ -202,7 +202,10 @@
 }
 /* De dónde se agarra la ventana: la barra entera y, a la vista, sus puntitos. No hay botón de cerrar. */
 .tm-grip {
-  flex: 1 0 32px;
+  /* Se queda con lo que sobre: nunca aprieta a las pestañas. */
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
   align-self: center;
   height: 14px;
   margin-left: 6px;
@@ -613,6 +616,114 @@
 }
 .is-legible .rn-stack {
   line-height: 1.5;
+}
+
+/* ---------- La pantalla entera, en celular (zoom.ts) ----------
+   El mismo escritorio que en compu, a 1280×800: se ve completo y se acerca con los dedos. Adentro manda el acomodo ancho. */
+.tm-desk {
+  display: contents;
+}
+.tm-zoom {
+  display: none;
+}
+/* En todo lo de adentro: una caja con scroll propio (la terminal) se queda con el gesto si no lo dice ella. */
+.rn.is-js .rn-stack.is-mini,
+.rn.is-js .rn-stack.is-mini * {
+  touch-action: none;
+}
+.rn.is-js .rn-stack.is-mini .tm-desk {
+  --k: 1;
+  --bar-y: 15px;
+  --top: 86px;
+  --foot: 24px;
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--rule);
+  font-size: 16px;
+  container: sky / inline-size;
+  transform-origin: 0 0;
+}
+.rn.is-js .rn-stack.is-mini .tm-wall {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  translate: none;
+}
+/* Acostado, la regla de abajo esconde la barra, la nota y la mascota: aquí la pantalla va completa. */
+.rn.is-js .rn-stack.is-mini .tm-bar {
+  display: flex;
+}
+.rn.is-js .rn-stack.is-mini :is(.tm-note, .tm-pet) {
+  display: block;
+}
+.rn.is-js .rn-stack.is-mini .tm-zoom {
+  position: absolute;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: min(100% - 2 * var(--edge), 420px);
+  translate: -50% 0;
+}
+.tm-zoom p {
+  flex: 1 0 100%;
+  margin: 0;
+  color: var(--cream2);
+  font-size: calc(var(--k) * 14px);
+  text-align: center;
+}
+.tm-zoom button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid var(--rose);
+  border-radius: 99px;
+  background: var(--term);
+  color: var(--cream);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.tm-zoom [data-zoom='out'],
+.tm-zoom [data-zoom='in'] {
+  font-size: calc(var(--k) * 24px);
+}
+/* Acercado, la pantalla llega hasta ahí: la ayuda ya no hace falta (su renglón se queda, para que nada brinque). */
+.rn.is-js .rn-stack.is-zoomed .tm-zoom p {
+  visibility: hidden;
+}
+/* Acostado sobra ancho y falta alto: los botones van en columna, a la derecha. */
+@media (orientation: landscape) {
+  .tm-zoom p {
+    display: none;
+  }
+  .rn.is-js .rn-stack.is-mini .tm-zoom {
+    left: auto;
+    right: max(8px, env(safe-area-inset-right));
+    top: 50%;
+    bottom: auto;
+    flex-direction: column;
+    width: auto;
+    translate: 0 -30%;
+  }
+}
+.rn.hc .rn-stack .tm-zoom button {
+  border-color: #fff;
+  color: #fff;
+}
+.rn.hc .rn-stack .tm-zoom p {
+  color: #fff;
 }
 
 /* ---------- Alto contraste ---------- */

@@ -2,10 +2,13 @@
 // otra parte: se recuerda qué bloque se estaba viendo (y en qué punto) y se regresa ahí.
 
 /**
- * Lo que de verdad cambia el acomodo: ancho y alto base. En celular, ocultar o mostrar la barra del navegador avisa «resize» sin
- * cambiar ninguno de los dos.
+ * Lo que de verdad cambia el acomodo. Con dedo cuenta solo el ancho: ocultar o mostrar la barra del navegador cambia el alto (en
+ * algunos celulares, también el alto base) y ahí no hay que mover nada; girar o hacer zoom sí cambia el ancho. Con mouse, los dos.
  */
-export const viewKey = (): string => `${document.documentElement.clientWidth}x${document.documentElement.clientHeight}`;
+export const viewKey = (): string => {
+  const { clientWidth, clientHeight } = document.documentElement;
+  return window.matchMedia('(pointer: coarse)').matches ? `${clientWidth}` : `${clientWidth}x${clientHeight}`;
+};
 
 /** Esperas entre intentos de regresar: las escenas que llegan tarde cambian el alto después del primero. */
 const WAITS_MS = [450, 500, 900];

@@ -119,11 +119,35 @@ function tilted(pen: Pen, el: HTMLElement | null, draw: (el: HTMLElement) => voi
 /** La sección, tal como está acomodada en este momento. Solo sirve quieta y en su lugar: se mide sobre la página. */
 export function paintLaptop(view: HTMLElement, wall: ImageBitmap, size: Size): HTMLCanvasElement {
   const { canvas, pen } = blank(WIDE, TALL);
-  cover(pen, wall, WIDE, TALL);
   const pane = paneOf(size);
   const k = ((pane.w / size.w) * WIDE) / GLASS.w;
+  // En celular la pantalla es una caja con zoom (zoom.ts): se mide sin encoger y se pinta con la misma escala y en el mismo lugar.
+  const desk = view.classList.contains('is-mini') ? view.querySelector<HTMLElement>('.tm-desk') : null;
+  const zoomed = desk?.style.transform ?? '';
+  if (desk) desk.style.transform = 'none';
+  const zoom = desk ? new DOMMatrix(zoomed || 'none') : new DOMMatrix();
   const { left, top } = view.getBoundingClientRect();
-  pen.setTransform(k, 0, 0, k, (WIDE - size.w * k) / 2 - left * k, (TALL - size.h * k) / 2 - top * k);
+  const [x, y] = [(WIDE - size.w * k) / 2 + zoom.e * k, (TALL - size.h * k) / 2 + zoom.f * k];
+  cover(pen, wall, WIDE, TALL);
+  // La caja con zoom no llena la pantalla: alrededor queda su mismo fondo, apagado, para que de lejos la laptop no se vea negra.
+  if (desk) {
+    pen.save();
+    pen.globalAlpha = 0.62;
+    pen.fillStyle = getComputedStyle(view).backgroundColor;
+    pen.fillRect(0, 0, WIDE, TALL);
+    pen.restore();
+  }
+  pen.setTransform(k * zoom.a, 0, 0, k * zoom.a, x - left * k * zoom.a, y - top * k * zoom.a);
+  if (desk) {
+    // Todo lo del escritorio queda dentro de él, con el fondo recortado igual que en la página.
+    pen.save();
+    pen.beginPath();
+    pen.rect(left, top, desk.offsetWidth, desk.offsetHeight);
+    pen.clip();
+    const fill = Math.max(desk.offsetWidth / wall.width, desk.offsetHeight / wall.height);
+    const [w, h] = [wall.width * fill, wall.height * fill];
+    pen.drawImage(wall, left + (desk.offsetWidth - w) / 2, top + (desk.offsetHeight - h) / 2, w, h);
+  }
   tilted(pen, view.querySelector('.tm-note'), (note) => {
     slab(pen, note);
     slab(pen, note.querySelector('.tm-tape'));
@@ -138,6 +162,10 @@ export function paintLaptop(view: HTMLElement, wall: ImageBitmap, size: Size): H
     body.querySelectorAll('h4, .tm-full, .tm-full i, .tm-inks i, .tm-caret').forEach((el) => slab(pen, el));
     words(pen, body);
   });
+  if (desk) {
+    pen.restore();
+    desk.style.transform = zoomed;
+  }
   return canvas;
 }
 

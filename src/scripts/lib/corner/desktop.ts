@@ -19,10 +19,16 @@ const clamp = (n: number, low: number, high: number): number => Math.min(Math.ma
 type Floor = 'desk' | 'window';
 type Doing = 'wait' | 'walk' | 'jump';
 
+/** La pantalla sobre la que se miden las cosas: en celular es la caja con zoom; en compu, la sección entera. */
+const stageOf = (view: HTMLElement): HTMLElement =>
+  view.classList.contains('is-mini') ? (view.querySelector<HTMLElement>('.tm-desk') ?? view) : view;
+/** Cuánto se ve encogida (zoom, o la cámara acercándose). */
+const scaleOf = (el: HTMLElement): number => el.getBoundingClientRect().width / el.offsetWidth || 1;
+
 /** La ventana se mueve agarrándola de la barra de pestañas; doble clic la regresa a su lugar. */
 function drag(view: HTMLElement, win: HTMLElement, top: HTMLElement, onMove: () => void): void {
   let at = { x: 0, y: 0 };
-  let hold: { x: number; y: number; low: [number, number]; high: [number, number] } | null = null;
+  let hold: { x: number; y: number; low: [number, number]; high: [number, number]; k: number } | null = null;
 
   const put = (x: number, y: number): void => {
     at = { x, y };
@@ -32,20 +38,25 @@ function drag(view: HTMLElement, win: HTMLElement, top: HTMLElement, onMove: () 
   top.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || (e.target as Element).closest('button')) return;
     const box = win.getBoundingClientRect();
-    const screen = view.getBoundingClientRect();
+    const stage = stageOf(view);
+    const screen = stage.getBoundingClientRect();
+    const k = scaleOf(stage);
     const ceiling = view.querySelector('.tm-bar')?.getBoundingClientRect().bottom ?? screen.top;
     hold = {
-      x: e.clientX - at.x,
-      y: e.clientY - at.y,
-      low: [at.x + screen.left - box.right + KEPT, at.y + Math.max(screen.top, ceiling) - box.top],
-      high: [at.x + screen.right - box.left - KEPT, at.y + screen.bottom - box.top - 48],
+      k,
+      x: e.clientX / k - at.x,
+      y: e.clientY / k - at.y,
+      low: [at.x + (screen.left - box.right) / k + KEPT, at.y + (Math.max(screen.top, ceiling) - box.top) / k],
+      high: [at.x + (screen.right - box.left) / k - KEPT, at.y + (screen.bottom - box.top) / k - 48],
     };
     top.setPointerCapture(e.pointerId);
     e.preventDefault();
   });
   top.addEventListener('pointermove', (e) => {
-    if (!hold) return;
-    put(clamp(e.clientX - hold.x, hold.low[0], hold.high[0]), clamp(e.clientY - hold.y, hold.low[1], hold.high[1]));
+    // Con un segundo dedo se está acercando la pantalla, no moviendo la ventana.
+    if (!hold || view.classList.contains('is-pinching')) return;
+    const [x, y] = [e.clientX / hold.k - hold.x, e.clientY / hold.k - hold.y];
+    put(clamp(x, hold.low[0], hold.high[0]), clamp(y, hold.low[1], hold.high[1]));
   });
   const drop = (): void => {
     if (!hold) return;
@@ -59,8 +70,13 @@ function drag(view: HTMLElement, win: HTMLElement, top: HTMLElement, onMove: () 
     put(0, 0);
     onMove();
   });
-  // Con otro tamaño de pantalla, el lugar de antes puede quedar fuera.
-  window.addEventListener('resize', () => put(0, 0));
+  // Con otro ancho de pantalla, el lugar de antes puede quedar fuera. El alto solo cambia al esconderse las barras del celular.
+  let wide = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === wide) return;
+    wide = window.innerWidth;
+    put(0, 0);
+  });
 }
 
 /** La mascota solo se mueve con la pantalla abierta, a la vista y con el movimiento encendido; si no, queda el dibujo quieto. */
@@ -88,24 +104,25 @@ function roam(root: HTMLElement, view: HTMLElement, win: HTMLElement, home: HTML
   let last = 0;
 
   const width = (): number => BODY.w * unit;
+  const stage = (): HTMLElement => stageOf(view);
   /** El borde de arriba de la ventana, en medidas de la pantalla de la laptop. */
   function ledge(): { left: number; right: number; y: number; isRoomy: boolean } {
     const box = win.getBoundingClientRect();
-    const screen = view.getBoundingClientRect();
+    const screen = stage().getBoundingClientRect();
     const bar = view.querySelector('.tm-bar')?.getBoundingClientRect().bottom ?? screen.top;
-    // Si la cámara todavía se acerca, la pantalla se ve a otra escala: se mide en las suyas.
-    const k = screen.width / view.offsetWidth || 1;
-    const limit = view.clientWidth - width();
+    // Si la cámara todavía se acerca, o hay zoom, la pantalla se ve a otra escala: se mide en las suyas.
+    const k = scaleOf(stage());
+    const limit = stage().clientWidth - width();
     const left = clamp((box.left - screen.left) / k, 0, limit);
     const right = clamp((box.right - screen.left) / k - width(), left, limit);
     // Arriba de la ventana tiene que caber con todo y gorra, sin meterse bajo la barra.
     const isRoomy = (box.top - Math.max(bar, screen.top)) / k > (BODY.h + 10) * unit;
     return { left, right, y: (box.top - screen.top) / k, isRoomy };
   }
-  const ground = (where: Floor): number => (where === 'desk' ? view.clientHeight : ledge().y);
+  const ground = (where: Floor): number => (where === 'desk' ? stage().clientHeight : ledge().y);
   const range = (where: Floor): [number, number] => {
     if (where === 'window') return [ledge().left, ledge().right];
-    return [8, view.clientWidth - width() - 8];
+    return [8, stage().clientWidth - width() - 8];
   };
 
   function measure(): void {
@@ -128,9 +145,9 @@ function roam(root: HTMLElement, view: HTMLElement, win: HTMLElement, home: HTML
   /** En celular la nota está abajo: la puede cruzar, pero no se queda parada tapándola. */
   function offNote(to: number): number {
     const note = view.querySelector<HTMLElement>('.tm-note');
-    if (!note || note.offsetTop + note.offsetHeight < view.clientHeight - BODY.h * unit) return to;
+    if (!note || note.offsetTop + note.offsetHeight < stage().clientHeight - BODY.h * unit) return to;
     const [from, end] = [note.offsetLeft, note.offsetLeft + note.offsetWidth];
-    return to + width() > from && to < end ? Math.min(end + 4, view.clientWidth - width() - 8) : to;
+    return to + width() > from && to < end ? Math.min(end + 4, stage().clientWidth - width() - 8) : to;
   }
 
   function decide(now: number): void {
@@ -214,8 +231,8 @@ function roam(root: HTMLElement, view: HTMLElement, win: HTMLElement, home: HTML
     if (frame || !isOn()) return;
     measure();
     // Sale de donde está dibujada quieta.
-    x = clamp(home.offsetLeft, 8, view.clientWidth - width() - 8);
-    y = view.clientHeight;
+    x = clamp(home.offsetLeft, 8, stage().clientWidth - width() - 8);
+    y = stage().clientHeight;
     floor = 'desk';
     doing = 'wait';
     last = performance.now();
@@ -244,8 +261,9 @@ function roam(root: HTMLElement, view: HTMLElement, win: HTMLElement, home: HTML
   window.addEventListener('resize', () => frame && measure());
   view.addEventListener('click', (e) => {
     if (!frame) return;
-    const screen = view.getBoundingClientRect();
-    const [px, py] = [e.clientX - screen.left - x, y - (e.clientY - screen.top)];
+    const screen = stage().getBoundingClientRect();
+    const k = scaleOf(stage());
+    const [px, py] = [(e.clientX - screen.left) / k - x, y - (e.clientY - screen.top) / k];
     if (px < 0 || px > width() || py < 0 || py > BODY.h * unit) return;
     happyUntil = performance.now() + 900;
     if (doing !== 'jump') leap(floor, performance.now());
