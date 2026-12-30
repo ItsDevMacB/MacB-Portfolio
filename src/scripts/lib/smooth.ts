@@ -5,6 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
+// En celular, la barra del navegador aparece y se esconde al hacer scroll: eso no es un cambio de tamaño que pida recalcular las escenas.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 // Un arrastre nativo (una imagen o un enlace) termina en `dragend`, sin `mouseup`: ScrollTrigger se quedaba creyendo que el botón
 // seguía abajo, nunca daba por terminado el scroll y ya no medía otra vez las escenas al cambiar de tamaño la ventana.

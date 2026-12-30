@@ -166,6 +166,9 @@
 .cut-stage {
   position: sticky;
   top: calc(-1 * var(--cut-h));
+  /* En celular, al ocultarse la barra del navegador la pantalla crece (dvh) pero la escena mide con la chica (svh): se pega abajo
+     para que no asome la sección siguiente. */
+  top: calc(100dvh - 100svh - var(--cut-h));
   z-index: 2;
   height: calc(100svh + var(--cut-h));
   pointer-events: none;
