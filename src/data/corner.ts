@@ -20,8 +20,6 @@ export const LETTER: Both<{
   bye: string;
   ps: string;
   psLink: string;
-  polaroid: string;
-  photo: string;
   photoAlt: string;
 }> = {
   es: {
@@ -50,8 +48,6 @@ export const LETTER: Both<{
     bye: 'Con cariño,',
     ps: 'Si algo de esto te hizo sentido,',
     psLink: 'escríbeme',
-    polaroid: 'luz rosa',
-    photo: 'yo, mirando hacia arriba',
     photoAlt: 'Brandon Martinez con saco rosa, mirando hacia arriba',
   },
   en: {
@@ -80,8 +76,6 @@ export const LETTER: Both<{
     bye: 'With love,',
     ps: 'If any of this resonated with you,',
     psLink: 'write to me',
-    polaroid: 'pink light',
-    photo: 'me, looking up',
     photoAlt: 'Brandon Martinez in a pink jacket, looking up',
   },
 };

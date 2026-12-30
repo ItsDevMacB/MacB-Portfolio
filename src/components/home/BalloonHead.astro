@@ -1,0 +1,15 @@
+---
+// El globo de Balloonerism como sticker: la misma pintura del centro de Créditos (sky/head.avif y man.webp), ya con su borde de papel. Las
+// dos capas miden lo mismo; el hombrecito se columpia del nudo. `.bh-face` marca la cabeza como la mide el cielo (sky/stage.ts, ART), para
+// que al tocarlo el de papel y el pintado queden del mismo tamaño. Estilos: foot.css («El globo»).
+import head from '../../assets/macb/sky/sticker-head.webp';
+import man from '../../assets/macb/sky/sticker-man.webp';
+---
+
+<span class="bh">
+  <img class="bh-man" src={man.src} width={man.width} height={man.height} alt="" loading="lazy" decoding="async" />
+  <span class="bh-head">
+    <img src={head.src} width={head.width} height={head.height} alt="" loading="lazy" decoding="async" />
+    <i class="bh-face"></i>
+  </span>
+</span>

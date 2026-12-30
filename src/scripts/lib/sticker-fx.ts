@@ -1296,54 +1296,6 @@ const FX: Record<string, (c: Ctx) => void> = {
     done(c, disc);
   },
 
-  /** Globo de Balloonerism: sube, la cabeza se mece sobre su nudo, los ojos miran a los lados y el hombrecito
-   * se columpia del hilo. */
-  cabeza(c) {
-    const head = c.q('a-head');
-    const str = c.q('a-string');
-    const man = c.q('a-man');
-    const pup = c.q('a-pup');
-    c.tl
-      .to(c.el, { y: -8, duration: 0.5, ease: 'sine.out' }, 0)
-      .to(
-        head,
-        {
-          ...kf({ rotation: [0, -7, 6, -3, 0] }),
-          duration: 1.3,
-          svgOrigin: '42 75',
-        },
-        0,
-      )
-      .to(
-        str,
-        {
-          ...kf({ skewX: [0, 12, -10, 6, 0] }),
-          duration: 1.2,
-          svgOrigin: '42 75',
-        },
-        0.08,
-      )
-      .to(
-        man,
-        {
-          ...kf({ rotation: [0, 16, -14, 8, 0] }),
-          duration: 1.4,
-          svgOrigin: '42 88',
-        },
-        0.14,
-      )
-      .to(
-        pup,
-        {
-          ...kf({ x: [0, -1.6, 1.8, 0], y: [0, 0.6, -0.6, 0] }),
-          duration: 1.1,
-        },
-        0.1,
-      )
-      .to(c.el, { y: 0, duration: 0.7, ease: 'elastic.out(1, 0.5)' }, 0.75);
-    done(c, [c.el, ...head, ...str, ...man, ...pup]);
-  },
-
   /** Labios: castañean (el labio de abajo sube y baja) y rematan con un beso (sale un corazón). */
   labios(c) {
     const low = c.q('a-low');

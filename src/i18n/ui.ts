@@ -290,7 +290,7 @@ const es = {
       ],
       start: ['¿Cuándo puede empezar?', 'De inmediato'],
       type: ['Tipo de trabajo', 'Tiempo completo', 'Medio tiempo', 'Por proyecto'],
-      mode: ['Modalidad', 'Remoto', 'Híbrido', 'Presencial en Puebla'],
+      mode: ['Modalidad', 'Remoto', 'Híbrido', 'Presencial'],
       pay: ['Sueldo deseado', 'Lo platicamos, según el puesto o el proyecto'],
       langs: ['Idiomas', 'Español nativo, inglés B1-B2'],
       tools: [
@@ -872,7 +872,7 @@ const en: UI = {
       ],
       start: ['When can you start?', 'Right away'],
       type: ['Type of work', 'Full-time', 'Part-time', 'By project'],
-      mode: ['Work mode', 'Remote', 'Hybrid', 'On-site in Puebla'],
+      mode: ['Work mode', 'Remote', 'Hybrid', 'On-site in Mexico, Puebla'],
       pay: ['Expected salary', 'Let’s talk, it depends on the role or the project'],
       langs: ['Languages', 'Native Spanish, B1-B2 English'],
       tools: [

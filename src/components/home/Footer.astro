@@ -5,7 +5,7 @@
 import type { HomeView } from '../../lib/home-view';
 import FootWord from './FootWord.astro';
 import SocialIcon from '../macb/SocialIcon.astro';
-import Sticker from '../macb/Sticker.astro';
+import BalloonHead from './BalloonHead.astro';
 import StickerGroup from './StickerGroup.astro';
 import { SIGNATURE, signatureAttrs } from '../../data/logo';
 
@@ -151,7 +151,7 @@ const HEART =
             href={v.creditsLive ? v.href.credits : undefined}
           >
             <span class="fb-float" aria-hidden="true">
-              <Sticker kind="cabeza" />
+              <BalloonHead />
             </span>
             <span class="fb-tag">
               {v.t.f.credits}

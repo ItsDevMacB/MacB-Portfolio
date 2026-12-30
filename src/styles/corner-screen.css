@@ -14,8 +14,9 @@
   --bar-y: 80px;
   --top: calc(90px + 34px * var(--k));
   --foot: calc(26px + 80px * var(--k));
+  --back: #170304;
   color: var(--cream);
-  background: #170304;
+  background: var(--back);
   font-family: var(--ff-t);
   font-variation-settings: 'MONO' 1;
   font-size: calc(var(--k) * 16px);
@@ -626,6 +627,10 @@
 .tm-zoom {
   display: none;
 }
+/* El fondo llega con la cámara (`--veil`, laptop.ts): antes se ve el cuarto alrededor de la pantalla. */
+.rn.is-js .rn-stack.is-mini {
+  background: color-mix(in srgb, var(--back) calc(var(--veil, 1) * 100%), transparent);
+}
 /* En todo lo de adentro: una caja con scroll propio (la terminal) se queda con el gesto si no lo dice ella. */
 .rn.is-js .rn-stack.is-mini,
 .rn.is-js .rn-stack.is-mini * {
@@ -641,10 +646,10 @@
   left: 0;
   top: 0;
   width: 1280px;
-  height: 800px;
+  height: 720px;
   overflow: hidden;
-  border-radius: 14px;
-  box-shadow: 0 0 0 1px var(--rule);
+  border-radius: calc(var(--veil, 1) * 14px);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rule) calc(var(--veil, 1) * 100%), transparent);
   font-size: 16px;
   container: sky / inline-size;
   transform-origin: 0 0;
@@ -665,6 +670,7 @@
   display: block;
 }
 .rn.is-js .rn-stack.is-mini .tm-zoom {
+  opacity: var(--veil, 1);
   position: absolute;
   left: 50%;
   bottom: max(12px, env(safe-area-inset-bottom));
@@ -730,7 +736,8 @@
 .rn.hc .rn-stack {
   --term: #000;
   --rule: #fff;
-  background: #000;
+  --back: #000;
+  background: var(--back);
   color: #fff;
 }
 .rn.hc .tm-wall {

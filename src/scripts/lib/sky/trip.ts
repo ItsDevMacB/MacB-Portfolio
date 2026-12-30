@@ -23,8 +23,6 @@ export interface SkyHome extends Home {
 
 /** Preferencias que cambian cómo se ve Créditos. */
 const LOOKS = ['hc', 'k125', 'k150'] as const;
-/** La pintura es más angosta que el globo de papel: un poco más alta, se ven del mismo tamaño. */
-const PLUMP = 1.14;
 /** Lo que tarda en aparecer o irse la capa (sky-scene.css, .sky-over). */
 const FADE = 320;
 /** Cambiar el tema de la home cuesta un tirón: se hace cuando acá arriba ya terminó de anochecer. */
@@ -32,14 +30,14 @@ const CHORES = MOOD_SECONDS * 1000 + 400;
 
 /** Dónde está la cara del globo de papel, con todo y su vaivén. Si el footer no está a la vista, el globo entra y sale por abajo. */
 function poseOf(balloon: HTMLElement): Pose {
-  const face = balloon.querySelector<SVGPathElement>('.sk-art .a-head path');
+  const face = balloon.querySelector<HTMLElement>('.bh-face');
   const float = balloon.querySelector<HTMLElement>('.fb-float');
   if (!face || !float) throw new Error('Falta la cara del globo del footer');
   const box = face.getBoundingClientRect();
   return {
     x: box.left + box.width / 2,
     y: Math.min(box.top + box.height / 2, window.innerHeight + box.height),
-    h: box.height * PLUMP,
+    h: box.height,
     turn: ((parseFloat(getComputedStyle(float).rotate) || 0) * Math.PI) / 180,
   };
 }

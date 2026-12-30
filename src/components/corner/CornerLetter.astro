@@ -33,6 +33,8 @@ const ps = lang === 'es' ? 'P.D.' : 'P.S.';
           {i === 0 && (
             <Fragment>
               <p class="ca-place">{letter.place}</p>
+              {/* En celular, el hueco de la primera foto: el texto la rodea como a la de la segunda hoja. */}
+              <i class="ca-gap" aria-hidden="true" />
               <p class="ca-hello">{letter.hello}</p>
             </Fragment>
           )}
@@ -49,7 +51,6 @@ const ps = lang === 'es' ? 'P.D.' : 'P.S.';
                 decoding="async"
               />
               <i class="ca-clip" aria-hidden="true" />
-              <figcaption>{letter.photo}</figcaption>
             </figure>
           )}
           {lines.map((line) => (
@@ -87,7 +88,6 @@ const ps = lang === 'es' ? 'P.D.' : 'P.S.';
               loading="lazy"
               decoding="async"
             />
-            <figcaption>{letter.polaroid}</figcaption>
           </figure>
         )}
       </article>

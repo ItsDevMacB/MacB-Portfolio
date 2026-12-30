@@ -26,9 +26,9 @@ function onGlass(size: Size): Mat4 {
   );
 }
 
-/** El `transform` que pega la sección al vidrio, visto desde esa cámara. */
-export function pinned(shot: Shot, size: Size): string {
-  const m = mul(lens(shot, size.w / size.h), onGlass(size));
+/** El `transform` que pega una caja al vidrio, visto desde esa cámara. Sin `box`, la caja es la ventana entera. */
+export function pinned(shot: Shot, size: Size, box: Size = size): string {
+  const m = mul(lens(shot, size.w / size.h), onGlass(box));
   const [halfW, halfH] = [size.w / 2, size.h / 2];
   const out: number[] = [];
   for (let c = 0; c < 4; c++) {
